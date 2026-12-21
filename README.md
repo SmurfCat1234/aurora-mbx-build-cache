@@ -238,35 +238,45 @@ cargo install --git https://github.com/SmurfCat1234/mr-boxington mbx --locked
 irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1 | iex
 ```
 
-**🐧 Linux and 🍎 macOS:** paste this into a terminal (no `sudo`; it only writes inside your home folder):
+**🐧 Linux and 🍎 macOS:** paste this into a terminal (no `sudo` needed):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh
 ```
 
-Then open a **new** terminal and build as usual. What the scripts do:
+Then open a **new** terminal and build as usual. Click your system below to see what the script does, step by step.
 
-- **Every step checks first** and skips what is already done; nothing is deleted, nothing in your projects is touched. Read them before you run them: [install/windows.ps1](install/windows.ps1), [install/unix.sh](install/unix.sh), or the full text in the step-by-step blocks below.
-- **Sizes are picked for you.** Windows: the Dev Drive goes on the drive with the most free space, with a ceiling of half that free space (64–400 GB; the file only grows as the cache fills), and the cache budget is 80 % of it. Linux and macOS: the budget is half the free space where the cache lives (20–200 GiB). An existing Dev Drive is reused.
-- **Preview first, or pick options** (Windows: `-DryRun`, `-WithFixes`, `-SizeGB 150`, `-NoDevDrive`; Linux and macOS: `--dry-run`, `--with-fixes`):
+#### 🔍 Check it before you run it
 
-   ```powershell
-   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -DryRun
-   ```
-
-   ```sh
-   curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --dry-run
-   ```
-- **`-WithFixes` / `--with-fixes`** installs [our fork](#64-try-our-fixes-now-unofficial) with the unreleased #1306 and #1307 fixes instead of the official release (needs Rust; about 6 minutes).
-- **Running it again** writes the same settings again, so a budget you changed by hand goes back to the computed one.
-- **Tested on 21 Dec:** Windows: a preview on our PC (it found our Dev Drive and planned no changes), a preview with the Dev Drive hidden (planned a 200 GB Dev Drive on our fullest-free drive), and a real run of download, checksum check and settings. Linux: a full real run in WSL2 Ubuntu with an empty home folder, and a second run that skipped every step. **Not run by us:** creating a new Dev Drive (needs a PC without one), and macOS.
-
-**Or step by step.** Each block below shows every command the script runs, one step at a time, with a comment saying what it does:
+- **Read the script yourself:** [install/windows.ps1](https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/install/windows.ps1) · [install/unix.sh](https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/install/unix.sh). Plain text with a comment on every step, nothing hidden or packed.
+- **What it downloads:** only mbx itself, from its [official release page](https://github.com/jdx/mr-boxington/releases/latest), and it checks the file against the release's `SHA256SUMS` before using it.
+- **What it never does:** delete files, touch your projects, or send anything anywhere.
+- **Preview first:** preview mode prints every step and changes nothing (the command is in each system's block below).
+- **Tested on fresh machines:** GitHub runs both scripts on clean Windows, Linux and macOS machines after every change and once a week, and builds a project through mbx: [latest results](https://github.com/SmurfCat1234/aurora-mbx-build-cache/actions/workflows/install-test.yml).
+- **These scripts are ours, not part of mbx.** If you prefer, install mbx the official way and follow the steps by hand, or wait for an official one-click installer.
 
 <details>
-<summary><b>🪟 Windows 11: the 5 steps as commands</b> · click to expand</summary>
+<summary><b>🪟 Windows 11 (what we use): what the script does, in 5 steps</b> · click to expand</summary>
 
-Steps 2 and 3 need PowerShell **as Administrator**.
+1. **Install mbx.** Downloads the official build for your PC, checks it, unpacks it to `%LOCALAPPDATA%\Programs\mbx` and adds that folder to your `PATH`. Skipped if mbx is already installed.
+2. **Turn on Developer Mode** *(needs Administrator)*. Same as Settings › System › For developers. mbx needs it to link each project's `target` folder to the cache.
+3. **Create a Dev Drive** *(needs Administrator)*. Picks the drive with the most free space and makes a Dev Drive file there, mounted as a new drive letter (e.g. `R:`), plus a task that re-attaches it after a restart.
+   - **Size is automatic:** at most half of that drive's free space (64–400 GB). The file only grows as the cache fills.
+   - **Already have a Dev Drive?** It is used instead.
+   - **Can't make one** (older Windows, too little space)? The script says so and carries on; mbx still works, just without the disk saving.
+4. **Settings.** Cache on the Dev Drive, caching inside Aurora's build gate, a size budget of 80 % of the Dev Drive, and the Windows workaround for #1306 until its fix is released.
+5. **Hook it into Cargo.** Runs `mbx setup` so plain `cargo` goes through mbx, then `mbx doctor` to check everything.
+
+**Options:** `-DryRun` (preview, changes nothing) · `-WithFixes` ([our fork](#64-try-our-fixes-now-unofficial) with the unreleased fixes; needs Rust, about 6 minutes) · `-SizeGB 150` (choose the Dev Drive size) · `-NoDevDrive` (skip steps 2 and 3). For example, a preview:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -DryRun
+```
+
+<details>
+<summary><b>⌨️ Prefer to do it by hand? The commands for each step</b> · click to expand</summary>
+
+Steps 2 and 3 need PowerShell **as Administrator**. Change `F:`, `R:` and the sizes to suit your PC.
 
 ```powershell
 # 1. Install mbx. Either with Scoop ...
@@ -312,289 +322,28 @@ mbx setup --yes
 mbx doctor    # in a NEW terminal; should say the cache can clone (reflink)
 ```
 
-Then build as usual (`cargo build -p aurora-viewer`, or Aurora's `scripts\check.ps1`). The first build fills the cache; later clones, branch switches and `cargo clean` reuse it.
+</details>
+
+</details>
 
 <details>
-<summary><b>📜 The whole script: install/windows.ps1</b> · click to expand</summary>
+<summary><b>🐧 Linux: what the script does, in 4 steps</b> · click to expand</summary>
 
-<!-- script:install/windows.ps1 -->
-```powershell
-<#
-Set up the mbx (Mr Boxington) Rust build cache on Windows 11, as described in the report
-"Faster Rust builds for Aurora Viewer with mbx":
-https://smurfcat1234.github.io/aurora-mbx-build-cache/#7-install-and-use
+1. **Install mbx.** Downloads the official build for your PC (x86_64 or ARM64), checks it and puts it in `~/.local/bin`. Skipped if mbx is already installed.
+2. **Hook it into Cargo.** Runs `mbx setup` and adds one line to your shell startup file (`~/.bashrc`, `~/.zshenv` or `~/.profile`) so plain `cargo` goes through mbx.
+3. **Settings.** Caching inside Aurora's build gate, and a size budget of half the free space where the cache lives (20–200 GiB).
+4. **Check.** Tells you whether your filesystem can share blocks: btrfs, XFS or ZFS can (best case); on ext4 mbx hard links libraries instead, which still saves most of the space ([details](docs/setup-linux.md)). Then runs `mbx doctor`.
 
-Run it in PowerShell opened AS ADMINISTRATOR (Developer Mode and the Dev Drive need it):
+**Options:** `--dry-run` (preview, changes nothing) · `--with-fixes` ([our fork](#64-try-our-fixes-now-unofficial); needs Rust). For example:
 
-    irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1 | iex
-
-With options (see the param block below), for example a preview that changes nothing:
-
-    & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -DryRun
-
-What it does. Every step checks first and is skipped when it is already done:
-  1. Installs mbx: the official release from GitHub (SHA-256 checked against the release's
-     SHA256SUMS) into %LOCALAPPDATA%\Programs\mbx, or with -WithFixes our fork (official main
-     plus the unreleased fixes for mbx #1306 and #1307), built with cargo.
-  2. Turns on Developer Mode, so mbx can link each project's `target` folder to the Dev Drive.
-  3. Creates a Dev Drive: a dynamically expanding VHDX (it takes space only as it fills),
-     formatted ReFS, on the drive with the most free space, sized from that free space
-     (half of it, 64 to 400 GB), plus a scheduled task that re-attaches it at every boot.
-     An existing ReFS volume (Dev Drive) is used instead when there is one.
-  4. Writes mbx settings with `mbx settings set`: cache on the Dev Drive, cache inside a
-     project's own rustc wrapper (Aurora's build gate), a size budget (80 % of the Dev Drive),
-     and on the official release the Windows workaround for mbx #1306.
-  5. Runs `mbx setup` and puts its Cargo shim first on your user PATH, so plain `cargo` goes
-     through mbx, then `mbx doctor`.
-
-It deletes nothing and touches nothing in your projects. Undo: remove the Dev Drive in
-Settings > System > Storage > Disks & volumes, delete the task "Mount mbx Dev Drive",
-run `mbx setup --uninstall`, remove %LOCALAPPDATA%\mbx\bin and the mbx folder from your user
-PATH, and delete %APPDATA%\mbx\config.toml.
-#>
-[CmdletBinding()]
-param(
-    # Install our fork (official main + the #1306 and #1307 fixes) with cargo instead of the release.
-    [switch]$WithFixes,
-    # Only print what would be done.
-    [switch]$DryRun,
-    # Maximum size of a new Dev Drive in GB. 0 = automatic (half the free space, 64 to 400 GB).
-    [int]$SizeGB = 0,
-    # Folder for a new Dev Drive file. Default: <drive with the most free space>:\DevDrive
-    [string]$VhdFolder = "",
-    # Drive letter for a new Dev Drive. Default: the first free one of R M X Y Z Q P O.
-    [string]$DriveLetter = "",
-    # Skip Developer Mode and the Dev Drive: the cache stays on C: (works, but every clone gets full copies).
-    [switch]$NoDevDrive,
-    # Where the release build of mbx goes.
-    [string]$InstallDir = "$env:LOCALAPPDATA\Programs\mbx",
-    # Test mode: install mbx to -InstallDir and write settings, but leave PATH, Developer Mode,
-    # the Dev Drive and `mbx setup` alone.
-    [switch]$NoSystemChanges
-)
-
-$script:oldPreference = $ErrorActionPreference
-$ErrorActionPreference = "Stop"
-try {
-
-function Say($text) { Write-Host "==> $text" -ForegroundColor Cyan }
-function Note($text) { Write-Host "    $text" }
-function Act($text, [scriptblock]$action) {
-    if ($DryRun) { Write-Host "    [dry run] $text" -ForegroundColor Yellow; return }
-    Write-Host "    $text"
-    & $action
-}
-function Test-Admin {
-    $id = [Security.Principal.WindowsIdentity]::GetCurrent()
-    (New-Object Security.Principal.WindowsPrincipal $id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-}
-function Update-SessionPath {
-    $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
-}
-
-$fork = "https://github.com/SmurfCat1234/mr-boxington"
-$release = "https://github.com/jdx/mr-boxington/releases/latest/download"
-$needAdmin = -not ($NoDevDrive -or $NoSystemChanges)
-if ($needAdmin -and -not $DryRun -and -not (Test-Admin)) {
-    throw "Please run PowerShell as Administrator (right-click > Run as administrator) for Developer Mode and the Dev Drive, or add -NoDevDrive."
-}
-[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-
-# ---------------------------------------------------------------- 1. mbx itself
-Say "Step 1 of 5: install mbx"
-$mbx = $null
-if ($WithFixes) {
-    $cargo = Get-Command cargo -ErrorAction SilentlyContinue
-    if (-not $cargo) { throw "-WithFixes builds mbx with cargo, and cargo was not found. Install Rust from https://rustup.rs first." }
-    Note "Our fork: official mbx main plus the #1306 and #1307 fixes (unofficial, not reviewed by the mbx maintainer yet)."
-    Act "cargo install --git $fork mbx --locked   (about 6 minutes)" {
-        & $cargo.Source install --git $fork mbx --locked
-        if ($LASTEXITCODE -ne 0) { throw "cargo install failed (exit $LASTEXITCODE)" }
-    }
-    $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE ".cargo" }
-    $mbx = Join-Path $cargoHome "bin\mbx.exe"
-} else {
-    $existing = Get-Command mbx -ErrorAction SilentlyContinue
-    if ($existing -and -not $NoSystemChanges) {
-        $mbx = $existing.Source
-        Note "Already installed: $mbx ($(& $mbx --version)). Skipping the download."
-    } else {
-        $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "aarch64" } else { "x86_64" }
-        $archive = "mbx-$arch-pc-windows-msvc.zip"
-        $mbx = Join-Path $InstallDir "mbx.exe"
-        Act "Download $archive from the latest official release, check its SHA-256, unpack to $InstallDir" {
-            $tmp = Join-Path ([IO.Path]::GetTempPath()) ("mbx-setup-" + [guid]::NewGuid())
-            New-Item -ItemType Directory $tmp | Out-Null
-            try {
-                Invoke-WebRequest "$release/$archive" -OutFile "$tmp\$archive" -UseBasicParsing
-                Invoke-WebRequest "$release/SHA256SUMS" -OutFile "$tmp\SHA256SUMS" -UseBasicParsing
-                $line = Get-Content "$tmp\SHA256SUMS" | Where-Object { $_ -match ("\s\*?" + [regex]::Escape($archive) + "$") }
-                if (-not $line) { throw "$archive is not listed in SHA256SUMS" }
-                $expected = ($line -split "\s+")[0]
-                $actual = (Get-FileHash "$tmp\$archive" -Algorithm SHA256).Hash
-                if ($actual -ne $expected.ToUpper()) { throw "Checksum mismatch for $archive" }
-                Write-Host "    checksum OK ($actual)"
-                New-Item -ItemType Directory $InstallDir -Force | Out-Null
-                Expand-Archive "$tmp\$archive" -DestinationPath $InstallDir -Force
-            } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
-        }
-        if (-not $DryRun -and -not (Test-Path $mbx)) {
-            $found = Get-ChildItem $InstallDir -Recurse -Filter mbx.exe | Select-Object -First 1
-            if (-not $found) { throw "mbx.exe not found in $archive" }
-            $mbx = $found.FullName
-        }
-        $dir = Split-Path $mbx
-        $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
-        if ($NoSystemChanges) {
-            Note "Test mode: not adding $dir to PATH."
-        } elseif (($userPath -split ";") -notcontains $dir) {
-            Act "Add $dir to your user PATH" {
-                [Environment]::SetEnvironmentVariable("Path", ($userPath.TrimEnd(";") + ";" + $dir), "User")
-                Update-SessionPath
-            }
-        }
-    }
-}
-
-# ---------------------------------------------------------------- 2. Developer Mode
-Say "Step 2 of 5: Developer Mode"
-if ($NoDevDrive -or $NoSystemChanges) {
-    Note "Skipped (-NoDevDrive or test mode)."
-} else {
-    $key = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock"
-    $on = (Get-ItemProperty $key -Name AllowDevelopmentWithoutDevLicense -ErrorAction SilentlyContinue).AllowDevelopmentWithoutDevLicense -eq 1
-    if ($on) { Note "Already on." } else {
-        Act "Turn on Developer Mode (same as Settings > System > For developers)" {
-            New-Item $key -Force | Out-Null
-            Set-ItemProperty $key -Name AllowDevelopmentWithoutDevLicense -Value 1 -Type DWord
-        }
-    }
-}
-
-# ---------------------------------------------------------------- 3. Dev Drive
-Say "Step 3 of 5: Dev Drive"
-$cacheDir = $null
-$devDriveGB = 0
-if ($NoDevDrive -or $NoSystemChanges) {
-    Note "Skipped: the cache stays in mbx's default folder on C:."
-} else {
-    $refs = Get-Volume | Where-Object { $_.FileSystem -eq "ReFS" -and $_.DriveLetter } | Sort-Object SizeRemaining -Descending | Select-Object -First 1
-    if ($refs) {
-        $cacheDir = "$($refs.DriveLetter):\mbx"
-        $devDriveGB = [math]::Floor($refs.Size / 1GB)
-        Note "Using the existing ReFS volume $($refs.DriveLetter): ($devDriveGB GB, $([math]::Floor($refs.SizeRemaining / 1GB)) GB free)."
-    } else {
-        $hostVol = Get-Volume | Where-Object { $_.DriveType -eq "Fixed" -and $_.FileSystem -eq "NTFS" -and $_.DriveLetter } |
-            Sort-Object SizeRemaining -Descending | Select-Object -First 1
-        if (-not $hostVol) { throw "No fixed NTFS drive found for the Dev Drive file. Use -NoDevDrive." }
-        $freeGB = [math]::Floor($hostVol.SizeRemaining / 1GB)
-        if ($SizeGB -le 0) {
-            $SizeGB = [math]::Max(64, [math]::Min(400, [math]::Floor($freeGB / 2 / 10) * 10))
-        }
-        if ($SizeGB -gt $freeGB - 20) {
-            throw "Drive $($hostVol.DriveLetter): has only $freeGB GB free; a $SizeGB GB Dev Drive would not fit. Free some space, pass -SizeGB, or use -NoDevDrive."
-        }
-        if (-not $VhdFolder) { $VhdFolder = "$($hostVol.DriveLetter):\DevDrive" }
-        if (-not $DriveLetter) {
-            $used = (Get-PSDrive -PSProvider FileSystem).Name
-            $DriveLetter = @("R", "M", "X", "Y", "Z", "Q", "P", "O") | Where-Object { $used -notcontains $_ } | Select-Object -First 1
-            if (-not $DriveLetter) { throw "No free drive letter; pass -DriveLetter." }
-        }
-        $DriveLetter = $DriveLetter.TrimEnd(":")
-        $vhd = Join-Path $VhdFolder "mbx-devdrive.vhdx"
-        $devDriveGB = $SizeGB
-        $cacheDir = "${DriveLetter}:\mbx"
-        Note "Drive $($hostVol.DriveLetter): has the most free space ($freeGB GB): a $SizeGB GB Dev Drive file there, as ${DriveLetter}:."
-        Note "The file grows only as the cache fills; $SizeGB GB is its ceiling."
-        Act "Create $vhd ($SizeGB GB, dynamically expanding), format it as a ReFS Dev Drive, mount it as ${DriveLetter}:" {
-            New-Item -ItemType Directory $VhdFolder -Force | Out-Null
-            if (-not (Test-Path $vhd)) {
-                $dp = Join-Path ([IO.Path]::GetTempPath()) "mbx-devdrive-diskpart.txt"
-                Set-Content $dp "create vdisk file=`"$vhd`" maximum=$($SizeGB * 1024) type=expandable" -Encoding ASCII
-                diskpart /s $dp | Out-Null
-                Remove-Item $dp -Force
-                if (-not (Test-Path $vhd)) { throw "diskpart could not create $vhd" }
-            }
-            $disk = Mount-DiskImage -ImagePath $vhd -PassThru | Get-DiskImage | Get-Disk
-            if ($disk.PartitionStyle -eq "RAW") { Initialize-Disk -Number $disk.Number -PartitionStyle GPT }
-            $part = Get-Partition -DiskNumber $disk.Number -ErrorAction SilentlyContinue | Where-Object { $_.Type -eq "Basic" } | Select-Object -First 1
-            if (-not $part) { $part = New-Partition -DiskNumber $disk.Number -UseMaximumSize -DriveLetter $DriveLetter }
-            if ((Get-Volume -Partition $part).FileSystem -ne "ReFS") {   # never reformat an existing Dev Drive
-                Format-Volume -Partition $part -DevDrive -NewFileSystemLabel "mbx" -Confirm:$false | Out-Null
-            }
-            fsutil devdrv trust "${DriveLetter}:" | Out-Null
-        }
-        Act "Register the scheduled task 'Mount mbx Dev Drive' (re-attaches the file at every boot)" {
-            $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -Command `"Mount-DiskImage -ImagePath '$vhd' -ErrorAction SilentlyContinue`""
-            $trigger = New-ScheduledTaskTrigger -AtStartup
-            $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
-            Register-ScheduledTask -TaskName "Mount mbx Dev Drive" -Action $action -Trigger $trigger -Principal $principal -Force | Out-Null
-        }
-    }
-}
-
-# ---------------------------------------------------------------- 4. settings
-Say "Step 4 of 5: mbx settings ($env:APPDATA\mbx\config.toml)"
-if ($devDriveGB -gt 0) { $budget = [math]::Max(20, [math]::Floor($devDriveGB * 0.8)) }
-else {
-    $cFree = [math]::Floor((Get-Volume -DriveLetter ($env:LOCALAPPDATA.Substring(0, 1))).SizeRemaining / 1GB)
-    $budget = [math]::Max(20, [math]::Min(200, [math]::Floor($cFree * 0.3)))
-}
-$settings = [ordered]@{}
-if ($cacheDir) { $settings["cache_dir"] = $cacheDir }
-$settings["wrap_existing_wrapper"] = "true"                          # cache inside Aurora's build gate
-if (-not $WithFixes) { $settings["build_script_execution"] = "false" } # Windows workaround until #1306 ships
-$settings["gc.max_total_size"] = "${budget}GiB"                      # cache + build output budget
-$settings["target.max_age"] = "14d"                                  # drop a clone's build output after 14 idle days
-foreach ($k in $settings.Keys) {
-    $v = $settings[$k]
-    Act "mbx settings set $k $v" {
-        & $mbx settings set $k $v | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "mbx settings set $k failed" }
-    }
-}
-if ($WithFixes) {
-    Note "With the fixes, build-script caching can stay on. For the 22-second second clone also run:"
-    Note "  mbx settings set share_workspace_root true"
-}
-
-# ---------------------------------------------------------------- 5. hook into cargo
-Say "Step 5 of 5: make plain 'cargo' use mbx"
-if ($NoSystemChanges) {
-    Note "Test mode: not running 'mbx setup'."
-} else {
-    Act "mbx setup --yes   (installs the Cargo shim)" {
-        & $mbx setup --yes
-        if ($LASTEXITCODE -ne 0) { throw "mbx setup failed" }
-    }
-    $shim = Join-Path $env:LOCALAPPDATA "mbx\bin"
-    $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
-    if (($userPath -split ";")[0] -ne $shim) {
-        Act "Put $shim first on your user PATH (mbx never edits PATH itself)" {
-            $rest = ($userPath -split ";" | Where-Object { $_ -and $_ -ne $shim }) -join ";"
-            [Environment]::SetEnvironmentVariable("Path", "$shim;$rest", "User")
-            Update-SessionPath
-        }
-    } else { Note "$shim is already first on your user PATH." }
-}
-if (-not (Get-Command rustc -ErrorAction SilentlyContinue)) { Note "Rust was not found: install it from https://rustup.rs (mbx caches Cargo builds, it does not install Rust)." }
-Act "mbx doctor" { & $mbx doctor }
-
-Say "Done. Open a NEW terminal and build as usual (cargo build, or Aurora's scripts)."
-Note "After a build: 'mbx stats' and 'mbx explain --last' show what came from the cache."
-
-} finally {
-    $ErrorActionPreference = $script:oldPreference
-}
+```sh
+curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --dry-run
 ```
-<!-- /script -->
 
-</details>
-
-</details>
+**Measured on Linux** (21 Dec, WSL2 Ubuntu 24.04, GCC 13.3): Aurora's C++ part ([V-HACD](https://github.com/kmammou/v-hacd) in `aurora-assets`) is reused across clones, 4 hits / 0 misses in each of three more clones, 1–4 s. No extra fix is needed. The whole Aurora build was not timed on Linux.
 
 <details>
-<summary><b>🐧 Linux: the 4 steps as commands, plus our Linux check</b> · click to expand</summary>
+<summary><b>⌨️ Prefer to do it by hand? The commands for each step</b> · click to expand</summary>
 
 ```sh
 # 1. Install mbx: the official static build (use aarch64-unknown-linux-musl on ARM64), checked against SHA256SUMS
@@ -623,184 +372,24 @@ stat -f -c %T ~/.cache
 mbx doctor
 ```
 
-Not needed on Linux: `build_script_execution = false` (a Windows-only workaround). For a clone-capable volume on an ext4 machine see [docs/setup-linux.md](docs/setup-linux.md).
-
-**Measured on Linux** (21 Dec, WSL2 Ubuntu 24.04, GCC 13.3): Aurora's C++ part ([V-HACD](https://github.com/kmammou/v-hacd) in `aurora-assets`) is reused across clones, 4 hits / 0 misses in each of three more clones, 1–4 s. No extra fix is needed. The whole Aurora build was not timed on Linux.
-
-<details>
-<summary><b>📜 The whole script: install/unix.sh</b> · click to expand</summary>
-
-<!-- script:install/unix.sh -->
-```sh
-#!/bin/sh
-# Set up the mbx (Mr Boxington) Rust build cache on Linux or macOS, as described in the report
-# "Faster Rust builds for Aurora Viewer with mbx":
-# https://smurfcat1234.github.io/aurora-mbx-build-cache/#7-install-and-use
-#
-# Run it in a terminal (no sudo needed; it only writes inside your home folder):
-#
-#   curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh
-#
-# Options go after `sh -s --`, for example:
-#   ... | sh -s -- --dry-run        print what would be done, change nothing
-#   ... | sh -s -- --with-fixes     our fork: official main + the unreleased #1306 / #1307 fixes (needs cargo)
-#
-# What it does. Every step checks first and is skipped when it is already done:
-#   1. Installs mbx: the official prebuilt release (SHA-256 checked against SHA256SUMS) into
-#      ~/.local/bin, or `cargo install` where there is no prebuilt build (Intel Macs) or with --with-fixes.
-#   2. Runs `mbx setup` and adds its Cargo shim folder (and ~/.local/bin) to the front of PATH in
-#      your shell's startup file, so plain `cargo` goes through mbx.
-#   3. Writes mbx settings with `mbx settings set`: cache inside a project's own rustc wrapper
-#      (Aurora's build gate), and a size budget from the free space where the cache lives
-#      (half of it, 20 to 200 GiB).
-#   4. Checks the filesystem (clone-capable or not) and runs `mbx doctor`.
-# It deletes nothing and touches nothing in your projects.
-set -eu
-
-FORK=https://github.com/SmurfCat1234/mr-boxington
-RELEASE=https://github.com/jdx/mr-boxington/releases/latest/download
-WITH_FIXES=0
-DRY=0
-for arg in "$@"; do
-  case $arg in
-    --with-fixes) WITH_FIXES=1 ;;
-    --dry-run) DRY=1 ;;
-    -h|--help) sed -n '2,24p' "$0" 2>/dev/null || true; exit 0 ;;
-    *) echo "unknown option: $arg (use --with-fixes or --dry-run)" >&2; exit 2 ;;
-  esac
-done
-
-say() { printf '\033[36m==> %s\033[0m\n' "$*"; }
-note() { printf '    %s\n' "$*"; }
-act() {  # act "description" command args...
-  desc=$1; shift
-  if [ "$DRY" = 1 ]; then printf '\033[33m    [dry run] %s\033[0m\n' "$desc"; return 0; fi
-  printf '    %s\n' "$desc"
-  "$@"
-}
-
-OS=$(uname -s)
-ARCH=$(uname -m)
-case $OS in
-  Linux)
-    SHIM_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/mbx/bin
-    CACHE_PARENT=${XDG_CACHE_HOME:-$HOME/.cache}
-    case $ARCH in
-      x86_64|amd64) TRIPLE=x86_64-unknown-linux-musl ;;
-      aarch64|arm64) TRIPLE=aarch64-unknown-linux-musl ;;
-      *) TRIPLE= ;;
-    esac ;;
-  Darwin)
-    SHIM_DIR="$HOME/Library/Application Support/mbx/bin"
-    CACHE_PARENT="$HOME/Library/Caches"
-    case $ARCH in
-      arm64) TRIPLE=aarch64-apple-darwin ;;
-      *) TRIPLE= ;;   # no prebuilt build for Intel Macs
-    esac ;;
-  *) echo "This script is for Linux and macOS. On Windows use install/windows.ps1." >&2; exit 1 ;;
-esac
-BIN_DIR=$HOME/.local/bin
-
-sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
-
-# ---------------------------------------------------------------- 1. mbx itself
-say "Step 1 of 4: install mbx"
-install_release() {
-  tmp=$(mktemp -d)
-  archive=mbx-$TRIPLE.tar.gz
-  curl -fsSL "$RELEASE/$archive" -o "$tmp/$archive"
-  curl -fsSL "$RELEASE/SHA256SUMS" -o "$tmp/SHA256SUMS"
-  expected=$(grep " \*\{0,1\}$archive\$" "$tmp/SHA256SUMS" | cut -d' ' -f1)
-  [ -n "$expected" ] || { echo "$archive is not listed in SHA256SUMS" >&2; exit 1; }
-  actual=$(sha256 "$tmp/$archive")
-  [ "$actual" = "$expected" ] || { echo "checksum mismatch for $archive" >&2; exit 1; }
-  note "checksum OK ($actual)"
-  mkdir -p "$tmp/x" "$BIN_DIR"
-  tar -xzf "$tmp/$archive" -C "$tmp/x"
-  found=$(find "$tmp/x" -type f -name mbx | head -n 1)
-  [ -n "$found" ] || { echo "mbx not found in $archive" >&2; exit 1; }
-  install -m 755 "$found" "$BIN_DIR/mbx"
-  rm -rf "$tmp"
-}
-cargo_install() {
-  command -v cargo >/dev/null 2>&1 || { echo "cargo not found: install Rust from https://rustup.rs first." >&2; exit 1; }
-  cargo install "$@" mbx --locked
-}
-if [ "$WITH_FIXES" = 1 ]; then
-  note "Our fork: official mbx main plus the #1306 and #1307 fixes (unofficial, not reviewed by the mbx maintainer yet)."
-  act "cargo install --git $FORK mbx --locked   (about 6 minutes)" cargo_install --git "$FORK"
-  MBX=${CARGO_HOME:-$HOME/.cargo}/bin/mbx
-elif command -v mbx >/dev/null 2>&1; then
-  MBX=$(command -v mbx)
-  note "Already installed: $MBX ($("$MBX" --version)). Skipping the download."
-elif [ -n "$TRIPLE" ]; then
-  act "download mbx-$TRIPLE.tar.gz from the latest official release, check its SHA-256, install to $BIN_DIR" install_release
-  MBX=$BIN_DIR/mbx
-else
-  note "No prebuilt mbx for $OS $ARCH: building it with cargo."
-  act "cargo install mbx --locked" cargo_install
-  MBX=${CARGO_HOME:-$HOME/.cargo}/bin/mbx
-fi
-
-# ---------------------------------------------------------------- 2. hook into cargo
-say "Step 2 of 4: make plain 'cargo' use mbx"
-act "mbx setup --yes   (installs the Cargo shim in $SHIM_DIR)" "$MBX" setup --yes
-case ${SHELL:-} in
-  */zsh) RC=$HOME/.zshenv ;;
-  */bash) RC=$HOME/.bashrc ;;
-  */fish) RC= ; note "fish: add this yourself: fish_add_path --prepend '$SHIM_DIR' '$BIN_DIR'" ;;
-  *) RC=$HOME/.profile ;;
-esac
-LINE="export PATH=\"$SHIM_DIR:$BIN_DIR:\$PATH\"  # mbx build cache"
-if [ -n "${RC:-}" ]; then
-  if [ -f "$RC" ] && grep -qF "# mbx build cache" "$RC"; then
-    note "$RC already puts mbx first on PATH."
-  else
-    act "add to $RC: $LINE" sh -c 'printf "\n%s\n" "$1" >> "$2"' sh "$LINE" "$RC"
-  fi
-fi
-PATH="$SHIM_DIR:$BIN_DIR:$PATH"
-
-# ---------------------------------------------------------------- 3. settings
-say "Step 3 of 4: mbx settings"
-mkdir -p "$CACHE_PARENT"
-free_gib=$(df -Pk "$CACHE_PARENT" | awk 'NR==2 { printf "%d", $4 / 1048576 }')
-budget=$((free_gib / 2))
-[ "$budget" -lt 20 ] && budget=20
-[ "$budget" -gt 200 ] && budget=200
-note "$free_gib GiB free where the cache lives ($CACHE_PARENT): budget ${budget} GiB for cache + build output."
-act "mbx settings set wrap_existing_wrapper true   (cache inside Aurora's build gate)" "$MBX" settings set wrap_existing_wrapper true
-act "mbx settings set gc.max_total_size ${budget}GiB" "$MBX" settings set gc.max_total_size "${budget}GiB"
-act "mbx settings set target.max_age 14d   (drop a clone's build output after 14 idle days)" "$MBX" settings set target.max_age 14d
-
-# ---------------------------------------------------------------- 4. filesystem check
-say "Step 4 of 4: check"
-if [ "$OS" = Linux ]; then
-  fs=$(stat -f -c %T "$CACHE_PARENT" 2>/dev/null || echo unknown)
-  case $fs in
-    btrfs|xfs|zfs|bcachefs) note "$CACHE_PARENT is on $fs: build output is block-cloned from the cache (best case)." ;;
-    ext2/ext3|ext4|ext*) note "$CACHE_PARENT is on ext4: no clones; mbx hard links libraries instead, which still saves most of the space." ;;
-    *) note "$CACHE_PARENT is on $fs; 'mbx doctor' below says whether mbx can clone (reflink), hard link or only copy there." ;;
-  esac
-else
-  note "macOS: APFS clones files, nothing to set up."
-fi
-command -v rustc >/dev/null 2>&1 || note "Rust was not found: install it from https://rustup.rs (mbx caches Cargo builds, it does not install Rust)."
-act "mbx doctor" "$MBX" doctor || true
-
-say "Done. Open a NEW terminal and build as usual (cargo build, or Aurora's scripts)."
-note "After a build: 'mbx stats' and 'mbx explain --last' show what came from the cache."
-```
-<!-- /script -->
-
 </details>
 
 </details>
 
 <details>
-<summary><b>🍎 macOS: the 4 steps as commands (not tested by us)</b> · click to expand</summary>
+<summary><b>🍎 macOS: what the script does, in 4 steps</b> · click to expand</summary>
 
-The [same script](install/unix.sh) as Linux handles macOS. Step by step:
+The same script as Linux handles macOS.
+
+1. **Install mbx.** On Apple Silicon it downloads the official build and checks it; on Intel Macs (no official build) it builds mbx with `cargo install`.
+2. **Hook it into Cargo.** Runs `mbx setup` and adds one line to `~/.zshenv` so plain `cargo` goes through mbx.
+3. **Settings.** Caching inside Aurora's build gate, and a size budget of half your free disk space (20–200 GiB).
+4. **Check.** APFS shares blocks by itself, so there is nothing to set up for the disk saving. Then runs `mbx doctor`.
+
+Same options as Linux (`--dry-run`, `--with-fixes`). We have not built Aurora on a Mac; Clang is expected to behave like GCC on Linux.
+
+<details>
+<summary><b>⌨️ Prefer to do it by hand? The commands for each step</b> · click to expand</summary>
 
 ```sh
 # 1. Install mbx: on Apple Silicon the official build, checked against SHA256SUMS (Intel Macs: cargo install mbx --locked)
@@ -827,7 +416,7 @@ mbx settings set target.max_age 14d
 mbx doctor
 ```
 
-Not tested by us; Clang is expected to behave like GCC on Linux.
+</details>
 
 </details>
 

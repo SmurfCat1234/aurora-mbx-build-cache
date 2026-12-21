@@ -11,3 +11,4 @@ _site/
 # Python caches
 __pycache__/
 *.pyc
+!tools/social-card.html

@@ -38,7 +38,8 @@ strong{color:var(--ink)}code{font:85% ui-monospace,Consolas,monospace;background
 pre{background:var(--panel);padding:16px;border-radius:6px;overflow:auto}pre code{background:none;padding:0;font-size:85%}
 table{border-collapse:collapse;display:block;overflow:auto;margin:0 0 16px}th,td{border:1px solid var(--border);padding:6px 13px;vertical-align:top}
 th{font-weight:600;background:var(--panel);color:var(--ink)}tr:nth-child(2n) td{background:var(--stripe)}img{max-width:100%}svg.fig{max-width:100%;height:auto}hr{border:0;border-top:4px solid var(--border);margin:24px 0}
-details{border:1px solid var(--border);border-radius:10px;margin:14px 0;background:var(--bg)}details>summary{cursor:pointer;list-style:none;padding:13px 18px;font-size:1.08em;background:var(--panel);border-radius:10px;color:var(--ink);display:flex;align-items:center;gap:10px}details>summary::-webkit-details-marker{display:none}details>summary::before{content:"\25B6";font-size:.8em;color:var(--link);transition:transform .15s}details[open]>summary::before{transform:rotate(90deg)}details>summary:hover{outline:2px solid var(--link);outline-offset:-2px}details[open]>summary{border-radius:10px 10px 0 0;border-bottom:1px solid var(--border)}details>:not(summary){margin-left:20px;margin-right:20px}details>:last-child{margin-bottom:16px}
+details{border:1px solid var(--border);border-radius:10px;margin:14px 0;background:var(--bg)}details>summary{cursor:pointer;list-style:none;padding:13px 18px;font-size:1.08em;background:var(--panel);border-radius:10px;color:var(--ink);display:flex;align-items:center;gap:10px}details>summary::-webkit-details-marker{display:none}details>summary::before{content:"\\25B6";font-size:.8em;color:var(--link);transition:transform .15s}details[open]>summary::before{transform:rotate(90deg)}details>summary:hover{outline:2px solid var(--link);outline-offset:-2px}details[open]>summary{border-radius:10px 10px 0 0;border-bottom:1px solid var(--border)}details>:not(summary){margin-left:20px;margin-right:20px}details>:last-child{margin-bottom:16px}
+pre{position:relative}.cp{position:absolute;top:8px;right:8px;font:12px/1 inherit;padding:6px 10px;border-radius:6px;cursor:pointer;background:var(--bg);color:var(--ink);border:1px solid var(--border);opacity:.85}.cp:hover{opacity:1;border-color:var(--link)}
 .bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;background:var(--panel);border:1px solid var(--border);border-top:0;padding:8px 14px;border-radius:0 0 8px 8px;font-size:13.5px;margin:0 -8px 16px}
 .bar b{color:var(--ink)}.bar .sp{flex:1}
 .theme{font:inherit;cursor:pointer;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:2px 12px}.theme:hover{border-color:var(--link)}
@@ -49,7 +50,7 @@ html[data-theme=light] .th-dark,html:not([data-theme=light]) .th-light{display:n
 .st.open{background:#1f883d}.st.merged{background:#8250df}.st.closed{background:#cf222e}.st.done{background:#8250df}.st.draft,.st.plain{background:#59636e}.st.released{background:#1f883d}.st.answered{background:#1f883d}
 .hc .bd{margin:8px 0 0;color:var(--quiet)}.hc .mt{margin-top:8px;color:var(--quiet);font-size:12px}.hc .lb{display:inline-block;border:1px solid var(--border);border-radius:20px;padding:0 8px;margin:6px 4px 0 0;font-size:11.5px}
 .hc code{font-size:11.5px}
-@media print{.bar{display:none}.hc{display:none}}
+@media print{.bar{display:none}.hc{display:none}.cp{display:none}}
 """
 
 JS = r"""<script>(function(){var k='theme',d=document.documentElement,s=null;try{s=localStorage.getItem(k)}catch(e){}
@@ -93,6 +94,9 @@ document.addEventListener('mouseover',function(ev){var a=ev.target.closest&&ev.t
 document.addEventListener('mouseout',function(ev){var a=ev.target.closest&&ev.target.closest('a');if(!a||a!==cur||a.contains(ev.relatedTarget))return;
  cur=null;clearTimeout(t1);t2=setTimeout(hide,200)});
 window.addEventListener('scroll',function(){if(card&&!card.matches(':hover'))hide()},{passive:true})})()</script>"""
+
+
+COPY_JS = "<script>document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('pre').forEach(function(p){var b=document.createElement('button');b.className='cp';b.type='button';b.textContent='Copy';b.onclick=function(){navigator.clipboard.writeText(p.querySelector('code').innerText).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)})};p.appendChild(b)})})</script>"
 
 
 def slug(text, seen):
@@ -252,6 +256,7 @@ def build():
         shutil.rmtree(OUT)
     (OUT / 'docs').mkdir(parents=True)
     shutil.copytree(ROOT / 'images', OUT / 'images')
+    shutil.copytree(ROOT / 'install', OUT / 'install')
     for f in ROOT.glob('*.pdf'):
         shutil.copy(f, OUT / f.name)
     pages = [ROOT / 'README.md', *sorted((ROOT / 'docs').glob('*.md'))]
@@ -277,7 +282,7 @@ def build():
                f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>'
                + meta(title, SITE + ('' if md.parent == ROOT else f'docs/{md.stem}.html'))
                + f'<style>{CSS}</style>{JS}</head><body>{bar}{body}'
-               + CARD_JS.replace('<script>', f'<script data-base="{up}">', 1) + '</body></html>')
+               + CARD_JS.replace('<script>', f'<script data-base="{up}">', 1) + COPY_JS + '</body></html>')
         dest = OUT / ('index.html' if md.parent == ROOT else f'docs/{md.stem}.html')
         dest.write_text(doc, encoding='utf-8')
         print('wrote', dest.relative_to(OUT))

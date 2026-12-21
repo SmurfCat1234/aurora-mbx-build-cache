@@ -1,0 +1,267 @@
+<#
+Set up the mbx (Mr Boxington) Rust build cache on Windows 11, as described in the report
+"Faster Rust builds for Aurora Viewer with mbx":
+https://smurfcat1234.github.io/aurora-mbx-build-cache/#7-install-and-use
+
+Run it in PowerShell opened AS ADMINISTRATOR (Developer Mode and the Dev Drive need it):
+
+    irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1 | iex
+
+With options (see the param block below), for example a preview that changes nothing:
+
+    & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -DryRun
+
+What it does. Every step checks first and is skipped when it is already done:
+  1. Installs mbx: the official release from GitHub (SHA-256 checked against the release's
+     SHA256SUMS) into %LOCALAPPDATA%\Programs\mbx, or with -WithFixes our fork (official main
+     plus the unreleased fixes for mbx #1306 and #1307), built with cargo.
+  2. Turns on Developer Mode, so mbx can link each project's `target` folder to the Dev Drive.
+  3. Creates a Dev Drive: a dynamically expanding VHDX (it takes space only as it fills),
+     formatted ReFS, on the drive with the most free space, sized from that free space
+     (half of it, 64 to 400 GB), plus a scheduled task that re-attaches it at every boot.
+     An existing ReFS volume (Dev Drive) is used instead when there is one.
+  4. Writes mbx settings with `mbx settings set`: cache on the Dev Drive, cache inside a
+     project's own rustc wrapper (Aurora's build gate), a size budget (80 % of the Dev Drive),
+     and on the official release the Windows workaround for mbx #1306.
+  5. Runs `mbx setup` and puts its Cargo shim first on your user PATH, so plain `cargo` goes
+     through mbx, then `mbx doctor`.
+
+It deletes nothing and touches nothing in your projects. Undo: remove the Dev Drive in
+Settings > System > Storage > Disks & volumes, delete the task "Mount mbx Dev Drive",
+run `mbx setup --uninstall`, remove %LOCALAPPDATA%\mbx\bin and the mbx folder from your user
+PATH, and delete %APPDATA%\mbx\config.toml.
+#>
+[CmdletBinding()]
+param(
+    # Install our fork (official main + the #1306 and #1307 fixes) with cargo instead of the release.
+    [switch]$WithFixes,
+    # Only print what would be done.
+    [switch]$DryRun,
+    # Maximum size of a new Dev Drive in GB. 0 = automatic (half the free space, 64 to 400 GB).
+    [int]$SizeGB = 0,
+    # Folder for a new Dev Drive file. Default: <drive with the most free space>:\DevDrive
+    [string]$VhdFolder = "",
+    # Drive letter for a new Dev Drive. Default: the first free one of R M X Y Z Q P O.
+    [string]$DriveLetter = "",
+    # Skip Developer Mode and the Dev Drive: the cache stays on C: (works, but every clone gets full copies).
+    [switch]$NoDevDrive,
+    # Where the release build of mbx goes.
+    [string]$InstallDir = "$env:LOCALAPPDATA\Programs\mbx",
+    # Test mode: install mbx to -InstallDir and write settings, but leave PATH, Developer Mode,
+    # the Dev Drive and `mbx setup` alone.
+    [switch]$NoSystemChanges
+)
+
+$script:oldPreference = $ErrorActionPreference
+$ErrorActionPreference = "Stop"
+try {
+
+function Say($text) { Write-Host "==> $text" -ForegroundColor Cyan }
+function Note($text) { Write-Host "    $text" }
+function Act($text, [scriptblock]$action) {
+    if ($DryRun) { Write-Host "    [dry run] $text" -ForegroundColor Yellow; return }
+    Write-Host "    $text"
+    & $action
+}
+function Test-Admin {
+    $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+    (New-Object Security.Principal.WindowsPrincipal $id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+function Update-SessionPath {
+    $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
+}
+
+$fork = "https://github.com/SmurfCat1234/mr-boxington"
+$release = "https://github.com/jdx/mr-boxington/releases/latest/download"
+$needAdmin = -not ($NoDevDrive -or $NoSystemChanges)
+if ($needAdmin -and -not $DryRun -and -not (Test-Admin)) {
+    throw "Please run PowerShell as Administrator (right-click > Run as administrator) for Developer Mode and the Dev Drive, or add -NoDevDrive."
+}
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+
+# ---------------------------------------------------------------- 1. mbx itself
+Say "Step 1 of 5: install mbx"
+$mbx = $null
+if ($WithFixes) {
+    $cargo = Get-Command cargo -ErrorAction SilentlyContinue
+    if (-not $cargo) { throw "-WithFixes builds mbx with cargo, and cargo was not found. Install Rust from https://rustup.rs first." }
+    Note "Our fork: official mbx main plus the #1306 and #1307 fixes (unofficial, not reviewed by the mbx maintainer yet)."
+    Act "cargo install --git $fork mbx --locked   (about 6 minutes)" {
+        & $cargo.Source install --git $fork mbx --locked
+        if ($LASTEXITCODE -ne 0) { throw "cargo install failed (exit $LASTEXITCODE)" }
+    }
+    $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE ".cargo" }
+    $mbx = Join-Path $cargoHome "bin\mbx.exe"
+} else {
+    $existing = Get-Command mbx -ErrorAction SilentlyContinue
+    if ($existing -and -not $NoSystemChanges) {
+        $mbx = $existing.Source
+        Note "Already installed: $mbx ($(& $mbx --version)). Skipping the download."
+    } else {
+        $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "aarch64" } else { "x86_64" }
+        $archive = "mbx-$arch-pc-windows-msvc.zip"
+        $mbx = Join-Path $InstallDir "mbx.exe"
+        Act "Download $archive from the latest official release, check its SHA-256, unpack to $InstallDir" {
+            $tmp = Join-Path ([IO.Path]::GetTempPath()) ("mbx-setup-" + [guid]::NewGuid())
+            New-Item -ItemType Directory $tmp | Out-Null
+            try {
+                Invoke-WebRequest "$release/$archive" -OutFile "$tmp\$archive" -UseBasicParsing
+                Invoke-WebRequest "$release/SHA256SUMS" -OutFile "$tmp\SHA256SUMS" -UseBasicParsing
+                $line = Get-Content "$tmp\SHA256SUMS" | Where-Object { $_ -match ("\s\*?" + [regex]::Escape($archive) + "$") }
+                if (-not $line) { throw "$archive is not listed in SHA256SUMS" }
+                $expected = ($line -split "\s+")[0]
+                $actual = (Get-FileHash "$tmp\$archive" -Algorithm SHA256).Hash
+                if ($actual -ne $expected.ToUpper()) { throw "Checksum mismatch for $archive" }
+                Write-Host "    checksum OK ($actual)"
+                New-Item -ItemType Directory $InstallDir -Force | Out-Null
+                Expand-Archive "$tmp\$archive" -DestinationPath $InstallDir -Force
+            } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+        }
+        if (-not $DryRun -and -not (Test-Path $mbx)) {
+            $found = Get-ChildItem $InstallDir -Recurse -Filter mbx.exe | Select-Object -First 1
+            if (-not $found) { throw "mbx.exe not found in $archive" }
+            $mbx = $found.FullName
+        }
+        $dir = Split-Path $mbx
+        $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+        if ($NoSystemChanges) {
+            Note "Test mode: not adding $dir to PATH."
+        } elseif (($userPath -split ";") -notcontains $dir) {
+            Act "Add $dir to your user PATH" {
+                [Environment]::SetEnvironmentVariable("Path", ($userPath.TrimEnd(";") + ";" + $dir), "User")
+                Update-SessionPath
+            }
+        }
+    }
+}
+
+# ---------------------------------------------------------------- 2. Developer Mode
+Say "Step 2 of 5: Developer Mode"
+if ($NoDevDrive -or $NoSystemChanges) {
+    Note "Skipped (-NoDevDrive or test mode)."
+} else {
+    $key = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock"
+    $on = (Get-ItemProperty $key -Name AllowDevelopmentWithoutDevLicense -ErrorAction SilentlyContinue).AllowDevelopmentWithoutDevLicense -eq 1
+    if ($on) { Note "Already on." } else {
+        Act "Turn on Developer Mode (same as Settings > System > For developers)" {
+            New-Item $key -Force | Out-Null
+            Set-ItemProperty $key -Name AllowDevelopmentWithoutDevLicense -Value 1 -Type DWord
+        }
+    }
+}
+
+# ---------------------------------------------------------------- 3. Dev Drive
+Say "Step 3 of 5: Dev Drive"
+$cacheDir = $null
+$devDriveGB = 0
+if ($NoDevDrive -or $NoSystemChanges) {
+    Note "Skipped: the cache stays in mbx's default folder on C:."
+} else {
+    $refs = Get-Volume | Where-Object { $_.FileSystem -eq "ReFS" -and $_.DriveLetter } | Sort-Object SizeRemaining -Descending | Select-Object -First 1
+    if ($refs) {
+        $cacheDir = "$($refs.DriveLetter):\mbx"
+        $devDriveGB = [math]::Floor($refs.Size / 1GB)
+        Note "Using the existing ReFS volume $($refs.DriveLetter): ($devDriveGB GB, $([math]::Floor($refs.SizeRemaining / 1GB)) GB free)."
+    } else {
+        $hostVol = Get-Volume | Where-Object { $_.DriveType -eq "Fixed" -and $_.FileSystem -eq "NTFS" -and $_.DriveLetter } |
+            Sort-Object SizeRemaining -Descending | Select-Object -First 1
+        if (-not $hostVol) { throw "No fixed NTFS drive found for the Dev Drive file. Use -NoDevDrive." }
+        $freeGB = [math]::Floor($hostVol.SizeRemaining / 1GB)
+        if ($SizeGB -le 0) {
+            $SizeGB = [math]::Max(64, [math]::Min(400, [math]::Floor($freeGB / 2 / 10) * 10))
+        }
+        if ($SizeGB -gt $freeGB - 20) {
+            throw "Drive $($hostVol.DriveLetter): has only $freeGB GB free; a $SizeGB GB Dev Drive would not fit. Free some space, pass -SizeGB, or use -NoDevDrive."
+        }
+        if (-not $VhdFolder) { $VhdFolder = "$($hostVol.DriveLetter):\DevDrive" }
+        if (-not $DriveLetter) {
+            $used = (Get-PSDrive -PSProvider FileSystem).Name
+            $DriveLetter = @("R", "M", "X", "Y", "Z", "Q", "P", "O") | Where-Object { $used -notcontains $_ } | Select-Object -First 1
+            if (-not $DriveLetter) { throw "No free drive letter; pass -DriveLetter." }
+        }
+        $DriveLetter = $DriveLetter.TrimEnd(":")
+        $vhd = Join-Path $VhdFolder "mbx-devdrive.vhdx"
+        $devDriveGB = $SizeGB
+        $cacheDir = "${DriveLetter}:\mbx"
+        Note "Drive $($hostVol.DriveLetter): has the most free space ($freeGB GB): a $SizeGB GB Dev Drive file there, as ${DriveLetter}:."
+        Note "The file grows only as the cache fills; $SizeGB GB is its ceiling."
+        Act "Create $vhd ($SizeGB GB, dynamically expanding), format it as a ReFS Dev Drive, mount it as ${DriveLetter}:" {
+            New-Item -ItemType Directory $VhdFolder -Force | Out-Null
+            if (-not (Test-Path $vhd)) {
+                $dp = Join-Path ([IO.Path]::GetTempPath()) "mbx-devdrive-diskpart.txt"
+                Set-Content $dp "create vdisk file=`"$vhd`" maximum=$($SizeGB * 1024) type=expandable" -Encoding ASCII
+                diskpart /s $dp | Out-Null
+                Remove-Item $dp -Force
+                if (-not (Test-Path $vhd)) { throw "diskpart could not create $vhd" }
+            }
+            $disk = Mount-DiskImage -ImagePath $vhd -PassThru | Get-DiskImage | Get-Disk
+            if ($disk.PartitionStyle -eq "RAW") { Initialize-Disk -Number $disk.Number -PartitionStyle GPT }
+            $part = Get-Partition -DiskNumber $disk.Number -ErrorAction SilentlyContinue | Where-Object { $_.Type -eq "Basic" } | Select-Object -First 1
+            if (-not $part) { $part = New-Partition -DiskNumber $disk.Number -UseMaximumSize -DriveLetter $DriveLetter }
+            if ((Get-Volume -Partition $part).FileSystem -ne "ReFS") {   # never reformat an existing Dev Drive
+                Format-Volume -Partition $part -DevDrive -NewFileSystemLabel "mbx" -Confirm:$false | Out-Null
+            }
+            fsutil devdrv trust "${DriveLetter}:" | Out-Null
+        }
+        Act "Register the scheduled task 'Mount mbx Dev Drive' (re-attaches the file at every boot)" {
+            $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -Command `"Mount-DiskImage -ImagePath '$vhd' -ErrorAction SilentlyContinue`""
+            $trigger = New-ScheduledTaskTrigger -AtStartup
+            $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
+            Register-ScheduledTask -TaskName "Mount mbx Dev Drive" -Action $action -Trigger $trigger -Principal $principal -Force | Out-Null
+        }
+    }
+}
+
+# ---------------------------------------------------------------- 4. settings
+Say "Step 4 of 5: mbx settings ($env:APPDATA\mbx\config.toml)"
+if ($devDriveGB -gt 0) { $budget = [math]::Max(20, [math]::Floor($devDriveGB * 0.8)) }
+else {
+    $cFree = [math]::Floor((Get-Volume -DriveLetter ($env:LOCALAPPDATA.Substring(0, 1))).SizeRemaining / 1GB)
+    $budget = [math]::Max(20, [math]::Min(200, [math]::Floor($cFree * 0.3)))
+}
+$settings = [ordered]@{}
+if ($cacheDir) { $settings["cache_dir"] = $cacheDir }
+$settings["wrap_existing_wrapper"] = "true"                          # cache inside Aurora's build gate
+if (-not $WithFixes) { $settings["build_script_execution"] = "false" } # Windows workaround until #1306 ships
+$settings["gc.max_total_size"] = "${budget}GiB"                      # cache + build output budget
+$settings["target.max_age"] = "14d"                                  # drop a clone's build output after 14 idle days
+foreach ($k in $settings.Keys) {
+    $v = $settings[$k]
+    Act "mbx settings set $k $v" {
+        & $mbx settings set $k $v | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "mbx settings set $k failed" }
+    }
+}
+if ($WithFixes) {
+    Note "With the fixes, build-script caching can stay on. For the 22-second second clone also run:"
+    Note "  mbx settings set share_workspace_root true"
+}
+
+# ---------------------------------------------------------------- 5. hook into cargo
+Say "Step 5 of 5: make plain 'cargo' use mbx"
+if ($NoSystemChanges) {
+    Note "Test mode: not running 'mbx setup'."
+} else {
+    Act "mbx setup --yes   (installs the Cargo shim)" {
+        & $mbx setup --yes
+        if ($LASTEXITCODE -ne 0) { throw "mbx setup failed" }
+    }
+    $shim = Join-Path $env:LOCALAPPDATA "mbx\bin"
+    $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+    if (($userPath -split ";")[0] -ne $shim) {
+        Act "Put $shim first on your user PATH (mbx never edits PATH itself)" {
+            $rest = ($userPath -split ";" | Where-Object { $_ -and $_ -ne $shim }) -join ";"
+            [Environment]::SetEnvironmentVariable("Path", "$shim;$rest", "User")
+            Update-SessionPath
+        }
+    } else { Note "$shim is already first on your user PATH." }
+}
+if (-not (Get-Command rustc -ErrorAction SilentlyContinue)) { Note "Rust was not found: install it from https://rustup.rs (mbx caches Cargo builds, it does not install Rust)." }
+Act "mbx doctor" { & $mbx doctor }
+
+Say "Done. Open a NEW terminal and build as usual (cargo build, or Aurora's scripts)."
+Note "After a build: 'mbx stats' and 'mbx explain --last' show what came from the cache."
+
+} finally {
+    $ErrorActionPreference = $script:oldPreference
+}

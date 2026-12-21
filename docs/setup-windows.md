@@ -2,6 +2,14 @@
 
 *Part of [Faster Rust builds for Aurora Viewer with mbx](../README.md). As of 2026-12-21, mbx v2.5.1.*
 
+**One command does all of this** (in PowerShell as Administrator; it checks each step first, and you can read it first: [install/windows.ps1](../install/windows.ps1)):
+
+```powershell
+irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1 | iex
+```
+
+The steps below are what it does, for doing it by hand.
+
 ## Steps
 
 1. **Install mbx** (any one):

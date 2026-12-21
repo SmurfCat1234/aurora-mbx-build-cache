@@ -10,6 +10,22 @@ sys.stdout.reconfigure(encoding='utf-8')
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / '_site'
 REPO = 'https://github.com/SmurfCat1234/aurora-mbx-build-cache'
+SITE = 'https://smurfcat1234.github.io/aurora-mbx-build-cache/'
+# Link previews (Discord, Slack, X, ...): Open Graph tags and a PNG card (SVG is not shown by them).
+DESCRIPTION = ('Aurora Viewer, second fresh clone: 12 min 26 s to 8 min 1 s (-36 %) with the mbx build cache, '
+               '22 s (-97 %) once mbx #1306 is fixed; undo an edit 57 s to 6 s; build output -22 %. '
+               'Why we did it, benchmarks, the fixes we sent upstream, and one-line setup for Windows, Linux and macOS.')
+
+
+def meta(title, url):
+    e = lambda s: html.escape(s, quote=True)
+    return (f'<meta name="description" content="{e(DESCRIPTION)}">'
+            f'<meta property="og:type" content="website"><meta property="og:site_name" content="Aurora Viewer + mbx build cache report">'
+            f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(DESCRIPTION)}">'
+            f'<meta property="og:url" content="{e(url)}"><meta property="og:image" content="{SITE}images/social-card.png">'
+            f'<meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta property="og:image:alt" content="Faster Rust builds with mbx: second clone -36 %, -97 % with the #1306 fix, undo -89 %, disk -22 %">'
+            f'<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#539bf5">')
 
 CSS = """
 :root{--page:#15191e;--bg:#1b1f25;--panel:#252b33;--border:#3d444d;--ink:#f0f6fc;--text:#d6dee6;--quiet:#9ea8b3;--link:#6cb6ff;--code:#656c7666;--stripe:#252b3380}
@@ -259,7 +275,8 @@ def build():
                + '<button id="tt" class="theme" onclick="toggleTheme()" title="Switch dark / light">Light</button></div>')
         doc = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
                f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>'
-               f'<style>{CSS}</style>{JS}</head><body>{bar}{body}'
+               + meta(title, SITE + ('' if md.parent == ROOT else f'docs/{md.stem}.html'))
+               + f'<style>{CSS}</style>{JS}</head><body>{bar}{body}'
                + CARD_JS.replace('<script>', f'<script data-base="{up}">', 1) + '</body></html>')
         dest = OUT / ('index.html' if md.parent == ROOT else f'docs/{md.stem}.html')
         dest.write_text(doc, encoding='utf-8')

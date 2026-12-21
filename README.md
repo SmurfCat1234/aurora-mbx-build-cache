@@ -13,7 +13,7 @@
 3. [Compared with other tools](#3-compared-with-other-tools): why mbx
 4. [Results](#4-results): [final benchmark](#41-final-benchmark-20-dec) · [disk space](#42-disk-space)
 5. [How we got here](#5-how-we-got-here): [1 tools](#chapter-1-choosing-a-cache-tool) · [2 build gate](#chapter-2-making-mbx-cache-inside-auroras-build-gate) · [3 misses](#chapter-3-removing-the-misses-between-clones) · [4 after the benchmark](#chapter-4-what-we-found-after-the-benchmark)
-6. [Status today](#6-status-today): [works today](#61-works-today) · [in progress](#62-in-progress) · [known problems](#63-known-problems) · [try the #1306 fix now](#64-try-the-1306-fix-now-unofficial)
+6. [Status today](#6-status-today): [works today](#61-works-today) · [in progress](#62-in-progress) · [known problems](#63-known-problems) · [try our fixes now](#64-try-our-fixes-now-unofficial)
 7. [Install and use](#7-install-and-use): Windows · Linux · macOS · [everyday commands](#everyday-commands)
 8. [Reference](#8-reference): [our eight fixes](#81-our-eight-fixes) · [all issues](#82-other-issues-and-ideas) · [earlier numbers](#83-earlier-numbers-outdated) · [method](#84-how-this-was-measured) · [sources](#85-sources)
 
@@ -28,7 +28,9 @@ Status icons, used only in status columns and headings: ✅ released, merged or 
 - **We had to clean up by hand** to get space back, and then paid the full rebuild again.
 - **The usual answers did not help:** sccache gave no gain on Aurora (second clone 52 vs 49 min in our tool test), and Cargo's shared `build-dir` reused a stale crate across clones.
 
-What we wanted: build a commit once, reuse it in every clone, store it once. mbx does that. The summary below shows how much it saves; the rest of the report shows what we had to fix and how to set it up.
+### 🎯 Our goal: build each commit once, reuse it in every clone, store it once
+
+mbx does exactly that. The summary below shows how much it saves; the rest of the report shows what we had to fix and how to set it up.
 
 ## 2. Summary: what mbx changed
 
@@ -39,7 +41,12 @@ What we wanted: build a commit once, reuse it in every clone, store it once. mbx
 - **Undo an edit and rebuild: 57 s → 6 s (−89 %).** Switching back to anything built before is near instant.
 - **Build output of two clones: 13.2 → 10.3 GB (−22 %)**, 7.1 GB (−46 %) after the #1306 fix.
 - **The cost: the first build of a new commit is 26 % slower, once** (11 min 30 s → 14 min 31 s) while the cache fills. One-line edits stay about the same (56 → 62 s).
-- ❗ **Windows today:** until #1306 is fixed, Windows needs a safe setting that skips caching build scripts; with it a second clone takes **11 min 27 s (−8 %)**. Undo and disk savings are not affected. Details: [known problems](#63-known-problems). Don't want to wait? [Try our fix now](#64-try-the-1306-fix-now-unofficial) (one command, unofficial).
+- ❗ **Windows today:** until #1306 is fixed, Windows needs a safe setting that skips caching build scripts; with it a second clone takes **11 min 27 s (−8 %)**. Undo and disk savings are not affected. Details: [known problems](#63-known-problems).
+- 🔬 **Want the fixes before the release?** One command installs mbx from [our fork](https://github.com/SmurfCat1234/mr-boxington): the official mbx `main` plus our two unreleased Windows fixes ([#1306](https://github.com/jdx/mr-boxington/issues/1306), [#1307](https://github.com/jdx/mr-boxington/issues/1307)). Unofficial; [details](#64-try-our-fixes-now-unofficial).
+
+   ```
+   cargo install --git https://github.com/SmurfCat1234/mr-boxington mbx --locked
+   ```
 - ✅ **All eight of our fixes are upstream:** six in mbx 2.5.1, two in Aurora main ([#6898](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898), [#6940](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940), merged 21 Dec).
 - **Nothing changes in how you build:** after a one-time setup you keep typing `cargo build`.
 
@@ -160,7 +167,7 @@ Aurora [#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879) (dev pr
 ## 6. Status today
 
 - ✅ **Works today** with the official mbx 2.5.1: caching inside Aurora's gate, dependencies and C/C++ reused in every new clone, fast undo, incremental builds, smaller build folders.
-- ⏳ **Waiting:** the [#1306](https://github.com/jdx/mr-boxington/issues/1306) fix ([fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6)), which unlocks the 22-second clone ([try it now](#64-try-the-1306-fix-now-unofficial), unofficial); the [#1307](https://github.com/jdx/mr-boxington/issues/1307) fix (Aurora check passed, PR not opened yet).
+- ⏳ **Waiting:** the [#1306](https://github.com/jdx/mr-boxington/issues/1306) fix ([fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6)), which unlocks the 22-second clone ([try it now](#64-try-our-fixes-now-unofficial), unofficial); the [#1307](https://github.com/jdx/mr-boxington/issues/1307) fix (Aurora check passed, PR not opened yet).
 - ❗ **On Windows, until #1306 ships:** keep `share_workspace_root` off and set `build_script_execution = false`.
 
 ### 6.1 Works today
@@ -196,19 +203,20 @@ With mbx 2.5.1, the official release:
 
 **❗ aws-lc-sys's C files never hit the cache on Windows ([#1307](https://github.com/jdx/mr-boxington/issues/1307)).** Its build script passes 8.3 short include paths, the compiler reports long ones, and the two keys never match: 256 C files recompile on every build, even in the same clone. A fix on a fork branch made a probe hit 256 of 256 (55–65 s → 33 s); an Aurora second clone with it had 0 C-object misses (was 257; [results on the issue](https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154)). Not fixed in a release yet.
 
-### 6.4 Try the #1306 fix now (unofficial)
+### 6.4 Try our fixes now (unofficial)
 
-Our fix for [#1306](https://github.com/jdx/mr-boxington/issues/1306) is [fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6): four commits on top of mbx 2.5.1. One command builds and installs it (needs Rust 1.91 or newer, about 6 minutes; we ran it on 21 Dec):
+[Our fork's `main`](https://github.com/SmurfCat1234/mr-boxington) is the official mbx `main` plus our two Windows fixes that are not released yet: [#1306](https://github.com/jdx/mr-boxington/issues/1306) (build-script output restored into other clones; [fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6)) and [#1307](https://github.com/jdx/mr-boxington/issues/1307) (aws-lc-sys's 256 C files never cached). One command builds and installs it (Rust 1.91 or newer, about 6 minutes):
 
 ```
-cargo install --git https://github.com/SmurfCat1234/mr-boxington --branch fix/build-script-escaped-roots mbx --locked
+cargo install --git https://github.com/SmurfCat1234/mr-boxington mbx --locked
 ```
 
-- **Unofficial:** the mbx maintainer has not reviewed it yet. If you would rather wait, watch [#1306](https://github.com/jdx/mr-boxington/issues/1306); the official release will have its own fix, and nothing below is needed then.
-- **Make it the one that runs:** `cargo install` puts `mbx` in `~/.cargo/bin` (Windows: `%USERPROFILE%\.cargo\bin`). Make sure that folder comes before any Scoop or other copy on your `PATH`, then run `mbx setup` again and open a new terminal. `mbx --version` still says 2.5.1; `cargo install --list` shows the fork as its source.
-- **What it lets you do:** drop `build_script_execution = false` and turn `share_workspace_root` back on, which is what gave the 22-second second clone. Tested on a two-clone probe (Windows end-to-end tests 13/13); a full Aurora second clone with this build is not measured yet.
-- **Old cache entries are safe:** the fix changes the cache-key version, so entries stored by older versions are never reused; the first build after switching is a normal cold build. If you used `share_workspace_root` before, run `cargo clean -p aurora-i18n` once in each Aurora checkout.
-- **Going back:** once an official release has the fix, `cargo install mbx --locked` (or `scoop update mr-boxington`) replaces it.
+- **Unofficial:** the mbx maintainer has not reviewed these fixes yet, and we update the fork by hand (last on 21 Dec: official `main` at `4978ba4` plus 4 commits). If you would rather wait, watch [#1306](https://github.com/jdx/mr-boxington/issues/1306) and [#1307](https://github.com/jdx/mr-boxington/issues/1307); the official release will have its own fixes, and nothing below is needed then.
+- **Make it the one that runs:** `cargo install` puts `mbx` in `~/.cargo/bin` (Windows: `%USERPROFILE%\.cargo\bin`). Make sure that folder comes before any Scoop or other copy on your `PATH`, then run `mbx setup` again and open a new terminal. `mbx --version` shows the official version number; `cargo install --list` shows the fork as its source.
+- **What it lets you do:** drop `build_script_execution = false` and turn `share_workspace_root` back on, which is what gave the 22-second second clone, and aws-lc-sys's C files are reused too.
+- **What we tested:** on 21 Dec we ran mbx's own tests on the combined build: 1,795 of 1,796 unit tests passed (the other is timing-dependent and passed on rerun), and 135 of 142 build tests; the same 7 also fail on official `main` on our PC, so they come from our machine, not from the fixes. Each fix on its own: #1306 on a two-clone probe (Windows end-to-end tests 13/13), #1307 on an Aurora second clone (0 C-object misses, was 257). A full Aurora second clone with the combined build is not measured yet.
+- **Old cache entries are safe:** the #1306 fix changes the cache-key version, so entries stored by older versions are never reused; the first build after switching is a normal cold build. If you used `share_workspace_root` before, run `cargo clean -p aurora-i18n` once in each Aurora checkout.
+- **Going back:** once an official release has the fixes, `cargo install mbx --locked` (or `scoop update mr-boxington`) replaces it.
 
 ## 7. Install and use
 

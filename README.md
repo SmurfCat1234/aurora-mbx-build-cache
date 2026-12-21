@@ -47,9 +47,17 @@ Measured on 20 Dec with #6898 and #6940 applied locally; both are in Aurora main
 |---|---|---|---|
 | One-line install | `scoop install mr-boxington` | `cargo install mbx --locked` | `cargo install mbx --locked` |
 | Prebuilt download | x86_64 + ARM64 `.zip` | x86_64 + ARM64, glibc or static musl | Apple Silicon only (Intel: use cargo) |
-| For the disk saving | a [Dev Drive](https://learn.microsoft.com/en-us/windows/dev-drive/) + [Developer Mode](https://learn.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development) | nothing on btrfs / XFS / ZFS; ext4 still saves most | nothing (APFS) |
+| Disk saving | ⚙️ one-time setup: a [Dev Drive](https://learn.microsoft.com/en-us/windows/dev-drive/) + [Developer Mode](https://learn.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development) (steps 2–3 below) | ✅ built in on btrfs / XFS / ZFS; ✅ most of it on ext4 | ✅ built in (APFS), nothing to set up |
 | Settings | 3 lines (below) | 1 line | 1 line |
-| Tested by us with Aurora | every number in this report | 🔬 one check (C++ part, in WSL) | – |
+| Tested by us with Aurora | ✅ every number in this report | 🔬 one check (C++ part, in WSL) | ⏳ waiting for a tester |
+
+**How the disk saving works.** mbx keeps one copy of each build output in its cache and puts it into every clone's `target` folder as a *block clone*: the file appears in both places but its data is stored once. This needs a filesystem that can clone files:
+
+- **Windows:** NTFS (your normal C: drive) cannot clone files and Windows does not hard link them, so without a Dev Drive every clone gets full copies. A Dev Drive is formatted with ReFS, which can. **Developer Mode** lets mbx turn each project's `target` into a link to its folder on the Dev Drive, so your source can stay on C: while the build output lives on the Dev Drive. Both are one-time steps (2 and 3 below).
+- **Linux:** btrfs, XFS and ZFS 2.2+ clone files, so it works out of the box. ext4 cannot; mbx then hard links libraries, build scripts and test binaries from the cache (most of the space) and copies only final executables. `df -T ~` shows which filesystem you have.
+- **macOS:** APFS clones files, so it works out of the box.
+
+`mbx doctor` tells you which one you got: *reflink* (best), *hard link* or *copy*.
 
 All downloads: [mbx releases](https://github.com/jdx/mr-boxington/releases) (check `SHA256SUMS`). Other installers: [mise](https://mise.jdx.dev/), Nix. Step-by-step pages: [Windows](docs/setup-windows.md) · [Linux](docs/setup-linux.md) · [macOS](docs/setup-macos.md) · [what differs between them](docs/platform-support.md).
 

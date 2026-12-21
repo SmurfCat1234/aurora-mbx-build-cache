@@ -4,7 +4,7 @@ Usage:  python tools/build_site.py [out-dir]      (default: _site)
 No third-party packages. The pages embed the SVG pictures inline, so the links and
 hover effects inside them work; a switch in the top bar flips dark/light (dark by default).
 """
-import html, pathlib, re, shutil, sys
+import html, json, pathlib, re, shutil, sys
 
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -26,7 +26,13 @@ th{font-weight:600;background:var(--panel);color:var(--ink)}tr:nth-child(2n) td{
 .bar b{color:var(--ink)}.bar .sp{flex:1}
 .theme{font:inherit;cursor:pointer;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:2px 12px}.theme:hover{border-color:var(--link)}
 html[data-theme=light] .th-dark,html:not([data-theme=light]) .th-light{display:none}
-@media print{.bar{display:none}}
+.hc{position:absolute;z-index:10;width:360px;max-width:calc(100vw - 24px);background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px #0006;padding:12px 14px;font-size:13px;line-height:1.45;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;pointer-events:auto}
+.hc.on{opacity:1;transform:none}.hc .rp{color:var(--quiet);font-size:12px}.hc .tt{display:block;color:var(--ink);font-weight:600;font-size:14.5px;margin:4px 0 6px}.hc .tt:hover{color:var(--link)}.hc .tt .n{color:var(--quiet);font-weight:400}
+.hc .st{display:inline-block;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:600;color:#fff;margin-right:6px}
+.st.open{background:#1f883d}.st.merged{background:#8250df}.st.closed{background:#cf222e}.st.done{background:#8250df}.st.draft,.st.plain{background:#59636e}.st.released{background:#1f883d}.st.answered{background:#1f883d}
+.hc .bd{margin:8px 0 0;color:var(--quiet)}.hc .mt{margin-top:8px;color:var(--quiet);font-size:12px}.hc .lb{display:inline-block;border:1px solid var(--border);border-radius:20px;padding:0 8px;margin:6px 4px 0 0;font-size:11.5px}
+.hc code{font-size:11.5px}
+@media print{.bar{display:none}.hc{display:none}}
 """
 
 JS = r"""<script>(function(){var k='theme',d=document.documentElement,s=null;try{s=localStorage.getItem(k)}catch(e){}
@@ -35,6 +41,41 @@ window.toggleTheme=function(){var l=d.getAttribute('data-theme')!=='light';if(l)
 try{localStorage.setItem(k,l?'light':'dark')}catch(e){}label()};
 function label(){var b=document.getElementById('tt');if(b)b.textContent=d.getAttribute('data-theme')==='light'?'\u{1F319} Dark':'\u2600\uFE0F Light'}
 document.addEventListener('DOMContentLoaded',label)})()</script>"""
+
+# Hover cards: like GitHub's, for every link that has an entry in cards.json.
+CARD_JS = r"""<script>(function(){var C=null,card=null,cur=null,t1=0,t2=0,base=document.currentScript.dataset.base||'';
+fetch(base+'cards.json').then(function(r){return r.json()}).then(function(j){C=j}).catch(function(){});
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dt(s){if(!s)return'';var d=new Date(s);return d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear()}
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var KIND={pr:'Pull request',issue:'Issue',discussion:'Discussion',release:'Release',repo:'Repository',branch:'Branch',file:'File',web:''};
+var ST={open:'open',merged:'merged',closed:'closed','not planned':'closed',draft:'draft',released:'released',answered:'answered'};
+function html(c){var h='<div class="rp">'+e(KIND[c.kind]?KIND[c.kind]+' · ':'')+e(c.repo)+(c.date?' · '+dt(c.date):'')+'</div>';
+ h+='<a class="tt" href="'+e(c.url)+'" target="_blank" rel="noopener">'+e(c.title)+(c.num?' <span class="n">#'+e(c.num)+'</span>':'')+(c.tag&&c.kind=='release'&&c.tag!=c.title?' <span class="n">'+e(c.tag)+'</span>':'')+'</a>';
+ var s=c.state&&ST[c.state];var m=[];
+ if(s)m.push('<span class="st '+s+'">'+e(c.state.charAt(0).toUpperCase()+c.state.slice(1))+'</span>');
+ if(c.by)m.push((c.kind=='release'?'published by ':c.kind=='branch'?'last commit by ':'by ')+e(c.by));
+ if(c.when&&(c.state=='merged'||c.state=='closed'))m.push(e(c.state)+' '+dt(c.when));
+ if(c.stars!=null)m.push('★ '+e(c.stars)+(c.lang?' · '+e(c.lang):''));
+ if(m.length)h+='<div>'+m.join(' · ')+'</div>';
+ if(c.comment_by)h+='<div class="mt">Comment by '+e(c.comment_by)+', '+dt(c.comment_date)+':</div>';
+ if(c.body)h+='<div class="bd">'+e(c.body)+'</div>';
+ if(c.base)h+='<div class="mt"><code>'+e(c.base)+'</code> ← <code>'+e(c.head)+'</code></div>';
+ var x=[];if(c.comments)x.push(c.comments+' comment'+(c.comments>1?'s':''));if(x.length)h+='<div class="mt">'+x.join(' · ')+'</div>';
+ if(c.labels&&c.labels.length)h+='<div>'+c.labels.map(function(l){return'<span class="lb">'+e(l)+'</span>'}).join('')+'</div>';
+ return h}
+function href(a){return a.getAttribute('href')||a.getAttribute('xlink:href')}
+function show(a,c){hide(true);card=document.createElement('div');card.className='hc';card.innerHTML=html(c);document.body.appendChild(card);
+ card.onmouseenter=function(){clearTimeout(t2)};card.onmouseleave=function(){t2=setTimeout(hide,150)};
+ var r=a.getBoundingClientRect(),w=card.offsetWidth,h=card.offsetHeight,x=Math.min(Math.max(8,r.left),document.documentElement.clientWidth-w-8),y=r.bottom+8;
+ if(y+h>window.innerHeight-8&&r.top-h-8>0)y=r.top-h-8;card.style.left=(x+window.scrollX)+'px';card.style.top=(y+window.scrollY)+'px';
+ requestAnimationFrame(function(){card&&card.classList.add('on')})}
+function hide(now){if(card){card.remove();card=null}}
+document.addEventListener('mouseover',function(ev){var a=ev.target.closest&&ev.target.closest('a');if(!a||!C||card&&card.contains(a))return;var c=C[href(a)];
+ if(!c)return;clearTimeout(t2);if(a===cur&&card)return;cur=a;clearTimeout(t1);t1=setTimeout(function(){if(cur===a)show(a,c)},350)});
+document.addEventListener('mouseout',function(ev){var a=ev.target.closest&&ev.target.closest('a');if(!a||a!==cur||a.contains(ev.relatedTarget))return;
+ cur=null;clearTimeout(t1);t2=setTimeout(hide,200)});
+window.addEventListener('scroll',function(){if(card&&!card.matches(':hover'))hide()},{passive:true})})()</script>"""
 
 
 def slug(text, seen):
@@ -201,6 +242,7 @@ def build():
         text = md.read_text(encoding='utf-8')
         text = '\n'.join(l for l in text.split('\n') if '<!-- site:skip -->' not in l)
         body = convert(text)
+        body = re.sub(r'<a href="[^"]*github\.io[^"]*"[^>]*>\s*(<picture>.*?</picture>)\s*</a>', r'\1', body, flags=re.S)
         body = re.sub(r'<picture>.*?</picture>|<img [^>]*src="[^"]+\.svg"[^>]*>',
                       lambda m: embed(md.parent, m), body, flags=re.S)
         body = re.sub(r'href="((?:\.\./)?)README\.html', r'href="\1index.html', body)
@@ -216,10 +258,18 @@ def build():
                + '<button id="tt" class="theme" onclick="toggleTheme()" title="Switch dark / light">Light</button></div>')
         doc = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
                f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>'
-               f'<style>{CSS}</style>{JS}</head><body>{bar}{body}</body></html>')
+               f'<style>{CSS}</style>{JS}</head><body>{bar}{body}'
+               + CARD_JS.replace('<script>', f'<script data-base="{up}">', 1) + '</body></html>')
         dest = OUT / ('index.html' if md.parent == ROOT else f'docs/{md.stem}.html')
         dest.write_text(doc, encoding='utf-8')
         print('wrote', dest.relative_to(OUT))
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import link_cards
+    texts = [md.read_text(encoding='utf-8') for md in pages] + [f.read_text(encoding='utf-8') for f in (ROOT / 'images').glob('*.svg')]
+    urls = link_cards.collect(texts)
+    cards = link_cards.build(urls)
+    (OUT / 'cards.json').write_text(json.dumps(cards, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    print(f'cards.json: {len(cards)} of {len(urls)} links have a card')
 
 
 if __name__ == '__main__':

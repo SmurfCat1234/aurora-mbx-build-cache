@@ -58,10 +58,10 @@
 <text x="36.0" y="444.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">Six fixes in mbx</text>
 <text x="36.0" y="462.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">fixes 1–5 and 7</text>
 <text x="36.0" y="497.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start">released in v2.5.0</text>
-<rect x="630" y="422" width="246" height="86" rx="8" fill="#c69026" fill-opacity="0.13" stroke="#c69026" stroke-width="1.5"/>
+<rect x="630" y="422" width="246" height="86" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
 <text x="642.0" y="444.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">Two fixes in Aurora</text>
 <text x="642.0" y="462.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">#6898 and #6940</text>
-<text x="642.0" y="497.0" font-size="12" fill="#c69026" font-weight="600" text-anchor="start">waiting for review</text>
+<text x="642.0" y="497.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start">merged 21 Dec</text>
 <rect x="24" y="538" width="246" height="86" rx="8" fill="#539bf5" fill-opacity="0.13" stroke="#539bf5" stroke-width="1.5"/>
 <text x="36.0" y="560.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">Random compiler crashes</text>
 <text x="36.0" y="578.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">PC hardware: CPU back to</text>

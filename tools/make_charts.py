@@ -74,12 +74,12 @@ def legend_row(x, y, keys):
 def second_clone():
     rows = [
         ("Plain Cargo", "no cache", 746.2, GREY),
-        ("mbx 2.5.1, default settings", "what you get today*", 503.8, BLUES[1]),
-        ("mbx + Aurora #6898, #6940", "PRs in review", 481.2, BLUES[1]),
+        ("mbx 2.5.1", "Aurora before 21 Dec", 503.8, BLUES[1]),
+        ("mbx 2.5.1 + Aurora main", "#6898, #6940 merged: today*", 481.2, BLUES[2]),
         ("+ share_workspace_root", "needs the #1306 fix released", 21.6, BLUES[3]),
     ]
     W, left, maxw, y0, step = 900, 300, 420, 96, 52
-    title = "A second clone of a built commit: 12 min 26 s with plain Cargo, 22 s with every fix"
+    title = "A second clone of a built commit: 12 min 26 s plain, 8 min with mbx today, 22 s once #1306 ships"
     b = [text(24, 36, title, 17, INK, 600),
          text(24, 60, "Second fresh clone of the same Aurora commit, wall clock, Windows 11, 20 Dec 2026 (shorter is better)", 12.5, QUIET)]
     peak = max(r[2] for r in rows)
@@ -128,7 +128,7 @@ def final_benchmark():
             b.append(f'<rect x="{x}" y="{y}" width="{w:.1f}" height="20" rx="2" fill="{colours[i]}"/>')
             label = notes.get(i, f"{v:g} {unit}")
             b.append(text(x + w + 5, y + 14, label, 11.5, INK))
-    b.append(text(24, y0 + 4 * step + 16, "mbx + PRs = Aurora #6898 and #6940 applied. + share = share_workspace_root on; not safe until mbx #1306 is fixed. The first edit in a cache-restored clone took 396 s.", 11.5, QUIET))
+    b.append(text(24, y0 + 4 * step + 16, "mbx + PRs = Aurora #6898 and #6940, merged into Aurora main on 21 Dec. + share = share_workspace_root on; not safe until mbx #1306 is fixed. The first edit in a cache-restored clone took 396 s.", 11.5, QUIET))
     save("final-benchmark.svg", svg(W, y0 + 4 * step + 36, b, title))
 
 
@@ -364,7 +364,7 @@ def journey_overview():
             (1, L, "released", "Two mbx fixes", ["#1241 wrapper, #1240 /EXPORT"], "released in v2.4.0"),
             (1, R, "ours", "First cache hits", ["14 cached, 10 rebuilt"], "run 4 · 19 Dec"),
             (2, L, "released", "Six fixes in mbx", ["fixes 1–5 and 7"], "released in v2.5.0"),
-            (2, R, "review", "Two fixes in Aurora", ["#6898 and #6940"], "waiting for review"),
+            (2, R, "released", "Two fixes in Aurora", ["#6898 and #6940"], "merged 21 Dec"),
             (3, L, "ours", "Random compiler crashes", ["PC hardware: CPU back to", "defaults, rerun once"], "our workaround"),
             (3, R, "problem", "22 s needs a setting", ["share_workspace_root, which", "led to bug #1306"], "see chapter 4")]
     sides = [(trunk[k], N(x, ys[k], 246, h, st, hd, ln, tg)) for k, x, st, hd, ln, tg in side]
@@ -419,11 +419,11 @@ def journey_misses():
           ("3 · app icon resource", ".res file in the link"), ("4 · git log file", "aurora-version inputs"),
           ("5 · C++ clone path", "with share_workspace_root"), ("7 · incremental", "at opt-level 1")]
     boxes = [N(xs[k % 3], ys[k // 3], w, 92, "released", h, [l], "released in v2.5.0") for k, (h, l) in enumerate(fx)]
-    au = [N(616, 218, 244, 92, "review", "6 · shader folder", ["#6898, found at run time"], "waiting for review"),
-          N(616, 326, 244, 92, "review", "8 · skin and add-on folders", ["#6940, found at run time"], "waiting for review")]
+    au = [N(616, 218, 244, 92, "released", "6 · shader folder", ["#6898, found at run time"], "merged 21 Dec"),
+          N(616, 326, 244, 92, "released", "8 · skin and add-on folders", ["#6940, found at run time"], "merged 21 Dec")]
     r = N(200, 472, 500, 66, "ours", "Final benchmark, 20 Dec", ["2nd clone: 746 s plain → 504 s mbx → 22 s with every fix + share"])
     flow("chapter-3-misses.svg", "3 · Removing the misses between clones (19–20 Dec)",
-         "Each miss had one cause; fixes 1–5 and 7 shipped in mbx v2.5.0", [gm, ga, p, *boxes, *au, r],
+         "Each miss had one cause; fixes 1–5 and 7 shipped in mbx v2.5.0, fixes 6 and 8 merged in Aurora", [gm, ga, p, *boxes, *au, r],
          [(p, gm), (p, ga), (gm, r), (ga, r)], 580)
 
 

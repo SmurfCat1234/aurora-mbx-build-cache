@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1088" width="900" height="1088" role="img" aria-label="How we got here: from a full rebuild in every clone to a 22-second clone" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>How we got here: from a full rebuild in every clone to a 22-second clone</title>
+<rect x="0.5" y="0.5" width="899" height="1087" rx="10" fill="#ffffff" stroke="#d8dee4"/>
+<text x="24.0" y="36.0" font-size="17" fill="#1f2328" font-weight="600" text-anchor="start">How we got here: from a full rebuild in every clone to a 22-second clone</text>
+<circle cx="30" cy="66" r="6" fill="#d1453b"/>
+<text x="42.0" y="70.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">problem found</text>
+<circle cx="143.2" cy="66" r="6" fill="#2f6fd6"/>
+<text x="155.2" y="70.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">our own test or workaround</text>
+<circle cx="339.6" cy="66" r="6" fill="#2e9e4f"/>
+<text x="351.6" y="70.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">released</text>
+<circle cx="420.8" cy="66" r="6" fill="#d99a1e"/>
+<text x="432.8" y="70.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">open, waiting for review</text>
+<circle cx="604.4000000000001" cy="66" r="6" fill="#9aa1a9"/>
+<text x="616.4" y="70.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">posted, no reply yet</text>
+<line x1="132" x2="132" y1="112" y2="1040" stroke="#d8dee4" stroke-width="3"/>
+<text x="24.0" y="117.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">17-18 Dec</text>
+<circle cx="132" cy="112" r="9" fill="#d1453b" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="117.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">Every task clone rebuilt Aurora from scratch</text>
+<text x="156.0" y="136.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">~1,060 build units per clone; build folders had grown to about 1.13 TB</text>
+<text x="24.0" y="175.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">18 Dec</text>
+<circle cx="132" cy="170" r="9" fill="#2f6fd6" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="175.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">Benchmarked sccache, kache and mbx; tried Forge, Relax, Blaze, Flint</text>
+<text x="156.0" y="194.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">mbx looked best, but it cached nothing for Aurora yet</text>
+<text x="24.0" y="233.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">18 Dec</text>
+<circle cx="132" cy="228" r="9" fill="#2e9e4f" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="233.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">First-install fixes: PRs #1231 and #1228</text>
+<text x="156.0" y="252.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">doctor warning on NTFS, Scoop in the docs; released in v2.3.0</text>
+<text x="24.0" y="291.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">18 Dec</text>
+<circle cx="132" cy="286" r="9" fill="#d1453b" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="291.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">mbx stepped aside for Aurora&#x27;s build gate</text>
+<text x="156.0" y="310.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">the gate is a rustc wrapper, and mbx did not cache behind wrappers</text>
+<text x="24.0" y="349.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">18-19 Dec</text>
+<circle cx="132" cy="344" r="9" fill="#2e9e4f" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="349.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">Discussion #1239 led to PRs #1241 and #1240</text>
+<text x="156.0" y="368.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">mbx caches inside a project&#x27;s own wrapper; released in v2.4.0</text>
+<text x="24.0" y="407.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">19 Dec</text>
+<circle cx="132" cy="402" r="9" fill="#d1453b" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="407.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">A second clone still rebuilt 10-44 steps</text>
+<text x="156.0" y="426.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">clone paths, timestamps and git files leaked into the cache keys</text>
+<text x="24.0" y="465.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">19-20 Dec</text>
+<circle cx="132" cy="460" r="9" fill="#2e9e4f" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="465.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">Six fixes, each a discussion with a working fix</text>
+<text x="156.0" y="484.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">PRs #1253, #1259-#1262, #1266, #1270; released in v2.5.0</text>
+<text x="24.0" y="523.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">20 Dec</text>
+<circle cx="132" cy="518" r="9" fill="#d99a1e" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="523.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">Two Aurora PRs: #6898 and #6940</text>
+<text x="156.0" y="542.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">shader and skin folders found at run time; CI green, waiting for review</text>
+<text x="24.0" y="581.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">20 Dec</text>
+<circle cx="132" cy="576" r="9" fill="#2f6fd6" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="581.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">Final benchmark</text>
+<text x="156.0" y="600.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">second clone: 746 s plain, 504 s with mbx 2.5.1, 22 s with every fix and the share setting</text>
+<text x="24.0" y="639.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">21 Dec</text>
+<circle cx="132" cy="634" r="9" fill="#2e9e4f" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="639.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">Aurora #6879 merged (dev profile lto = off)</text>
+<text x="156.0" y="658.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">incremental builds under mbx need no extra environment variable</text>
+<text x="24.0" y="697.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">21 Dec</text>
+<circle cx="132" cy="692" r="9" fill="#d1453b" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="697.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">#1306: a clone compiled another clone&#x27;s generated file</text>
+<text x="156.0" y="716.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">found after turning share_workspace_root on for daily use (Windows only)</text>
+<text x="24.0" y="755.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">21 Dec</text>
+<circle cx="132" cy="750" r="9" fill="#2f6fd6" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="755.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">Workaround and a guard</text>
+<text x="156.0" y="774.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">setting off, build-script caching off, 80 bad cache entries quarantined</text>
+<text x="24.0" y="813.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">21 Dec</text>
+<circle cx="132" cy="808" r="9" fill="#d99a1e" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="813.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">Fix for #1306 in fork PR #6</text>
+<text x="156.0" y="832.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">every path spelling, incl. 8.3 short names; tests pass locally; no reply yet</text>
+<text x="24.0" y="871.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">21 Dec</text>
+<circle cx="132" cy="866" r="9" fill="#d1453b" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="871.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">#1307: aws-lc-sys&#x27;s 256 C files miss on every Windows build</text>
+<text x="156.0" y="890.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">8.3 short include paths make the lookup key differ from the stored key</text>
+<text x="24.0" y="929.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">21 Dec</text>
+<circle cx="132" cy="924" r="9" fill="#2f6fd6" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="929.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">Fix for #1307 on a fork branch</text>
+<text x="156.0" y="948.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">probe: 256 of 256 now hit; Aurora check running; PR not opened yet</text>
+<text x="24.0" y="987.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">21 Dec</text>
+<circle cx="132" cy="982" r="9" fill="#2f6fd6" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="987.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">Linux check (GCC, WSL)</text>
+<text x="156.0" y="1006.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">Aurora&#x27;s C++ is shared across clones; no extra fix needed</text>
+<text x="24.0" y="1045.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">20-21 Dec</text>
+<circle cx="132" cy="1040" r="9" fill="#9aa1a9" stroke="#ffffff" stroke-width="2"/>
+<text x="156.0" y="1045.0" font-size="14.5" fill="#1f2328" font-weight="600" text-anchor="start">Ideas posted: #1299, #1300, #1303, #1304, #1305</text>
+<text x="156.0" y="1064.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">Windows memory, concurrent clones, incremental state, an explain hint</text>
+</svg>

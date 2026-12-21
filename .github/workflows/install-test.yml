@@ -1,0 +1,91 @@
+# Runs the one-command install scripts on fresh Windows, Linux and macOS machines,
+# then builds a small Cargo project twice through mbx to show the cache works.
+name: Install scripts
+on:
+  push:
+    paths: ["install/**", ".github/workflows/install-test.yml"]
+  pull_request:
+    paths: ["install/**"]
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"   # weekly, to notice when an mbx release changes something
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows (${{ matrix.os }}, ${{ matrix.mode }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            mode: full with Dev Drive
+            args: ""
+          - os: windows-latest
+            mode: no Dev Drive
+            args: "-NoDevDrive"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preview (-DryRun)
+        shell: powershell
+        run: '& .\install\windows.ps1 -DryRun'
+      - name: Install, the way the README says (irm | iex)
+        if: matrix.args == ''
+        shell: powershell
+        run: Get-Content -Raw .\install\windows.ps1 | Invoke-Expression
+      - name: Install with ${{ matrix.args }}
+        if: matrix.args != ''
+        shell: powershell
+        run: '& .\install\windows.ps1 ${{ matrix.args }}'
+      - name: Run it again (every step should be skipped)
+        shell: powershell
+        run: '& .\install\windows.ps1 -DryRun ${{ matrix.args }}'
+      - name: Build a project twice through mbx
+        shell: powershell
+        run: |
+          $mbx = (Get-ChildItem "$env:LOCALAPPDATA\Programs\mbx" -Recurse -Filter mbx.exe | Select-Object -First 1).FullName
+          $cargo = "$env:LOCALAPPDATA\mbx\bin\cargo.exe"
+          & $mbx --version
+          & $mbx settings ls
+          Get-Volume | Where-Object FileSystem -eq ReFS | Format-Table DriveLetter, FileSystemLabel, Size, SizeRemaining
+          foreach ($d in "one", "two") {
+            & $cargo new --quiet --vcs none "$env:RUNNER_TEMP\$d"
+            Add-Content "$env:RUNNER_TEMP\$d\Cargo.toml" 'itoa = "1"'
+            Push-Location "$env:RUNNER_TEMP\$d"; & $cargo build; if ($LASTEXITCODE) { exit 1 }; Pop-Location
+          }
+          & $mbx stats
+
+  unix:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preview (--dry-run)
+        run: sh install/unix.sh --dry-run
+      - name: Install, the way the README says (curl | sh)
+        run: sh < install/unix.sh
+        env:
+          SHELL: /bin/bash
+      - name: Run it again (every step should be skipped)
+        run: sh install/unix.sh
+        env:
+          SHELL: /bin/bash
+      - name: Build a project twice through mbx
+        shell: bash
+        run: |
+          source ~/.bashrc || true
+          export PATH="$HOME/.local/share/mbx/bin:$HOME/Library/Application Support/mbx/bin:$HOME/.local/bin:$PATH"
+          command -v cargo; command -v mbx; mbx --version; mbx settings ls
+          for d in one two; do
+            cargo new --quiet --vcs none "$RUNNER_TEMP/$d"
+            echo 'itoa = "1"' >> "$RUNNER_TEMP/$d/Cargo.toml"
+            (cd "$RUNNER_TEMP/$d" && cargo build)
+          done
+          mbx stats

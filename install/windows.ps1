@@ -19,7 +19,8 @@ What it does. Every step checks first and is skipped when it is already done:
   3. Creates a Dev Drive: a dynamically expanding VHDX (it takes space only as it fills),
      formatted ReFS, on the drive with the most free space, sized from that free space
      (half of it, 64 to 400 GB), plus a scheduled task that re-attaches it at every boot.
-     An existing ReFS volume (Dev Drive) is used instead when there is one.
+     An existing ReFS volume (Dev Drive) is used instead when there is one. If a Dev Drive
+     cannot be made (old Windows, too little space), it warns and carries on without one.
   4. Writes mbx settings with `mbx settings set`: cache on the Dev Drive, cache inside a
      project's own rustc wrapper (Aurora's build gate), a size budget (80 % of the Dev Drive),
      and on the official release the Windows workaround for mbx #1306.
@@ -165,14 +166,24 @@ if ($NoDevDrive -or $NoSystemChanges) {
     } else {
         $hostVol = Get-Volume | Where-Object { $_.DriveType -eq "Fixed" -and $_.FileSystem -eq "NTFS" -and $_.DriveLetter } |
             Sort-Object SizeRemaining -Descending | Select-Object -First 1
-        if (-not $hostVol) { throw "No fixed NTFS drive found for the Dev Drive file. Use -NoDevDrive." }
-        $freeGB = [math]::Floor($hostVol.SizeRemaining / 1GB)
+        $freeGB = if ($hostVol) { [math]::Floor($hostVol.SizeRemaining / 1GB) } else { 0 }
         if ($SizeGB -le 0) {
             $SizeGB = [math]::Max(64, [math]::Min(400, [math]::Floor($freeGB / 2 / 10) * 10))
         }
-        if ($SizeGB -gt $freeGB - 20) {
-            throw "Drive $($hostVol.DriveLetter): has only $freeGB GB free; a $SizeGB GB Dev Drive would not fit. Free some space, pass -SizeGB, or use -NoDevDrive."
+        $why = $null
+        if (-not (Get-Command Format-Volume).Parameters.ContainsKey("DevDrive")) {
+            $why = "this Windows cannot make Dev Drives (it needs Windows 11 22H2 or later)"
+        } elseif (-not $hostVol) {
+            $why = "no fixed NTFS drive was found for the Dev Drive file"
+        } elseif ($SizeGB -gt $freeGB - 20) {
+            $why = "drive $($hostVol.DriveLetter): has only $freeGB GB free, and a $SizeGB GB Dev Drive needs $($SizeGB + 20) GB"
         }
+    }
+    if (-not $refs -and $why) {
+        Write-Warning "No Dev Drive: $why."
+        Note "Carrying on without one: mbx still works, but each clone gets full copies instead of shared blocks."
+        Note "Free some space (or pass -SizeGB) and run the script again to add the Dev Drive later."
+    } elseif (-not $refs) {
         if (-not $VhdFolder) { $VhdFolder = "$($hostVol.DriveLetter):\DevDrive" }
         if (-not $DriveLetter) {
             $used = (Get-PSDrive -PSProvider FileSystem).Name
@@ -185,6 +196,7 @@ if ($NoDevDrive -or $NoSystemChanges) {
         $cacheDir = "${DriveLetter}:\mbx"
         Note "Drive $($hostVol.DriveLetter): has the most free space ($freeGB GB): a $SizeGB GB Dev Drive file there, as ${DriveLetter}:."
         Note "The file grows only as the cache fills; $SizeGB GB is its ceiling."
+        try {
         Act "Create $vhd ($SizeGB GB, dynamically expanding), format it as a ReFS Dev Drive, mount it as ${DriveLetter}:" {
             New-Item -ItemType Directory $VhdFolder -Force | Out-Null
             if (-not (Test-Path $vhd)) {
@@ -208,6 +220,12 @@ if ($NoDevDrive -or $NoSystemChanges) {
             $trigger = New-ScheduledTaskTrigger -AtStartup
             $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
             Register-ScheduledTask -TaskName "Mount mbx Dev Drive" -Action $action -Trigger $trigger -Principal $principal -Force | Out-Null
+        }
+        } catch {
+            Write-Warning "Could not set up the Dev Drive: $($_.Exception.Message)"
+            Note "Carrying on without one (the cache stays on C:). Run the script again after fixing the problem."
+            $cacheDir = $null
+            $devDriveGB = 0
         }
     }
 }

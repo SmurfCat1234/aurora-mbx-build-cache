@@ -1,33 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 358" width="900" height="358" role="img" aria-label="Rebuilt steps in a second clone fell to 1 as the fixes landed" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>Rebuilt steps in a second clone fell to 1 as the fixes landed</title>
-<rect x="0.5" y="0.5" width="899" height="357" rx="10" fill="#ffffff" stroke="#d8dee4"/>
-<text x="24.0" y="36.0" font-size="17" fill="#1f2328" font-weight="600" text-anchor="start">Rebuilt steps in a second clone fell to 1 as the fixes landed</text>
-<text x="24.0" y="60.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">Compile steps mbx looked up in the second clone: green came from the cache, red was rebuilt</text>
-<text x="24.0" y="112.0" font-size="14" fill="#1f2328" font-weight="400" text-anchor="start">Run 4</text>
-<text x="24.0" y="129.0" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start">mbx with #1240 + #1241 only</text>
-<rect x="300" y="100" width="89.6" height="24" fill="#2e9e4f" fill-opacity="0.75"/>
-<rect x="389.6" y="100" width="64.0" height="24" fill="#d1453b" fill-opacity="0.75"/>
-<text x="463.6" y="117.0" font-size="13" fill="#1f2328" font-weight="400" text-anchor="start">14 cached / 10 rebuilt</text>
-<text x="24.0" y="158.0" font-size="14" fill="#1f2328" font-weight="400" text-anchor="start">Run 5</text>
-<text x="24.0" y="175.0" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start">+ fix 1 (inactive without fix 2)</text>
-<rect x="300" y="146" width="102.4" height="24" fill="#2e9e4f" fill-opacity="0.75"/>
-<rect x="402.4" y="146" width="281.6" height="24" fill="#d1453b" fill-opacity="0.75"/>
-<text x="694.0" y="163.0" font-size="13" fill="#1f2328" font-weight="400" text-anchor="start">16 cached / 44 rebuilt</text>
-<text x="24.0" y="204.0" font-size="14" fill="#1f2328" font-weight="400" text-anchor="start">Run 6</text>
-<text x="24.0" y="221.0" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start">+ fix 2</text>
-<rect x="300" y="192" width="326.4" height="24" fill="#2e9e4f" fill-opacity="0.75"/>
-<rect x="626.4" y="192" width="64.0" height="24" fill="#d1453b" fill-opacity="0.75"/>
-<text x="700.4" y="209.0" font-size="13" fill="#1f2328" font-weight="400" text-anchor="start">51 cached / 10 rebuilt</text>
-<text x="24.0" y="250.0" font-size="14" fill="#1f2328" font-weight="400" text-anchor="start">Run 7</text>
-<text x="24.0" y="267.0" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start">+ fixes 4, 5 and Aurora fix 6</text>
-<rect x="300" y="238" width="377.6" height="24" fill="#2e9e4f" fill-opacity="0.75"/>
-<rect x="677.6" y="238" width="6.4" height="24" fill="#d1453b" fill-opacity="0.75"/>
-<text x="694.0" y="255.0" font-size="13" fill="#1f2328" font-weight="400" text-anchor="start">59 cached / 1 rebuilt</text>
-<text x="24.0" y="296.0" font-size="14" fill="#1f2328" font-weight="600" text-anchor="start">20 Dec</text>
-<text x="24.0" y="313.0" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start">all eight fixes + share_workspace_root</text>
-<rect x="300" y="284" width="384.0" height="24" fill="#2e9e4f" fill-opacity="0.75"/>
-<rect x="684.0" y="284" width="6.4" height="24" fill="#d1453b" fill-opacity="0.75"/>
-<text x="700.4" y="301.0" font-size="13" fill="#1f2328" font-weight="400" text-anchor="start">60 cached / 1 rebuilt</text>
-<line x1="300" x2="300" y1="92" y2="316" stroke="#8c959f"/>
-<text x="24.0" y="338.0" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start">Fresh cache each run, two clones of one commit. Runs 4-7 used pre-release mbx builds; their wall times are not comparable.</text>
+<rect x="0.5" y="0.5" width="899" height="357" rx="10" fill="#22272e" stroke="#444c56"/>
+<text x="24.0" y="36.0" font-size="17" fill="#cdd9e5" font-weight="600" text-anchor="start">Rebuilt steps in a second clone fell to 1 as the fixes landed</text>
+<text x="24.0" y="60.0" font-size="12.5" fill="#909dab" font-weight="400" text-anchor="start">Compile steps mbx looked up in the second clone: green came from the cache, red was rebuilt</text>
+<text x="24.0" y="112.0" font-size="14" fill="#cdd9e5" font-weight="400" text-anchor="start">Run 4</text>
+<text x="24.0" y="129.0" font-size="11.5" fill="#909dab" font-weight="400" text-anchor="start">mbx with #1240 + #1241 only</text>
+<rect x="300" y="100" width="89.6" height="24" fill="#57ab5a" fill-opacity="0.75"/>
+<rect x="389.6" y="100" width="64.0" height="24" fill="#e5534b" fill-opacity="0.75"/>
+<text x="463.6" y="117.0" font-size="13" fill="#cdd9e5" font-weight="400" text-anchor="start">14 cached / 10 rebuilt</text>
+<text x="24.0" y="158.0" font-size="14" fill="#cdd9e5" font-weight="400" text-anchor="start">Run 5</text>
+<text x="24.0" y="175.0" font-size="11.5" fill="#909dab" font-weight="400" text-anchor="start">+ fix 1 (inactive without fix 2)</text>
+<rect x="300" y="146" width="102.4" height="24" fill="#57ab5a" fill-opacity="0.75"/>
+<rect x="402.4" y="146" width="281.6" height="24" fill="#e5534b" fill-opacity="0.75"/>
+<text x="694.0" y="163.0" font-size="13" fill="#cdd9e5" font-weight="400" text-anchor="start">16 cached / 44 rebuilt</text>
+<text x="24.0" y="204.0" font-size="14" fill="#cdd9e5" font-weight="400" text-anchor="start">Run 6</text>
+<text x="24.0" y="221.0" font-size="11.5" fill="#909dab" font-weight="400" text-anchor="start">+ fix 2</text>
+<rect x="300" y="192" width="326.4" height="24" fill="#57ab5a" fill-opacity="0.75"/>
+<rect x="626.4" y="192" width="64.0" height="24" fill="#e5534b" fill-opacity="0.75"/>
+<text x="700.4" y="209.0" font-size="13" fill="#cdd9e5" font-weight="400" text-anchor="start">51 cached / 10 rebuilt</text>
+<text x="24.0" y="250.0" font-size="14" fill="#cdd9e5" font-weight="400" text-anchor="start">Run 7</text>
+<text x="24.0" y="267.0" font-size="11.5" fill="#909dab" font-weight="400" text-anchor="start">+ fixes 4, 5 and Aurora fix 6</text>
+<rect x="300" y="238" width="377.6" height="24" fill="#57ab5a" fill-opacity="0.75"/>
+<rect x="677.6" y="238" width="6.4" height="24" fill="#e5534b" fill-opacity="0.75"/>
+<text x="694.0" y="255.0" font-size="13" fill="#cdd9e5" font-weight="400" text-anchor="start">59 cached / 1 rebuilt</text>
+<text x="24.0" y="296.0" font-size="14" fill="#cdd9e5" font-weight="600" text-anchor="start">20 Dec</text>
+<text x="24.0" y="313.0" font-size="11.5" fill="#909dab" font-weight="400" text-anchor="start">all eight fixes + share_workspace_root</text>
+<rect x="300" y="284" width="384.0" height="24" fill="#57ab5a" fill-opacity="0.75"/>
+<rect x="684.0" y="284" width="6.4" height="24" fill="#e5534b" fill-opacity="0.75"/>
+<text x="700.4" y="301.0" font-size="13" fill="#cdd9e5" font-weight="400" text-anchor="start">60 cached / 1 rebuilt</text>
+<line x1="300" x2="300" y1="92" y2="316" stroke="#768390"/>
+<text x="24.0" y="338.0" font-size="11.5" fill="#909dab" font-weight="400" text-anchor="start">Fresh cache each run, two clones of one commit. Runs 4-7 used pre-release mbx builds; their wall times are not comparable.</text>
 </svg>

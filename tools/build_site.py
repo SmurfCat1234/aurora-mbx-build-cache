@@ -1,0 +1,226 @@
+"""Build the report website (GitHub Pages) from the Markdown files.
+
+Usage:  python tools/build_site.py [out-dir]      (default: _site)
+No third-party packages. The pages embed the SVG pictures inline, so the links and
+hover effects inside them work; a switch in the top bar flips dark/light (dark by default).
+"""
+import html, pathlib, re, shutil, sys
+
+sys.stdout.reconfigure(encoding='utf-8')
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / '_site'
+REPO = 'https://github.com/SmurfCat1234/aurora-mbx-build-cache'
+
+CSS = """
+:root{--page:#1c2128;--bg:#22272e;--panel:#2d333b;--border:#444c56;--ink:#cdd9e5;--text:#adbac7;--quiet:#909dab;--link:#539bf5;--code:#636e7b66;--stripe:#2d333b80}
+html[data-theme=light]{--page:#f6f8fa;--bg:#ffffff;--panel:#f6f8fa;--border:#d0d7de;--ink:#1f2328;--text:#1f2328;--quiet:#59636e;--link:#0969da;--code:#afb8c133;--stripe:#f6f8fa}
+html{background:var(--page)}
+body{font:16px/1.6 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--text);max-width:1012px;margin:0 auto;padding:0 24px 80px;background:var(--bg)}
+h1,h2,h3{font-weight:600;line-height:1.25;margin:28px 0 16px;color:var(--ink)}h1,h2{padding-bottom:.3em;border-bottom:1px solid var(--border)}
+h1{font-size:2em}h2{font-size:1.5em}h3{font-size:1.25em}a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+strong{color:var(--ink)}code{font:85% ui-monospace,Consolas,monospace;background:var(--code);padding:.2em .4em;border-radius:6px}
+pre{background:var(--panel);padding:16px;border-radius:6px;overflow:auto}pre code{background:none;padding:0;font-size:85%}
+table{border-collapse:collapse;display:block;overflow:auto;margin:0 0 16px}th,td{border:1px solid var(--border);padding:6px 13px;vertical-align:top}
+th{font-weight:600;background:var(--panel);color:var(--ink)}tr:nth-child(2n) td{background:var(--stripe)}img{max-width:100%}svg.fig{max-width:100%;height:auto}hr{border:0;border-top:4px solid var(--border);margin:24px 0}
+.bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;background:var(--panel);border:1px solid var(--border);border-top:0;padding:8px 14px;border-radius:0 0 8px 8px;font-size:13.5px;margin:0 -8px 16px}
+.bar b{color:var(--ink)}.bar .sp{flex:1}
+.theme{font:inherit;cursor:pointer;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:2px 12px}.theme:hover{border-color:var(--link)}
+html[data-theme=light] .th-dark,html:not([data-theme=light]) .th-light{display:none}
+@media print{.bar{display:none}}
+"""
+
+JS = r"""<script>(function(){var k='theme',d=document.documentElement,s=null;try{s=localStorage.getItem(k)}catch(e){}
+if(s==='light')d.setAttribute('data-theme','light');
+window.toggleTheme=function(){var l=d.getAttribute('data-theme')!=='light';if(l)d.setAttribute('data-theme','light');else d.removeAttribute('data-theme');
+try{localStorage.setItem(k,l?'light':'dark')}catch(e){}label()};
+function label(){var b=document.getElementById('tt');if(b)b.textContent=d.getAttribute('data-theme')==='light'?'\u{1F319} Dark':'\u2600\uFE0F Light'}
+document.addEventListener('DOMContentLoaded',label)})()</script>"""
+
+
+def slug(text, seen):
+    t = re.sub(r'<[^>]+>', '', text)
+    t = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', t)
+    t = t.replace('`', '').replace('*', '').lower()
+    t = re.sub(r'[^\w\- ]', '', t).replace(' ', '-')
+    n = seen.get(t, 0)
+    seen[t] = n + 1
+    return t if n == 0 else f'{t}-{n}'
+
+
+def inline(s):
+    out, i = [], 0
+    codes = []
+
+    def keep_code(m):
+        codes.append('<code>' + html.escape(m.group(1)) + '</code>')
+        return f'\x00{len(codes) - 1}\x00'
+    s = re.sub(r'`([^`]+)`', keep_code, s)
+    # raw html tags pass through; escape stray < > &
+    parts = re.split(r'(<[a-zA-Z/][^>]*>)', s)
+    s = ''.join(p if re.match(r'<[a-zA-Z/][^>]*>', p) else html.escape(p, quote=False) for p in parts)
+    s = re.sub(r'!\[([^\]]*)\]\(([^)\s]+)\)', r'<img alt="\1" src="\2">', s)
+
+    def link(m):
+        href = m.group(2)
+        if not href.startswith('http'):
+            href = re.sub(r'\.md(#|$)', r'.html\1', href)
+        return f'<a href="{href}">{m.group(1)}</a>'
+    s = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', link, s)
+    s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
+    s = re.sub(r'(?<![\w*\\])\*(?!\s)(.+?)(?<!\s)\*(?!\w)', r'<em>\1</em>', s)
+    s = s.replace('\\*', '*')
+    s = re.sub(r'\x00(\d+)\x00', lambda m: codes[int(m.group(1))], s)
+    return s
+
+
+def cells(row):
+    row = row.strip()
+    if row.startswith('|'):
+        row = row[1:]
+    if row.endswith('|'):
+        row = row[:-1]
+    # split on | not inside backticks
+    out, cur, tick = [], '', False
+    for ch in row:
+        if ch == '`':
+            tick = not tick
+        if ch == '|' and not tick:
+            out.append(cur.strip()); cur = ''
+        else:
+            cur += ch
+    out.append(cur.strip())
+    return out
+
+
+def convert(md):
+    lines = md.split('\n')
+    out, seen, i = [], {}, 0
+    para = []
+
+    def flush():
+        if para:
+            out.append('<p>' + inline(' '.join(para)) + '</p>')
+            para.clear()
+    while i < len(lines):
+        l = lines[i]
+        s = l.strip()
+        if s.startswith('```'):
+            flush()
+            ind = len(l) - len(l.lstrip())
+            j = i + 1; code = []
+            while j < len(lines) and not lines[j].strip().startswith('```'):
+                code.append(lines[j][ind:] if lines[j][:ind].strip() == '' else lines[j]); j += 1
+            out.append('<pre><code>' + html.escape('\n'.join(code)) + '</code></pre>')
+            i = j + 1; continue
+        m = re.match(r'(#{1,6}) (.*)', l)
+        if m:
+            flush()
+            n = len(m.group(1)); t = m.group(2)
+            out.append(f'<h{n} id="{slug(t, seen)}">{inline(t)}</h{n}>')
+            i += 1; continue
+        if s == '---':
+            flush(); out.append('<hr>'); i += 1; continue
+        if s.startswith('|') and i + 1 < len(lines) and re.match(r'\s*\|[\s:|-]+\|\s*$', lines[i + 1]):
+            flush()
+            head = cells(l); i += 2
+            rows = []
+            while i < len(lines) and lines[i].strip().startswith('|'):
+                rows.append(cells(lines[i])); i += 1
+            t = ['<table><thead><tr>'] + [f'<th>{inline(c)}</th>' for c in head] + ['</tr></thead><tbody>']
+            for r in rows:
+                t.append('<tr>' + ''.join(f'<td>{inline(c)}</td>' for c in r) + '</tr>')
+            out.append(''.join(t) + '</tbody></table>')
+            continue
+        lm = re.match(r'(\s*)([-*]|\d+\.) (.*)', l)
+        if lm and len(lm.group(1)) == 0:
+            flush()
+            tag = 'ol' if lm.group(2)[0].isdigit() else 'ul'
+            items = []
+            while i < len(lines):
+                l = lines[i]
+                mm = re.match(r'([-*]|\d+\.) (.*)', l)
+                if mm:
+                    items.append([mm.group(2)]); i += 1; continue
+                if l.startswith('   ') and items:  # continuation / nested code
+                    items[-1].append(l[3:]); i += 1; continue
+                if l.strip() == '' and i + 1 < len(lines) and (lines[i + 1].startswith('   ') or re.match(r'([-*]|\d+\.) ', lines[i + 1])):
+                    i += 1; continue
+                break
+            h = [f'<{tag}>']
+            for it in items:
+                body = '\n'.join(it)
+                inner = convert(body)
+                if inner.startswith('<p>') and inner.count('<p>') == 1 and inner.endswith('</p>'):
+                    inner = inner[3:-4]
+                h.append(f'<li>{inner}</li>')
+            out.append(''.join(h) + f'</{tag}>')
+            continue
+        if s.startswith('<') and not s.startswith('<code'):
+            flush(); out.append(s); i += 1; continue
+        if s == '':
+            flush(); i += 1; continue
+        para.append(s); i += 1
+    flush()
+    return '\n'.join(out)
+
+
+
+_n = [0]
+
+
+def svg_inline(path):
+    _n[0] += 1
+    s = path.read_text(encoding='utf-8')
+    s = re.sub(r'<\?xml[^>]*>', '', s)
+    s = re.sub(r'<title>.*?</title>', '', s, count=1, flags=re.S)
+    s = s.replace('id="arr"', f'id="arr{_n[0]}"').replace('url(#arr)', f'url(#arr{_n[0]})')
+    return s.replace('<svg ', '<svg class="fig" ', 1)
+
+
+def embed(md_dir, m):
+    """<picture> or <img> of an SVG -> the dark and the light picture, inline."""
+    block = m.group(0)
+    src = re.search(r'<img [^>]*src="([^"]+\.svg)"', block).group(1)
+    dark = (md_dir / src).resolve()
+    light = dark.parent / 'light' / dark.name
+    out = f'<span class="th-dark">{svg_inline(dark)}</span>'
+    if light.exists():
+        out += f'<span class="th-light">{svg_inline(light)}</span>'
+    return out
+
+
+def build():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    (OUT / 'docs').mkdir(parents=True)
+    shutil.copytree(ROOT / 'images', OUT / 'images')
+    for f in ROOT.glob('*.pdf'):
+        shutil.copy(f, OUT / f.name)
+    pages = [ROOT / 'README.md', *sorted((ROOT / 'docs').glob('*.md'))]
+    for md in pages:
+        text = md.read_text(encoding='utf-8')
+        text = '\n'.join(l for l in text.split('\n') if '<!-- site:skip -->' not in l)
+        body = convert(text)
+        body = re.sub(r'<picture>.*?</picture>|<img [^>]*src="[^"]+\.svg"[^>]*>',
+                      lambda m: embed(md.parent, m), body, flags=re.S)
+        body = re.sub(r'href="((?:\.\./)?)README\.html', r'href="\1index.html', body)
+        title = re.search(r'^# (.*)', text, re.M).group(1)
+        up = '' if md.parent == ROOT else '../'
+        rel = md.relative_to(ROOT).as_posix()
+        nav = [('index.html', 'Report'), ('docs/setup-windows.html', 'Windows'), ('docs/setup-linux.html', 'Linux'),
+               ('docs/setup-macos.html', 'macOS'), ('docs/platform-support.html', 'Platforms'), ('docs/timeline.html', 'Timeline')]
+        bar = ('<div class="bar"><b>Faster Rust builds for Aurora with mbx</b>'
+               + ''.join(f'<a href="{up}{h}">{t}</a>' for h, t in nav)
+               + f'<span class="sp"></span><a href="{REPO}/blob/main/{rel}">Markdown on GitHub</a>'
+               + f'<a href="{up}Faster-Rust-builds-Aurora-mbx.pdf">PDF</a>'
+               + '<button id="tt" class="theme" onclick="toggleTheme()" title="Switch dark / light">Light</button></div>')
+        doc = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+               f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>'
+               f'<style>{CSS}</style>{JS}</head><body>{bar}{body}</body></html>')
+        dest = OUT / ('index.html' if md.parent == ROOT else f'docs/{md.stem}.html')
+        dest.write_text(doc, encoding='utf-8')
+        print('wrote', dest.relative_to(OUT))
+
+
+if __name__ == '__main__':
+    build()

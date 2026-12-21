@@ -95,9 +95,24 @@ def svg(width, height, body, title):
             f'fill="{BG}" stroke="{BORDER}"/>\n' + "\n".join(body) + "\n</svg>\n")
 
 
+# Light theme: the same picture with GitHub's light colours, in images/light/.
+# README picks it with <picture> for readers on a light theme; the website has a switch.
+LIGHT = {
+    "#22272e": "#ffffff", "#2d333b": "#f6f8fa", "#444c56": "#d0d7de", "#cdd9e5": "#1f2328",
+    "#909dab": "#59636e", "#768390": "#8c959f", "#373e47": "#eaeef2", "#6e7781": "#8c959f",
+    "#2f5f9e": "#80ccff", "#3f7fd0": "#54aeff", "#539bf5": "#0969da", "#96d0ff": "#0550ae",
+    "#57ab5a": "#1a7f37", "#c69026": "#9a6700", "#636e7b": "#8c959f", "#e5534b": "#cf222e",
+    "#adbac7": "#57606a", "#1d3048": "#ddf4ff",
+}
+LIGHT_RE = __import__("re").compile("|".join(LIGHT), __import__("re").I)
+
+
 def save(name, content):
     (OUT / name).write_text(content, encoding="utf-8", newline="\n")
-    print("wrote", OUT / name)
+    (OUT / "light").mkdir(exist_ok=True)
+    light = LIGHT_RE.sub(lambda m: LIGHT[m.group(0).lower()], content)
+    (OUT / "light" / name).write_text(light, encoding="utf-8", newline="\n")
+    print("wrote", OUT / name, "+ light")
 
 
 def mins(s):

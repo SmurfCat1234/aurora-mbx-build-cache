@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 580" width="900" height="580" role="img" aria-label="4 · What we found after the benchmark (21 Dec)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>4 · What we found after the benchmark (21 Dec)</title>
+<style>a{cursor:pointer}.lk{text-decoration:underline dotted #8c959f}a:hover .lk,.lk:hover{fill:#0550ae;text-decoration:underline solid #0550ae}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:fill-opacity .15s,stroke-width .15s}.node:hover .box{fill-opacity:.3;stroke-width:2.6}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
+<rect x="0.5" y="0.5" width="899" height="579" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker></defs>
+<text x="24.0" y="36.0" font-size="17" fill="#1f2328" font-weight="600" text-anchor="start">4 · What we found after the benchmark (21 Dec)</text>
+<text x="24.0" y="58.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">Two Windows bugs (one fix waiting for review, one tested), a good Linux result, four ideas</text>
+<path d="M450.0 142V156.0H124.5V183" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M450.0 142V156.0H341.5V183" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M450.0 142V156.0H558.5V183" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M450.0 142V156.0H775.5V183" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M124.5 282V296.0H124.5V313" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M124.5 412V426.0H124.5V443" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M341.5 282V296.0H341.5V313" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M341.5 412V426.0H341.5V443" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M558.5 282V296.0H558.5V313" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<g class="node">
+<rect class="box" x="240" y="80" width="420" height="62" rx="8" fill="#0969da" fill-opacity="0.13" stroke="#0969da" stroke-width="1.5"/>
+<text x="252.0" y="102.0" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="start"><tspan>After the final benchmark (20–21 Dec)</tspan></text>
+<text x="252.0" y="120.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>daily use, a closer look, other systems</tspan></text>
+</g>
+<g class="node">
+<a href="https://github.com/jdx/mr-boxington/issues/1306" xlink:href="https://github.com/jdx/mr-boxington/issues/1306" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/issues/1306</title><rect class="box" x="24" y="186" width="201" height="96" rx="8" fill="#cf222e" fill-opacity="0.13" stroke="#cf222e" stroke-width="1.5"/></a>
+<text x="36.0" y="208.0" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="start"><tspan>Wrong file restored</tspan></text>
+<text x="36.0" y="226.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/issues/1306" xlink:href="https://github.com/jdx/mr-boxington/issues/1306" target="_blank" rel="noopener"><tspan class="lk">#1306</tspan></a><tspan> · Windows</tspan></text>
+<text x="36.0" y="242.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>another clone&#x27;s locales.rs</tspan></text>
+<text x="36.0" y="271.0" font-size="12" fill="#cf222e" font-weight="600" text-anchor="start"><tspan>❗ </tspan><tspan>bug found</tspan></text>
+</g>
+<g class="node">
+<rect class="box" x="24" y="316" width="201" height="96" rx="8" fill="#0969da" fill-opacity="0.13" stroke="#0969da" stroke-width="1.5"/>
+<text x="36.0" y="338.0" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="start"><tspan>Workaround in use</tspan></text>
+<text x="36.0" y="356.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>share off, build scripts</tspan></text>
+<text x="36.0" y="372.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>not cached, a scanner</tspan></text>
+<text x="36.0" y="401.0" font-size="12" fill="#0969da" font-weight="600" text-anchor="start"><tspan>🔬 </tspan><tspan>since 21 Dec</tspan></text>
+</g>
+<g class="node">
+<a href="https://github.com/SmurfCat1234/mr-boxington/pull/6" xlink:href="https://github.com/SmurfCat1234/mr-boxington/pull/6" target="_blank" rel="noopener"><title>https://github.com/SmurfCat1234/mr-boxington/pull/6</title><rect class="box" x="24" y="446" width="201" height="96" rx="8" fill="#9a6700" fill-opacity="0.13" stroke="#9a6700" stroke-width="1.5"/></a>
+<text x="36.0" y="468.0" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="start"><tspan>Fix: </tspan><a href="https://github.com/SmurfCat1234/mr-boxington/pull/6" xlink:href="https://github.com/SmurfCat1234/mr-boxington/pull/6" target="_blank" rel="noopener"><tspan class="lk">fork PR #6</tspan></a></text>
+<text x="36.0" y="486.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>every path spelling</tspan></text>
+<text x="36.0" y="502.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>tests 13/13 locally</tspan></text>
+<text x="36.0" y="531.0" font-size="12" fill="#9a6700" font-weight="600" text-anchor="start"><tspan>⏳ </tspan><tspan>waiting for review</tspan></text>
+</g>
+<g class="node">
+<a href="https://github.com/jdx/mr-boxington/issues/1307" xlink:href="https://github.com/jdx/mr-boxington/issues/1307" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/issues/1307</title><rect class="box" x="241" y="186" width="201" height="96" rx="8" fill="#cf222e" fill-opacity="0.13" stroke="#cf222e" stroke-width="1.5"/></a>
+<text x="253.0" y="208.0" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="start"><tspan>aws-lc-sys always misses</tspan></text>
+<text x="253.0" y="226.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/issues/1307" xlink:href="https://github.com/jdx/mr-boxington/issues/1307" target="_blank" rel="noopener"><tspan class="lk">#1307</tspan></a><tspan> · Windows</tspan></text>
+<text x="253.0" y="242.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>8.3 short paths</tspan></text>
+<text x="253.0" y="271.0" font-size="12" fill="#cf222e" font-weight="600" text-anchor="start"><tspan>❗ </tspan><tspan>bug found</tspan></text>
+</g>
+<g class="node">
+<a href="https://github.com/SmurfCat1234/mr-boxington/tree/fix/cc-short-name-manifests" xlink:href="https://github.com/SmurfCat1234/mr-boxington/tree/fix/cc-short-name-manifests" target="_blank" rel="noopener"><title>https://github.com/SmurfCat1234/mr-boxington/tree/fix/cc-short-name-manifests</title><rect class="box" x="241" y="316" width="201" height="96" rx="8" fill="#0969da" fill-opacity="0.13" stroke="#0969da" stroke-width="1.5"/></a>
+<text x="253.0" y="338.0" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="start"><a href="https://github.com/SmurfCat1234/mr-boxington/tree/fix/cc-short-name-manifests" xlink:href="https://github.com/SmurfCat1234/mr-boxington/tree/fix/cc-short-name-manifests" target="_blank" rel="noopener"><tspan class="lk">Fix on a fork branch</tspan></a></text>
+<text x="253.0" y="356.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>probe: 256 of 256 hit</tspan></text>
+<text x="253.0" y="401.0" font-size="12" fill="#0969da" font-weight="600" text-anchor="start"><tspan>🔬 </tspan><tspan>our fix</tspan></text>
+</g>
+<g class="node">
+<a href="https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154" xlink:href="https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154</title><rect class="box" x="241" y="446" width="201" height="96" rx="8" fill="#1a7f37" fill-opacity="0.13" stroke="#1a7f37" stroke-width="1.5"/></a>
+<text x="253.0" y="468.0" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="start"><tspan>Aurora check passed</tspan></text>
+<text x="253.0" y="486.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>2nd clone: 0 C misses</tspan></text>
+<text x="253.0" y="502.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>(was 257); PR not opened</tspan></text>
+<text x="253.0" y="531.0" font-size="12" fill="#1a7f37" font-weight="600" text-anchor="start"><tspan>✅ </tspan><a href="https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154" xlink:href="https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154" target="_blank" rel="noopener"><tspan class="lk">results on #1307</tspan></a></text>
+</g>
+<g class="node">
+<rect class="box" x="458" y="186" width="201" height="96" rx="8" fill="#0969da" fill-opacity="0.13" stroke="#0969da" stroke-width="1.5"/>
+<text x="470.0" y="208.0" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="start"><tspan>Linux check</tspan></text>
+<text x="470.0" y="226.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>GCC 13.3 in WSL</tspan></text>
+<text x="470.0" y="242.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>C++ part, 4 clones</tspan></text>
+<text x="470.0" y="271.0" font-size="12" fill="#0969da" font-weight="600" text-anchor="start"><tspan>🔬 </tspan><tspan>our test</tspan></text>
+</g>
+<g class="node">
+<rect class="box" x="458" y="316" width="201" height="96" rx="8" fill="#1a7f37" fill-opacity="0.13" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="470.0" y="338.0" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="start"><tspan>Shared across clones</tspan></text>
+<text x="470.0" y="356.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>4 hits / 0 misses</tspan></text>
+<text x="470.0" y="401.0" font-size="12" fill="#1a7f37" font-weight="600" text-anchor="start"><tspan>✅ </tspan><tspan>no fix needed</tspan></text>
+</g>
+<g class="node">
+<rect class="box" x="675" y="186" width="201" height="112" rx="8" fill="#59636e" fill-opacity="0.13" stroke="#59636e" stroke-width="1.5"/>
+<text x="687.0" y="208.0" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="start"><tspan>Ideas for mbx</tspan></text>
+<text x="687.0" y="226.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1303" xlink:href="https://github.com/jdx/mr-boxington/discussions/1303" target="_blank" rel="noopener"><tspan class="lk">#1303</tspan></a><tspan> concurrent clones</tspan></text>
+<text x="687.0" y="242.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1304" xlink:href="https://github.com/jdx/mr-boxington/discussions/1304" target="_blank" rel="noopener"><tspan class="lk">#1304</tspan></a><tspan> carry incremental</tspan></text>
+<text x="687.0" y="258.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1299" xlink:href="https://github.com/jdx/mr-boxington/discussions/1299" target="_blank" rel="noopener"><tspan class="lk">#1299</tspan></a><tspan> </tspan><a href="https://github.com/jdx/mr-boxington/discussions/1300" xlink:href="https://github.com/jdx/mr-boxington/discussions/1300" target="_blank" rel="noopener"><tspan class="lk">#1300</tspan></a><tspan> </tspan><a href="https://github.com/jdx/mr-boxington/issues/1305" xlink:href="https://github.com/jdx/mr-boxington/issues/1305" target="_blank" rel="noopener"><tspan class="lk">#1305</tspan></a></text>
+<text x="687.0" y="287.0" font-size="12" fill="#59636e" font-weight="600" text-anchor="start"><tspan>💬 </tspan><tspan>no reply yet</tspan></text>
+</g>
+</svg>

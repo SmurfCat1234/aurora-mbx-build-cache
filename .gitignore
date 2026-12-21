@@ -4,3 +4,6 @@ Thumbs.db
 
 # local preview (generated)
 *.html
+
+# website build output
+_site/

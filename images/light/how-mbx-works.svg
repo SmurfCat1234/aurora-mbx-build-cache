@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 360" width="900" height="360" role="img" aria-label="Every compile asks the cache first; a hit is cloned in without compiling" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Every compile asks the cache first; a hit is cloned in without compiling</title>
+<style>a{cursor:pointer}.lk{text-decoration:underline dotted #8c959f}a:hover .lk,.lk:hover{fill:#0550ae;text-decoration:underline solid #0550ae}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:fill-opacity .15s,stroke-width .15s}.node:hover .box{fill-opacity:.3;stroke-width:2.6}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
+<rect x="0.5" y="0.5" width="899" height="359" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24.0" y="36.0" font-size="17" fill="#1f2328" font-weight="600" text-anchor="start">Every compile asks the cache first; a hit is cloned in without compiling</text>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker></defs>
+<rect x="24" y="70" width="168" height="52" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.25"/>
+<text x="108.0" y="101.0" font-size="13.5" fill="#1f2328" font-weight="400" text-anchor="middle">cargo build</text>
+<rect x="252" y="70" width="168" height="52" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.25"/>
+<text x="336.0" y="101.0" font-size="13.5" fill="#1f2328" font-weight="400" text-anchor="middle">mbx Cargo shim</text>
+<rect x="480" y="70" width="168" height="52" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.25"/>
+<text x="564.0" y="92.5" font-size="13.5" fill="#1f2328" font-weight="400" text-anchor="middle">Aurora build gate</text>
+<text x="564.0" y="109.5" font-size="13.5" fill="#1f2328" font-weight="400" text-anchor="middle">(its rustc wrapper)</text>
+<rect x="708" y="70" width="168" height="52" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.25"/>
+<text x="792.0" y="101.0" font-size="13.5" fill="#1f2328" font-weight="400" text-anchor="middle">mbx compile step</text>
+<path d="M192 96.0H248" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M420 96.0H476" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M648 96.0H704" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<polygon points="700,200 792,158 884,200 792,242" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.25"/>
+<text x="792.0" y="198.0" font-size="13.5" fill="#1f2328" font-weight="400" text-anchor="middle">Same inputs</text>
+<text x="792.0" y="215.0" font-size="13.5" fill="#1f2328" font-weight="400" text-anchor="middle">seen before?</text>
+<path d="M792 122V154" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<rect x="380" y="174" width="210" height="52" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.25"/>
+<text x="485.0" y="196.5" font-size="13.5" fill="#1f2328" font-weight="400" text-anchor="middle">Compile</text>
+<text x="485.0" y="213.5" font-size="13.5" fill="#1f2328" font-weight="400" text-anchor="middle">(rustc or cl.exe)</text>
+<path d="M700 200H594" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="610.0" y="192.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">no: a miss</text>
+<rect x="380" y="292" width="210" height="52" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.25"/>
+<text x="485.0" y="314.5" font-size="13.5" fill="#1f2328" font-weight="400" text-anchor="middle">Store the result</text>
+<text x="485.0" y="331.5" font-size="13.5" fill="#1f2328" font-weight="400" text-anchor="middle">in the cache</text>
+<path d="M485 226V288" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<rect x="660" y="292" width="216" height="52" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+<text x="768.0" y="314.5" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="middle">Clone the result into</text>
+<text x="768.0" y="331.5" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="middle">this clone&#x27;s target</text>
+<path d="M792 242V288" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="784.0" y="262.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="end">yes: a hit, seconds</text>
+<path d="M590 318H656" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="604.0" y="310.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">then</text>
+<text x="24.0" y="236.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">The cache lives on a disk that</text>
+<text x="24.0" y="253.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">can clone files: a Dev Drive on</text>
+<text x="24.0" y="270.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">Windows, APFS on macOS, btrfs or</text>
+<text x="24.0" y="287.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">XFS on Linux. A clone shares the</text>
+<text x="24.0" y="304.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">same disk blocks, so it is fast</text>
+<text x="24.0" y="321.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">and costs almost no space.</text>
+</svg>

@@ -76,7 +76,6 @@ One clean run on a quiet PC: no other builds, CPU at BIOS defaults, every mbx va
 | mbx #1306 fix | Safe build-script caching on Windows; makes `share_workspace_root` usable again | Fork PR #6 open, no reply yet |
 | mbx #1307 fix | aws-lc-sys's 256 C files hit the cache on Windows (today they miss on every build) | Issue open, fix on a fork branch, PR not opened yet; Aurora check running |
 | `share_workspace_root` | 22 s second clone | Off; waits for #1306 in a release |
-| Fix 5 on Linux/macOS | `aurora_assets` (C++) reused across clones with GCC/Clang. On `cl.exe` mbx also rewrites `__FILE__`; GCC/Clang only get `-fdebug-prefix-map`, which leaves `__FILE__` (used in V-HACD asserts) with the clone path, so `aurora_assets` and what links it may still miss in a second clone | **Pending:** a Linux (WSL) test is running; not a blocker |
 | mbx #1305 | `mbx explain` suggests the setting for C misses on `${workspace}` paths | Issue open, no reply |
 | Carry incremental state between clones ([#1304](https://github.com/jdx/mr-boxington/discussions/1304)) | First edit in a new clone ~39 s instead of ~5–6 min (same commit only) | Idea posted, no reply |
 | Concurrent clones wait for each other ([#1303](https://github.com/jdx/mr-boxington/discussions/1303)) | Two clones of one commit built at once share work (today +11 min CPU) | Idea posted, no reply |
@@ -92,7 +91,7 @@ Short version below; step-by-step pages: [Windows](docs/setup-windows.md) · [Li
 | Space saving needs | a ReFS **Dev Drive** for the cache (Windows never hard links; NTFS = full copies) and Developer Mode (for the `target` link) | btrfs, XFS (`reflink=1`), ZFS 2.2+: nothing to do; ext4 still hard links libraries | nothing: APFS clones files |
 | Make `cargo` use mbx | `mbx setup`, new terminal | `mbx setup`, add `~/.local/share/mbx/bin` to `PATH` | `mbx setup`, add `~/Library/Application Support/mbx/bin` to `PATH` |
 | Check | `mbx doctor` should say reflink | `mbx doctor` | `mbx doctor` |
-| Tested by us with Aurora | **yes** | no (fix 5 check pending) | no |
+| Tested by us with Aurora | **yes** | one check only (C++ part, WSL, see below) | no |
 
 Settings we use (`%APPDATA%\mbx\config.toml` on Windows, `~/.config/mbx/config.toml` on Linux, `~/Library/Application Support/mbx/config.toml` on macOS):
 
@@ -106,6 +105,8 @@ max_total_size = "200GiB"         # cache + managed targets + incremental state
 [target]
 max_age = "14d"                   # drop a checkout's build output after 14 days unused
 ```
+
+**Linux (GCC 13.3, measured in WSL2 Ubuntu 24.04, 21 Dec):** Aurora's C++ (V-HACD in `aurora-assets`) is shared across clones with `share_workspace_root`: three more clones built it in 1–4 s, 4 hits / 0 misses each, no extra fix needed. Its build script passes relative source paths, so GCC's `__FILE__` holds no checkout path. (GCC and Clang get only `-fdebug-prefix-map` from mbx, so a workspace build script that passes *absolute* paths would still miss; Aurora's does not.) macOS/Clang: untested, expected the same.
 
 Do **not** set `share_workspace_root = true` until #1306 is fixed in a release. After a build, `mbx stats` and `mbx explain --last` show hits and misses.
 
@@ -186,7 +187,7 @@ Each remaining miss had one concrete cause: something that differs between two c
 | 2 | Fix 1 did nothing from a normal terminal | mbx looked for `cl.exe` only on `PATH` | Find `cl.exe` the way Visual Studio's tools do | [disc #1255](https://github.com/jdx/mr-boxington/discussions/1255) → [#1262](https://github.com/jdx/mr-boxington/pull/1262) | Released v2.5.0 |
 | 3 | The app crate (8–11 min) was never cached | Its build script links the app icon/version resource; mbx treated the unknown linker input as unsafe | Recognise a compiled `.res` file and hash its content | [disc #1256](https://github.com/jdx/mr-boxington/discussions/1256) → [#1259](https://github.com/jdx/mr-boxington/pull/1259) | Released v2.5.0 |
 | 4 | `aurora-version` and 5 crates on it missed in every clone | Its build script watches git's log file, whose content differs per clone | Skip watched-file content for crates that cannot run code at compile time | [disc #1257](https://github.com/jdx/mr-boxington/discussions/1257) → [#1270](https://github.com/jdx/mr-boxington/pull/1270) | Released v2.5.0 |
-| 5 | `aurora_assets` (C++) missed in every clone | The C++ compiler embeds the clone path in debug info, asserts and lambda names | Map the workspace root for C/C++ too, under `share_workspace_root` | [disc #1258](https://github.com/jdx/mr-boxington/discussions/1258) → [#1261](https://github.com/jdx/mr-boxington/pull/1261) | Released v2.5.0 (full on Windows; Linux/macOS partial, check pending) |
+| 5 | `aurora_assets` (C++) missed in every clone | The C++ compiler embeds the clone path in debug info, asserts and lambda names | Map the workspace root for C/C++ too, under `share_workspace_root` | [disc #1258](https://github.com/jdx/mr-boxington/discussions/1258) → [#1261](https://github.com/jdx/mr-boxington/pull/1261) | Released v2.5.0 (Linux/GCC: not needed for Aurora, measured) |
 | 6 | `aurora_render` missed in every clone | Shader hot-reload bakes the source folder path into the code | Find the shader folder at run time | Aurora [#6898](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898) | Open, waiting for review |
 | 7 | One-line edits took 8–9 min under mbx | mbx turned incremental off at opt-level 1 to dodge an old compiler bug | Allow it on Rust 1.100+, where the bug is fixed | [disc #1251](https://github.com/jdx/mr-boxington/discussions/1251) → [#1253](https://github.com/jdx/mr-boxington/pull/1253) | Released v2.5.0 |
 | 8 | The app crate still missed in every clone | Skin and Blender add-on lookups bake the source folder path into the code | Find those folders at run time | Aurora [#6940](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940) | Open, waiting for review |
@@ -224,7 +225,7 @@ These runs came before the final benchmark and are kept only as history. They us
 - **Machine:** one Windows 11 PC (Ryzen 5 5600X, 64 GB RAM at 2133 MHz), MSVC 14.44, Rust 1.100.0 (pinned by Aurora). Cache and build output on a ReFS Dev Drive. CPU at BIOS defaults since 20 Dec; earlier runs used a manual all-core clock that later proved unstable. Every long build ran through a wrapper that reruns once if the compiler itself crashes; no rerun happened in the final benchmark.
 - **Build:** `cargo build -p aurora-viewer --locked`, dev profile (opt-level 1, dependencies opt-level 3, `lto = "off"`). Plain Cargo runs called the rustup Cargo directly with no wrapper.
 - **Counts:** hits and misses from mbx's own summary and `mbx explain --last`. Times are wall clock around the whole build.
-- **Not verified:** any Linux or macOS number (nothing ran there; a Linux check of fix 5 is pending); a clean second-clone time with today's safe Windows setting (running); repeat runs of the final benchmark (one sample per cell); the #1306 and #1307 fixes in upstream CI (fork CI did not start; tests ran locally); whether the maintainer accepts either fix.
+- **Not verified:** any Linux or macOS number (only the C++ fix-5 check ran on Linux, in WSL; macOS nothing); a clean second-clone time with today's safe Windows setting (running); repeat runs of the final benchmark (one sample per cell); the #1306 and #1307 fixes in upstream CI (fork CI did not start; tests ran locally); whether the maintainer accepts either fix.
 - **`share_workspace_root` side effects (checked 20 Dec):** the app exe was byte-identical between two clones; panic messages keep relative paths. Debugger source paths in the PDB read `${workspace}\…`, one C++ assert text in V-HACD shows the placeholder, and paths into generated code can name the first clone's build folder.
 
 ## Sources

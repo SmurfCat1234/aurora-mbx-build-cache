@@ -12,7 +12,7 @@
 6. [How we got here](#6-how-we-got-here): [overview](#6-how-we-got-here) · [1 tools](#chapter-1-choosing-a-cache-tool) · [2 build gate](#chapter-2-making-mbx-cache-inside-auroras-build-gate) · [3 misses](#chapter-3-removing-the-misses-between-clones) · [4 after the benchmark](#chapter-4-what-we-found-after-the-benchmark)
 7. [Reference](#7-reference): [our eight fixes](#71-our-eight-fixes) · [all issues](#72-other-issues-and-ideas) · [earlier numbers](#73-earlier-numbers-outdated) · [method](#74-how-this-was-measured) · [sources](#75-sources)
 
-Status icons, used only in status columns and headings: ✅ released, merged or done · 🔬 our own test, check or workaround · ⏳ waiting for review · 💬 posted, no reply yet · ❗ problem we found · ❌ rejected or does not work · – not checked.
+Status icons, used only in status columns and headings: ✅ released, merged or done · 🔬 our own test, check or workaround · ⏳ waiting for review · 💬 posted, no reply yet · ❗ problem we found · ❌ rejected or does not work · – not checked. In the [tool comparison](#43-compared-with-other-tools): ✅ yes · ⚠️ partly · ❌ no.
 
 ## 1. Short answer
 
@@ -145,15 +145,15 @@ The upper rows come from our 18 Dec tool benchmark (older Aurora commit, busy PC
 
 | Tool | Windows | Linux | macOS | Stable Rust | Gate | Reuse across clones | C/C++ | Incremental | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| **[mbx (Mr Boxington)](https://github.com/jdx/mr-boxington)** | yes | yes | yes | yes | yes, since 2.4.0 | yes, dependencies today; Aurora's own crates once #1306 ships | yes, except aws-lc-sys | yes | **Chosen.** Very active: 5 releases 16–21 Dec |
-| [sccache](https://github.com/mozilla/sccache) | yes | yes | yes | yes | yes | no: none on Aurora (2nd clone 52 vs 49 min) | yes | no | Little gain; uninstalled |
-| [kache](https://github.com/kunobi-ninja/kache) | yes | – | – | yes | partly | partly: 2nd clone 26 vs 49 min, no-change rebuild 2 min | – | – | Slower than mbx |
-| Cargo shared [`build-dir`](https://doc.rust-lang.org/cargo/reference/build-cache.html) | yes | yes | yes | yes | yes | partly: builds take turns; reused a stale crate (E0432) | yes | yes | Not safe across clones |
-| Cargo `-Zshared-object-storage` ([cargo#17453](https://github.com/rust-lang/cargo/issues/17453)) | yes | yes | yes | no: nightly | yes | no: disk only (−9 %) | no | no | Watch |
-| [Forge](https://github.com/0xtlt/forge) | partly: experimental | yes | yes | partly | no: replaces it | yes, small test | – | – | Rejected: bypasses the gate |
-| [Relax](https://github.com/makepad/relax) | partly: untested upstream | yes | yes | yes | no | partly: per package | no | – | Rejected: JIT runner, no binaries |
-| [Blaze](https://github.com/indexable-inc/blaze) | no | yes | yes | no | no | – | – | – | Rejected: no Windows |
-| [Flint](https://github.com/Ataraxy-Labs/flint) | no | yes | yes | no: nightly | – | – | no | – | Rejected: does not build on Windows |
+| **[mbx (Mr Boxington)](https://github.com/jdx/mr-boxington)** | ✅ | ✅ | ✅ | ✅ | ✅ since 2.4.0 | ✅ dependencies today; Aurora's own crates once #1306 ships | ✅ (⚠️ aws-lc-sys) | ✅ | **Chosen.** Very active: 5 releases 16–21 Dec |
+| [sccache](https://github.com/mozilla/sccache) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ none on Aurora (2nd clone 52 vs 49 min) | ✅ | ❌ | Little gain; uninstalled |
+| [kache](https://github.com/kunobi-ninja/kache) | ✅ | – | – | ✅ | ⚠️ | ⚠️ 2nd clone 26 vs 49 min, no-change rebuild 2 min | – | – | Slower than mbx |
+| Cargo shared [`build-dir`](https://doc.rust-lang.org/cargo/reference/build-cache.html) | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ builds take turns; reused a stale crate (E0432) | ✅ | ✅ | Not safe across clones |
+| Cargo `-Zshared-object-storage` ([cargo#17453](https://github.com/rust-lang/cargo/issues/17453)) | ✅ | ✅ | ✅ | ❌ nightly | ✅ | ❌ disk only (−9 %) | ❌ | ❌ | Watch |
+| [Forge](https://github.com/0xtlt/forge) | ⚠️ experimental | ✅ | ✅ | ⚠️ | ❌ replaces it | ✅ small test | – | – | Rejected: bypasses the gate |
+| [Relax](https://github.com/makepad/relax) | ⚠️ untested upstream | ✅ | ✅ | ✅ | ❌ | ⚠️ per package | ❌ | – | Rejected: JIT runner, no binaries |
+| [Blaze](https://github.com/indexable-inc/blaze) | ❌ | ✅ | ✅ | ❌ | ❌ | – | – | – | Rejected: no Windows |
+| [Flint](https://github.com/Ataraxy-Labs/flint) | ❌ | ✅ | ✅ | ❌ nightly | – | – | ❌ | – | Rejected: does not build on Windows |
 
 **Why mbx:** the only tool here that runs on stable Rust on all three systems, caches inside Aurora's build gate, reuses C/C++ objects across clones and keeps incremental compilation, with a maintainer who shipped eight of our fixes within two days.
 

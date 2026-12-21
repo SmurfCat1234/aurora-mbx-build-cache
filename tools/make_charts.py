@@ -131,6 +131,62 @@ def legend_row(x, y, keys):
     return out
 
 
+# 0. Overview for the top of the report: every measured effect, as change against plain Cargo.
+# Source: final benchmark 20 Dec 2026 (final-bench-2.5.1) and the 21 Dec re-check (mbx-share-recheck).
+def at_a_glance():
+    setups = [("Plain Cargo", GREY), ("mbx today (2.5.1 + Aurora main)", BLUES[2]),
+              (["After the ", L("#1306", mis(1306)), " fix (+ share_workspace_root)"], BLUES[3])]
+    rows = [  # name, sub, unit, values, extra (label, value) drawn as an outlined bar
+        ("Second fresh clone", "same commit, built once before", "time", [746.2, 481.2, 21.6],
+         ("Windows today, safe setting", 687.0)),
+        ("Undo an edit, rebuild", "back to a state built before", "time", [57, 6.4, 4.0], None),
+        ("Disk, two clones", "their build output", "GB", [13.2, 10.3, 7.1], None),
+        ("One-line edit, rebuild", "the normal edit loop", "time", [56, 62, 45], None),
+        ("First build of a new commit", "once, while the cache fills", "time", [690, 871, 807], None),
+    ]
+    W, left, maxw, y0, bh, gap = 980, 250, 380, 128, 20, 26
+    title = "mbx compared with plain Cargo: what gets faster or smaller, and by how much"
+    b = [text(24, 36, title, 18, INK, 600),
+         text(24, 60, "Aurora Viewer on Windows 11, 20 Dec 2026 (one sample per bar, shorter is better); % = change against plain Cargo", 12.5, QUIET)]
+    x = 24
+    for name, c in setups:
+        b.append(f'<rect x="{x}" y="{81}" width="12" height="12" rx="2" fill="{c}"/>')
+        b.append(rich(x + 18, 92, name, 12.5, INK))
+        x += 30 + (len(name) if isinstance(name, str) else 44) * 6.6
+    y = y0
+    for name, sub, unit, vals, extra in rows:
+        n_bars = len(vals) + (1 if extra else 0)
+        top = y
+        b.append(text(24, y + 14, name, 14.5, INK, 600))
+        b.append(text(24, y + 32, sub, 12, QUIET))
+        peak = max(vals + ([extra[1]] if extra else []))
+        bars = [(vals[i], setups[i][1], False) for i in range(len(vals))]
+        if extra:
+            bars.insert(2, (extra[1], BLUE, True))
+        for k, (v, c, outline) in enumerate(bars):
+            w = max(v / peak * maxw, 3)
+            fill = f'fill="none" stroke="{c}" stroke-width="1.5" stroke-dasharray="4 3"' if outline else f'fill="{c}"'
+            b.append(f'<rect class="vbar" x="{left}" y="{y}" width="{w:.1f}" height="{bh}" rx="2" {fill}/>')
+            lab = mins(v) if unit == "time" else f"{v:g} GB"
+            if outline:
+                lab = f"{lab}  ({extra[0]})"
+            b.append(text(left + w + 8, y + 15, lab, 12.5, INK))
+            if v != vals[0] or k > 0:
+                pct = round((v / vals[0] - 1) * 100)
+                if k > 0:
+                    good = pct < 0
+                    col = STATUS["released"] if good else STATUS["review"]
+                    s = f"\u2212{-pct} %" if pct < 0 else f"+{pct} %"
+                    b.append(f'<rect x="{W - 112}" y="{y + 1}" width="84" height="{bh - 2}" rx="9" fill="{col}" fill-opacity="0.18" stroke="{col}"/>')
+                    b.append(text(W - 70, y + 15, s, 13, col, 700, anchor="middle"))
+            y += bh + 4
+        b.append(f'<line x1="{left}" x2="{left}" y1="{top - 4}" y2="{y}" stroke="{AXIS}"/>')
+        y += gap
+    b.append(text(24, y + 2, "Dashed bar: the setting we use on Windows until mbx #1306 is fixed (build scripts not cached), re-checked 21 Dec.", 11.5, QUIET))
+    b.append(text(24, y + 20, "The one-line edit with the #1306 fix is the second edit onward; the first edit in a cache-restored clone took 396 s.", 11.5, QUIET))
+    save("at-a-glance.svg", svg(W, y + 38, b, title))
+
+
 # 1. Hero: second fresh clone. Source: final benchmark 20 Dec 2026 (final-bench-2.5.1).
 def second_clone():
     rows = [
@@ -560,6 +616,7 @@ def disk_history():
 
 
 if __name__ == "__main__":
+    at_a_glance()
     second_clone()
     final_benchmark()
     tools_compared()

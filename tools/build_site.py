@@ -12,7 +12,7 @@ OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / '_site'
 REPO = 'https://github.com/SmurfCat1234/aurora-mbx-build-cache'
 
 CSS = """
-:root{--page:#1c2128;--bg:#22272e;--panel:#2d333b;--border:#444c56;--ink:#cdd9e5;--text:#adbac7;--quiet:#909dab;--link:#539bf5;--code:#636e7b66;--stripe:#2d333b80}
+:root{--page:#15191e;--bg:#1b1f25;--panel:#252b33;--border:#3d444d;--ink:#f0f6fc;--text:#d6dee6;--quiet:#9ea8b3;--link:#6cb6ff;--code:#656c7666;--stripe:#252b3380}
 html[data-theme=light]{--page:#f6f8fa;--bg:#ffffff;--panel:#f6f8fa;--border:#d0d7de;--ink:#1f2328;--text:#1f2328;--quiet:#59636e;--link:#0969da;--code:#afb8c133;--stripe:#f6f8fa}
 html{background:var(--page)}
 body{font:16px/1.6 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--text);max-width:1012px;margin:0 auto;padding:0 24px 80px;background:var(--bg)}

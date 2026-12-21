@@ -12,19 +12,19 @@ OUT.mkdir(exist_ok=True)
 
 FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
 # Dimmed dark theme (close to GitHub's "dark dimmed"), easy on the eyes on light and dark pages.
-BG, PANEL, BORDER = "#22272e", "#2d333b", "#444c56"
-INK, QUIET, AXIS, GRID = "#cdd9e5", "#909dab", "#768390", "#373e47"
+BG, PANEL, BORDER = "#1b1f25", "#252b33", "#3d444d"
+INK, QUIET, AXIS, GRID = "#eef3f8", "#a8b2bd", "#848d97", "#30363d"
 GREY, BLUE = "#6e7781", "#539bf5"
 BLUES = ["#2f5f9e", "#3f7fd0", "#539bf5", "#96d0ff"]
 STATUS = {  # one colour per status, same in every picture
     "released": "#57ab5a",
     "ok": "#57ab5a",
     "review": "#c69026",
-    "noreply": "#909dab",
+    "noreply": "#a8b2bd",
     "rejected": "#636e7b",
     "ours": "#539bf5",
     "problem": "#e5534b",
-    "chapter": "#adbac7",
+    "chapter": "#c4ccd4",
 }
 STATUS_WORDS = {
     "problem": "problem we found",
@@ -98,11 +98,11 @@ def svg(width, height, body, title):
 # Light theme: the same picture with GitHub's light colours, in images/light/.
 # README picks it with <picture> for readers on a light theme; the website has a switch.
 LIGHT = {
-    "#22272e": "#ffffff", "#2d333b": "#f6f8fa", "#444c56": "#d0d7de", "#cdd9e5": "#1f2328",
-    "#909dab": "#59636e", "#768390": "#8c959f", "#373e47": "#eaeef2", "#6e7781": "#8c959f",
+    "#1b1f25": "#ffffff", "#252b33": "#f6f8fa", "#3d444d": "#d0d7de", "#eef3f8": "#1f2328",
+    "#a8b2bd": "#59636e", "#848d97": "#8c959f", "#30363d": "#eaeef2", "#6e7781": "#8c959f",
     "#2f5f9e": "#80ccff", "#3f7fd0": "#54aeff", "#539bf5": "#0969da", "#96d0ff": "#0550ae",
     "#57ab5a": "#1a7f37", "#c69026": "#9a6700", "#636e7b": "#8c959f", "#e5534b": "#cf222e",
-    "#adbac7": "#57606a", "#1d3048": "#ddf4ff",
+    "#c4ccd4": "#57606a", "#1d3048": "#ddf4ff",
 }
 LIGHT_RE = __import__("re").compile("|".join(LIGHT), __import__("re").I)
 

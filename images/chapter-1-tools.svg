@@ -1,56 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-label="1 · Choosing a cache tool (18 Dec)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 478" width="900" height="478" role="img" aria-label="1 · Choosing a cache tool (18 Dec)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>1 · Choosing a cache tool (18 Dec)</title>
-<rect x="0.5" y="0.5" width="899" height="469" rx="10" fill="#22272e" stroke="#444c56"/>
+<style>a{cursor:pointer}.lk{text-decoration:underline dotted #768390}a:hover .lk,.lk:hover{fill:#96d0ff;text-decoration:underline solid #96d0ff}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:fill-opacity .15s,stroke-width .15s}.node:hover .box{fill-opacity:.3;stroke-width:2.6}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
+<rect x="0.5" y="0.5" width="899" height="477" rx="10" fill="#22272e" stroke="#444c56"/>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
 <text x="24.0" y="36.0" font-size="17" fill="#cdd9e5" font-weight="600" text-anchor="start">1 · Choosing a cache tool (18 Dec)</text>
-<text x="24.0" y="58.0" font-size="12.5" fill="#909dab" font-weight="400" text-anchor="start">Five candidates; installing the chosen one turned up three small fixes</text>
+<text x="24.0" y="58.0" font-size="12.5" fill="#909dab" font-weight="400" text-anchor="start">Five candidates; installing the chosen one turned up three small fixes. Underlined words are links.</text>
 <path d="M450.0 142V156.0H104.0V183" fill="none" stroke="#768390" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M450.0 142V156.0H274.0V183" fill="none" stroke="#768390" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M450.0 142V156.0H444.0V183" fill="none" stroke="#768390" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M450.0 142V156.0H614.0V183" fill="none" stroke="#768390" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M450.0 142V156.0H784.0V183" fill="none" stroke="#768390" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M444.0 282V296.0H274.0V333" fill="none" stroke="#768390" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M444.0 282V296.0H444.0V333" fill="none" stroke="#768390" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M444.0 282V296.0H614.0V333" fill="none" stroke="#768390" stroke-width="1.4" marker-end="url(#arr)"/>
-<rect x="240" y="80" width="420" height="62" rx="8" fill="#e5534b" fill-opacity="0.13" stroke="#e5534b" stroke-width="1.5"/>
-<text x="252.0" y="102.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">We need builds reused across clones</text>
-<text x="252.0" y="120.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">one fresh clone per task, ~1,060 build steps each</text>
-<rect x="24" y="186" width="160" height="96" rx="8" fill="#636e7b" fill-opacity="0.13" stroke="#636e7b" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="36.0" y="208.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">sccache</text>
-<text x="36.0" y="226.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">2nd clone 52 min</text>
-<text x="36.0" y="242.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">vs 49 min no cache</text>
-<text x="36.0" y="271.0" font-size="12" fill="#636e7b" font-weight="600" text-anchor="start">little gain</text>
-<rect x="194" y="186" width="160" height="96" rx="8" fill="#636e7b" fill-opacity="0.13" stroke="#636e7b" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="206.0" y="208.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">kache</text>
-<text x="206.0" y="226.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">2nd clone 26 min</text>
-<text x="206.0" y="242.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">no-change rebuild 2 min</text>
-<text x="206.0" y="271.0" font-size="12" fill="#636e7b" font-weight="600" text-anchor="start">slower than mbx</text>
-<rect x="364" y="186" width="160" height="96" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="376.0" y="208.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">mbx 2.2.0</text>
-<text x="376.0" y="226.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">2nd clone 40 min</text>
-<text x="376.0" y="242.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">no-change rebuild 24 s</text>
-<text x="376.0" y="271.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start">chosen</text>
-<rect x="534" y="186" width="160" height="96" rx="8" fill="#636e7b" fill-opacity="0.13" stroke="#636e7b" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="546.0" y="208.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">Forge · Relax</text>
-<text x="546.0" y="226.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">Blaze · Flint</text>
-<text x="546.0" y="242.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">no Windows / no gate</text>
-<text x="546.0" y="271.0" font-size="12" fill="#636e7b" font-weight="600" text-anchor="start">rejected</text>
-<rect x="704" y="186" width="160" height="96" rx="8" fill="#909dab" fill-opacity="0.13" stroke="#909dab" stroke-width="1.5"/>
-<text x="716.0" y="208.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">Cargo shared storage</text>
-<text x="716.0" y="226.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">nightly only</text>
-<text x="716.0" y="242.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">saves disk, not time</text>
-<text x="716.0" y="271.0" font-size="12" fill="#909dab" font-weight="600" text-anchor="start">watching</text>
-<rect x="194" y="336" width="160" height="80" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="206.0" y="358.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">doctor on NTFS</text>
-<text x="206.0" y="376.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">claimed hard links</text>
-<text x="206.0" y="405.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start">fixed in v2.3.0</text>
-<rect x="364" y="336" width="160" height="80" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="376.0" y="358.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">Scoop install docs</text>
-<text x="376.0" y="376.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">missing from docs</text>
-<text x="376.0" y="405.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start">fixed in v2.3.0</text>
-<rect x="534" y="336" width="160" height="80" rx="8" fill="#c69026" fill-opacity="0.13" stroke="#c69026" stroke-width="1.5"/>
-<text x="546.0" y="358.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">WinGet package</text>
-<text x="546.0" y="376.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">for mbx 2.2.0</text>
-<text x="546.0" y="405.0" font-size="12" fill="#c69026" font-weight="600" text-anchor="start">waiting for review</text>
-<text x="24.0" y="450.0" font-size="11.5" fill="#909dab" font-weight="400" text-anchor="start">Minutes from a busy PC and an older Aurora commit: they show the shape, not exact times.</text>
+<path d="M444.0 290V304.0H274.0V341" fill="none" stroke="#768390" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M444.0 290V304.0H444.0V341" fill="none" stroke="#768390" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M444.0 290V304.0H614.0V341" fill="none" stroke="#768390" stroke-width="1.4" marker-end="url(#arr)"/>
+<g class="node">
+<rect class="box" x="240" y="80" width="420" height="62" rx="8" fill="#e5534b" fill-opacity="0.13" stroke="#e5534b" stroke-width="1.5"/>
+<text x="252.0" y="102.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><tspan>We need builds reused across clones</tspan></text>
+<text x="252.0" y="120.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>one fresh clone per task, ~1,060 build steps each</tspan></text>
+</g>
+<g class="node">
+<a href="https://github.com/mozilla/sccache" xlink:href="https://github.com/mozilla/sccache" target="_blank" rel="noopener"><title>https://github.com/mozilla/sccache</title><rect class="box" x="24" y="186" width="160" height="104" rx="8" fill="#636e7b" fill-opacity="0.13" stroke="#636e7b" stroke-width="1.5" stroke-dasharray="5 4"/></a>
+<text x="36.0" y="208.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><a href="https://github.com/mozilla/sccache" xlink:href="https://github.com/mozilla/sccache" target="_blank" rel="noopener"><tspan class="lk">sccache</tspan></a></text>
+<text x="36.0" y="226.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>2nd clone 52 min</tspan></text>
+<text x="36.0" y="242.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>vs 49 min no cache</tspan></text>
+<text x="36.0" y="279.0" font-size="12" fill="#636e7b" font-weight="600" text-anchor="start"><tspan>❌ </tspan><tspan>little gain</tspan></text>
+</g>
+<g class="node">
+<a href="https://github.com/kunobi-ninja/kache" xlink:href="https://github.com/kunobi-ninja/kache" target="_blank" rel="noopener"><title>https://github.com/kunobi-ninja/kache</title><rect class="box" x="194" y="186" width="160" height="104" rx="8" fill="#636e7b" fill-opacity="0.13" stroke="#636e7b" stroke-width="1.5" stroke-dasharray="5 4"/></a>
+<text x="206.0" y="208.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><a href="https://github.com/kunobi-ninja/kache" xlink:href="https://github.com/kunobi-ninja/kache" target="_blank" rel="noopener"><tspan class="lk">kache</tspan></a></text>
+<text x="206.0" y="226.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>2nd clone 26 min</tspan></text>
+<text x="206.0" y="242.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>no-change rebuild 2 min</tspan></text>
+<text x="206.0" y="279.0" font-size="12" fill="#636e7b" font-weight="600" text-anchor="start"><tspan>❌ </tspan><tspan>slower than mbx</tspan></text>
+</g>
+<g class="node">
+<a href="https://github.com/jdx/mr-boxington" xlink:href="https://github.com/jdx/mr-boxington" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington</title><rect class="box" x="364" y="186" width="160" height="104" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
+<text x="376.0" y="208.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington" xlink:href="https://github.com/jdx/mr-boxington" target="_blank" rel="noopener"><tspan class="lk">mbx</tspan></a><tspan> 2.2.0</tspan></text>
+<text x="376.0" y="226.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington" xlink:href="https://github.com/jdx/mr-boxington" target="_blank" rel="noopener"><tspan class="lk">(Mr Boxington)</tspan></a></text>
+<text x="376.0" y="242.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>2nd clone 40 min</tspan></text>
+<text x="376.0" y="258.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>no-change rebuild 24 s</tspan></text>
+<text x="376.0" y="279.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><tspan>chosen</tspan></text>
+</g>
+<g class="node">
+<rect class="box" x="534" y="186" width="160" height="104" rx="8" fill="#636e7b" fill-opacity="0.13" stroke="#636e7b" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="546.0" y="208.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><a href="https://github.com/0xtlt/forge" xlink:href="https://github.com/0xtlt/forge" target="_blank" rel="noopener"><tspan class="lk">Forge</tspan></a><tspan> · </tspan><a href="https://github.com/makepad/relax" xlink:href="https://github.com/makepad/relax" target="_blank" rel="noopener"><tspan class="lk">Relax</tspan></a></text>
+<text x="546.0" y="226.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><a href="https://github.com/indexable-inc/blaze" xlink:href="https://github.com/indexable-inc/blaze" target="_blank" rel="noopener"><tspan class="lk">Blaze</tspan></a><tspan> · </tspan><a href="https://github.com/Ataraxy-Labs/flint" xlink:href="https://github.com/Ataraxy-Labs/flint" target="_blank" rel="noopener"><tspan class="lk">Flint</tspan></a></text>
+<text x="546.0" y="242.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>no Windows / no gate</tspan></text>
+<text x="546.0" y="279.0" font-size="12" fill="#636e7b" font-weight="600" text-anchor="start"><tspan>❌ </tspan><tspan>rejected</tspan></text>
+</g>
+<g class="node">
+<a href="https://github.com/rust-lang/cargo/issues/17453" xlink:href="https://github.com/rust-lang/cargo/issues/17453" target="_blank" rel="noopener"><title>https://github.com/rust-lang/cargo/issues/17453</title><rect class="box" x="704" y="186" width="160" height="104" rx="8" fill="#909dab" fill-opacity="0.13" stroke="#909dab" stroke-width="1.5"/></a>
+<text x="716.0" y="208.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><tspan>Cargo shared storage</tspan></text>
+<text x="716.0" y="226.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>nightly only</tspan></text>
+<text x="716.0" y="242.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>saves disk, not time</tspan></text>
+<text x="716.0" y="279.0" font-size="12" fill="#909dab" font-weight="600" text-anchor="start"><tspan>💬 </tspan><a href="https://github.com/rust-lang/cargo/issues/17453" xlink:href="https://github.com/rust-lang/cargo/issues/17453" target="_blank" rel="noopener"><tspan class="lk">watching cargo#17453</tspan></a></text>
+</g>
+<g class="node">
+<a href="https://github.com/jdx/mr-boxington/pull/1231" xlink:href="https://github.com/jdx/mr-boxington/pull/1231" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1231</title><rect class="box" x="194" y="344" width="160" height="80" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
+<text x="206.0" y="366.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1231" xlink:href="https://github.com/jdx/mr-boxington/pull/1231" target="_blank" rel="noopener"><tspan class="lk">doctor</tspan></a><tspan> on NTFS</tspan></text>
+<text x="206.0" y="384.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>claimed hard links</tspan></text>
+<text x="206.0" y="413.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><a href="https://github.com/jdx/mr-boxington/releases/tag/v2.3.0" xlink:href="https://github.com/jdx/mr-boxington/releases/tag/v2.3.0" target="_blank" rel="noopener"><tspan class="lk">fixed in v2.3.0</tspan></a></text>
+</g>
+<g class="node">
+<a href="https://github.com/jdx/mr-boxington/pull/1228" xlink:href="https://github.com/jdx/mr-boxington/pull/1228" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1228</title><rect class="box" x="364" y="344" width="160" height="80" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
+<text x="376.0" y="366.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1228" xlink:href="https://github.com/jdx/mr-boxington/pull/1228" target="_blank" rel="noopener"><tspan class="lk">Scoop</tspan></a><tspan> install docs</tspan></text>
+<text x="376.0" y="384.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>missing from docs</tspan></text>
+<text x="376.0" y="413.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><a href="https://github.com/jdx/mr-boxington/releases/tag/v2.3.0" xlink:href="https://github.com/jdx/mr-boxington/releases/tag/v2.3.0" target="_blank" rel="noopener"><tspan class="lk">fixed in v2.3.0</tspan></a></text>
+</g>
+<g class="node">
+<a href="https://github.com/microsoft/winget-pkgs/pull/510776" xlink:href="https://github.com/microsoft/winget-pkgs/pull/510776" target="_blank" rel="noopener"><title>https://github.com/microsoft/winget-pkgs/pull/510776</title><rect class="box" x="534" y="344" width="160" height="80" rx="8" fill="#c69026" fill-opacity="0.13" stroke="#c69026" stroke-width="1.5"/></a>
+<text x="546.0" y="366.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><a href="https://github.com/microsoft/winget-pkgs/pull/510776" xlink:href="https://github.com/microsoft/winget-pkgs/pull/510776" target="_blank" rel="noopener"><tspan class="lk">WinGet</tspan></a><tspan> package</tspan></text>
+<text x="546.0" y="384.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>for mbx 2.2.0</tspan></text>
+<text x="546.0" y="413.0" font-size="12" fill="#c69026" font-weight="600" text-anchor="start"><tspan>⏳ </tspan><tspan>waiting for review</tspan></text>
+</g>
+<text x="24.0" y="458.0" font-size="11.5" fill="#909dab" font-weight="400" text-anchor="start">Minutes from a busy PC and an older Aurora commit: they show the shape, not exact times.</text>
 </svg>

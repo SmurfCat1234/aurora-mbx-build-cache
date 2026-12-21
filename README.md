@@ -12,15 +12,17 @@
 6. [How we got here](#6-how-we-got-here): [overview](#6-how-we-got-here) · [1 tools](#chapter-1-choosing-a-cache-tool) · [2 build gate](#chapter-2-making-mbx-cache-inside-auroras-build-gate) · [3 misses](#chapter-3-removing-the-misses-between-clones) · [4 after the benchmark](#chapter-4-what-we-found-after-the-benchmark)
 7. [Reference](#7-reference): [our eight fixes](#71-our-eight-fixes) · [all issues](#72-other-issues-and-ideas) · [earlier numbers](#73-earlier-numbers-outdated) · [method](#74-how-this-was-measured) · [sources](#75-sources)
 
-Status words used in tables: ✅ released or done · ⏳ waiting (for review, a reply, or a running test) · ⚠️ known problem · ❌ no · – not checked.
+Status icons, used only in status columns and headings: ✅ released, merged or done · 🔬 our own test, check or workaround · ⏳ waiting for review · 💬 posted, no reply yet · ❗ problem we found · ❌ rejected or does not work · – not checked.
 
 ## 1. Short answer
 
-**With the official [mbx](https://github.com/jdx/mr-boxington) 2.5.1 build cache, a second fresh clone of an [Aurora Viewer](https://github.com/Aurora-Viewer/Aurora-Viewer) commit that was already built once took 8 min 1 s instead of 12 min 26 s** (−36 %), with Aurora's two path fixes ([#6898](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898), [#6940](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940)) that were merged into Aurora main on 21 Dec. With one more mbx setting, `share_workspace_root`, the same build took **22 seconds**, but that setting is not safe until an mbx bug ([#1306](https://github.com/jdx/mr-boxington/issues/1306)) is fixed in a release ([known problems](#53-known-problems)). All eight of our fixes are now upstream: six in mbx 2.5.1, two in Aurora main.
+**With the official [mbx (Mr Boxington)](https://github.com/jdx/mr-boxington) 2.5.1 build cache, a second fresh clone of an [Aurora Viewer](https://github.com/Aurora-Viewer/Aurora-Viewer) commit that was already built once took 8 min 1 s instead of 12 min 26 s** (−36 %), with Aurora's two path fixes ([#6898](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898), [#6940](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940)) that were merged into Aurora main on 21 Dec. With one more mbx setting, `share_workspace_root`, the same build took **22 seconds**, but that setting is not safe until an mbx bug ([#1306](https://github.com/jdx/mr-boxington/issues/1306)) is fixed in a release ([known problems](#53-known-problems)). All eight of our fixes are now upstream: six in mbx 2.5.1, two in Aurora main.
 
-<p align="center"><img src="images/second-clone.svg" alt="Second fresh clone of the same commit: plain Cargo 12 min 26 s, mbx 8 min 24 s, mbx with Aurora main (#6898, #6940 merged) 8 min 1 s, plus share_workspace_root 21.6 s (needs the #1306 fix)" width="860"></p>
+**Windows caveat until #1306 ships:** the 8 min 1 s uses mbx's default build-script caching. With the safe Windows setting we use now (build scripts not cached, see [known problems](#53-known-problems)), a re-check on 21 Dec took **11 min 27 s** for a second clone: the build scripts rerun, their C libraries come out different byte for byte, and the crates that link them (the app crate too) rebuild.
 
-| Measured 20 Dec 2026 | Plain Cargo | mbx 2.5.1 + Aurora main (today) | + `share_workspace_root` (after #1306 ships) |
+<p align="center"><img src="images/second-clone.svg" alt="Second fresh clone of the same commit: plain Cargo 12 min 26 s, mbx 8 min 24 s, mbx with Aurora main (#6898, #6940 merged) 8 min 1 s, safe Windows setting today 11 min 27 s, plus share_workspace_root 21.6 s (needs the #1306 fix)" width="860"></p>
+
+| Measured 20 Dec 2026 | Plain Cargo | mbx 2.5.1 + Aurora main (default settings) | + `share_workspace_root` (after #1306 ships) |
 |---|---|---|---|
 | Second fresh clone, same commit | 12 min 26 s | 8 min 1 s | **22 s** |
 | Undo a one-line edit, rebuild | 57 s | 6 s | 4 s |
@@ -45,7 +47,7 @@ Measured on 20 Dec with #6898 and #6940 applied locally; both are in Aurora main
 | Prebuilt download | x86_64 + ARM64 `.zip` | x86_64 + ARM64, glibc or static musl | Apple Silicon only (Intel: use cargo) |
 | For the disk saving | a [Dev Drive](https://learn.microsoft.com/en-us/windows/dev-drive/) + [Developer Mode](https://learn.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development) | nothing on btrfs / XFS / ZFS; ext4 still saves most | nothing (APFS) |
 | Settings | 3 lines (below) | 1 line | 1 line |
-| Tested by us with Aurora | ✅ every number in this report | ⚠️ one check (C++ part, in WSL) | – |
+| Tested by us with Aurora | every number in this report | 🔬 one check (C++ part, in WSL) | – |
 
 All downloads: [mbx releases](https://github.com/jdx/mr-boxington/releases) (check `SHA256SUMS`). Other installers: [mise](https://mise.jdx.dev/), Nix. Step-by-step pages: [Windows](docs/setup-windows.md) · [Linux](docs/setup-linux.md) · [macOS](docs/setup-macos.md) · [what differs between them](docs/platform-support.md).
 
@@ -122,7 +124,7 @@ One clean run on a quiet PC, every mbx variant starting from an empty cache, Aur
 
 - **The PRs need the setting:** without `share_workspace_root`, #6898 and #6940 save only about 23 s, because the C++ object of `aurora_assets` still holds the clone's path on Windows and everything built on it recompiles.
 - **First edit in a cache-restored clone** compiles the app crate fully (396 s), because it arrives without incremental state; later edits take 45 s.
-- **Caveats:** one sample per cell. Two fully cold plain builds differed by 8 % (690 vs 746 s). Today's safe Windows setting (build-script caching off) is slower than the "mbx + PRs" column; a clean measurement of it is running.
+- **Caveats:** one sample per cell. Two fully cold plain builds differed by 8 % (690 vs 746 s). Today's safe Windows setting (build-script caching off) is slower than the "mbx + PRs" column: a re-check on 21 Dec (Aurora main 3ff368e9) took 11 min 27 s for the second clone, the same with or without `share_workspace_root`.
 
 ### 4.2 Disk space
 
@@ -143,15 +145,15 @@ The upper rows come from our 18 Dec tool benchmark (older Aurora commit, busy PC
 
 | Tool | Windows | Linux | macOS | Stable Rust | Gate | Reuse across clones | C/C++ | Incremental | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| **[mbx](https://github.com/jdx/mr-boxington)** | ✅ | ✅ | ✅ | ✅ | ✅ since 2.4.0 | ✅ dependencies today; Aurora's own crates once #1306 ships | ✅ (⚠️ aws-lc-sys) | ✅ | **Chosen.** Very active: 5 releases 16–21 Dec |
-| [sccache](https://github.com/mozilla/sccache) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ none on Aurora (2nd clone 52 vs 49 min) | ✅ | ❌ | Little gain; uninstalled |
-| [kache](https://github.com/kunobi-ninja/kache) | ✅ | – | – | ✅ | ⚠️ | ⚠️ 2nd clone 26 vs 49 min, no-change rebuild 2 min | – | – | Slower than mbx |
-| Cargo shared [`build-dir`](https://doc.rust-lang.org/cargo/reference/build-cache.html) | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ builds take turns; reused a stale crate (E0432) | ✅ | ✅ | Not safe across clones |
-| Cargo `-Zshared-object-storage` ([cargo#17453](https://github.com/rust-lang/cargo/issues/17453)) | ✅ | ✅ | ✅ | ❌ nightly | ✅ | ❌ disk only (−9 %) | ❌ | ❌ | Watch |
-| [Forge](https://github.com/0xtlt/forge) | ⚠️ experimental | ✅ | ✅ | ⚠️ | ❌ replaces it | ✅ small test | – | – | Rejected: bypasses the gate |
-| [Relax](https://github.com/makepad/relax) | ⚠️ untested upstream | ✅ | ✅ | ✅ | ❌ | ⚠️ per package | ❌ | – | Rejected: JIT runner, no binaries |
-| [Blaze](https://github.com/indexable-inc/blaze) | ❌ | ✅ | ✅ | ❌ | ❌ | – | – | – | Rejected: no Windows |
-| [Flint](https://github.com/Ataraxy-Labs/flint) | ❌ | ✅ | ✅ | ❌ nightly | – | – | ❌ | – | Rejected: does not build on Windows |
+| **[mbx (Mr Boxington)](https://github.com/jdx/mr-boxington)** | yes | yes | yes | yes | yes, since 2.4.0 | yes, dependencies today; Aurora's own crates once #1306 ships | yes, except aws-lc-sys | yes | **Chosen.** Very active: 5 releases 16–21 Dec |
+| [sccache](https://github.com/mozilla/sccache) | yes | yes | yes | yes | yes | no: none on Aurora (2nd clone 52 vs 49 min) | yes | no | Little gain; uninstalled |
+| [kache](https://github.com/kunobi-ninja/kache) | yes | – | – | yes | partly | partly: 2nd clone 26 vs 49 min, no-change rebuild 2 min | – | – | Slower than mbx |
+| Cargo shared [`build-dir`](https://doc.rust-lang.org/cargo/reference/build-cache.html) | yes | yes | yes | yes | yes | partly: builds take turns; reused a stale crate (E0432) | yes | yes | Not safe across clones |
+| Cargo `-Zshared-object-storage` ([cargo#17453](https://github.com/rust-lang/cargo/issues/17453)) | yes | yes | yes | no: nightly | yes | no: disk only (−9 %) | no | no | Watch |
+| [Forge](https://github.com/0xtlt/forge) | partly: experimental | yes | yes | partly | no: replaces it | yes, small test | – | – | Rejected: bypasses the gate |
+| [Relax](https://github.com/makepad/relax) | partly: untested upstream | yes | yes | yes | no | partly: per package | no | – | Rejected: JIT runner, no binaries |
+| [Blaze](https://github.com/indexable-inc/blaze) | no | yes | yes | no | no | – | – | – | Rejected: no Windows |
+| [Flint](https://github.com/Ataraxy-Labs/flint) | no | yes | yes | no: nightly | – | – | no | – | Rejected: does not build on Windows |
 
 **Why mbx:** the only tool here that runs on stable Rust on all three systems, caches inside Aurora's build gate, reuses C/C++ objects across clones and keeps incremental compilation, with a maintainer who shipped eight of our fixes within two days.
 
@@ -161,26 +163,26 @@ The upper rows come from our 18 Dec tool benchmark (older Aurora commit, busy PC
 
 With mbx 2.5.1, the official release:
 
-- ✅ Caching inside Aurora's own build gate (`wrap_existing_wrapper`, mbx [#1241](https://github.com/jdx/mr-boxington/pull/1241)).
-- ✅ Dependency crates restored in every new clone, after branch switches and after `cargo clean`.
-- ✅ C and C++ from build scripts (ring, mimalloc, ogg, hidapi, V-HACD) reused across clones on Windows, also from a plain terminal. Exception: aws-lc-sys ([#1307](https://github.com/jdx/mr-boxington/issues/1307)).
-- ✅ The app crate can be cached, so undoing an edit or returning to a built state takes seconds.
-- ✅ Incremental compilation at Aurora's opt-level 1.
-- ✅ Aurora main no longer builds its source folder into `aurora_render` and `aurora_viewer` ([#6898](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898), [#6940](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940), merged 21 Dec). On Windows this pays off fully once `share_workspace_root` is safe.
-- ✅ Smaller build folders: one shared cache, block-cloned into each clone.
+- Caching inside Aurora's own build gate (`wrap_existing_wrapper`, mbx [#1241](https://github.com/jdx/mr-boxington/pull/1241)).
+- Dependency crates restored in every new clone, after branch switches and after `cargo clean`.
+- C and C++ from build scripts (ring, mimalloc, ogg, hidapi, V-HACD) reused across clones on Windows, also from a plain terminal. Exception: aws-lc-sys ([#1307](https://github.com/jdx/mr-boxington/issues/1307)).
+- The app crate can be cached, so undoing an edit or returning to a built state takes seconds.
+- Incremental compilation at Aurora's opt-level 1.
+- Aurora main no longer builds its source folder into `aurora_render` and `aurora_viewer` ([#6898](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898), [#6940](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940), merged 21 Dec). On Windows this pays off fully once `share_workspace_root` is safe.
+- Smaller build folders: one shared cache, block-cloned into each clone.
 
 ### 5.2 In progress
 
 | What | What it would add | Status on 21 Dec |
 |---|---|---|
 | Fix for mbx [#1306](https://github.com/jdx/mr-boxington/issues/1306): [fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6) | Safe build-script caching on Windows; `share_workspace_root` usable again | ⏳ waiting for review |
-| Fix for mbx [#1307](https://github.com/jdx/mr-boxington/issues/1307) | aws-lc-sys's 256 C files reused on Windows | ⏳ Aurora check running, PR not opened yet |
-| Re-measuring today's safe Windows setting | A clean "today" number for the second clone | ⏳ running |
+| Fix for mbx [#1307](https://github.com/jdx/mr-boxington/issues/1307) | aws-lc-sys's 256 C files reused on Windows | 🔬 Aurora check passed: 2nd clone 0 C misses, was 257 ([results](https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154)); PR not opened yet |
+| Re-measuring today's safe Windows setting | A clean "today" number for the second clone | 🔬 done 21 Dec: 11 min 27 s with build scripts not cached; `share_workspace_root` changes nothing there |
 | `share_workspace_root` | The 22-second second clone | waits for the #1306 fix in a release |
 
 ### 5.3 Known problems
 
-**⚠️ `share_workspace_root` can restore another clone's generated files on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)).** An earlier version of this report recommended the setting; that advice is withdrawn until the fix is released.
+**❗ `share_workspace_root` can restore another clone's generated files on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)).** An earlier version of this report recommended the setting; that advice is withdrawn until the fix is released.
 
 - **What happens:** Aurora's `aurora-i18n` build script writes file paths into its output with `{:?}`, which doubles every backslash. mbx 2.5.1 looks for the checkout path only in its literal spelling, misses the escaped one, and restores one clone's generated `locales.rs` into other clones. Those then compile the *first* clone's locale files: 17 errors once that clone was deleted, or silently someone else's strings while it exists.
 - **It is not only that setting:** with it off, a rebuild still restored a foreign `locales.rs`, because the build-script result is keyed the same way in every clone.
@@ -188,7 +190,7 @@ With mbx 2.5.1, the official release:
 - **The fix:** match every spelling of the checkout path (escaped, forward slashes, JSON, 8.3 short names) and change the cache-key version so old entries are never reused. Tests pass locally (Windows end-to-end 13/13). It is in [fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6), linked on the issue, because mbx only accepts pull requests from collaborators.
 - **Linux and macOS** are most likely not affected: their paths have no backslashes to escape (inferred, not tested).
 
-**⚠️ aws-lc-sys's C files never hit the cache on Windows ([#1307](https://github.com/jdx/mr-boxington/issues/1307)).** Its build script passes 8.3 short include paths, the compiler reports long ones, and the two keys never match: 256 C files recompile on every build, even in the same clone. A fix on a fork branch made a probe hit 256 of 256 (55–65 s → 33 s); an Aurora second clone with it had 0 C-object misses (was 256).
+**❗ aws-lc-sys's C files never hit the cache on Windows ([#1307](https://github.com/jdx/mr-boxington/issues/1307)).** Its build script passes 8.3 short include paths, the compiler reports long ones, and the two keys never match: 256 C files recompile on every build, even in the same clone. A fix on a fork branch made a probe hit 256 of 256 (55–65 s → 33 s); an Aurora second clone with it had 0 C-object misses (was 257; [results on the issue](https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154)). Not fixed in a release yet.
 
 ## 6. How we got here
 
@@ -221,20 +223,20 @@ A second clone still rebuilt 10–44 steps, because things that differ between c
 - Fix 5, the clone path in C++ objects: [#1258](https://github.com/jdx/mr-boxington/discussions/1258) → [#1261](https://github.com/jdx/mr-boxington/pull/1261)
 - Fix 7, incremental builds at opt-level 1: [#1251](https://github.com/jdx/mr-boxington/discussions/1251) → [#1253](https://github.com/jdx/mr-boxington/pull/1253)
 
-All six are ✅ in [v2.5.0](https://github.com/jdx/mr-boxington/releases/tag/v2.5.0) and [v2.5.1](https://github.com/jdx/mr-boxington/releases/tag/v2.5.1). The two remaining causes were in Aurora itself, which baked its source folder into the code; we opened [#6898](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898) (shader folder, fix 6) and [#6940](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940) (skin and Blender add-on folders, fix 8). Aurora maintainer circuskid reviewed both ("ready to merge") and ✅ merged them into Aurora main on 21 Dec. With everything applied, the [final benchmark](#41-final-benchmark-20-dec) measured a second clone at 22 s.
+All six are released in [v2.5.0](https://github.com/jdx/mr-boxington/releases/tag/v2.5.0) and [v2.5.1](https://github.com/jdx/mr-boxington/releases/tag/v2.5.1). The two remaining causes were in Aurora itself, which baked its source folder into the code; we opened [#6898](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898) (shader folder, fix 6) and [#6940](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940) (skin and Blender add-on folders, fix 8). Aurora maintainer circuskid reviewed both ("ready to merge") and ✅ merged them into Aurora main on 21 Dec. With everything applied, the [final benchmark](#41-final-benchmark-20-dec) measured a second clone at 22 s.
 
 ### Chapter 4: What we found after the benchmark
 
-<p align="center"><img src="images/chapter-4-after.svg" alt="After the benchmark: #1306 led to a workaround and fork PR #6; #1307 led to a fix on a fork branch with an Aurora check running; a Linux check found no fix needed; four ideas got no reply yet" width="900"></p>
+<p align="center"><img src="images/chapter-4-after.svg" alt="After the benchmark: #1306 led to a workaround and fork PR #6; #1307 led to a fix on a fork branch with an Aurora check that passed; a Linux check found no fix needed; four ideas got no reply yet" width="900"></p>
 
 Four branches started from the benchmark:
 
 - **Daily use with `share_workspace_root` on** showed a clone compiling another clone's generated file. We reported [#1306](https://github.com/jdx/mr-boxington/issues/1306), switched to a workaround (setting off, build-script caching off, a local scanner that quarantined 80 bad cache entries), and sent a fix as [fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6), ⏳ waiting for review. Details in [known problems](#53-known-problems).
-- **A closer look at the remaining misses** found aws-lc-sys's 256 C files missing on every build ([#1307](https://github.com/jdx/mr-boxington/issues/1307)). The fix is on a fork branch; ⏳ an Aurora check is running before we open the PR.
-- **Other systems:** a Linux check (GCC in WSL) showed Aurora's C++ reused across clones with no extra fix (✅, [Linux section](#-linux)). macOS is untested.
-- **Ideas** posted to mbx, ⏳ no reply yet: Windows memory accounting ([#1299](https://github.com/jdx/mr-boxington/discussions/1299), [#1300](https://github.com/jdx/mr-boxington/discussions/1300)), two clones of one commit built at once ([#1303](https://github.com/jdx/mr-boxington/discussions/1303)), carrying incremental state between clones ([#1304](https://github.com/jdx/mr-boxington/discussions/1304)), and an `mbx explain` hint ([#1305](https://github.com/jdx/mr-boxington/issues/1305)).
+- **A closer look at the remaining misses** found aws-lc-sys's 256 C files missing on every build ([#1307](https://github.com/jdx/mr-boxington/issues/1307)). The fix is on a fork branch; its [Aurora check passed](https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154) (0 C-object misses in a second clone, was 257). The PR is not opened yet.
+- **Other systems:** a Linux check (GCC in WSL) showed Aurora's C++ reused across clones with no extra fix ([Linux section](#-linux)). macOS is untested.
+- **Ideas** posted to mbx, 💬 no reply yet: Windows memory accounting ([#1299](https://github.com/jdx/mr-boxington/discussions/1299), [#1300](https://github.com/jdx/mr-boxington/discussions/1300)), two clones of one commit built at once ([#1303](https://github.com/jdx/mr-boxington/discussions/1303)), carrying incremental state between clones ([#1304](https://github.com/jdx/mr-boxington/discussions/1304)), and an `mbx explain` hint ([#1305](https://github.com/jdx/mr-boxington/issues/1305)).
 
-Aurora [#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879) (dev profile `lto = "off"`, by another contributor; we posted a Windows test) was ✅ merged the same day. Every item with its cause and follow-up: [docs/timeline.md](docs/timeline.md).
+Aurora [#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879) (dev profile `lto = "off"`, by another contributor; we posted a Windows test) was merged the same day. Every item with its cause and follow-up: [docs/timeline.md](docs/timeline.md).
 
 ## 7. Reference
 
@@ -257,14 +259,14 @@ Aurora [#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879) (dev pr
 
 | Item | What | Status on 21 Dec |
 |---|---|---|
-| [#1306](https://github.com/jdx/mr-boxington/issues/1306) + [fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6) | Build-script output restored into other clones (Windows) | ⚠️ open; fix tested locally, fork CI did not run, no reply |
-| [#1307](https://github.com/jdx/mr-boxington/issues/1307) | aws-lc-sys C files never hit on Windows (8.3 paths) | ⚠️ open; fix on a fork branch (2 files, +96/−4), Aurora check running |
-| [#1305](https://github.com/jdx/mr-boxington/issues/1305) | `mbx explain` should suggest `share_workspace_root` for C misses | ⏳ no reply |
-| [#1304](https://github.com/jdx/mr-boxington/discussions/1304) | Carry incremental state to a clone at another path: viewer 334 s → 39 s at the same commit, no gain from older commits | ⏳ no reply |
-| [#1303](https://github.com/jdx/mr-boxington/discussions/1303) | Two clones of one commit built at once: 818 s for both, 650 s of duplicate compiler time | ⏳ no reply |
-| [#1299](https://github.com/jdx/mr-boxington/discussions/1299), [#1300](https://github.com/jdx/mr-boxington/discussions/1300) | mbx records no peak memory on Windows; its memory gate is inactive there | ⏳ no reply |
+| [#1306](https://github.com/jdx/mr-boxington/issues/1306) + [fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6) | Build-script output restored into other clones (Windows) | ❗ open · ⏳ fix waiting for review (tested locally, fork CI did not run) |
+| [#1307](https://github.com/jdx/mr-boxington/issues/1307) | aws-lc-sys C files never hit on Windows (8.3 paths) | ❗ open · 🔬 fix on a fork branch (2 files, +96/−4), [Aurora check passed](https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154) |
+| [#1305](https://github.com/jdx/mr-boxington/issues/1305) | `mbx explain` should suggest `share_workspace_root` for C misses | 💬 no reply |
+| [#1304](https://github.com/jdx/mr-boxington/discussions/1304) | Carry incremental state to a clone at another path: viewer 334 s → 39 s at the same commit, no gain from older commits | 💬 no reply |
+| [#1303](https://github.com/jdx/mr-boxington/discussions/1303) | Two clones of one commit built at once: 818 s for both, 650 s of duplicate compiler time | 💬 no reply |
+| [#1299](https://github.com/jdx/mr-boxington/discussions/1299), [#1300](https://github.com/jdx/mr-boxington/discussions/1300) | mbx records no peak memory on Windows; its memory gate is inactive there | 💬 no reply |
 | [cargo#17453](https://github.com/rust-lang/cargo/issues/17453) | Windows data for `-Zshared-object-storage`: −9 % disk, −16 % with trim-paths | prepared, not posted |
-| [winget-pkgs#510776](https://github.com/microsoft/winget-pkgs/pull/510776) | WinGet package for mbx | ⏳ open since 18 Dec, still at 2.2.0 |
+| [winget-pkgs#510776](https://github.com/microsoft/winget-pkgs/pull/510776) | WinGet package for mbx | ⏳ waiting for review since 18 Dec, still at 2.2.0 |
 
 ### 7.3 Earlier numbers (outdated)
 
@@ -285,7 +287,7 @@ Before the final benchmark, with pre-release mbx builds, other Aurora commits an
 - **Build:** `cargo build -p aurora-viewer --locked`, dev profile. Plain Cargo runs called rustup's Cargo directly with no wrapper.
 - **Counts** from mbx's own summary and `mbx explain --last`; times are wall clock.
 - **Linux check:** WSL2 Ubuntu 24.04 on ext4, GCC 13.3, Rust 1.100, mbx 2.5.1, `share_workspace_root` on, `cargo build -p aurora-assets` in four clones.
-- **Not verified:** the whole Aurora build on Linux or macOS; today's safe Windows setting (running); repeat runs of the final benchmark; the #1306/#1307 fixes in upstream CI; whether the maintainer accepts them.
+- **Not verified:** the whole Aurora build on Linux or macOS; repeat runs of the 21 Dec re-check and of the final benchmark; the #1306/#1307 fixes in upstream CI; whether the maintainer accepts them.
 - **`share_workspace_root` side effects** (20 Dec): the app exe was byte-identical between clones and panic messages keep relative paths, but debugger source paths read `${workspace}\…` and one V-HACD assert text shows the placeholder.
 - **Charts** are drawn by [tools/make_charts.py](tools/make_charts.py) from the numbers typed in it.
 

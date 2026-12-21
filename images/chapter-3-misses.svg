@@ -1,9 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" width="900" height="580" role="img" aria-label="3 · Removing the misses between clones (19–20 Dec)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 580" width="900" height="580" role="img" aria-label="3 · Removing the misses between clones (19–20 Dec)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>3 · Removing the misses between clones (19–20 Dec)</title>
+<style>a{cursor:pointer}.lk{text-decoration:underline dotted #768390}a:hover .lk,.lk:hover{fill:#96d0ff;text-decoration:underline solid #96d0ff}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:fill-opacity .15s,stroke-width .15s}.node:hover .box{fill-opacity:.3;stroke-width:2.6}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
 <rect x="0.5" y="0.5" width="899" height="579" rx="10" fill="#22272e" stroke="#444c56"/>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
 <text x="24.0" y="36.0" font-size="17" fill="#cdd9e5" font-weight="600" text-anchor="start">3 · Removing the misses between clones (19–20 Dec)</text>
-<text x="24.0" y="58.0" font-size="12.5" fill="#909dab" font-weight="400" text-anchor="start">Each miss had one cause; fixes 1–5 and 7 shipped in mbx v2.5.0, fixes 6 and 8 merged in Aurora</text>
+<text x="24.0" y="58.0" font-size="12.5" fill="#909dab" font-weight="400" text-anchor="start">Discussion → fix for each miss; fixes 1–5 and 7 shipped in mbx v2.5.0, 6 and 8 merged in Aurora</text>
 <rect x="24" y="184" width="560" height="244" rx="10" fill="#2d333b" fill-opacity="0.6" stroke="#444c56" stroke-width="1.25"/>
 <text x="38.0" y="206.0" font-size="13" fill="#cdd9e5" font-weight="600" text-anchor="start">In mbx: 6 fixes, each sent as a discussion with a patch</text>
 <rect x="600" y="184" width="276" height="244" rx="10" fill="#2d333b" fill-opacity="0.6" stroke="#444c56" stroke-width="1.25"/>
@@ -12,42 +13,62 @@
 <path d="M450.0 144V158.0H738.0V181" fill="none" stroke="#768390" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M304.0 428V442.0H450.0V469" fill="none" stroke="#768390" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M738.0 428V442.0H450.0V469" fill="none" stroke="#768390" stroke-width="1.4" marker-end="url(#arr)"/>
-<rect x="200" y="80" width="500" height="64" rx="8" fill="#e5534b" fill-opacity="0.13" stroke="#e5534b" stroke-width="1.5"/>
-<text x="212.0" y="102.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">A second clone still rebuilt 10–44 steps</text>
-<text x="212.0" y="120.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">clone paths, timestamps and git files got into the cache keys</text>
-<rect x="40" y="218" width="168" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="52.0" y="240.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">1 · MSVC C objects</text>
-<text x="52.0" y="258.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">paths, timestamps</text>
-<text x="52.0" y="299.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start">released in v2.5.0</text>
-<rect x="216" y="218" width="168" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="228.0" y="240.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">2 · find cl.exe</text>
-<text x="228.0" y="258.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">from a plain terminal</text>
-<text x="228.0" y="299.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start">released in v2.5.0</text>
-<rect x="392" y="218" width="168" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="404.0" y="240.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">3 · app icon resource</text>
-<text x="404.0" y="258.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">.res file in the link</text>
-<text x="404.0" y="299.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start">released in v2.5.0</text>
-<rect x="40" y="326" width="168" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="52.0" y="348.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">4 · git log file</text>
-<text x="52.0" y="366.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">aurora-version inputs</text>
-<text x="52.0" y="407.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start">released in v2.5.0</text>
-<rect x="216" y="326" width="168" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="228.0" y="348.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">5 · C++ clone path</text>
-<text x="228.0" y="366.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">with share_workspace_root</text>
-<text x="228.0" y="407.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start">released in v2.5.0</text>
-<rect x="392" y="326" width="168" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="404.0" y="348.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">7 · incremental</text>
-<text x="404.0" y="366.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">at opt-level 1</text>
-<text x="404.0" y="407.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start">released in v2.5.0</text>
-<rect x="616" y="218" width="244" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="628.0" y="240.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">6 · shader folder</text>
-<text x="628.0" y="258.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">#6898, found at run time</text>
-<text x="628.0" y="299.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start">merged 21 Dec</text>
-<rect x="616" y="326" width="244" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="628.0" y="348.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">8 · skin and add-on folders</text>
-<text x="628.0" y="366.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">#6940, found at run time</text>
-<text x="628.0" y="407.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start">merged 21 Dec</text>
-<rect x="200" y="472" width="500" height="66" rx="8" fill="#539bf5" fill-opacity="0.13" stroke="#539bf5" stroke-width="1.5"/>
-<text x="212.0" y="494.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start">Final benchmark, 20 Dec</text>
-<text x="212.0" y="512.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start">2nd clone: 746 s plain → 504 s mbx → 22 s with every fix + share</text>
+<g class="node">
+<rect class="box" x="200" y="80" width="500" height="64" rx="8" fill="#e5534b" fill-opacity="0.13" stroke="#e5534b" stroke-width="1.5"/>
+<text x="212.0" y="102.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><tspan>A second clone still rebuilt 10–44 steps</tspan></text>
+<text x="212.0" y="120.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>clone paths, timestamps and git files got into the cache keys</tspan></text>
+</g>
+<g class="node">
+<a href="https://github.com/jdx/mr-boxington/pull/1260" xlink:href="https://github.com/jdx/mr-boxington/pull/1260" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1260</title><rect class="box" x="40" y="218" width="168" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
+<text x="52.0" y="240.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><tspan>1 · MSVC C objects</tspan></text>
+<text x="52.0" y="258.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1254" xlink:href="https://github.com/jdx/mr-boxington/discussions/1254" target="_blank" rel="noopener"><tspan class="lk">#1254</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1260" xlink:href="https://github.com/jdx/mr-boxington/pull/1260" target="_blank" rel="noopener"><tspan class="lk">#1260</tspan></a></text>
+<text x="52.0" y="299.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><a href="https://github.com/jdx/mr-boxington/releases/tag/v2.5.0" xlink:href="https://github.com/jdx/mr-boxington/releases/tag/v2.5.0" target="_blank" rel="noopener"><tspan class="lk">released in v2.5.0</tspan></a></text>
+</g>
+<g class="node">
+<a href="https://github.com/jdx/mr-boxington/pull/1262" xlink:href="https://github.com/jdx/mr-boxington/pull/1262" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1262</title><rect class="box" x="216" y="218" width="168" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
+<text x="228.0" y="240.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><tspan>2 · find cl.exe</tspan></text>
+<text x="228.0" y="258.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1255" xlink:href="https://github.com/jdx/mr-boxington/discussions/1255" target="_blank" rel="noopener"><tspan class="lk">#1255</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1262" xlink:href="https://github.com/jdx/mr-boxington/pull/1262" target="_blank" rel="noopener"><tspan class="lk">#1262</tspan></a></text>
+<text x="228.0" y="299.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><a href="https://github.com/jdx/mr-boxington/releases/tag/v2.5.0" xlink:href="https://github.com/jdx/mr-boxington/releases/tag/v2.5.0" target="_blank" rel="noopener"><tspan class="lk">released in v2.5.0</tspan></a></text>
+</g>
+<g class="node">
+<a href="https://github.com/jdx/mr-boxington/pull/1259" xlink:href="https://github.com/jdx/mr-boxington/pull/1259" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1259</title><rect class="box" x="392" y="218" width="168" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
+<text x="404.0" y="240.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><tspan>3 · app icon resource</tspan></text>
+<text x="404.0" y="258.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1256" xlink:href="https://github.com/jdx/mr-boxington/discussions/1256" target="_blank" rel="noopener"><tspan class="lk">#1256</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1259" xlink:href="https://github.com/jdx/mr-boxington/pull/1259" target="_blank" rel="noopener"><tspan class="lk">#1259</tspan></a></text>
+<text x="404.0" y="299.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><a href="https://github.com/jdx/mr-boxington/releases/tag/v2.5.0" xlink:href="https://github.com/jdx/mr-boxington/releases/tag/v2.5.0" target="_blank" rel="noopener"><tspan class="lk">released in v2.5.0</tspan></a></text>
+</g>
+<g class="node">
+<a href="https://github.com/jdx/mr-boxington/pull/1270" xlink:href="https://github.com/jdx/mr-boxington/pull/1270" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1270</title><rect class="box" x="40" y="326" width="168" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
+<text x="52.0" y="348.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><tspan>4 · git log file</tspan></text>
+<text x="52.0" y="366.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1257" xlink:href="https://github.com/jdx/mr-boxington/discussions/1257" target="_blank" rel="noopener"><tspan class="lk">#1257</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1270" xlink:href="https://github.com/jdx/mr-boxington/pull/1270" target="_blank" rel="noopener"><tspan class="lk">#1270</tspan></a></text>
+<text x="52.0" y="407.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><a href="https://github.com/jdx/mr-boxington/releases/tag/v2.5.0" xlink:href="https://github.com/jdx/mr-boxington/releases/tag/v2.5.0" target="_blank" rel="noopener"><tspan class="lk">released in v2.5.0</tspan></a></text>
+</g>
+<g class="node">
+<a href="https://github.com/jdx/mr-boxington/pull/1261" xlink:href="https://github.com/jdx/mr-boxington/pull/1261" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1261</title><rect class="box" x="216" y="326" width="168" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
+<text x="228.0" y="348.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><tspan>5 · C++ clone path</tspan></text>
+<text x="228.0" y="366.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1258" xlink:href="https://github.com/jdx/mr-boxington/discussions/1258" target="_blank" rel="noopener"><tspan class="lk">#1258</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1261" xlink:href="https://github.com/jdx/mr-boxington/pull/1261" target="_blank" rel="noopener"><tspan class="lk">#1261</tspan></a></text>
+<text x="228.0" y="407.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><a href="https://github.com/jdx/mr-boxington/releases/tag/v2.5.0" xlink:href="https://github.com/jdx/mr-boxington/releases/tag/v2.5.0" target="_blank" rel="noopener"><tspan class="lk">released in v2.5.0</tspan></a></text>
+</g>
+<g class="node">
+<a href="https://github.com/jdx/mr-boxington/pull/1253" xlink:href="https://github.com/jdx/mr-boxington/pull/1253" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1253</title><rect class="box" x="392" y="326" width="168" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
+<text x="404.0" y="348.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><tspan>7 · incremental</tspan></text>
+<text x="404.0" y="366.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1251" xlink:href="https://github.com/jdx/mr-boxington/discussions/1251" target="_blank" rel="noopener"><tspan class="lk">#1251</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1253" xlink:href="https://github.com/jdx/mr-boxington/pull/1253" target="_blank" rel="noopener"><tspan class="lk">#1253</tspan></a></text>
+<text x="404.0" y="407.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><a href="https://github.com/jdx/mr-boxington/releases/tag/v2.5.0" xlink:href="https://github.com/jdx/mr-boxington/releases/tag/v2.5.0" target="_blank" rel="noopener"><tspan class="lk">released in v2.5.0</tspan></a></text>
+</g>
+<g class="node">
+<a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898" target="_blank" rel="noopener"><title>https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898</title><rect class="box" x="616" y="218" width="244" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
+<text x="628.0" y="240.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><tspan>6 · shader folder</tspan></text>
+<text x="628.0" y="258.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898" target="_blank" rel="noopener"><tspan class="lk">#6898</tspan></a><tspan>, found at run time</tspan></text>
+<text x="628.0" y="299.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898" target="_blank" rel="noopener"><tspan class="lk">merged 21 Dec</tspan></a></text>
+</g>
+<g class="node">
+<a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940" target="_blank" rel="noopener"><title>https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940</title><rect class="box" x="616" y="326" width="244" height="92" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
+<text x="628.0" y="348.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><tspan>8 · skin and add-on folders</tspan></text>
+<text x="628.0" y="366.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940" target="_blank" rel="noopener"><tspan class="lk">#6940</tspan></a><tspan>, found at run time</tspan></text>
+<text x="628.0" y="407.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940" target="_blank" rel="noopener"><tspan class="lk">merged 21 Dec</tspan></a></text>
+</g>
+<g class="node">
+<rect class="box" x="200" y="472" width="500" height="66" rx="8" fill="#539bf5" fill-opacity="0.13" stroke="#539bf5" stroke-width="1.5"/>
+<text x="212.0" y="494.0" font-size="13.5" fill="#cdd9e5" font-weight="600" text-anchor="start"><tspan>Final benchmark, 20 Dec</tspan></text>
+<text x="212.0" y="512.0" font-size="12" fill="#909dab" font-weight="400" text-anchor="start"><tspan>2nd clone: 746 s plain → 504 s mbx → 22 s with every fix + share</tspan></text>
+</g>
 </svg>

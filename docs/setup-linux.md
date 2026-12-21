@@ -1,0 +1,104 @@
+# mbx setup on Linux
+
+*Part of [Faster Rust builds for Aurora Viewer with mbx](../README.md). As of 2026-12-21, mbx v2.5.1.*
+
+> **Not tested by us with Aurora.** These steps follow mbx's own documentation for v2.5.1. All our measurements are from Windows.
+
+## Steps
+
+1. **Install mbx** (any one):
+   ```sh
+   # prebuilt, x86-64 (use aarch64-unknown-linux-gnu on ARM64, or -musl for a static binary)
+   mkdir -p ~/.local/bin
+   archive=mbx-x86_64-unknown-linux-gnu.tar.gz
+   release=https://github.com/jdx/mr-boxington/releases/latest/download
+   curl -fsSLO "$release/$archive" &&
+     curl -fsSLO "$release/SHA256SUMS" &&
+     grep "  $archive$" SHA256SUMS | sha256sum --check --strict - &&
+     tar -xzf "$archive" -C ~/.local/bin
+   ```
+   or `cargo install mbx --locked` (Rust 1.91+), or with mise (2026.9.2+):
+   `mise use --global --tool-option mr_boxington=true rust mr-boxington`.
+2. **Make plain `cargo` use mbx**: `mbx setup`, then add the line it prints to your shell startup (for zsh use `~/.zshenv`), usually:
+   ```sh
+   export PATH="$HOME/.local/share/mbx/bin:$PATH"
+   ```
+   Open a new shell; `command -v cargo` should point at that shim.
+3. **Check your filesystem**:
+   ```sh
+   df -T ~/.cache          # btrfs / xfs / zfs / bcachefs = clone-capable; ext4 = no clones
+   mbx doctor              # says reflink, hard link or copy
+   ```
+   - **btrfs, XFS (created with `reflink=1`, the default in recent xfsprogs), ZFS 2.2+ with block cloning, bcachefs**: nothing to do. The default `cache_dir` (`~/.cache/mbx`) is on the same filesystem as your managed targets.
+   - **ext4**: mbx still works and still saves most of the space: libraries (`.rlib`/`.rmeta`), proc macros, build scripts and test binaries are **hard linked** from the cache; only final executables and `cdylib`s are copied. One caveat: hard-linked outputs are read-only, so plain Cargo (without mbx) in that target can fail with `output file ... is not writeable`; set `restore_hardlink = false` if that bothers you (costs space).
+4. **Optional: a dedicated clone-capable volume on an ext4 machine.**
+   - A spare partition (**this erases it**; double-check the device name):
+     ```sh
+     sudo mkfs.btrfs -L rustdev /dev/<spare-partition>
+     sudo mkdir -p /mnt/rustdev
+     echo 'LABEL=rustdev /mnt/rustdev btrfs noatime 0 0' | sudo tee -a /etc/fstab
+     sudo mount /mnt/rustdev && sudo chown "$USER": /mnt/rustdev
+     ```
+   - Or a sparse loopback image file on the existing disk (closest to the Windows Dev Drive VHDX):
+     ```sh
+     truncate -s 300G ~/rustdev.img          # sparse: takes space only as it fills
+     mkfs.btrfs -L rustdev ~/rustdev.img
+     sudo mkdir -p /mnt/rustdev
+     echo "$HOME/rustdev.img /mnt/rustdev btrfs loop,noatime 0 0" | sudo tee -a /etc/fstab
+     sudo mount /mnt/rustdev && sudo chown "$USER": /mnt/rustdev
+     ```
+     (XFS instead of btrfs: `mkfs.xfs -m reflink=1 ~/rustdev.img` and `xfs` in fstab.)
+     To give freed space back to the host disk: `sudo fstrim -v /mnt/rustdev`.
+   - Then in `~/.config/mbx/config.toml`: `cache_dir = "/mnt/rustdev/mbx"`. Your checkouts can stay where they are; their `target` links point into the cache directory.
+   - Test cloning first: `cd /mnt/rustdev && head -c 1M /dev/urandom > a && cp --reflink=always a b && echo clones-ok; rm -f a b`.
+5. Do not put `cache_dir` on NFS: mbx refuses to build there on Linux and macOS.
+
+## Settings we use (all systems)
+
+`config.toml` (location per OS in the table above):
+
+```toml
+# Where the cache AND the managed target directories live.
+# Must be on a filesystem that can clone files (see your OS below).
+cache_dir = "<path>"
+
+# Aurora's scripts (check.ps1, new-task.ps1) install a build gate as Cargo's
+# rustc-wrapper. Without this line mbx defers to the gate and caches nothing.
+# Harmless when there is no gate.
+wrap_existing_wrapper = true
+
+[gc]
+# One budget for cache + managed targets + incremental state.
+# One Aurora build is about 30 GB; size this to the disk you give mbx.
+max_total_size = "200GiB"
+
+[target]
+# Remove a checkout's managed target after 14 days without a build.
+max_age = "14d"
+```
+
+The same settings can be set from the command line instead of editing the file:
+
+```sh
+mbx settings set cache_dir "<path>"
+mbx settings set wrap_existing_wrapper true
+mbx settings set gc.max_total_size 200GiB
+mbx settings set target.max_age 14d
+```
+
+Then check:
+
+```sh
+mbx doctor      # reports reflink / hard link / copy for the cache and the current target
+mbx setup --status
+```
+
+After the first build: `mbx stats` and `mbx explain --last` show hits and misses.
+
+Settings we use that **you probably do not need**:
+
+| Setting | Why we have it | Who needs it |
+|---|---|---|
+| `build_script_execution = false` | Temporary workaround for jdx/mr-boxington#1306: on Windows a build script that writes its manifest dir with `{:?}` (escaped backslashes) could be restored into another clone. | Windows only, until #1306 is fixed in a release. Not needed on Linux/macOS (paths there have no backslashes to escape). |
+| `CARGO_PROFILE_DEV_LTO=off` (env) | Lets mbx keep incremental state for Aurora's opt-level 1 dev profile. | Nobody on current Aurora main: Aurora-Viewer#6879 (merged 2026-12-21) sets `lto = "off"` in the dev profile. |
+| Windows Developer Mode | Lets mbx create the `target` symlink. | Windows only. |

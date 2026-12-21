@@ -1,0 +1,45 @@
+# mbx on Windows, Linux and macOS: what differs
+
+*Part of [Faster Rust builds for Aurora Viewer with mbx](../README.md). As of 2026-12-21, mbx v2.5.1.*
+
+Marks: **[V]** read in mbx v2.5.1 source or docs on 2026-12-21; **[2]** documentation claim, not checked further; **[I]** our inference. Only Windows was tested with Aurora.
+
+## Support matrix
+
+| | Windows 11 | Linux | macOS |
+|---|---|---|---|
+| Prebuilt binary (v2.5.1) | x86_64 + ARM64 `.zip` [V] | x86_64 + ARM64, glibc and static musl `.tar.gz` [V] | **Apple Silicon only** (`aarch64-apple-darwin`) [V]. Intel Mac: `cargo install mbx --locked` [V docs] |
+| Other install methods | Scoop `mr-boxington` (main bucket), cargo, mise [V docs] | mise, cargo, Nix flake (x86_64 + ARM64) [V docs] | mise, cargo, Nix flake (x86_64 + ARM64) [V docs]. No Homebrew formula mentioned in the docs [V: not in installation.md] |
+| Upstream CI runs tests on it | yes, `windows-latest` [V] | yes, `ubuntu-latest` + Linux runners [V] | yes, `macos-latest` [V] |
+| Cache works | yes [V, our daily use] | yes [2, upstream docs/CI] | yes [2, upstream docs/CI] |
+| Copy-on-write restore (reflink) | ReFS / Dev Drive only (`FSCTL_DUPLICATE_EXTENTS_TO_FILE`) [V source] | Btrfs, XFS with `reflink=1`, ZFS (block cloning) [V docs], bcachefs [I: supports `FICLONE`]; via `FICLONE` ioctl [V source] | APFS (`clonefile`) [V source] — the default macOS filesystem |
+| Fallback without reflink | **copy** (never hard links on Windows) [V source: `hard_link_cached_output` returns false on `cfg(windows)`] | **hard link** for `.rlib`/`.rmeta`, proc macros, build scripts, test/bench harnesses; copy for bins, examples, cdylib/dylib/staticlib [V source+docs] | same as Linux (rarely needed: APFS clones) [V] |
+| Managed `target` symlink | needs Developer Mode (or admin) [V docs] | works by default [V docs] | works by default [V docs] |
+| Default `cache_dir` | `%LOCALAPPDATA%\mbx` [V] | `~/.cache/mbx` (`$XDG_CACHE_HOME`) [V] | `~/Library/Caches/mbx` [V] |
+| Config file | `%APPDATA%\mbx\config.toml` [V] | `~/.config/mbx/config.toml` (`$XDG_CONFIG_HOME`) [V] | `~/Library/Application Support/mbx/config.toml`, or `$XDG_CONFIG_HOME/mbx/config.toml` if that variable is an absolute path [V] |
+| Cargo shim dir after `mbx setup` | `%LOCALAPPDATA%\mbx\bin` (ours) [V] | `~/.local/share/mbx/bin` [V docs] | `~/Library/Application Support/mbx/bin` [V docs] |
+| NFS cache/target | not checked [V docs] | refused [V docs] | refused [V docs] |
+| Native link caching | link.exe / lld-link, keyed on MSVC + SDK + CRT [V docs] | cc driver + linker + startup objects/libc [V docs] | cc driver + linker + SDK (needs `xcrun`) [V docs] |
+| C/C++ caching (cc / cmake crates) | yes, cl.exe adapter [V docs] | yes, gcc/clang [V docs] | yes, clang [V docs] |
+| Aurora tested by us | **yes** (all our numbers) | **no** | **no** |
+
+Key rule for space saving, all three OSes [V docs + source]: the cache store and the target directory must be on **the same filesystem/volume**. Managed targets live under `<cache_dir>/targets/` by default, so where the **checkout** lives does not matter: only `cache_dir` (and `target.root`, if you set it) must sit on a clone-capable filesystem. A `target.root` on another volume gets plain copies; moving managed targets across volumes deletes the old outputs instead of copying them (they are restored from the cache on the next build).
+
+## Our fixes and issues: which OS they matter on
+
+| # | What | Upstream | Windows | Linux / macOS |
+|---|---|---|---|---|
+| fix 1 | MSVC objects and `lib.exe` archive dates made reproducible across checkouts | jdx/mr-boxington#1260, #1266 (merged) [V] | yes | no (MSVC-only) [I] |
+| fix 2 | Find `cl.exe` outside a developer prompt | #1262 (merged) [V] | yes | no [I] |
+| fix 3 | Cache a binary that links a `.res` icon/version resource (winresource) | #1259 (merged) [V] | yes | no (no `.res` on Unix) [I] |
+| fix 4 | Share a crate whose build script watches `.git` metadata (`aurora-version`) | #1270 (merged) [V] | yes | **yes**, OS-independent [I] |
+| fix 5 | Map the workspace root for build-script C/C++ under `share_workspace_root` | #1261 (merged) [V] | yes (`/pathmap`, also rewrites `__FILE__`) | **partly**: GCC/Clang only get `-fdebug-prefix-map`, which does not touch `__FILE__` [V docs/limits.md]. V-HACD's `bridge.cpp` asserts expand `__FILE__`, so on Linux/macOS `aurora-assets` and what links it may still miss in a second clone [I, untested] |
+| fix 6 | Find the shader reload folder at run time, not from `CARGO_MANIFEST_DIR` | Aurora-Viewer#6898 (open) [V] | yes | yes (only matters with `share_workspace_root`) [I] |
+| fix 7 | Keep incremental state for opt-level 1 compiles | #1253 (merged) [V] | yes | **yes**, OS-independent [I] |
+| fix 8 | Find the skins folder at run time, not from `CARGO_MANIFEST_DIR` | Aurora-Viewer#6940 (open) [V] | yes | yes (only with `share_workspace_root`) [I] |
+| — | `mbx explain` should suggest `share_workspace_root` when a C object misses on `${workspace}` | #1305 (open) [V] | yes | the hint would apply there too, but on GCC/Clang the root map cannot fix `__FILE__`, so the hint should be worded differently there [I] |
+| — | Build-script `OUT_DIR` naming the manifest dir with escaped backslashes restored into other checkouts | #1306 (open) [V] | yes → we set `build_script_execution = false` | not affected: Unix paths have no `\` for `{:?}` to escape, so mbx's literal path scan finds them [I from #1306's root-cause analysis] |
+
+Aurora's build gate is not Windows-only: `scripts/common.ps1` builds it with a platform-specific extension (`$IsWindows` / `$IsLinux` / `$IsMacOS` branches) and writes `<root>/.cargo/config.toml` from `check.ps1` and `new-task.ps1` [V, Aurora 23a1dd1c]. So `wrap_existing_wrapper = true` is the right default for Aurora developers on every OS that runs those scripts with pwsh [I].
+
+`share_workspace_root` stays off in our setup (removed 2026-12-21 because of #1306); the report should not recommend it until #1306 is fixed in a release.

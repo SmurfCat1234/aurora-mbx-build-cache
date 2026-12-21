@@ -1,0 +1,85 @@
+# mbx setup on macOS
+
+*Part of [Faster Rust builds for Aurora Viewer with mbx](../README.md). As of 2026-12-21, mbx v2.5.1.*
+
+> **Not tested by us with Aurora.** These steps follow mbx's own documentation for v2.5.1. All our measurements are from Windows.
+
+## Steps
+
+1. **Install mbx**:
+   - Apple Silicon, prebuilt:
+     ```sh
+     mkdir -p ~/.local/bin
+     archive=mbx-aarch64-apple-darwin.tar.gz
+     release=https://github.com/jdx/mr-boxington/releases/latest/download
+     curl -fsSLO "$release/$archive" &&
+       curl -fsSLO "$release/SHA256SUMS" &&
+       grep "  $archive$" SHA256SUMS | shasum -a 256 --check --strict - &&
+       tar -xzf "$archive" -C ~/.local/bin
+     ```
+     (make sure `~/.local/bin` is on `PATH`)
+   - Intel Mac: no prebuilt binary; `cargo install mbx --locked` (Rust 1.91+). Aurora's macOS build itself targets Apple Silicon.
+   - Or mise (2026.9.2+): `mise use --global --tool-option mr_boxington=true rust mr-boxington`.
+2. **Make plain `cargo` use mbx**: `mbx setup`, then add to `~/.zshenv`:
+   ```sh
+   export PATH="$HOME/Library/Application Support/mbx/bin:$PATH"
+   ```
+   Open a new terminal; `command -v cargo` should point at that shim.
+3. **Space saving needs no extra setup.** APFS clones files (`clonefile`), and the default cache (`~/Library/Caches/mbx`) and the managed targets under it are on the same APFS volume. `mbx doctor` should say reflink.
+4. Optional: a separate APFS volume (for example on an external SSD, or to keep the cache out of Time Machine) — volumes in one APFS container share free space, so this costs nothing up front:
+   ```sh
+   diskutil apfs list                                   # find your container, e.g. disk3
+   diskutil apfs addVolume disk3 APFS RustDev -quota 300g
+   ```
+   Then `cache_dir = "/Volumes/RustDev/mbx"` in `~/Library/Application Support/mbx/config.toml`. Clones work only **within** a volume, so the cache and the targets must both be on it (they are, by default, when `cache_dir` is there).
+5. Config: put the common settings from 2.1 into `~/Library/Application Support/mbx/config.toml` (only `cache_dir` if you moved it; `wrap_existing_wrapper`, `[gc]`, `[target]` as above). Do not set `build_script_execution = false` (Windows-only workaround).
+
+## Settings we use (all systems)
+
+`config.toml` (location per OS in the table above):
+
+```toml
+# Where the cache AND the managed target directories live.
+# Must be on a filesystem that can clone files (see your OS below).
+cache_dir = "<path>"
+
+# Aurora's scripts (check.ps1, new-task.ps1) install a build gate as Cargo's
+# rustc-wrapper. Without this line mbx defers to the gate and caches nothing.
+# Harmless when there is no gate.
+wrap_existing_wrapper = true
+
+[gc]
+# One budget for cache + managed targets + incremental state.
+# One Aurora build is about 30 GB; size this to the disk you give mbx.
+max_total_size = "200GiB"
+
+[target]
+# Remove a checkout's managed target after 14 days without a build.
+max_age = "14d"
+```
+
+The same settings can be set from the command line instead of editing the file:
+
+```sh
+mbx settings set cache_dir "<path>"
+mbx settings set wrap_existing_wrapper true
+mbx settings set gc.max_total_size 200GiB
+mbx settings set target.max_age 14d
+```
+
+Then check:
+
+```sh
+mbx doctor      # reports reflink / hard link / copy for the cache and the current target
+mbx setup --status
+```
+
+After the first build: `mbx stats` and `mbx explain --last` show hits and misses.
+
+Settings we use that **you probably do not need**:
+
+| Setting | Why we have it | Who needs it |
+|---|---|---|
+| `build_script_execution = false` | Temporary workaround for jdx/mr-boxington#1306: on Windows a build script that writes its manifest dir with `{:?}` (escaped backslashes) could be restored into another clone. | Windows only, until #1306 is fixed in a release. Not needed on Linux/macOS (paths there have no backslashes to escape). |
+| `CARGO_PROFILE_DEV_LTO=off` (env) | Lets mbx keep incremental state for Aurora's opt-level 1 dev profile. | Nobody on current Aurora main: Aurora-Viewer#6879 (merged 2026-12-21) sets `lto = "off"` in the dev profile. |
+| Windows Developer Mode | Lets mbx create the `target` symlink. | Windows only. |

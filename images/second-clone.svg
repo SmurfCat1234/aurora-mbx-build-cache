@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="A second clone drops from 12.5 minutes to 22 seconds once every fix lands">
+<rect width="760" height="300" fill="#ffffff"/>
+<text x="24" y="34" font-size="17" font-weight="600" fill="#1f2328">A second clone drops from 12½ min to 22 s once every fix lands</text>
+<text x="24" y="56" font-size="12.5" fill="#57606a">Second fresh clone of an already-built Aurora commit, wall time, Windows 11, 20 Dec 2026 (one run each)</text>
+<rect x="200" y="92" width="402.6" height="30" rx="3" fill="#8c959f"><title>Plain Cargo: 746.2 s</title></rect>
+<text x="188" y="112" font-size="13.5" text-anchor="end" fill="#1f2328">Plain Cargo</text>
+<text x="612.6" y="112" font-size="13.5" font-weight="600" fill="#1f2328">12 min 26 s</text>
+<rect x="200" y="138" width="271.8" height="30" rx="3" fill="#8c959f"><title>mbx 2.5.1: 503.8 s</title></rect>
+<text x="188" y="158" font-size="13.5" text-anchor="end" fill="#1f2328">mbx 2.5.1</text>
+<text x="481.8" y="158" font-size="13.5" font-weight="600" fill="#1f2328">8 min 24 s</text>
+<text x="571.8" y="158" font-size="12" fill="#57606a">55 hits / 7 misses</text>
+<rect x="200" y="184" width="259.6" height="30" rx="3" fill="#8c959f"><title>mbx + #6898 + #6940: 481.2 s</title></rect>
+<text x="188" y="204" font-size="13.5" text-anchor="end" fill="#1f2328">mbx + #6898 + #6940</text>
+<text x="469.6" y="204" font-size="13.5" font-weight="600" fill="#1f2328">8 min 1 s</text>
+<text x="552.0" y="204" font-size="12" fill="#57606a">56 / 6</text>
+<rect x="200" y="230" width="11.7" height="30" rx="3" fill="#0969da"><title>+ share_workspace_root: 21.6 s</title></rect>
+<text x="188" y="250" font-size="13.5" text-anchor="end" fill="#1f2328" font-weight="600">+ share_workspace_root</text>
+<text x="221.7" y="250" font-size="13.5" font-weight="600" fill="#1f2328">22 s</text>
+<text x="266.1" y="250" font-size="12" fill="#57606a">60 / 1 · needs the #1306 fix</text>
+<line x1="200" x2="200" y1="84" y2="268" stroke="#57606a" stroke-width="1"/>
+<text x="24" y="276" font-size="11.5" fill="#57606a">Grey = usable today (default settings). Blue = not usable yet: share_workspace_root stays off until mbx releases the</text>
+<text x="24" y="291" font-size="11.5" fill="#57606a">#1306 fix, and Aurora #6898/#6940 are in review. Hits / misses from mbx explain. Source: final benchmark, 20 Dec 2026.</text>
+</svg>

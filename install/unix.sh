@@ -9,7 +9,7 @@
 #
 # Options go after `sh -s --`, for example:
 #   ... | sh -s -- --dry-run        print what would be done, change nothing
-#   ... | sh -s -- --with-fixes     our fork: official main + the unreleased #1306 / #1307 fixes (needs cargo)
+#   ... | sh -s -- --with-fixes     build our fork's main (gets the #1306 / #1307 fixes once fork PRs #6 / #7 merge; needs cargo)
 #
 # What it does. Every step checks first and is skipped when it is already done:
 #   1. Installs mbx: the official prebuilt release (SHA-256 checked against SHA256SUMS) into
@@ -93,7 +93,8 @@ cargo_install() {
   cargo install "$@" mbx --locked
 }
 if [ "$WITH_FIXES" = 1 ]; then
-  note "Our fork: official mbx main plus the #1306 and #1307 fixes (unofficial, not reviewed by the mbx maintainer yet)."
+  note "Our fork's main (unofficial). It has the #1306 and #1307 fixes once fork PRs #6 and #7 are merged;"
+  note "until then it is the same code as official mbx. See https://github.com/SmurfCat1234/mr-boxington/commits/main"
   act "cargo install --git $FORK mbx --locked   (about 6 minutes)" cargo_install --git "$FORK"
   MBX=${CARGO_HOME:-$HOME/.cargo}/bin/mbx
 elif command -v mbx >/dev/null 2>&1; then

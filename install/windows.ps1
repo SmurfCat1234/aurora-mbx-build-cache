@@ -13,8 +13,8 @@ With options (see the param block below), for example a preview that changes not
 
 What it does. Every step checks first and is skipped when it is already done:
   1. Installs mbx: the official release from GitHub (SHA-256 checked against the release's
-     SHA256SUMS) into %LOCALAPPDATA%\Programs\mbx, or with -WithFixes our fork (official main
-     plus the unreleased fixes for mbx #1306 and #1307), built with cargo.
+     SHA256SUMS) into %LOCALAPPDATA%\Programs\mbx, or with -WithFixes our fork's main, built with
+     cargo (it gets the unreleased fixes for mbx #1306 and #1307 once fork PRs #6 and #7 merge).
   2. Turns on Developer Mode, so mbx can link each project's `target` folder to the Dev Drive.
   3. Creates a Dev Drive: a dynamically expanding VHDX (it takes space only as it fills),
      formatted ReFS, on the drive with the most free space, sized from that free space
@@ -34,7 +34,7 @@ PATH, and delete %APPDATA%\mbx\config.toml.
 #>
 [CmdletBinding()]
 param(
-    # Install our fork (official main + the #1306 and #1307 fixes) with cargo instead of the release.
+    # Build our fork's main with cargo instead of using the release (fixes arrive once fork PRs #6/#7 merge).
     [switch]$WithFixes,
     # Only print what would be done.
     [switch]$DryRun,
@@ -86,7 +86,8 @@ $mbx = $null
 if ($WithFixes) {
     $cargo = Get-Command cargo -ErrorAction SilentlyContinue
     if (-not $cargo) { throw "-WithFixes builds mbx with cargo, and cargo was not found. Install Rust from https://rustup.rs first." }
-    Note "Our fork: official mbx main plus the #1306 and #1307 fixes (unofficial, not reviewed by the mbx maintainer yet)."
+    Note "Our fork's main (unofficial). It has the #1306 and #1307 fixes once fork PRs #6 and #7 are merged;"
+    Note "until then it is the same code as official mbx. See https://github.com/SmurfCat1234/mr-boxington/commits/main"
     Act "cargo install --git $fork mbx --locked   (about 6 minutes)" {
         & $cargo.Source install --git $fork mbx --locked
         if ($LASTEXITCODE -ne 0) { throw "cargo install failed (exit $LASTEXITCODE)" }
@@ -240,7 +241,7 @@ else {
 $settings = [ordered]@{}
 if ($cacheDir) { $settings["cache_dir"] = $cacheDir }
 $settings["wrap_existing_wrapper"] = "true"                          # cache inside Aurora's build gate
-if (-not $WithFixes) { $settings["build_script_execution"] = "false" } # Windows workaround until #1306 ships
+$settings["build_script_execution"] = "false"                       # Windows workaround until the #1306 fix is in
 $settings["gc.max_total_size"] = "${budget}GiB"                      # cache + build output budget
 $settings["target.max_age"] = "14d"                                  # drop a clone's build output after 14 idle days
 foreach ($k in $settings.Keys) {
@@ -251,8 +252,8 @@ foreach ($k in $settings.Keys) {
     }
 }
 if ($WithFixes) {
-    Note "With the fixes, build-script caching can stay on. For the 22-second second clone also run:"
-    Note "  mbx settings set share_workspace_root true"
+    Note "Build-script caching stays off (the safe setting). Once fork PR #6 is in the fork's main, turn it on"
+    Note "for the 22-second second clone: mbx settings set build_script_execution true; mbx settings set share_workspace_root true"
 }
 
 # ---------------------------------------------------------------- 5. hook into cargo

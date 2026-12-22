@@ -42,7 +42,7 @@ mbx does exactly that. The summary below shows how much it saves; the rest of th
 - **Build output of two clones: 13.2 → 10.3 GB (−22 %)**, 7.1 GB (−46 %) after the #1306 fix.
 - **The cost: the first build of a new commit is 26 % slower, once** (11 min 30 s → 14 min 31 s) while the cache fills. One-line edits stay about the same (56 → 62 s).
 - ❗ **Windows today:** until #1306 is fixed, Windows needs a safe setting that skips caching build scripts; with it a second clone takes **11 min 27 s (−8 %)**. Undo and disk savings are not affected. Details: [known problems](#63-known-problems).
-- 🔬 **Want the fixes before the release?** One command installs mbx from [our fork](https://github.com/SmurfCat1234/mr-boxington): the official mbx `main` plus our two unreleased Windows fixes ([#1306](https://github.com/jdx/mr-boxington/issues/1306), [#1307](https://github.com/jdx/mr-boxington/issues/1307)). Unofficial; [details](#64-try-our-fixes-now-unofficial).
+- 🔬 **Want the fixes before the release?** One command builds mbx from [our fork](https://github.com/SmurfCat1234/mr-boxington)'s `main`. Our two Windows fixes ([#1306](https://github.com/jdx/mr-boxington/issues/1306), [#1307](https://github.com/jdx/mr-boxington/issues/1307)) arrive there once [fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6) and [fork PR #7](https://github.com/SmurfCat1234/mr-boxington/pull/7) are merged; until then it is the same code as official mbx. Unofficial; [details](#64-try-our-fixes-now-unofficial).
 
    ```
    cargo install --git https://github.com/SmurfCat1234/mr-boxington mbx --locked
@@ -158,7 +158,7 @@ All six are released in [v2.5.0](https://github.com/jdx/mr-boxington/releases/ta
 Four branches started from the benchmark:
 
 - **Daily use with `share_workspace_root` on** showed a clone compiling another clone's generated file. We reported [#1306](https://github.com/jdx/mr-boxington/issues/1306), switched to a workaround (setting off, build-script caching off, a local scanner that quarantined 80 bad cache entries), and sent a fix as [fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6), ⏳ waiting for review. Details in [known problems](#63-known-problems).
-- **A closer look at the remaining misses** found aws-lc-sys's 256 C files missing on every build ([#1307](https://github.com/jdx/mr-boxington/issues/1307)). The fix is on a fork branch; its [Aurora check passed](https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154) (0 C-object misses in a second clone, was 257). The PR is not opened yet.
+- **A closer look at the remaining misses** found aws-lc-sys's 256 C files missing on every build ([#1307](https://github.com/jdx/mr-boxington/issues/1307)). The fix is on a fork branch; its [Aurora check passed](https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154) (0 C-object misses in a second clone, was 257). It is in [fork PR #7](https://github.com/SmurfCat1234/mr-boxington/pull/7), waiting for review.
 - **Other systems:** a Linux check (GCC in WSL) showed Aurora's C++ reused across clones with no extra fix ([Linux section](#7-install-and-use)). macOS is untested.
 - **Ideas** posted to mbx, 💬 no reply yet: Windows memory accounting ([#1299](https://github.com/jdx/mr-boxington/discussions/1299), [#1300](https://github.com/jdx/mr-boxington/discussions/1300)), two clones of one commit built at once ([#1303](https://github.com/jdx/mr-boxington/discussions/1303)), carrying incremental state between clones ([#1304](https://github.com/jdx/mr-boxington/discussions/1304)), and an `mbx explain` hint ([#1305](https://github.com/jdx/mr-boxington/issues/1305)).
 
@@ -167,7 +167,7 @@ Aurora [#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879) (dev pr
 ## 6. Status today
 
 - ✅ **Works today** with the official mbx 2.5.1: caching inside Aurora's gate, dependencies and C/C++ reused in every new clone, fast undo, incremental builds, smaller build folders.
-- ⏳ **Waiting:** the [#1306](https://github.com/jdx/mr-boxington/issues/1306) fix ([fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6)), which unlocks the 22-second clone ([try it now](#64-try-our-fixes-now-unofficial), unofficial); the [#1307](https://github.com/jdx/mr-boxington/issues/1307) fix (Aurora check passed, PR not opened yet).
+- ⏳ **Waiting:** the [#1306](https://github.com/jdx/mr-boxington/issues/1306) fix ([fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6)), which unlocks the 22-second clone ([try it now](#64-try-our-fixes-now-unofficial), unofficial); the [#1307](https://github.com/jdx/mr-boxington/issues/1307) fix ([fork PR #7](https://github.com/SmurfCat1234/mr-boxington/pull/7), Aurora check passed).
 - ❗ **On Windows, until #1306 ships:** keep `share_workspace_root` off and set `build_script_execution = false`.
 
 ### 6.1 Works today
@@ -187,7 +187,7 @@ With mbx 2.5.1, the official release:
 | What | What it would add | Status on 21 Dec |
 |---|---|---|
 | Fix for mbx [#1306](https://github.com/jdx/mr-boxington/issues/1306): [fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6) | Safe build-script caching on Windows; `share_workspace_root` usable again | ⏳ waiting for review |
-| Fix for mbx [#1307](https://github.com/jdx/mr-boxington/issues/1307) | aws-lc-sys's 256 C files reused on Windows | 🔬 Aurora check passed: 2nd clone 0 C misses, was 257 ([results](https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154)); PR not opened yet |
+| Fix for mbx [#1307](https://github.com/jdx/mr-boxington/issues/1307) | aws-lc-sys's 256 C files reused on Windows | 🔬 Aurora check passed: 2nd clone 0 C misses, was 257 ([results](https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154)); [fork PR #7](https://github.com/SmurfCat1234/mr-boxington/pull/7) waiting for review |
 | Re-measuring today's safe Windows setting | A clean "today" number for the second clone | 🔬 done 21 Dec: 11 min 27 s with build scripts not cached; `share_workspace_root` changes nothing there |
 | `share_workspace_root` | The 22-second second clone | waits for the #1306 fix in a release |
 
@@ -205,16 +205,16 @@ With mbx 2.5.1, the official release:
 
 ### 6.4 Try our fixes now (unofficial)
 
-[Our fork's `main`](https://github.com/SmurfCat1234/mr-boxington) is the official mbx `main` plus our two Windows fixes that are not released yet: [#1306](https://github.com/jdx/mr-boxington/issues/1306) (build-script output restored into other clones; [fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6)) and [#1307](https://github.com/jdx/mr-boxington/issues/1307) (aws-lc-sys's 256 C files never cached). One command builds and installs it (Rust 1.91 or newer, about 6 minutes):
+[Our fork's `main`](https://github.com/SmurfCat1234/mr-boxington) follows the official mbx `main`. It carries our two unreleased Windows fixes once their pull requests are merged into it: [#1306](https://github.com/jdx/mr-boxington/issues/1306) (build-script output restored into other clones; [fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6)) and [#1307](https://github.com/jdx/mr-boxington/issues/1307) (aws-lc-sys's 256 C files never cached; [fork PR #7](https://github.com/SmurfCat1234/mr-boxington/pull/7)). **Until both are merged, the command below installs the same code as official mbx**, so keep the Windows safe setting (`build_script_execution = false`). The fork's [commit list](https://github.com/SmurfCat1234/mr-boxington/commits/main) shows whether they are in. One command builds and installs it (Rust 1.91 or newer, about 6 minutes):
 
 ```
 cargo install --git https://github.com/SmurfCat1234/mr-boxington mbx --locked
 ```
 
-- **Unofficial:** the mbx maintainer has not reviewed these fixes yet, and we update the fork by hand (last on 21 Dec: official `main` at `4978ba4` plus 4 commits). If you would rather wait, watch [#1306](https://github.com/jdx/mr-boxington/issues/1306) and [#1307](https://github.com/jdx/mr-boxington/issues/1307); the official release will have its own fixes, and nothing below is needed then.
+- **Unofficial:** the mbx maintainer has not reviewed these fixes yet, and they go into the fork's `main` only after review there. If you would rather wait, watch [#1306](https://github.com/jdx/mr-boxington/issues/1306) and [#1307](https://github.com/jdx/mr-boxington/issues/1307); the official release will have its own fixes, and nothing below is needed then.
 - **Make it the one that runs:** `cargo install` puts `mbx` in `~/.cargo/bin` (Windows: `%USERPROFILE%\.cargo\bin`). Make sure that folder comes before any Scoop or other copy on your `PATH`, then run `mbx setup` again and open a new terminal. `mbx --version` shows the official version number; `cargo install --list` shows the fork as its source.
-- **What it lets you do:** drop `build_script_execution = false` and turn `share_workspace_root` back on, which is what gave the 22-second second clone, and aws-lc-sys's C files are reused too.
-- **What we tested:** on 21 Dec we ran mbx's own tests on the combined build: 1,795 of 1,796 unit tests passed (the other is timing-dependent and passed on rerun), and 135 of 142 build tests; the same 7 also fail on official `main` on our PC, so they come from our machine, not from the fixes. Each fix on its own: #1306 on a two-clone probe (Windows end-to-end tests 13/13), #1307 on an Aurora second clone (0 C-object misses, was 257). A full Aurora second clone with the combined build is not measured yet.
+- **What it lets you do, once both fork PRs are merged:** drop `build_script_execution = false` and turn `share_workspace_root` back on, which is what gave the 22-second second clone, and aws-lc-sys's C files are reused too.
+- **What we tested:** on 21 Dec we ran mbx's own tests on a build with both fixes combined: 1,795 of 1,796 unit tests passed (the other is timing-dependent and passed on rerun), and 135 of 142 build tests; the same 7 also fail on official `main` on our PC, so they come from our machine, not from the fixes. Each fix on its own: #1306 on a two-clone probe (Windows end-to-end tests 13/13), #1307 on an Aurora second clone (0 C-object misses, was 257). A full Aurora second clone with the combined build is not measured yet.
 - **Old cache entries are safe:** the #1306 fix changes the cache-key version, so entries stored by older versions are never reused; the first build after switching is a normal cold build. If you used `share_workspace_root` before, run `cargo clean -p aurora-i18n` once in each Aurora checkout.
 - **Going back:** once an official release has the fixes, `cargo install mbx --locked` (or `scoop update mr-boxington`) replaces it.
 
@@ -267,7 +267,7 @@ Then open a **new** terminal and build as usual. Click your system below to see 
 4. **Settings.** Cache on the Dev Drive, caching inside Aurora's build gate, a size budget of 80 % of the Dev Drive, and the Windows workaround for #1306 until its fix is released.
 5. **Hook it into Cargo.** Runs `mbx setup` so plain `cargo` goes through mbx, then `mbx doctor` to check everything.
 
-**Options:** `-DryRun` (preview, changes nothing) · `-WithFixes` ([our fork](#64-try-our-fixes-now-unofficial) with the unreleased fixes; needs Rust, about 6 minutes) · `-SizeGB 150` (choose the Dev Drive size) · `-NoDevDrive` (skip steps 2 and 3). For example, a preview:
+**Options:** `-DryRun` (preview, changes nothing) · `-WithFixes` (builds [our fork](#64-try-our-fixes-now-unofficial)'s `main`, which gets the fixes once fork PRs #6 and #7 are merged; needs Rust, about 6 minutes) · `-SizeGB 150` (choose the Dev Drive size) · `-NoDevDrive` (skip steps 2 and 3). For example, a preview:
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -DryRun
@@ -334,7 +334,7 @@ mbx doctor    # in a NEW terminal; should say the cache can clone (reflink)
 3. **Settings.** Caching inside Aurora's build gate, and a size budget of half the free space where the cache lives (20–200 GiB).
 4. **Check.** Tells you whether your filesystem can share blocks: btrfs, XFS or ZFS can (best case); on ext4 mbx hard links libraries instead, which still saves most of the space ([details](docs/setup-linux.md)). Then runs `mbx doctor`.
 
-**Options:** `--dry-run` (preview, changes nothing) · `--with-fixes` ([our fork](#64-try-our-fixes-now-unofficial); needs Rust). For example:
+**Options:** `--dry-run` (preview, changes nothing) · `--with-fixes` (builds [our fork](#64-try-our-fixes-now-unofficial)'s `main`; needs Rust). For example:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --dry-run
@@ -478,7 +478,7 @@ Optional settings we use: `[gc] max_total_size = "200GiB"` (one Aurora build is 
 | Item | What | Status on 21 Dec |
 |---|---|---|
 | [#1306](https://github.com/jdx/mr-boxington/issues/1306) + [fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6) | Build-script output restored into other clones (Windows) | ❗ open · ⏳ fix waiting for review (tested locally, fork CI did not run) |
-| [#1307](https://github.com/jdx/mr-boxington/issues/1307) | aws-lc-sys C files never hit on Windows (8.3 paths) | ❗ open · 🔬 fix on a fork branch (2 files, +96/−4), [Aurora check passed](https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154) |
+| [#1307](https://github.com/jdx/mr-boxington/issues/1307) | aws-lc-sys C files never hit on Windows (8.3 paths) | ❗ open · 🔬 fix on a [fork PR #7](https://github.com/SmurfCat1234/mr-boxington/pull/7) (waiting for review), [Aurora check passed](https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154) |
 | [#1305](https://github.com/jdx/mr-boxington/issues/1305) | `mbx explain` should suggest `share_workspace_root` for C misses | 💬 no reply |
 | [#1304](https://github.com/jdx/mr-boxington/discussions/1304) | Carry incremental state to a clone at another path: viewer 334 s → 39 s at the same commit, no gain from older commits | 💬 no reply |
 | [#1303](https://github.com/jdx/mr-boxington/discussions/1303) | Two clones of one commit built at once: 818 s for both, 650 s of duplicate compiler time | 💬 no reply |

@@ -1,23 +1,36 @@
 # Faster Rust builds for Aurora Viewer with mbx
 
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/" title="Open the website version"><img src="images/social-card.png" alt="Second fresh clone of Aurora Viewer: plain Cargo 12 min 26 s, mbx today 8 min 1 s (-36 %), mbx with the #1306 fix 22 s (-97 %); undo an edit -89 %; disk for two clones -22 %" width="820"></a></p> <!-- site:skip -->
+
 *As of 21 Dec 2026. Measured on one Windows 11 PC, plus one Linux check in WSL. Linux and macOS install steps follow [mbx's documentation](https://github.com/jdx/mr-boxington/blob/v2.5.1/docs/installation.md).*
 
 **Clickable version:** [smurfcat1234.github.io/aurora-mbx-build-cache](https://smurfcat1234.github.io/aurora-mbx-build-cache/), the same report with live diagrams (every box and label links to its pull request, issue or release) and a dark/light switch. On GitHub the diagrams are plain pictures: click one to open its clickable version there. <!-- site:skip -->
 
-**Just want to set it up?** One command does it on Windows, Linux and macOS: see [Install and use](#7-install-and-use).
+**Just want to set it up?** One command does it on Windows, Linux and macOS: see [Install and use](#7-install-and-use). <!-- site:skip -->
 
 **Contents**
 
 1. [Background](#1-background-why-we-did-this): why we did this
 2. [Summary](#2-summary-what-mbx-changed): the numbers at a glance
 3. [Compared with other tools](#3-compared-with-other-tools): why mbx
-4. [Results](#4-results): [final benchmark](#41-final-benchmark-20-dec) · [disk space](#42-disk-space)
-5. [How we got here](#5-how-we-got-here): [1 tools](#chapter-1-choosing-a-cache-tool) · [2 build gate](#chapter-2-making-mbx-cache-inside-auroras-build-gate) · [3 misses](#chapter-3-removing-the-misses-between-clones) · [4 after the benchmark](#chapter-4-what-we-found-after-the-benchmark)
-6. [Status today](#6-status-today): [works today](#61-works-today) · [in progress](#62-in-progress) · [known problems](#63-known-problems) · [try our fixes now](#64-try-our-fixes-now-unofficial)
-7. [Install and use](#7-install-and-use): Windows · Linux · macOS · [everyday commands](#everyday-commands)
-8. [Reference](#8-reference): [our eight fixes](#81-our-eight-fixes) · [all issues](#82-other-issues-and-ideas) · [earlier numbers](#83-earlier-numbers-outdated) · [method](#84-how-this-was-measured) · [sources](#85-sources)
-
-Status icons, used only in status columns and headings: ✅ released, merged or done · 🔬 our own test, check or workaround · ⏳ waiting for review · 💬 posted, no reply yet · ❗ problem we found · ❌ rejected or does not work · – not checked. In the [tool comparison](#3-compared-with-other-tools): ✅ yes · ⚠️ partly · ❌ no.
+4. [Results](#4-results)
+   - [Final benchmark, 20 Dec](#41-final-benchmark-20-dec)
+   - [Disk space](#42-disk-space)
+5. [How we got here](#5-how-we-got-here)
+   - [Chapter 1: Choosing a cache tool](#chapter-1-choosing-a-cache-tool)
+   - [Chapter 2: Caching inside Aurora's build gate](#chapter-2-making-mbx-cache-inside-auroras-build-gate)
+   - [Chapter 3: Removing the misses between clones](#chapter-3-removing-the-misses-between-clones)
+   - [Chapter 4: What we found after the benchmark](#chapter-4-what-we-found-after-the-benchmark)
+6. [Status today](#6-status-today)
+   - [Works today](#61-works-today) · [In progress](#62-in-progress)
+   - [Known problems](#63-known-problems) · [Try our fixes now](#64-try-our-fixes-now-unofficial)
+7. [Install and use](#7-install-and-use)
+   - [One command does all the steps](#-one-command-does-all-the-steps)
+   - [Check it before you run it](#-check-it-before-you-run-it) · [Why one option uses our fork](#-why-one-option-uses-our-fork-of-mbx)
+   - [Everyday commands](#everyday-commands)
+8. [Reference](#8-reference)
+   - [Our eight fixes](#81-our-eight-fixes) · [Other issues and ideas](#82-other-issues-and-ideas)
+   - [Earlier numbers](#83-earlier-numbers-outdated) · [How this was measured](#84-how-this-was-measured) · [Sources](#85-sources)
 
 ## 1. Background: why we did this
 
@@ -166,6 +179,8 @@ Aurora [#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879) (dev pr
 
 ## 6. Status today
 
+<sub>✅ done · 🔬 our own test or workaround · ⏳ waiting for review · 💬 no reply yet · ❗ problem we found · ❌ rejected</sub>
+
 - ✅ **Works today** with the official mbx 2.5.1: caching inside Aurora's gate, dependencies and C/C++ reused in every new clone, fast undo, incremental builds, smaller build folders.
 - ⏳ **Waiting:** the [#1306](https://github.com/jdx/mr-boxington/issues/1306) fix ([fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6)), which unlocks the 22-second clone ([try it now](#64-try-our-fixes-now-unofficial), unofficial); the [#1307](https://github.com/jdx/mr-boxington/issues/1307) fix ([fork PR #7](https://github.com/SmurfCat1234/mr-boxington/pull/7), Aurora check passed).
 - ❗ **On Windows, until #1306 ships:** keep `share_workspace_root` off and set `build_script_execution = false`.
@@ -253,30 +268,33 @@ Then open a **new** terminal and build as usual. Click your system below to see 
 - **What it never does:** delete files, touch your projects, or send anything anywhere.
 - **Preview first:** preview mode prints every step and changes nothing (the command is in each system's block below).
 - **Tested on fresh machines:** GitHub runs both scripts on clean Windows, Linux and macOS machines after every change and once a week, and builds a project through mbx: [latest results](https://github.com/SmurfCat1234/aurora-mbx-build-cache/actions/workflows/install-test.yml).
-- **These scripts are ours, not part of mbx.** If you prefer, install mbx the official way and follow the steps by hand, or wait for an official one-click installer.
+- **These scripts are ours, not part of mbx.** If you prefer, install mbx the official way and run each step yourself (the commands are in the blocks below), or wait for an official one-click installer.
+
+#### 🧩 Why one option uses our fork of mbx
+
+The one command above installs the **official** mbx release. Two Windows bugs we found, [#1306](https://github.com/jdx/mr-boxington/issues/1306) and [#1307](https://github.com/jdx/mr-boxington/issues/1307), are not fixed in an official release yet. So the extra option `-WithFixes` (Windows) or `--with-fixes` (Linux, macOS) builds mbx from **our fork** instead, [SmurfCat1234/mr-boxington](https://github.com/SmurfCat1234/mr-boxington):
+
+- **What is in it:** the fork's `main` follows official mbx `main`. Our fixes reach it once [fork PR #6](https://github.com/SmurfCat1234/mr-boxington/pull/6) (#1306) and [fork PR #7](https://github.com/SmurfCat1234/mr-boxington/pull/7) (#1307) are merged; until then it is the same code as official mbx.
+- **Check it yourself:** every line we changed is in those two pull requests, and the fork's [commit list](https://github.com/SmurfCat1234/mr-boxington/commits/main) shows exactly what you would build.
+- **When the official release has the fixes,** we will point this option and these links back to official mbx and stop using the fork.
 
 <details>
 <summary><b>🪟 Windows 11 (what we use): what the script does, in 5 steps</b> · click to expand</summary>
 
-1. **Install mbx.** Downloads the official build for your PC, checks it, unpacks it to `%LOCALAPPDATA%\Programs\mbx` and adds that folder to your `PATH`. Skipped if mbx is already installed.
-2. **Turn on Developer Mode** *(needs Administrator)*. Same as Settings › System › For developers. mbx needs it to link each project's `target` folder to the cache.
-3. **Create a Dev Drive** *(needs Administrator)*. Picks the drive with the most free space and makes a Dev Drive file there, mounted as a new drive letter (e.g. `R:`), plus a task that re-attaches it after a restart.
-   - **Size is automatic:** at most half of that drive's free space (64–400 GB). The file only grows as the cache fills.
-   - **Already have a Dev Drive?** It is used instead.
-   - **Can't make one** (older Windows, too little space)? The script says so and carries on; mbx still works, just without the disk saving.
-4. **Settings.** Cache on the Dev Drive, caching inside Aurora's build gate, a size budget of 80 % of the Dev Drive, and the Windows workaround for #1306 until its fix is released.
-5. **Hook it into Cargo.** Runs `mbx setup` so plain `cargo` goes through mbx, then `mbx doctor` to check everything.
-
-**Options:** `-DryRun` (preview, changes nothing) · `-WithFixes` (builds [our fork](#64-try-our-fixes-now-unofficial)'s `main`, which gets the fixes once fork PRs #6 and #7 are merged; needs Rust, about 6 minutes) · `-SizeGB 150` (choose the Dev Drive size) · `-NoDevDrive` (skip steps 2 and 3). For example, a preview:
+**All 5 steps in one go:** the Windows command at the top of this section, in PowerShell as Administrator. To see what it would do first, without changing anything:
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -DryRun
 ```
 
-<details>
-<summary><b>⌨️ Prefer to do it by hand? The commands for each step</b> · click to expand</summary>
+**More options** (put them where `-DryRun` is): `-WithFixes` (build [our fork](#-why-one-option-uses-our-fork-of-mbx); needs Rust, about 6 minutes) · `-SizeGB 150` (choose the Dev Drive size) · `-NoDevDrive` (skip steps 2 and 3).
 
-Steps 2 and 3 need PowerShell **as Administrator**. Change `F:`, `R:` and the sizes to suit your PC.
+#### Step 1 · Install mbx
+
+Downloads the official build for your PC from the [mbx release page](https://github.com/jdx/mr-boxington/releases/latest), checks it against the release's `SHA256SUMS`, unpacks it to `%LOCALAPPDATA%\Programs\mbx` and adds that folder to your `PATH`. Skipped if mbx is already installed.
+
+<details>
+<summary>⌨️ Command for step 1, to run it yourself</summary>
 
 ```powershell
 # 1. Install mbx. Either with Scoop ...
@@ -289,10 +307,32 @@ Expand-Archive $zip "$env:LOCALAPPDATA\Programs\mbx" -Force
 [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\Programs\mbx", "User")
 ```
 
+</details>
+
+#### Step 2 · Turn on Developer Mode <sub>(needs Administrator)</sub>
+
+The same switch as Settings › System › For developers. mbx needs it to link each project's `target` folder to the cache.
+
+<details>
+<summary>⌨️ Command for step 2, to run it yourself</summary>
+
 ```powershell
 # 2. Turn on Developer Mode (same as Settings > System > For developers): lets mbx link each project's target folder to the Dev Drive
 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f
 ```
+
+</details>
+
+#### Step 3 · Create a Dev Drive <sub>(needs Administrator)</sub>
+
+A Dev Drive is a fast ReFS drive inside one file, where Windows can share identical blocks between files. The script picks the drive with the most free space, makes the file there, mounts it as a new drive letter (e.g. `R:`) and adds a task that re-attaches it after a restart.
+
+- **Size is automatic:** at most half of that drive's free space (64–400 GB). The file only grows as the cache fills.
+- **Already have a Dev Drive?** It is used instead.
+- **Can't make one** (older Windows, too little space)? The script says so and carries on; mbx still works, just without the disk saving.
+
+<details>
+<summary>⌨️ Command for step 3, to run it yourself</summary>
 
 ```powershell
 # 3. Create a Dev Drive: a 200 GB dynamically expanding file on F:, formatted ReFS, mounted as R: (change F:, R: and 204800 MB to suit)
@@ -306,6 +346,15 @@ New-Partition -DiskNumber $disk.Number -UseMaximumSize -DriveLetter R | Format-V
 Register-ScheduledTask -TaskName "Mount mbx Dev Drive" -Force -Trigger (New-ScheduledTaskTrigger -AtStartup) -Principal (New-ScheduledTaskPrincipal -UserId SYSTEM -RunLevel Highest) -Action (New-ScheduledTaskAction -Execute powershell.exe -Argument "-NoProfile -WindowStyle Hidden -Command Mount-DiskImage -ImagePath '$vhd'")
 ```
 
+</details>
+
+#### Step 4 · Settings
+
+Puts the cache on the Dev Drive, lets mbx cache inside Aurora's build gate, sets a size budget (80 % of the Dev Drive), and turns on the Windows workaround for [#1306](https://github.com/jdx/mr-boxington/issues/1306) until its fix is released.
+
+<details>
+<summary>⌨️ Command for step 4, to run it yourself</summary>
+
 ```powershell
 # 4. Settings (written to %APPDATA%\mbx\config.toml)
 mbx settings set cache_dir R:\mbx                   # cache and build output on the Dev Drive
@@ -314,6 +363,15 @@ mbx settings set build_script_execution false       # Windows only, until the #1
 mbx settings set gc.max_total_size 160GiB           # budget for cache + build output, about 80 % of the Dev Drive
 mbx settings set target.max_age 14d                 # drop a clone's build output after 14 days without a build
 ```
+
+</details>
+
+#### Step 5 · Hook it into Cargo
+
+Runs `mbx setup`, so plain `cargo` goes through mbx, then `mbx doctor` to check everything. After that, open a new terminal and build as usual.
+
+<details>
+<summary>⌨️ Command for step 5, to run it yourself</summary>
 
 ```powershell
 # 5. Make plain `cargo` go through mbx: install the Cargo shim and put it first on your user PATH, then check
@@ -329,21 +387,20 @@ mbx doctor    # in a NEW terminal; should say the cache can clone (reflink)
 <details>
 <summary><b>🐧 Linux: what the script does, in 4 steps</b> · click to expand</summary>
 
-1. **Install mbx.** Downloads the official build for your PC (x86_64 or ARM64), checks it and puts it in `~/.local/bin`. Skipped if mbx is already installed.
-2. **Hook it into Cargo.** Runs `mbx setup` and adds one line to your shell startup file (`~/.bashrc`, `~/.zshenv` or `~/.profile`) so plain `cargo` goes through mbx.
-3. **Settings.** Caching inside Aurora's build gate, and a size budget of half the free space where the cache lives (20–200 GiB).
-4. **Check.** Tells you whether your filesystem can share blocks: btrfs, XFS or ZFS can (best case); on ext4 mbx hard links libraries instead, which still saves most of the space ([details](docs/setup-linux.md)). Then runs `mbx doctor`.
-
-**Options:** `--dry-run` (preview, changes nothing) · `--with-fixes` (builds [our fork](#64-try-our-fixes-now-unofficial)'s `main`; needs Rust). For example:
+**All 4 steps in one go:** the Linux and macOS command at the top of this section. To see what it would do first, without changing anything:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --dry-run
 ```
 
-**Measured on Linux** (21 Dec, WSL2 Ubuntu 24.04, GCC 13.3): Aurora's C++ part ([V-HACD](https://github.com/kmammou/v-hacd) in `aurora-assets`) is reused across clones, 4 hits / 0 misses in each of three more clones, 1–4 s. No extra fix is needed. The whole Aurora build was not timed on Linux.
+**More options:** `--with-fixes` (build [our fork](#-why-one-option-uses-our-fork-of-mbx); needs Rust).
+
+#### Step 1 · Install mbx
+
+Downloads the official build for your PC (x86_64 or ARM64) from the [mbx release page](https://github.com/jdx/mr-boxington/releases/latest), checks it and puts it in `~/.local/bin`. Skipped if mbx is already installed.
 
 <details>
-<summary><b>⌨️ Prefer to do it by hand? The commands for each step</b> · click to expand</summary>
+<summary>⌨️ Command for step 1, to run it yourself</summary>
 
 ```sh
 # 1. Install mbx: the official static build (use aarch64-unknown-linux-musl on ARM64), checked against SHA256SUMS
@@ -353,11 +410,29 @@ curl -fsSLO "$r/$a" && curl -fsSLO "$r/SHA256SUMS" && grep " $a\$" SHA256SUMS | 
 #    or: cargo install mbx --locked   (Rust 1.91+)
 ```
 
+</details>
+
+#### Step 2 · Hook it into Cargo
+
+Runs `mbx setup` and adds one line to your shell startup file (`~/.bashrc`, `~/.zshenv` or `~/.profile`), so plain `cargo` goes through mbx.
+
+<details>
+<summary>⌨️ Command for step 2, to run it yourself</summary>
+
 ```sh
 # 2. Make plain `cargo` go through mbx: install the Cargo shim, put it first on PATH (zsh: use ~/.zshenv)
 ~/.local/bin/mbx setup --yes
 echo 'export PATH="$HOME/.local/share/mbx/bin:$HOME/.local/bin:$PATH"  # mbx build cache' >> ~/.bashrc
 ```
+
+</details>
+
+#### Step 3 · Settings
+
+Lets mbx cache inside Aurora's build gate and sets a size budget: half the free space where the cache lives (20–200 GiB).
+
+<details>
+<summary>⌨️ Command for step 3, to run it yourself</summary>
 
 ```sh
 # 3. Settings (written to ~/.config/mbx/config.toml)
@@ -365,6 +440,15 @@ mbx settings set wrap_existing_wrapper true     # cache inside Aurora's build ga
 mbx settings set gc.max_total_size 100GiB       # budget: about half the free space of ~/.cache
 mbx settings set target.max_age 14d             # drop a clone's build output after 14 days without a build
 ```
+
+</details>
+
+#### Step 4 · Check
+
+Tells you whether your filesystem can share blocks: btrfs, XFS or ZFS can (best case); on ext4 mbx hard links libraries instead, which still saves most of the space ([details](docs/setup-linux.md)). Then runs `mbx doctor`.
+
+<details>
+<summary>⌨️ Command for step 4, to run it yourself</summary>
 
 ```sh
 # 4. Check: btrfs / XFS / ZFS clone files (best); ext4 cannot, so mbx hard links libraries instead (still most of the saving)
@@ -374,22 +458,21 @@ mbx doctor
 
 </details>
 
+**Measured on Linux** (21 Dec, WSL2 Ubuntu 24.04, GCC 13.3): Aurora's C++ part ([V-HACD](https://github.com/kmammou/v-hacd) in `aurora-assets`) is reused across clones, 4 hits / 0 misses in each of three more clones, 1–4 s. No extra fix is needed. The whole Aurora build was not timed on Linux.
+
 </details>
 
 <details>
 <summary><b>🍎 macOS: what the script does, in 4 steps</b> · click to expand</summary>
 
-The same script as Linux handles macOS.
+**All 4 steps in one go:** the same command as Linux, at the top of this section. Same options (`--dry-run`, `--with-fixes`).
 
-1. **Install mbx.** On Apple Silicon it downloads the official build and checks it; on Intel Macs (no official build) it builds mbx with `cargo install`.
-2. **Hook it into Cargo.** Runs `mbx setup` and adds one line to `~/.zshenv` so plain `cargo` goes through mbx.
-3. **Settings.** Caching inside Aurora's build gate, and a size budget of half your free disk space (20–200 GiB).
-4. **Check.** APFS shares blocks by itself, so there is nothing to set up for the disk saving. Then runs `mbx doctor`.
+#### Step 1 · Install mbx
 
-Same options as Linux (`--dry-run`, `--with-fixes`). We have not built Aurora on a Mac; Clang is expected to behave like GCC on Linux.
+On Apple Silicon it downloads the official build and checks it; on Intel Macs (no official build) it builds mbx with `cargo install`.
 
 <details>
-<summary><b>⌨️ Prefer to do it by hand? The commands for each step</b> · click to expand</summary>
+<summary>⌨️ Command for step 1, to run it yourself</summary>
 
 ```sh
 # 1. Install mbx: on Apple Silicon the official build, checked against SHA256SUMS (Intel Macs: cargo install mbx --locked)
@@ -398,11 +481,29 @@ curl -fsSLO "$r/$a" && curl -fsSLO "$r/SHA256SUMS" && grep " $a\$" SHA256SUMS | 
   mkdir -p ~/.local/bin && tar -xzf "$a" -C ~/.local/bin
 ```
 
+</details>
+
+#### Step 2 · Hook it into Cargo
+
+Runs `mbx setup` and adds one line to `~/.zshenv`, so plain `cargo` goes through mbx.
+
+<details>
+<summary>⌨️ Command for step 2, to run it yourself</summary>
+
 ```sh
 # 2. Make plain `cargo` go through mbx: install the Cargo shim, put it first on PATH
 ~/.local/bin/mbx setup --yes
 echo 'export PATH="$HOME/Library/Application Support/mbx/bin:$HOME/.local/bin:$PATH"  # mbx build cache' >> ~/.zshenv
 ```
+
+</details>
+
+#### Step 3 · Settings
+
+Lets mbx cache inside Aurora's build gate and sets a size budget: half your free disk space (20–200 GiB).
+
+<details>
+<summary>⌨️ Command for step 3, to run it yourself</summary>
 
 ```sh
 # 3. Settings (written to ~/Library/Application Support/mbx/config.toml)
@@ -411,12 +512,23 @@ mbx settings set gc.max_total_size 100GiB       # budget: about half the free sp
 mbx settings set target.max_age 14d
 ```
 
+</details>
+
+#### Step 4 · Check
+
+APFS shares blocks by itself, so there is nothing to set up for the disk saving. Then runs `mbx doctor`.
+
+<details>
+<summary>⌨️ Command for step 4, to run it yourself</summary>
+
 ```sh
 # 4. Check: APFS clones files, so there is nothing to set up for the disk saving
 mbx doctor
 ```
 
 </details>
+
+We have not built Aurora on a Mac; Clang is expected to behave like GCC on Linux.
 
 </details>
 

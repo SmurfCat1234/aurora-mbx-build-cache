@@ -5,8 +5,8 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # Refresh the link cards (PR and issue states) every 6 hours.
-    - cron: "17 */6 * * *"
+    # Refresh the link cards (PR and issue states) every 12 hours.
+    - cron: "17 */12 * * *"
 
 permissions:
   contents: read

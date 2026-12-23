@@ -43,12 +43,12 @@ jobs:
       - name: Run it again (every step should be skipped)
         shell: powershell
         run: '& .\install\windows.ps1 -DryRun ${{ matrix.args }}'
-      - name: Update an older mbx (put 2.5.0 in its place, run the script again)
+      - name: Update an older mbx (put 2.4.0 in its place, run the script again)
         shell: powershell
         run: |
           $dir = "$env:LOCALAPPDATA\Programs\mbx"; $exe = (Get-ChildItem $dir -Recurse -Filter mbx.exe | Select-Object -First 1).FullName
           $want = "$(& $exe --version)"; $before = "$(& $exe settings ls)"
-          Invoke-WebRequest "https://github.com/jdx/mr-boxington/releases/download/v2.5.0/mbx-x86_64-pc-windows-msvc.zip" -OutFile old.zip -UseBasicParsing
+          Invoke-WebRequest "https://github.com/jdx/mr-boxington/releases/download/v2.4.0/mbx-x86_64-pc-windows-msvc.zip" -OutFile old.zip -UseBasicParsing
           Expand-Archive old.zip old; Copy-Item (Get-ChildItem old -Recurse -Filter mbx.exe | Select-Object -First 1).FullName $exe -Force
           "before: $(& $exe --version)"
           & .\install\windows.ps1 ${{ matrix.args }}
@@ -145,7 +145,7 @@ jobs:
         run: sh install/unix.sh
         env:
           SHELL: /bin/bash
-      - name: Update an older mbx (put 2.5.0 in its place, run the script again)
+      - name: Update an older mbx (put 2.4.0 in its place, run the script again)
         shell: bash
         env:
           SHELL: /bin/bash
@@ -155,7 +155,7 @@ jobs:
           esac
           m=$HOME/.local/bin/mbx; export PATH="$HOME/.local/bin:$PATH"
           want=$($m --version); before=$($m settings ls)
-          mkdir old && curl -fsSL "https://github.com/jdx/mr-boxington/releases/download/v2.5.0/mbx-$t.tar.gz" | tar -xz -C old
+          mkdir old && curl -fsSL "https://github.com/jdx/mr-boxington/releases/download/v2.4.0/mbx-$t.tar.gz" | tar -xz -C old
           install -m 755 "$(find old -type f -name mbx | head -n 1)" "$m"
           echo "before: $($m --version)"
           sh install/unix.sh

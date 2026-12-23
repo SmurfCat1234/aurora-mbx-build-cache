@@ -9,11 +9,11 @@
 #
 # Options go after `sh -s --`, for example:
 #   ... | sh -s -- --dry-run        print what would be done, change nothing
-#   ... | sh -s -- --with-fixes     build our fork's main (gets the #1306 / #1307 fixes once fork PRs #6 / #7 merge; needs cargo)
+#   ... | sh -s -- --with-fixes     build official mbx main at a fixed commit, newer than the release (needs cargo)
 #
 # What it does. Every step checks first and is skipped when it is already done:
 #   1. Installs mbx: the official prebuilt release (SHA-256 checked against SHA256SUMS) into
-#      ~/.local/bin, or `cargo install` where there is no prebuilt build (Intel Macs) or with --with-fixes.
+#      ~/.local/bin (and updates it there when a newer one is out), or `cargo install` where there is no prebuilt build (Intel Macs) or with --with-fixes.
 #   2. Runs `mbx setup` and adds its Cargo shim folder (and ~/.local/bin) to the front of PATH in
 #      your shell's startup file, so plain `cargo` goes through mbx.
 #   3. Writes mbx settings with `mbx settings set`: cache inside a project's own rustc wrapper
@@ -23,7 +23,8 @@
 # It deletes nothing and touches nothing in your projects.
 set -eu
 
-FORK=https://github.com/SmurfCat1234/mr-boxington
+SOURCE=https://github.com/jdx/mr-boxington
+FIX_REV=a325ec1167e9d973e37fe70a087d1fe9eaf67237   # official main, 23 Dec 2026
 RELEASE=https://github.com/jdx/mr-boxington/releases/latest/download
 WITH_FIXES=0
 DRY=0
@@ -93,13 +94,18 @@ cargo_install() {
   cargo install "$@" mbx --locked
 }
 if [ "$WITH_FIXES" = 1 ]; then
-  note "Our fork's main (unofficial). It has the #1306 and #1307 fixes once fork PRs #6 and #7 are merged;"
-  note "until then it is the same code as official mbx. See https://github.com/SmurfCat1234/mr-boxington/commits/main"
-  act "cargo install --git $FORK mbx --locked   (about 6 minutes)" cargo_install --git "$FORK"
+  note "Official mbx main at a fixed commit: not a release yet. The fixes we waited for only matter on Windows."
+  act "cargo install --git $SOURCE --rev $FIX_REV mbx --locked   (several minutes)" cargo_install --git "$SOURCE" --rev "$FIX_REV"
   MBX=${CARGO_HOME:-$HOME/.cargo}/bin/mbx
 elif command -v mbx >/dev/null 2>&1; then
   MBX=$(command -v mbx)
-  note "Already installed: $MBX ($("$MBX" --version)). Skipping the download."
+  have=$("$MBX" --version | sed 's/[^0-9]*\([0-9.]*\).*/\1/')
+  latest=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$SOURCE/releases/latest" 2>/dev/null | sed 's|.*/v||') || latest=
+  if [ -n "$latest" ] && [ "$latest" != "$have" ] && [ "$MBX" = "$BIN_DIR/mbx" ] && [ -n "$TRIPLE" ]; then
+    act "update mbx $have to $latest in $BIN_DIR" install_release
+  else
+    note "Already installed: $MBX ($have, latest release: ${latest:-unknown}). Skipping the download."
+  fi
 elif [ -n "$TRIPLE" ]; then
   act "download mbx-$TRIPLE.tar.gz from the latest official release, check its SHA-256, install to $BIN_DIR" install_release
   MBX=$BIN_DIR/mbx

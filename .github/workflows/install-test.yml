@@ -58,6 +58,62 @@ jobs:
           }
           & $mbx stats
 
+  # The early-access option: official mbx main at a fixed commit. Two checkouts of a crate that uses
+  # aws-lc-sys, on C: (which keeps 8.3 short names), must each get their own build-script paths.
+  windows-with-fixes:
+    name: Windows (-WithFixes)
+    runs-on: windows-2025
+    env:
+      AWS_LC_SYS_PREBUILT_NASM: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        shell: powershell
+        run: '& .\install\windows.ps1 -WithFixes -NoDevDrive'
+      - name: Two checkouts of an aws-lc-sys project
+        shell: powershell
+        run: |
+          $mbx = (Get-Command mbx).Source; $mbx
+          $cargo = "$env:LOCALAPPDATA\mbx\bin\cargo.exe"
+          & $mbx settings ls
+          $root = "C:\mbx-check"; New-Item -ItemType Directory $root | Out-Null
+          foreach ($d in "checkout-number-one", "checkout-number-two") {
+            & $cargo new --quiet --vcs none --name check "$root\$d"
+            Add-Content "$root\$d\Cargo.toml" 'aws-lc-sys = "0.45"'
+            if ($d -ne "checkout-number-one") { Copy-Item "$root\checkout-number-one\Cargo.lock" "$root\$d" }
+            Push-Location "$root\$d"
+            $t = Get-Date; & $cargo build; if ($LASTEXITCODE) { exit 1 }
+            "$d built in $([int]((Get-Date) - $t).TotalSeconds) s"
+            $out = Get-ChildItem target\debug\build -Directory -Filter "aws-lc-sys-*" | ForEach-Object { Join-Path $_.FullName "output" } | Where-Object { Test-Path $_ }
+            $lines = Get-Content $out | Where-Object { $_ -match "^cargo:(root|include)=" }
+            if (-not $lines) { throw "no cargo:root line found" }
+            $lines
+            foreach ($l in $lines) {
+              $full = (Get-Item -LiteralPath ($l -replace "^[^=]+=", "")).FullName
+              $long = (New-Object -ComObject Scripting.FileSystemObject).GetFolder($full).Path
+              $other = @("checkout-number-one", "checkout-number-two") | Where-Object { $_ -ne $d }
+              $target = (Get-Item target).Target
+              "  -> $long   (target: $target)"
+              if ($long -match $other) { throw "$d was given the other checkout's path" }
+            }
+            Pop-Location
+          }
+          & $mbx explain --last
+          & $mbx stats
+
+  unix-with-fixes:
+    name: Linux (--with-fixes)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh install/unix.sh --with-fixes
+        env:
+          SHELL: /bin/bash
+      - run: |
+          export PATH="$HOME/.local/share/mbx/bin:$HOME/.cargo/bin:$PATH"
+          mbx --version
+          cargo new --quiet --vcs none "$RUNNER_TEMP/one" && cd "$RUNNER_TEMP/one" && cargo build && mbx stats
+
   unix:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}

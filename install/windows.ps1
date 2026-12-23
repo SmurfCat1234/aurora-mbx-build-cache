@@ -13,8 +13,9 @@ With options (see the param block below), for example a preview that changes not
 
 What it does. Every step checks first and is skipped when it is already done:
   1. Installs mbx: the official release from GitHub (SHA-256 checked against the release's
-     SHA256SUMS) into %LOCALAPPDATA%\Programs\mbx, or with -WithFixes our fork's main, built with
-     cargo (it gets the unreleased fixes for mbx #1306 and #1307 once fork PRs #6 and #7 merge).
+     SHA256SUMS) into %LOCALAPPDATA%\Programs\mbx. If this script installed an older release
+     there before, it is updated. With -WithFixes it builds the official mbx main branch with
+     cargo instead, at a fixed commit that has the unreleased fixes for #1306, #1307 and #1333.
   2. Turns on Developer Mode, so mbx can link each project's `target` folder to the Dev Drive.
   3. Creates a Dev Drive: a dynamically expanding VHDX (it takes space only as it fills),
      formatted ReFS, on the drive with the most free space, sized from that free space
@@ -23,7 +24,7 @@ What it does. Every step checks first and is skipped when it is already done:
      cannot be made (old Windows, too little space), it warns and carries on without one.
   4. Writes mbx settings with `mbx settings set`: cache on the Dev Drive, cache inside a
      project's own rustc wrapper (Aurora's build gate), a size budget (80 % of the Dev Drive),
-     and on the official release the Windows workaround for mbx #1306.
+     and the Windows workaround for mbx #1306 (build scripts not cached; not needed with -WithFixes).
   5. Runs `mbx setup` and puts its Cargo shim first on your user PATH, so plain `cargo` goes
      through mbx, then `mbx doctor`.
 
@@ -34,7 +35,7 @@ PATH, and delete %APPDATA%\mbx\config.toml.
 #>
 [CmdletBinding()]
 param(
-    # Build our fork's main with cargo instead of using the release (fixes arrive once fork PRs #6/#7 merge).
+    # Build official mbx main (a fixed commit with the unreleased Windows fixes) instead of using the release.
     [switch]$WithFixes,
     # Only print what would be done.
     [switch]$DryRun,
@@ -72,7 +73,8 @@ function Update-SessionPath {
     $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
 }
 
-$fork = "https://github.com/SmurfCat1234/mr-boxington"
+$source = "https://github.com/jdx/mr-boxington"
+$fixRev = "a325ec1167e9d973e37fe70a087d1fe9eaf67237"   # official main, 23 Dec 2026: has #1320, #1327, #1333
 $release = "https://github.com/jdx/mr-boxington/releases/latest/download"
 $needAdmin = -not ($NoDevDrive -or $NoSystemChanges)
 if ($needAdmin -and -not $DryRun -and -not (Test-Admin)) {
@@ -86,20 +88,37 @@ $mbx = $null
 if ($WithFixes) {
     $cargo = Get-Command cargo -ErrorAction SilentlyContinue
     if (-not $cargo) { throw "-WithFixes builds mbx with cargo, and cargo was not found. Install Rust from https://rustup.rs first." }
-    Note "Our fork's main (unofficial). It has the #1306 and #1307 fixes once fork PRs #6 and #7 are merged;"
-    Note "until then it is the same code as official mbx. See https://github.com/SmurfCat1234/mr-boxington/commits/main"
-    Act "cargo install --git $fork mbx --locked   (about 6 minutes)" {
-        & $cargo.Source install --git $fork mbx --locked
-        if ($LASTEXITCODE -ne 0) { throw "cargo install failed (exit $LASTEXITCODE)" }
-    }
     $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE ".cargo" }
     $mbx = Join-Path $cargoHome "bin\mbx.exe"
+    # Not through the mbx shim: it would hold the mbx.exe that is being replaced.
+    $realCargo = Join-Path $cargoHome "bin\cargo.exe"
+    if (-not (Test-Path $realCargo)) { $realCargo = $cargo.Source }
+    Note "Official mbx main at commit $($fixRev.Substring(0, 8)): not a release yet, and not timed with Aurora."
+    Act "cargo install --git $source --rev $fixRev mbx --locked   (several minutes)" {
+        $env:MBX_REQUIRE_BUILD_SCRIPT_LAUNCHER = "1"   # stop if the Windows helper cannot be built in
+        try { & $realCargo install --git $source --rev $fixRev mbx --locked } finally { Remove-Item Env:MBX_REQUIRE_BUILD_SCRIPT_LAUNCHER }
+        if ($LASTEXITCODE -ne 0) { throw "cargo install failed (exit $LASTEXITCODE)" }
+    }
+    $first = Get-Command mbx -ErrorAction SilentlyContinue
+    if ($first -and $first.Source -ne $mbx) {
+        $why = "Another mbx comes first on your PATH: $($first.Source). Cargo would use that one, without the fixes. Remove it (for example: scoop uninstall mr-boxington) or put $(Split-Path $mbx) before it, then run this again."
+        if ($DryRun) { Write-Warning $why } else { throw $why }
+    }
 } else {
     $existing = Get-Command mbx -ErrorAction SilentlyContinue
+    $keep = $false
     if ($existing -and -not $NoSystemChanges) {
         $mbx = $existing.Source
-        Note "Already installed: $mbx ($(& $mbx --version)). Skipping the download."
-    } else {
+        $have = "$(& $mbx --version)" -replace "^\D*([\d.]+).*$", '$1'
+        $latest = $null
+        try { $latest = (Invoke-RestMethod "https://api.github.com/repos/jdx/mr-boxington/releases/latest" -UseBasicParsing).tag_name.TrimStart("v") } catch { }
+        $old = $latest -and ([version]$latest -gt [version]$have)
+        $keep = -not ($old -and (Split-Path $mbx) -eq $InstallDir)
+        if ($keep) { Note "Already installed: $mbx ($have). Skipping the download." }
+        else { Note "Updating mbx $have to $latest." }
+        if ($old -and $keep) { Note "mbx $latest is out: update it the way you installed it (scoop update mr-boxington, or cargo install mbx --locked)." }
+    }
+    if (-not $keep) {
         $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "aarch64" } else { "x86_64" }
         $archive = "mbx-$arch-pc-windows-msvc.zip"
         $mbx = Join-Path $InstallDir "mbx.exe"
@@ -241,7 +260,8 @@ else {
 $settings = [ordered]@{}
 if ($cacheDir) { $settings["cache_dir"] = $cacheDir }
 $settings["wrap_existing_wrapper"] = "true"                          # cache inside Aurora's build gate
-$settings["build_script_execution"] = "false"                       # Windows workaround until the #1306 fix is in
+# The latest release (2.5.1) can restore another clone's build-script output on Windows (#1306), so keep that off.
+$settings["build_script_execution"] = if ($WithFixes) { "true" } else { "false" }
 $settings["gc.max_total_size"] = "${budget}GiB"                      # cache + build output budget
 $settings["target.max_age"] = "14d"                                  # drop a clone's build output after 14 idle days
 foreach ($k in $settings.Keys) {
@@ -251,10 +271,7 @@ foreach ($k in $settings.Keys) {
         if ($LASTEXITCODE -ne 0) { throw "mbx settings set $k failed" }
     }
 }
-if ($WithFixes) {
-    Note "Build-script caching stays off (the safe setting). Once fork PR #6 is in the fork's main, turn it on"
-    Note "for the 22-second second clone: mbx settings set build_script_execution true; mbx settings set share_workspace_root true"
-}
+Note "Used mbx on this PC before? Run 'mbx clean' once in each existing clone, so no old build-script output stays behind."
 
 # ---------------------------------------------------------------- 5. hook into cargo
 Say "Step 5 of 5: make plain 'cargo' use mbx"

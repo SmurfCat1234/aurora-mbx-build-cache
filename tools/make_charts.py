@@ -468,7 +468,7 @@ def journey_overview():
              [[L("#1312", mpr(1312)), ", ", L("#1314", mpr(1314)), ", ", L("#1316", mpr(1316)), ","], [L("#1319", mpr(1319)), ", ", L("#1321", mpr(1321))]],
              [L("merged, coming in 2.6.0", mpr(1310))]),
             (4, R, "done", "Four more reports followed", [[L("#1330", mis(1330)), ", ", L("#1334", mis(1334)), ","], [L("#1335", mis(1335)), ", ", L("#1339", mis(1339))]], "all four fixed"),
-            (5, Lx, "wait", "In mbx", [["release 2.6.0 (", L("#1310", mpr(1310)), ")"], ["follow-up fix ", L("#1341", mpr(1341))]], "waiting for the maintainer"),
+            (5, Lx, "wait", "In mbx", [["release 2.6.0 (", L("#1310", mpr(1310)), ")"], "all our fixes are merged"], "waiting for the maintainer"),
             (5, R, "todo", "On our side", ["propose our Aurora patch;", "time the 2.6.0 release"], "next")]
     sides = [(trunk[k], N(x, y0 + k * step, sw, h, st, hd, ln, tg)) for k, x, st, hd, ln, tg in side]
     heads = [text(Lx, 196, "In mbx", 13, QUIET, 600), text(R, 196, "In Aurora, and our own tests", 13, QUIET, 600)]
@@ -566,7 +566,7 @@ def journey_fixes():
         [("done", "Notice low memory", [[L("#1300", mdi(1300)), ": pause new work"], "before memory runs out"], "reported 21 Dec"),
          ("done", [L("#1314", mpr(1314))], ["reads free memory", "on Windows"], "merged 22 Dec"),
          ("done", ["Tested: ", L("#1339", mis(1339))], ["four first links started at", "about once; 0.14 GB was left"], ["fixed in ", L("#1340", mpr(1340))]),
-         ("wait", [L("#1341", mpr(1341))], ["closes three gaps found in", "the review of #1340"], "open")],
+         ("done", [L("#1341", mpr(1341))], ["closes three gaps found in", "the review of #1340"], "merged 23 Dec")],
         [("done", "A faster first edit", [[L("#1304", mdi(1304)), ": take incremental"], "state to the next clone"], "reported 21 Dec"),
          ("done", [L("#1319", mpr(1319))], ["optional setting", ""], "merged 22 Dec"),
          ("done", ["Tested: ", L("#1330", mis(1330))], ["no gain, first cause:", "path mapping flags"], ["fixed in ", L("#1331", mpr(1331))]),
@@ -594,7 +594,7 @@ def journey_left():
     ys = [122, 262, 402]
     m = [N(xs[0], ys[0], w, h, "wait", "mbx 2.6.0", [["release pull request ", L("#1310", mpr(1310))], "with the merged fixes of chapters 4, 5"], "no date yet", mpr(1310)),
          N(xs[0], ys[1], w, h, "done", [L("#1337", mpr(1337)), " \u00b7 faster first edits"], [["fixes ", L("#1334", mis(1334)), ", the last known cause"]], "merged 23 Dec, not released", mpr(1337)),
-         N(xs[0], ys[2], w, h, "wait", [L("#1341", mpr(1341)), " \u00b7 memory of first links"], [["follow-up to ", L("#1340", mpr(1340)), ", merged 23 Dec"]], "open", mpr(1341))]
+         N(xs[0], ys[2], w, h, "done", [L("#1341", mpr(1341)), " \u00b7 memory of first links"], [["follow-up to ", L("#1340", mpr(1340)), ","], "several release builds at once"], "merged 23 Dec, not released", mpr(1341))]
     o = [N(xs[1], ys[0], w, h, "todo", "Update the installer", ["switch the build-script cache back on;", "retire the early-access option"], "when 2.6.0 is out"),
          N(xs[1], ys[1], w, h, "wait", "Time Aurora again", ["mbx main: second clone 38 to 43 s with", "our Aurora patch, 520 s without"], "again with 2.6.0"),
          N(xs[1], ys[2], w, h, "todo", "Aurora: no clone paths", ["the patch behind the 40 s: two build", "scripts stop writing the clone's folder"], "to be proposed to Aurora")]

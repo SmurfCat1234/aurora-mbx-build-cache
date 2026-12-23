@@ -110,12 +110,12 @@
 <text x="490.0" y="512.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><tspan>fixed in </tspan><a href="https://github.com/jdx/mr-boxington/pull/1340" xlink:href="https://github.com/jdx/mr-boxington/pull/1340" target="_blank" rel="noopener"><tspan class="lk">#1340</tspan></a></text>
 </g>
 <g class="node">
-<rect class="box" x="675" y="436" width="201" height="88" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/>
+<rect class="box" x="675" y="436" width="201" height="88" rx="10" fill="#bfe8ca" stroke="#1a6330" stroke-width="1.5"/>
 <text x="688.0" y="459.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1341" xlink:href="https://github.com/jdx/mr-boxington/pull/1341" target="_blank" rel="noopener"><tspan class="lk">#1341</tspan></a></text>
 <text x="688.0" y="478.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>closes three gaps found in</tspan></text>
 <text x="688.0" y="494.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>the review of #1340</tspan></text>
-<g transform="translate(695.0 508.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="707.0" y="512.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>open</tspan></text>
+<g transform="translate(695.0 508.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="707.0" y="512.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><tspan>merged 23 Dec</tspan></text>
 </g>
 <g class="node">
 <rect class="box" x="24" y="544" width="201" height="88" rx="10" fill="#bfe8ca" stroke="#1a6330" stroke-width="1.5"/>

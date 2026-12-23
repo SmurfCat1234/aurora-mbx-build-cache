@@ -7,31 +7,29 @@ hover effects inside them work; a switch in the top bar flips dark/light (dark b
 import html, json, pathlib, re, shutil, sys, urllib.parse
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import art
+import art, social_cards
 
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / '_site'
 REPO = 'https://github.com/SmurfCat1234/aurora-mbx-build-cache'
 SITE = 'https://smurfcat1234.github.io/aurora-mbx-build-cache/'
-# Link previews (Discord, Slack, X, ...): Open Graph tags and a PNG card (SVG is not shown by them).
-DESCRIPTION = ('Faster and smaller builds of Aurora Viewer with the mbx build cache, measured on Windows. In testing (unreleased mbx plus an Aurora patch): '
-               'a second clone in 43 s instead of 12 min 26 s, using 0.3 GB more disk instead of 6.6 GB before any edit. Today with mbx 2.5.1: about 11.5 min. '
-               'With a one-command setup.')
-
+# Link previews (Discord, Slack, X, ...): Open Graph tags and a PNG card per page, see tools/social_cards.py.
 FAVICON = art.MARK.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
 
 
-def meta(title, url):
-    e = lambda s: html.escape(s, quote=True)
-    return (f'<meta name="description" content="{e(DESCRIPTION)}">'
-            f'<meta property="og:type" content="website"><meta property="og:site_name" content="Aurora Viewer + mbx build cache report">'
-            f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(DESCRIPTION)}">'
-            f'<meta property="og:url" content="{e(url)}"><meta property="og:image" content="{SITE}images/social-card.png">'
-            f'<meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-            f'<meta property="og:image:alt" content="Second clone of Aurora Viewer: 43 s with mbx in testing, 12 min 26 s with plain Cargo; extra disk 0.3 GB against 6.6 GB">'
-            f'<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1a2547">'
-            f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,{urllib.parse.quote(FAVICON)}">')
+def meta(title, name):
+    big, line, text, _, accent = social_cards.CARDS[name]
+    _, img = social_cards.picture(name)
+    url = SITE + ('' if name == 'index' else f'docs/{name}.html')
+    big = big.replace('<br>', ' ')
+    alt = big + (' In testing: a second clone in 43 s, not 12 min 26 s; its extra disk 0.3 GB, not 6.6 GB.' if name == 'index' else f'. {line}.')
+    m = lambda k, v, a='property': f'<meta {a}="{k}" content="{html.escape(str(v), quote=True)}">'
+    return (m('description', text.replace('\n', ' '), 'name') + m('og:type', 'website' if name == 'index' else 'article') + m('og:site_name', 'Aurora Viewer × mbx build cache')
+            + m('og:title', title) + m('og:description', text) + m('og:url', url) + m('og:image', SITE + img) + m('og:image:type', 'image/png')
+            + m('og:image:width', 1200) + m('og:image:height', 630) + m('og:image:alt', alt)
+            + m('twitter:card', 'summary_large_image', 'name') + m('theme-color', accent, 'name')
+            + f'<link rel="canonical" href="{url}"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,{urllib.parse.quote(FAVICON)}">')
 
 CSS = r"""
 :root{color-scheme:dark;--page:#2a2d42;--bg:#23263a;--card:#343952;--soft:#3e4461;--fig:#3c4360;--pre:#262a40;--border:#596184;--ink:#f8f8fd;--text:#e0e3ef;--quiet:#bbc1d6;--link:#a5cbff;--code:#a9b3e02b;--stripe:#ffffff08;
@@ -322,7 +320,7 @@ NUMBERS = """<div class="cmp"><div class="c"><h2><svg viewBox="0 0 24 24" fill="
 def tracker(snap, full):
     re_ic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 4.500V11h-6.500"/></svg>'
     data = json.dumps(snap, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-    foot = '<p class="ft">' + ('' if full else 'Click an item for its summary and last reply. <a href="docs/tracker.html">Open the full tracker</a> or see <a href="#6-status-today">what we are waiting for</a>. ') + 'Your browser loads this list from api.github.com, so GitHub sees your IP address; we collect nothing.</p>'
+    foot = '<p class="ft">' + ('' if full else 'Click an item for its summary and last reply. <a href="docs/tracker.html">Open the full tracker</a> or see <a href="#6-status-today">what we are waiting for</a>. ') + 'Your browser loads this list from api.github.com, so GitHub sees your IP address.</p>'
     return (f'<div class="live" id="mbx-now" data-full="{int(full)}"><div class="lh"><h2><span class="dot"></span>mbx on GitHub, live</h2><span class="when" role="status"></span>'
             f'<button type="button" class="re">{re_ic}Refresh</button><span class="fl"><button type="button" data-f="all" aria-pressed="true">Everything</button><button type="button" data-f="us" aria-pressed="false">Related to Aurora</button></span></div>'
             f'<div class="rel"></div><div class="cols"><noscript>This list needs JavaScript. See <a href="https://github.com/jdx/mr-boxington">mbx on GitHub</a>.</noscript></div>{foot}<script type="application/json">{data}</script></div>')
@@ -344,7 +342,32 @@ PAGE_SCENE = {'setup-windows': 7, 'setup-linux': 2, 'setup-macos': 8, 'platform-
 TRACK = (ROOT / 'tools' / 'tracker.js').read_text(encoding='utf-8')
 SKY = (ROOT / 'tools' / 'sky.js').read_text(encoding='utf-8')
 FOOT = ('An independent report, not an official mbx or Aurora Viewer page. Mr Boxington logo, also used inside our drawings: '
-        '<a href="https://github.com/jdx/mr-boxington">jdx/mr-boxington</a>, MIT License.')
+        '<a href="https://github.com/jdx/mr-boxington">jdx/mr-boxington</a>, MIT License. Visits and clicks are counted with <a href="https://www.goatcounter.com">GoatCounter</a>, without cookies.')
+
+
+# Visit counts (GoatCounter: no cookies). Page views count by themselves; the script below adds one named event per important click.
+# It ignores localhost, and any browser that has once opened a page with #toggle-goatcounter.
+STATS = r"""<script>(function(){
+function name(t){
+  var a=t.closest('a'),pg=(location.pathname.split('/').pop()||'index').replace('.html','')||'index';
+  if(t.closest('.cpy'))return'copy-command: '+pg;
+  if(t.closest('.live .re'))return'tracker: refresh';
+  if(t.closest('.live [data-id]')&&!a)return'tracker: open item';
+  if(!a)return'';
+  var u;try{u=new URL(a.getAttribute('href')||a.getAttribute('xlink:href')||'',document.baseURI)}catch(e){return''}  // also right for links inside the SVG pictures
+  var h=u.href;
+  if(a.matches('.go')||(a.matches('.btn')&&/#7-install-and-use$/.test(h)))return'button: install';
+  if(/\.pdf($|[?#])/.test(h))return'link: PDF';
+  if(u.host===location.host)return'';
+  if(h.replace(/\/$/,'')==='@REPO@')return'link: our GitHub repo';
+  if(h.indexOf('@REPO@')===0)return'link: our GitHub files';
+  if(/^mr-boxington\./.test(u.host))return'link: mbx website';
+  if(h.indexOf('https://github.com/jdx/mr-boxington')===0)return'link: mbx on GitHub';
+  return/^https?:$/.test(u.protocol)?'link: '+u.host:'';
+}
+function on(e){if(e.type==='auxclick'&&e.button!==1)return;var g=window.goatcounter,n=e.target.closest&&name(e.target);if(n&&g&&g.count)g.count({path:n,title:n,event:true})}
+document.addEventListener('click',on,true);document.addEventListener('auxclick',on,true);
+})()</script><script data-goatcounter="https://sloth7-mbx.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>""".replace('@REPO@', REPO)
 
 
 def side_menu(body):
@@ -582,16 +605,16 @@ def build():
         moon = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2z"/></svg>'
         bar = (f'<div class="bar"><a class="brand" href="{up}index.html">{art.MARK}<span>mbx for Aurora</span></a><nav class="nav"><span class="ind"></span>'
                + ''.join(f'<a href="{up}{h}"' + (' class="here"' if h == page else '') + f'>{art.ICON[i]}{t}' + ('<i class="pulse"></i>' if i == 'tracker' else '') + '</a>' for h, t, i in nav)
-               + f'</nav><a class="x mbx" href="https://mr-boxington.jdx.dev" title="mbx website" target="_blank" rel="noopener"><img src="{up}images/mbx-logo.svg" alt="" width="18" height="18"><span>mbx</span></a><a class="x" href="{up}Faster-Rust-builds-Aurora-mbx.pdf" title="PDF">{art.ICON["pdf"]}<span>PDF</span></a><a class="x" href="{REPO}/blob/main/{rel}" title="This page on GitHub">{art.ICON["github"]}<span>GitHub</span></a>'
+               + f'</nav><a class="x mbx" href="https://mr-boxington.jdx.dev" title="mbx website" target="_blank" rel="noopener"><img src="{up}images/mbx-logo.svg" alt="" width="18" height="18"><span>mbx</span></a><a class="x" href="{up}Faster-Rust-builds-Aurora-mbx.pdf" title="PDF">{art.ICON["pdf"]}<span>PDF</span></a><a class="x" href="{REPO}" title="The repository on GitHub">{art.ICON["github"]}<span>GitHub</span></a>'
                + f'<button id="tt" class="theme" onclick="toggleTheme()" title="Switch dark / light">{sun}{moon}</button>'
                + f'<a class="btn pri go" href="{up}index.html#7-install-and-use">Install</a><div class="prog"><i></i></div></div>')
         end = (f'<div class="end"><b>Next steps</b><div class="cta"><a class="btn" href="{up}index.html#7-install-and-use">{art.ICON["install"]}How to install mbx</a>'
                f'<a class="btn" href="{up}docs/tracker.html">{art.ICON["tracker"]}Open the live tracker</a></div>{art.SCENES[8]}</div>')
         doc = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
                f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>'
-               + meta(title, SITE + ('' if md.parent == ROOT else f'docs/{md.stem}.html'))
-               + f'<style>{CSS}</style>{JS}</head><body>{bar}{side}{hero}<main class="wrap">{nums}{body}</main>{end}<footer>{FOOT}</footer>'
-               + CARD_JS.replace('<script>', f'<script data-base="{up}">', 1) + UI_JS + (f'<script>{SKY}</script>' if hero else '') + (f'<script>{TRACK}</script>' if 'class="live"' in nums + body else '') + '</body></html>')
+               + meta(title, 'index' if md.parent == ROOT else md.stem)
+               + f'<style>{CSS}</style>{JS}</head><body>{bar}{side}{hero}<main class="wrap">{nums}{body}</main>{end}<footer>{FOOT} <a href="{REPO}/blob/main/{rel}">Source of this page</a>.</footer>'
+               + CARD_JS.replace('<script>', f'<script data-base="{up}">', 1) + UI_JS + (f'<script>{SKY}</script>' if hero else '') + (f'<script>{TRACK}</script>' if 'class="live"' in nums + body else '') + STATS + '</body></html>')
         dest = OUT / ('index.html' if md.parent == ROOT else f'docs/{md.stem}.html')
         dest.write_text(doc, encoding='utf-8')
         print('wrote', dest.relative_to(OUT))

@@ -15,7 +15,7 @@ The newest activity in [mbx's GitHub repository](https://github.com/jdx/mr-boxin
 - **"Related to Aurora"** keeps only items that we opened, that this report mentions, or that refer to one of those.
 - **Checks** are the automatic tests of a pull request. Replies from bots are not shown as the last reply, but GitHub counts them. Reviews of a pull request are not included.
 - **How live is it?** While the list is on your screen, open items and discussions are read again every 5 minutes, closed and merged items and the latest release every 20 minutes. Without a login GitHub allows 60 requests an hour; if they are used up, the list shows its last known state and the time of the next try.
-- **Privacy:** your browser loads the list from `api.github.com`, so GitHub sees your IP address. The last result is kept in your browser's local storage. We collect nothing.
+- **Privacy:** your browser loads the list from `api.github.com`, so GitHub sees your IP address. The last result is kept in your browser's local storage. Page visits and clicks on the main links are counted with [GoatCounter](https://www.goatcounter.com), without cookies: page, referring site, browser, system, screen size and country.
 
 This is an independent page, not an official mbx page.
 

@@ -144,7 +144,7 @@ def at_a_glance():
     T, G = "in testing", "today"
     rows = [  # name, sub, unit, plain, mbx (or a range), state
         ("Second clone", "mbx 2.5.1 and a test build", "s", 746.2, (543.2, 686.6), G),
-        ("Second clone", "mbx main + our Aurora patch", "s", 746.2, (39.3, 43.1), T),
+        ("Second clone", "mbx main + our Aurora patch", "s", 746.2, (37.9, 43.1), T),
         ("New commit, fresh clone", "older commit cached; in testing", "s", 690.1, (468.3, 540.2), T),
         ("Undo an edit, rebuild", "back to a state built before", "s", 57.0, 6.4, G),
         ("One-line edit, rebuild", "the normal edit loop", "s", 55.7, 61.7, G),
@@ -190,7 +190,7 @@ def second_clone():
         ("mbx 2.5.1, default settings", ["not safe on Windows (", L("#1306", mis(1306)), ")"], (481.2, 481.2), ACC2, ""),
         ("mbx with both Windows fixes", "our fork build, Dev Drive", (538.2, 538.2), ACC2, "test build"),
         ("The same + a change to Aurora", "not published; the slow runs: busy PC", (55.9, 120.7), ACC2, "older experiment"),
-        ("mbx main + the same Aurora change", "all official fixes, not released; three clones", (39.3, 43.1), GOLD, "in testing"),
+        ("mbx main + the same Aurora change", "all official fixes, not released; six clones", (37.9, 43.1), GOLD, "in testing"),
         ("mbx 2.5.1 + share_workspace_root", ["depended on bug ", L("#1306", mis(1306))], (21.6, 21.6), QUIET, "withdrawn"),
     ]
     W, left, maxw, y0, step = 900, 290, 310, 96, 52
@@ -462,7 +462,7 @@ def journey_overview():
               [L("#1261", mpr(1261)), ", ", L("#1262", mpr(1262)), ", ", L("#1270", mpr(1270))]], [L("released in v2.5.0", rel("v2.5.0"))]),
             (2, R, "done", "Two fixes in Aurora", [[L("#6898", apr(6898)), " shaders, ", L("#6940", apr(6940)), " skins"]], "merged 21 Dec"),
             (3, Lx, "done", "Both bugs fixed in mbx", [fix((mis, 1306), [1320, 1333]), fix((mis, 1307), [1327])], [L("merged, coming in 2.6.0", mpr(1310))]),
-            (3, R, "wait", "The 22 s second clone", [["it needed the bug ", L("#1306", mis(1306))], "without the bug: 39 to 43 s"], "in testing, not released"),
+            (3, R, "wait", "The 22 s second clone", [["it needed the bug ", L("#1306", mis(1306))], "without the bug: 38 to 43 s"], "in testing, not released"),
             (4, Lx, "done", "All five are in mbx main",
              [[L("#1312", mpr(1312)), ", ", L("#1314", mpr(1314)), ", ", L("#1316", mpr(1316)), ","], [L("#1319", mpr(1319)), ", ", L("#1321", mpr(1321))]],
              [L("merged, coming in 2.6.0", mpr(1310))]),
@@ -536,7 +536,7 @@ def journey_after():
     xs, w, ys, h = [24, 241, 458, 675], 201, [188, 326, 464], 100
     a = [N(xs[0], ys[0], w, h, "off", "Second clone in 22 s", ["possible only because it", "reused another clone's files"], "withdrawn 22 Dec"),
          N(xs[0], ys[1], w, h, "done", "The corrected number", ["9 to 11.5 min with mbx,", "12 min 26 s without"], "today's numbers"),
-         N(xs[0], ys[2], w, h, "wait", "The same, without the bug", ["39 to 43 s: mbx main plus a", "small patch to Aurora"], "in testing, 23 Dec")]
+         N(xs[0], ys[2], w, h, "wait", "The same, without the bug", ["38 to 43 s: mbx main plus a", "small patch to Aurora"], "in testing, 23 Dec")]
     b = [N(xs[1], ys[0], w, h, "done", "Wrong file restored", [[L("#1306", mis(1306)), " \u00b7 Windows: another"], "clone's translation list"], ["fixed in ", L("#1320", mpr(1320))], mis(1306)),
          N(xs[1], ys[1], w, h, "done", "Short names, left over", ["aws-lc-sys still got the first", "clone's folder (MYPROJ~1)"], ["fixed in ", L("#1333", mpr(1333))], mpr(1333)),
          N(xs[1], ys[2], w, h, "done", "Checked on our PC", ["small project, 2 drives, 19", "builds: every path was right"], "passed 23 Dec")]
@@ -595,7 +595,7 @@ def journey_left():
          N(xs[0], ys[1], w, h, "done", [L("#1337", mpr(1337)), " \u00b7 faster first edits"], [["fixes ", L("#1334", mis(1334)), ", the last known cause"]], "merged 23 Dec, not released", mpr(1337)),
          N(xs[0], ys[2], w, h, "wait", [L("#1341", mpr(1341)), " \u00b7 memory of first links"], [["follow-up to ", L("#1340", mpr(1340)), ", merged 23 Dec"]], "open", mpr(1341))]
     o = [N(xs[1], ys[0], w, h, "todo", "Update the installer", ["switch the build-script cache back on;", "retire the early-access option"], "when 2.6.0 is out"),
-         N(xs[1], ys[1], w, h, "wait", "Time Aurora again", ["with mbx main: second clone 39 to 43 s;", "the comparison runs are not finished"], "running"),
+         N(xs[1], ys[1], w, h, "wait", "Time Aurora again", ["with mbx main: second clone 38 to 43 s;", "without our Aurora patch: not finished"], "running"),
          N(xs[1], ys[2], w, h, "todo", "Aurora: no clone paths", ["the patch behind the 40 s: two build", "scripts stop writing the clone's folder"], "to be proposed to Aurora")]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed, version 2.2.0"], "needs a moderator", WINGET),
          N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "waiting for a review slot", apr(6988)),

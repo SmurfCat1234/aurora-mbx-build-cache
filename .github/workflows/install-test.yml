@@ -45,7 +45,9 @@ jobs:
         run: '& .\install\windows.ps1 ${{ matrix.args }}'
       - name: Run it again (every step should be skipped)
         shell: powershell
-        run: '& .\install\windows.ps1 -DryRun ${{ matrix.args }}'
+        run: |
+          $out = & .\install\windows.ps1 -DryRun ${{ matrix.args }} *>&1 | Out-String; $out
+          if ($out -match '\[dry run\] (Download|Turn on|Create|Update|mbx settings|Put|Add)') { throw "something was not skipped: $($Matches[0])" }
       - name: Update an older mbx (put 2.4.0 in its place, run the script again)
         shell: powershell
         run: |
@@ -100,10 +102,20 @@ jobs:
           $code = Update "-MinAgeDays", "0"; $lock.Dispose()
           if ($code -ne 1 -or (Ver) -ne "2.4.0") { throw "did not go back to 2.4.0 (exit $code, $(Ver))" }
 
-          if ((Update "-MinAgeDays", "0") -ne 0 -or (Ver) -ne $latest) { throw "not updated to $latest" }
+          Old; if ((Update "-MinAgeDays", "36500") -ne 0 -or (Ver) -ne "2.4.0") { throw "took a release that is too young" }
+
+          [IO.File]::AppendAllText($exe, "my own build")
+          if ((Update "-MinAgeDays", "0") -ne 3 -or (Ver) -ne "2.4.0") { throw "replaced a build of my own" }
+          & .\install\windows.ps1 ${{ matrix.args }}
+          if ((Ver) -ne "2.4.0") { throw "the script replaced a build of my own" }
+          if (Get-ScheduledTask "Update mbx" -ErrorAction SilentlyContinue) { throw "daily updates stayed on for a build of my own" }
+
+          Old; if ((Update "-MinAgeDays", "0") -ne 0 -or (Ver) -ne $latest) { throw "not updated to $latest" }
           & $exe setup --status; if ($LASTEXITCODE) { throw "the Cargo shim is out of date" }
           if ((Update "-MinAgeDays", "0") -ne 0) { throw "a second run must do nothing" }
-          & .\install\windows.ps1 -NoAutoUpdate ${{ matrix.args }}
+          & .\install\windows.ps1 -AutoUpdate ${{ matrix.args }}
+          if (-not (Get-ScheduledTask "Update mbx")) { throw "no task" }
+          & .\install\windows.ps1 -NoAutoUpdate
           if (Get-ScheduledTask "Update mbx" -ErrorAction SilentlyContinue) { throw "the task is still there" }
           Get-Content "$env:LOCALAPPDATA\mbx-setup\update.log"; exit 0
       - name: Build a project twice through mbx
@@ -132,7 +144,11 @@ jobs:
           & ([scriptblock]::Create((irm https://get.scoop.sh))) -RunAsAdmin
           $env:Path = "$HOME\scoop\shims;$env:Path"
           scoop install mr-boxington@2.4.0
-          mbx --version
+          "--- a version you pinned stays"
+          & .\install\windows.ps1 -NoDevDrive
+          if ("$(mbx --version)" -notmatch "2\.4\.0") { throw "the pinned version was replaced" }
+          "--- an old version from the normal bucket"
+          Set-Content "$HOME\scoop\apps\mr-boxington\current\install.json" '{ "bucket": "main", "architecture": "64bit" }' -Encoding ASCII
           & .\install\windows.ps1 -NoDevDrive -KeepVersion
           if ("$(mbx --version)" -notmatch "2\.4\.0") { throw "-KeepVersion was ignored" }
           & .\install\windows.ps1 -NoDevDrive -AutoUpdate
@@ -150,10 +166,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          cargo install mbx --version 2.4.0 --locked
-          sh install/unix.sh --keep-version && mbx --version | grep -F 2.4.0
+          cargo install mbx --version 2.3.0 --locked --force
+          sh install/unix.sh --keep-version && mbx --version | grep -F 2.3.0   # too old for one of our settings
           sh install/unix.sh && mbx --version
-          ! mbx --version | grep -F 2.4.0
+          if mbx --version | grep -qF 2.3.0; then echo "not updated"; exit 1; fi
           [ ! -e ~/.local/bin/mbx ]
 
   # The early-access option: official mbx main at a fixed commit. Two checkouts of a crate that uses
@@ -198,6 +214,12 @@ jobs:
           }
           & $mbx explain --last
           & $mbx stats
+      - name: The normal command afterwards keeps the early-access build
+        shell: powershell
+        run: |
+          & .\install\windows.ps1 -NoDevDrive
+          if ("$(& "$HOME\.cargo\bin\cargo.exe" install --list)" -notmatch "a325ec11") { throw "the early-access build was replaced" }
+          if ("$(mbx settings get build_script_execution)" -ne "true") { throw "the workaround was switched on" }
 
   unix-with-fixes:
     name: Linux (--with-fixes)
@@ -262,6 +284,8 @@ jobs:
           [ "$(mbx settings get wrap_existing_wrapper)" = true ]; [ "$(mbx settings get target.max_age)" = 14d ]
           cp "$f" good.toml; { echo 'no_such_setting = 1'; cat good.toml; } > "$f"
           if sh install/unix.sh; then echo "a broken settings file was not noticed"; exit 1; fi
+          { echo 'gc = { max_total_size = "50GiB" }'; echo 'wrap_existing_wrapper = true'; } > "$f"
+          sh install/unix.sh; [ "$(mbx settings get gc.max_total_size)" = 50GiB ]
           cp good.toml "$f"; mbx settings ls > /dev/null
       - name: Automatic updates - wait, update, go back, turn off
         shell: bash
@@ -285,7 +309,8 @@ jobs:
           else systemctl --user list-timers mbx-update.timer; fi
 
           aged=$(gh api 'repos/jdx/mr-boxington/releases?per_page=30' --jq '[.[]|select((.prerelease|not) and (.tag_name|test("^v2\\.[0-9]+\\.[0-9]+$")) and (.published_at|fromdate) <= now-259200)|.tag_name[1:]]|sort_by(split(".")|map(tonumber))|last')
-          old; update; [ "$rc" = 0 ] && [ "$(ver)" = "$aged" ]
+          old; update; [ "$rc" = 0 ]; [ "$(ver)" = "$aged" ]
+          old; update 36500; [ "$rc" = 0 ]; [ "$(ver)" = 2.4.0 ]
 
           # the job itself, started the way the system starts it
           old
@@ -293,9 +318,14 @@ jobs:
           else systemctl --user start mbx-update.service; fi
           tail -n 3 "$(dirname "$up")/update.log"; [ "$(ver)" = "$aged" ]
 
-          old; mkdir -p fake; cp "$(command -v sleep)" fake/cargo; [ "$(uname -s)" != Darwin ] || codesign -s - -f fake/cargo
-          fake/cargo 120 & busy=$!; sleep 1
+          old; mkdir -p fake; cp "$(command -v bash)" fake/cargo; [ "$(uname -s)" != Darwin ] || codesign -s - -f fake/cargo
+          fake/cargo -c 'sleep 120; true' & busy=$!; sleep 1
           update 0; kill $busy; [ "$rc" = 2 ]; [ "$(ver)" = 2.4.0 ]
+
+          printf 'my own build' >> "$m"; [ "$(uname -s)" != Darwin ] || codesign -s - -f "$m"
+          update 0; [ "$rc" = 3 ]; [ "$(ver)" = 2.4.0 ]
+          sh install/unix.sh; [ "$(ver)" = 2.4.0 ]; [ ! -e "$job" ]
+          old; sh install/unix.sh --auto-update; [ -f "$job" ]; old
 
           chmod 555 "$shims"; update 0; chmod 755 "$shims"
           echo "exit $rc, mbx $(ver)"; [ "$rc" = 1 ]; [ "$(ver)" = 2.4.0 ]

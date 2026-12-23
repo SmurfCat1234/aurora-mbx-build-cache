@@ -32,7 +32,7 @@ What it does. Every step checks first and is skipped when it is already done:
   4. Writes mbx settings with `mbx settings set`: cache on the Dev Drive, cache inside a
      project's own rustc wrapper (Aurora's build gate), a size budget (80 % of the Dev Drive),
      and the Windows workaround for mbx #1306 (build scripts not cached; not needed with -WithFixes
-     or from 2.6.0 on). It only adds what is missing: values you set yourself stay, and it tells
+     or from 2.6.0 on; removed again when this script takes mbx to 2.6.0). It only adds what is missing: values you set yourself stay, and it tells
      you where they differ. -UseOurSettings takes ours instead. config.toml is copied first.
   5. Runs `mbx setup` and puts its Cargo shim first on your user PATH, so plain `cargo` goes
      through mbx, then `mbx doctor`.
@@ -42,8 +42,8 @@ What it does. Every step checks first and is skipped when it is already done:
      It does nothing while a build runs, checks the SHA-256, never jumps to a new major version,
      and goes back to the old mbx when the new one does not work.
 
-It deletes nothing and touches nothing in your projects. Undo: run this script with -NoAutoUpdate,
-then `mbx setup --uninstall`,
+It deletes nothing and touches nothing in your projects. Undo: if you
+turned automatic updates on, run this script with -NoAutoUpdate (it then only turns them off); `mbx setup --uninstall`,
 remove %LOCALAPPDATA%\mbx\bin and the mbx folder from your user PATH, and delete
 %APPDATA%\mbx\config.toml. ONLY if this script created the Dev Drive: delete the task
 "Mount mbx Dev Drive", detach the drive in Settings > System > Storage > Disks & volumes, and
@@ -79,6 +79,7 @@ param(
 )
 
 $script:oldPreference = $ErrorActionPreference
+$script:notOfficial = $false
 $ErrorActionPreference = "Stop"
 try {
 
@@ -109,6 +110,10 @@ function Read-MbxConfig {
         if ($line -match '^\s*\[([^\[\]]+)\]') { $section = $Matches[1].Trim() + "." }
         elseif ($line -match '^\s*([\w.]+)\s*=\s*(.+?)\s*$') {
             $k = $section + $Matches[1]; $v = $Matches[2]
+            if ($v[0] -eq '{') {   # gc = { max_total_size = "50GiB" }
+                foreach ($m in [regex]::Matches($v, '([\w.]+)\s*=\s*("[^"]*"|''[^'']*''|[^,}\s]+)')) { $h["$k.$($m.Groups[1].Value)"] = $m.Groups[2].Value.Trim([char[]]"""'") -replace '\\\\', '\' }
+                continue
+            }
             if ($v -match '^"([^"]*)"' -or $v -match "^'([^']*)'") { $v = $Matches[1] } else { $v = ($v -replace '\s*#.*$', '') }
             $h[$k] = $v -replace '\\\\', '\'
         }
@@ -132,6 +137,19 @@ $source = "https://github.com/jdx/mr-boxington"
 $fixRev = "a325ec1167e9d973e37fe70a087d1fe9eaf67237"   # official main, 23 Dec 2026: has #1320, #1327, #1333
 $release = "https://github.com/jdx/mr-boxington/releases/latest/download"
 if ($AutoUpdate -and $NoAutoUpdate) { throw "Use either -AutoUpdate or -NoAutoUpdate." }
+$taskName = "Update mbx"
+$task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+function Remove-UpdateTask($text) {
+    Act $text {
+        try { Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction Stop }
+        catch { throw "Windows did not allow it: $($_.Exception.Message) Run this once in PowerShell as administrator." }
+    }
+}
+if ($NoAutoUpdate -and $task) {
+    Remove-UpdateTask "Remove the scheduled task '$taskName'"
+    Say "Automatic updates are off. Nothing else was changed."
+    return
+}
 $needAdmin = -not ($NoDevDrive -or $NoSystemChanges)
 if ($needAdmin -and -not $DryRun -and -not (Test-Admin)) {
     throw "Please run PowerShell as Administrator (right-click > Run as administrator) for Developer Mode and the Dev Drive, or add -NoDevDrive."
@@ -141,11 +159,11 @@ if ($needAdmin -and -not $DryRun -and -not (Test-Admin)) {
 # The updater. Step 1 uses it to update an mbx that this script installed; the daily task of step 6 runs the same file.
 $setupDir = Join-Path $env:LOCALAPPDATA "mbx-setup"
 $updater = Join-Path $setupDir "update-mbx.ps1"
-$taskName = "Update mbx"
 $updaterText = @'
 # Updates one mbx.exe to a newer official release of https://github.com/jdx/mr-boxington
 # Written by https://github.com/SmurfCat1234/aurora-mbx-build-cache (install/windows.ps1).
-# Exit code: 0 = updated or nothing to do, 1 = failed (the old mbx is still there), 2 = a build is running.
+# Exit code: 0 = updated or nothing to do, 1 = failed (the old mbx is still there), 2 = a build is running,
+# 3 = left alone because this mbx is not an official build.
 param(
     [Parameter(Mandatory)][string]$Exe,
     [int]$MinAgeDays = 3,      # skip releases younger than this, so that a bad one can be noticed first
@@ -163,8 +181,31 @@ function Log($text) {
 }
 function VersionOf($file) { if ("$(& $file --version)" -match '(\d+\.\d+\.\d+)') { [version]$Matches[1] } else { throw "$file does not report a version" } }
 function Building { [bool](Get-Process cargo, rustc, mbx, clippy-driver, rustdoc -ErrorAction SilentlyContinue) }
+function Get-Official($version, $folder) {   # download one official mbx.exe, checked against its SHA256SUMS
+    $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "aarch64" } else { "x86_64" }
+    $archive = "mbx-$arch-pc-windows-msvc.zip"
+    $from = "https://github.com/jdx/mr-boxington/releases/download/v$version"
+    New-Item -ItemType Directory $folder | Out-Null
+    Invoke-WebRequest "$from/$archive" -OutFile "$folder\$archive" -UseBasicParsing
+    Invoke-WebRequest "$from/SHA256SUMS" -OutFile "$folder\SHA256SUMS" -UseBasicParsing
+    $line = Get-Content "$folder\SHA256SUMS" | Where-Object { $_ -match ("\s\*?" + [regex]::Escape($archive) + "$") }
+    if (-not $line) { throw "$archive is not listed in SHA256SUMS" }
+    if ((Get-FileHash "$folder\$archive" -Algorithm SHA256).Hash -ne ("$line" -split "\s+")[0].ToUpper()) { throw "checksum mismatch for $archive" }
+    Expand-Archive "$folder\$archive" -DestinationPath "$folder\x"
+    $file = Get-ChildItem "$folder\x" -Recurse -Filter mbx.exe | Select-Object -First 1
+    if (-not $file) { throw "mbx.exe not found in $archive" }
+    $file.FullName
+}
+function Setup {   # from the home folder: inside a project, mbx setup could edit that project's mise.toml
+    Push-Location $env:USERPROFILE
+    $mise = $env:MISE_CONFIG_FILE; $env:MISE_CONFIG_FILE = $null
+    try { & $Exe setup --yes | Out-Null; $LASTEXITCODE -eq 0 } finally { $env:MISE_CONFIG_FILE = $mise; Pop-Location }
+}
 $tmp = $null
+$previous = "$Exe.previous"
 try {
+    Remove-Item "$Exe.failed-*", "$Exe.new" -Force -ErrorAction SilentlyContinue
+    if (-not (Test-Path $Exe) -and (Test-Path $previous)) { Copy-Item $previous $Exe; Log "$Exe was missing (an update was interrupted): put the previous one back." }
     if (-not (Test-Path $Exe)) { Log "$Exe is gone: nothing to update."; exit 0 }
     $have = VersionOf $Exe
     $headers = @{ "User-Agent" = "mbx-updater" }
@@ -180,20 +221,14 @@ try {
     }
     if (-not $new) { Log "mbx $have is up to date."; exit 0 }
 
-    $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "aarch64" } else { "x86_64" }
-    $archive = "mbx-$arch-pc-windows-msvc.zip"
-    $from = "https://github.com/jdx/mr-boxington/releases/download/v$new"
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ("mbx-update-" + [guid]::NewGuid())
     New-Item -ItemType Directory $tmp | Out-Null
-    Invoke-WebRequest "$from/$archive" -OutFile "$tmp\$archive" -UseBasicParsing
-    Invoke-WebRequest "$from/SHA256SUMS" -OutFile "$tmp\SHA256SUMS" -UseBasicParsing
-    $line = Get-Content "$tmp\SHA256SUMS" | Where-Object { $_ -match ("\s\*?" + [regex]::Escape($archive) + "$") }
-    if (-not $line) { throw "$archive is not listed in SHA256SUMS" }
-    if ((Get-FileHash "$tmp\$archive" -Algorithm SHA256).Hash -ne ("$line" -split "\s+")[0].ToUpper()) { throw "checksum mismatch for $archive" }
-    Expand-Archive "$tmp\$archive" -DestinationPath "$tmp\new"
-    $fresh = Get-ChildItem "$tmp\new" -Recurse -Filter mbx.exe | Select-Object -First 1
-    if (-not $fresh) { throw "mbx.exe not found in $archive" }
-    if ((VersionOf $fresh.FullName) -ne $new) { throw "the downloaded mbx is not version $new" }
+    # Only replace an official release: a build of your own can have the same version number.
+    if ($all.tag_name -contains "v$have") { $official = (Get-FileHash (Get-Official $have "$tmp\old")).Hash } else { $official = "" }
+    if ((Get-FileHash $Exe).Hash -ne $official) { Log "mbx $new is out, but this mbx $have is not the official build of that version (your own build?): left alone."; exit 3 }
+    $fresh = Get-Official $new "$tmp\new"
+    if ((VersionOf $fresh) -ne $new) { throw "the downloaded mbx is not version $new" }
+    Copy-Item $fresh "$Exe.new"
 
     # Never swap mbx under a running build.
     $end = (Get-Date).AddMinutes($WaitMinutes)
@@ -201,25 +236,27 @@ try {
         if ((Get-Date) -ge $end) { Log "mbx $new is ready, but a build is running: trying again next time."; exit 2 }
         Start-Sleep 30
     }
-    $previous = "$Exe.previous"
     Move-Item $Exe $previous -Force
     try {
-        Copy-Item $fresh.FullName $Exe
+        Move-Item "$Exe.new" $Exe
         & $Exe settings ls | Out-Null      # an unknown or renamed setting in config.toml is an error in mbx
         if ($LASTEXITCODE -ne 0) { throw "mbx $new cannot read your config.toml" }
-        & $Exe setup --yes | Out-Null      # refreshes the Cargo shim, which must match mbx
-        if ($LASTEXITCODE -ne 0) { throw "mbx $new setup failed" }
+        if (-not (Setup)) { throw "mbx $new setup failed" }      # refreshes the Cargo shim, which must match mbx
         # Releases before 2.6.0 needed build-script caching off on Windows (mbx #1306). Back to the default now.
         if ($have -lt [version]"2.6.0" -and $new -ge [version]"2.6.0" -and "$(& $Exe settings get build_script_execution)" -eq "false") {
+            $config = "$env:APPDATA\mbx\config.toml"
+            if (Test-Path $config) { Copy-Item $config "$config.before-$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
             & $Exe settings unset build_script_execution | Out-Null
             if ($LASTEXITCODE -ne 0) { throw "could not remove the build_script_execution workaround" }
             Log "Build-script caching is on again: mbx $new has the fix for #1306."
         }
     } catch {
         $why = $_.Exception.Message
-        Remove-Item $Exe -Force -ErrorAction SilentlyContinue
+        # A running file cannot be deleted on Windows, but it can be renamed.
+        if (Test-Path $Exe) { Move-Item $Exe "$Exe.failed-$([guid]::NewGuid())" -Force }
         Move-Item $previous $Exe -Force
-        try { & $Exe setup --yes | Out-Null } catch { }
+        try { [void](Setup) } catch { }
+        Remove-Item "$Exe.failed-*" -Force -ErrorAction SilentlyContinue
         throw "$why. Went back to mbx $have."
     }
     Log "Updated mbx $have to $new. The old one is kept as $previous."
@@ -229,6 +266,7 @@ try {
     exit 1
 } finally {
     if ($tmp) { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+    Remove-Item "$Exe.new" -Force -ErrorAction SilentlyContinue
 }
 '@
 function Write-Updater {
@@ -248,10 +286,16 @@ $ownExe = Join-Path $InstallDir "mbx.exe"
 $found = @(Get-Command mbx -CommandType Application -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source } | Select-Object -Unique)
 if (-not $found -and (Test-Path $ownExe)) { $found = @($ownExe) }   # installed, but this terminal is older than the PATH change
 if ($NoSystemChanges) { $found = @() }
-$origin = $null; $have = $null
+$origin = $null; $have = $null; $entry = ""; $early = $false; $ownBuild = $false; $planned = $null
 if ($found) {
     $origin = Get-MbxOrigin $found[0]
     $have = Get-MbxVersion $found[0]
+    if ($origin -eq "cargo") {
+        $realCargo = Join-Path $cargoHome "bin\cargo.exe"
+        if (-not (Test-Path $realCargo)) { $realCargo = (Get-Command cargo -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source }
+        if ($realCargo) { $entry = "$(& $realCargo install --list | Where-Object { $_ -match '^mbx v' })" }
+        $early = $entry -match $fixRev.Substring(0, 8)
+    }
     $names = @{ script = "installed by this script"; scoop = "from Scoop"; cargo = "from cargo install"; mise = "from mise"; winget = "from WinGet"; other = "installed some other way" }
     Note "mbx $(if ($have) { $have } else { '(does not start)' }), $($names[$origin]): $($found[0])"
     if ($found.Count -gt 1) { Write-Warning "There is more than one mbx on your PATH. The first one is used; the others are: $($found[1..($found.Count - 1)] -join ', ')" }
@@ -261,7 +305,6 @@ if ($config.Count) { Note "Settings file: $configFile ($($config.Count) values)"
 $env:MBX_CACHE_DIR, $env:MBX_WRAP_EXISTING_WRAPPER, $env:MBX_BUILD_SCRIPT_EXECUTION, $env:MBX_SHARE_WORKSPACE_ROOT | Where-Object { $_ } | Select-Object -First 1 |
     ForEach-Object { Write-Warning "MBX_... environment variables are set here. They win over the settings file that this script writes." }
 
-$task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
 $wantUpdates = [bool]$AutoUpdate
 if (-not ($AutoUpdate -or $NoAutoUpdate -or $task -or $WithFixes -or $DryRun -or $NoSystemChanges -or $env:CI) -and (-not $found -or $origin -eq "script")) {
     try { $wantUpdates = (Read-Host "    Keep mbx up to date automatically? Once a day, official releases only, 3 days after they come out [Y/n]") -notmatch '^\s*n' }
@@ -298,28 +341,31 @@ if ($WithFixes) {
             $install = $true
         } elseif (-not $latest) { Note "Keeping mbx ${have}: the newest release could not be looked up."
         } elseif ($have -gt $latest) { Note "Keeping mbx ${have}: it is newer than the newest release ($latest)."
+        } elseif ($early -and $latest -lt [version]"2.6.0") { Note "Keeping your early-access build: no release has its fixes yet."
         } elseif ($have -eq $latest) { Note "mbx $have is the newest release: nothing to install."
         } elseif ($KeepVersion) { Note "Keeping mbx $have (-KeepVersion); $latest is out."
         } elseif ($origin -eq "script") {
             Act "Update mbx $have to $latest (keeps the old one as mbx.exe.previous)" {
                 Write-Updater
                 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $updater -Exe $mbx -MinAgeDays 0 -AllowMajor
+                if ($LASTEXITCODE -eq 3) { $script:notOfficial = $true; return }
                 if ($LASTEXITCODE -eq 2) { throw "A build (cargo, rustc or mbx) is running. Let it finish, or close 'mbx tui', and run this again." }
                 if ($LASTEXITCODE -ne 0) { throw "The update failed; mbx $have is still installed. The reason is in the line above." }
             }
+            $ownBuild = $script:notOfficial; $planned = $latest
         } elseif ($origin -eq "scoop") {
             Act "Update mbx $have to $latest with Scoop (scoop update mr-boxington)" {
                 cmd /c "scoop update & scoop update mr-boxington" | ForEach-Object { Note $_ }
                 $now = Get-MbxVersion $mbx
-                if ($now -eq $have) { Write-Warning "Scoop kept mbx $have. Its package may not be ready yet, or you put it on hold. Going on with $have." }
+                if ($now -eq $have) { Write-Warning "Scoop kept mbx $have. Its package may not be ready yet, or you pinned or held this version. Going on with $have." }
             }
+            $planned = $latest
         } elseif ($origin -eq "cargo") {
-            # Not through the mbx shim: it would hold the mbx.exe that is being replaced.
-            $realCargo = Join-Path $cargoHome "bin\cargo.exe"
-            $entry = if (Test-Path $realCargo) { "$(& $realCargo install --list | Where-Object { $_ -match '^mbx v' })" } else { "" }
             if (-not $entry) { Note "Keeping mbx ${have}: cargo does not know where it came from. $latest is out." }
-            elseif ($entry -match '\(' -and $entry -notmatch $fixRev.Substring(0, 8)) { Note "Keeping mbx ${have}: you built it yourself ($entry). $latest is out." }
+            elseif ($entry -match '\(' -and -not $early) { Note "Keeping mbx ${have}: you built it yourself ($entry). $latest is out." }
             else {
+                # $realCargo, not the mbx shim: that would hold the mbx.exe that is being replaced.
+                $planned = $latest; $early = $false
                 Act "Update mbx $have to $latest with cargo install   (several minutes)" {
                     & $realCargo install mbx --version "$latest" --locked --force
                     if ($LASTEXITCODE -ne 0) { throw "cargo install failed (exit $LASTEXITCODE)" }
@@ -331,6 +377,7 @@ if ($WithFixes) {
         }
     }
     if ($install) {
+        $planned = $latest
         $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "aarch64" } else { "x86_64" }
         $archive = "mbx-$arch-pc-windows-msvc.zip"
         $mbx = Join-Path $InstallDir "mbx.exe"
@@ -338,6 +385,7 @@ if ($WithFixes) {
             $tmp = Join-Path ([IO.Path]::GetTempPath()) ("mbx-setup-" + [guid]::NewGuid())
             New-Item -ItemType Directory $tmp | Out-Null
             try {
+                if (Test-Path $mbx) { Move-Item $mbx "$mbx.previous" -Force }   # one that did not start
                 Invoke-WebRequest "$release/$archive" -OutFile "$tmp\$archive" -UseBasicParsing
                 Invoke-WebRequest "$release/SHA256SUMS" -OutFile "$tmp\SHA256SUMS" -UseBasicParsing
                 $line = Get-Content "$tmp\SHA256SUMS" | Where-Object { $_ -match ("\s\*?" + [regex]::Escape($archive) + "$") }
@@ -377,7 +425,7 @@ if ($NoDevDrive -or $NoSystemChanges) {
     $on = (Get-ItemProperty $key -Name AllowDevelopmentWithoutDevLicense -ErrorAction SilentlyContinue).AllowDevelopmentWithoutDevLicense -eq 1
     if ($on) { Note "Already on." } else {
         Act "Turn on Developer Mode (same as Settings > System > For developers)" {
-            New-Item $key -Force | Out-Null
+            if (-not (Test-Path $key)) { New-Item $key -Force | Out-Null }   # -Force on an existing key would empty it
             Set-ItemProperty $key -Name AllowDevelopmentWithoutDevLicense -Value 1 -Type DWord
         }
     }
@@ -389,8 +437,9 @@ $cacheDir = $null
 $devDriveGB = 0
 if ($NoDevDrive -or $NoSystemChanges) {
     Note "Skipped$(if (-not $config['cache_dir']) { ": the cache stays in mbx's default folder on C:" })."
-} elseif ($config["cache_dir"] -and -not $UseOurSettings) {
-    $own = $config["cache_dir"]
+} elseif ($env:MBX_CACHE_DIR -or ($config["cache_dir"] -and -not $UseOurSettings)) {
+    $own = if ($env:MBX_CACHE_DIR) { $env:MBX_CACHE_DIR } else { $config["cache_dir"] }
+    if ($env:MBX_CACHE_DIR) { Note "The environment variable MBX_CACHE_DIR sets the cache folder. Remove it first if you want this script to choose one." }
     $vol = if ($own -match '^([A-Za-z]):') { Get-Volume -DriveLetter $Matches[1] -ErrorAction SilentlyContinue }
     if (-not $vol) { Write-Warning "Your cache folder $own is on a drive that is not there right now. Attach it, or run this with -UseOurSettings to choose a new place." }
     elseif ($vol.FileSystem -eq "ReFS") { $devDriveGB = [math]::Floor($vol.Size / 1GB); Note "mbx already uses $own, on a ReFS drive: keeping it." }
@@ -472,17 +521,20 @@ if ($NoDevDrive -or $NoSystemChanges) {
 Say "Step 4 of 6: mbx settings ($env:APPDATA\mbx\config.toml)"
 if ($devDriveGB -gt 0) { $budget = [math]::Max(20, [math]::Floor($devDriveGB * 0.8)) }
 else {
-    $cFree = [math]::Floor((Get-Volume -DriveLetter ($env:LOCALAPPDATA.Substring(0, 1))).SizeRemaining / 1GB)
-    $budget = [math]::Max(20, [math]::Min(200, [math]::Floor($cFree * 0.3)))
+    $where = if ($env:MBX_CACHE_DIR) { $env:MBX_CACHE_DIR } elseif ($config["cache_dir"]) { $config["cache_dir"] } else { $env:LOCALAPPDATA }
+    $vol = if ($where -match '^([A-Za-z]):') { Get-Volume -DriveLetter $Matches[1] -ErrorAction SilentlyContinue }
+    $budget = if ($vol) { [math]::Max(20, [math]::Min(200, [math]::Floor($vol.SizeRemaining / 1GB * 0.3))) } else { 0 }   # 0: leave it to mbx
 }
 $now = if ($mbx -and (Test-Path $mbx)) { Get-MbxVersion $mbx } else { $latest }
-$fixed = $WithFixes -or ($now -and $now -ge [version]"2.6.0")   # has the fix for #1306
+if ($DryRun -and $planned) { $now = $planned }   # preview the version that would be there
+$fixed = $WithFixes -or $early -or ($now -and $now -ge [version]"2.6.0")   # has the fix for #1306
 $settings = [ordered]@{}
 if ($cacheDir) { $settings["cache_dir"] = $cacheDir }
-$settings["wrap_existing_wrapper"] = "true"                          # cache inside Aurora's build gate
+if ($now -and $now -lt [version]"2.4.0") { Write-Warning "mbx $now cannot cache Aurora builds: that needs 2.4.0 or later. Update mbx, then run this again." }
+else { $settings["wrap_existing_wrapper"] = "true" }                 # cache inside Aurora's build gate
 # Releases before 2.6.0 can restore another clone's build-script output on Windows (#1306), so keep that off there.
 if (-not $fixed) { $settings["build_script_execution"] = "false" }
-$settings["gc.max_total_size"] = "${budget}GiB"                      # cache + build output budget
+if ($budget) { $settings["gc.max_total_size"] = "${budget}GiB" }     # cache + build output budget
 $settings["target.max_age"] = "14d"                                  # drop a clone's build output after 14 idle days
 
 $script:copied = $false
@@ -511,7 +563,8 @@ foreach ($k in $settings.Keys) {
     else { Note "$k = $yours is your own value: keeping it (ours would be $v)." }
 }
 if ($fixed -and $config["build_script_execution"] -eq "false") {
-    Set-Mbx "   (this mbx has the fix, the workaround is not needed)" @("unset", "build_script_execution")
+    if ($UseOurSettings -or $WithFixes -or ($have -and $have -lt [version]"2.6.0")) { Set-Mbx "   (this mbx has the fix, the workaround is not needed)" @("unset", "build_script_execution") }
+    else { Note "build_script_execution = false was only needed before mbx 2.6.0. To cache build scripts again: mbx settings unset build_script_execution" }
 }
 if (-not $fixed -and $config["share_workspace_root"] -eq "true") {
     if ($UseOurSettings) { Set-Mbx "   (not safe on Windows before 2.6.0)" @("unset", "share_workspace_root") }
@@ -525,7 +578,9 @@ if ($NoSystemChanges) {
     Note "Test mode: not running 'mbx setup'."
 } else {
     Act "mbx setup --yes   (installs the Cargo shim)" {
-        & $mbx setup --yes
+        Push-Location $env:USERPROFILE   # inside a project, mbx setup could edit that project's mise.toml
+        $mise = $env:MISE_CONFIG_FILE; $env:MISE_CONFIG_FILE = $null
+        try { & $mbx setup --yes } finally { $env:MISE_CONFIG_FILE = $mise; Pop-Location }
         if ($LASTEXITCODE -ne 0) { throw "mbx setup failed" }
     }
     $shim = Join-Path $env:LOCALAPPDATA "mbx\bin"
@@ -548,15 +603,15 @@ Act "mbx doctor" { & $mbx doctor }
 
 # ---------------------------------------------------------------- 6. automatic updates
 Say "Step 6 of 6: automatic updates"
-$canUpdate = -not $WithFixes -and $mbx -and (Get-MbxOrigin $mbx) -eq "script"
+$canUpdate = -not $WithFixes -and -not $ownBuild -and $mbx -and (Get-MbxOrigin $mbx) -eq "script"
 if ($NoSystemChanges) {
     Note "Test mode: skipped."
 } elseif ($NoAutoUpdate) {
-    if ($task) { Act "Remove the scheduled task '$taskName'" { Unregister-ScheduledTask -TaskName $taskName -Confirm:$false } }
     Note "Off. Run this script again whenever you want to update."
 } elseif (-not $wantUpdates -and -not $task) {
     Note "Off. Run this script again whenever you want to update, or add -AutoUpdate."
 } elseif (-not $canUpdate) {
+    if ($task) { Remove-UpdateTask "Remove the scheduled task '$taskName': it would switch cargo back to another mbx" }
     Write-Warning "Automatic updates only work for the release that this script installs. $(if ($WithFixes) { 'Early access is a fixed commit: run the normal command when 2.6.0 is out.' } else { "Your mbx came from somewhere else ($mbx): update it there, or run this script again." })"
 } else {
     Act "$(if ($task) { 'Refresh' } else { 'Add' }) the scheduled task '$taskName': once a day, new official releases that are at least 3 days old" {
@@ -565,7 +620,8 @@ if ($NoSystemChanges) {
         $when = New-ScheduledTaskTrigger -Daily -At "12:30" -RandomDelay (New-TimeSpan -Hours 1)
         $who = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
         $rules = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2)
-        Register-ScheduledTask -TaskName $taskName -Action $run -Trigger $when -Principal $who -Settings $rules -Force | Out-Null
+        try { Register-ScheduledTask -TaskName $taskName -Action $run -Trigger $when -Principal $who -Settings $rules -Force -ErrorAction Stop | Out-Null }
+        catch { Write-Warning "The scheduled task could not be saved: $($_.Exception.Message) Run this script once in PowerShell as administrator. mbx itself is ready." }
     }
     Note "What it did: $setupDir\update.log. To turn it off: run this script with -NoAutoUpdate."
 }

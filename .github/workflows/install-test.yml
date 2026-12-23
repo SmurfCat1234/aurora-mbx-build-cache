@@ -43,6 +43,13 @@ jobs:
         if: matrix.args != ''
         shell: powershell
         run: '& .\install\windows.ps1 ${{ matrix.args }}'
+      - name: After a first install there are no earlier settings to put back
+        shell: powershell
+        run: |
+          $file = "$env:APPDATA\mbx\config.toml"; $mine = Get-Content $file -Raw
+          if (Get-ChildItem "$file.before-*") { throw "the script copied its own settings" }
+          & .\install\windows.ps1 -RestoreSettings
+          if ((Get-Content $file -Raw) -ne $mine) { throw "-RestoreSettings changed something" }
       - name: Run it again (every step should be skipped)
         shell: powershell
         run: |
@@ -60,15 +67,29 @@ jobs:
           "after: $(& $exe --version)"
           if ("$(& $exe --version)" -ne $want) { throw "not updated" }
           if ("$(& $exe settings ls)" -ne $before) { throw "settings changed" }
-      - name: Settings - yours stay, -UseOurSettings replaces them, a broken file stops the script
+      - name: Settings - needed ones are set, others stay, -RestoreSettings goes back, -UseOurSettings replaces all, a broken file stops the script
         shell: powershell
         run: |
           $exe = "$env:LOCALAPPDATA\Programs\mbx\mbx.exe"; $file = "$env:APPDATA\mbx\config.toml"
+          Remove-Item "$file.before-*"
           & $exe settings set wrap_existing_wrapper false; & $exe settings set target.max_age 30d; & $exe settings unset gc.max_total_size
+          $old = [version]("$(& $exe --version)" -split " ")[1] -lt [version]"2.6.0"
+          if ($old) { & $exe settings set build_script_execution true; & $exe settings set share_workspace_root true }
           & .\install\windows.ps1 ${{ matrix.args }}
-          if ("$(& $exe settings get wrap_existing_wrapper)" -ne "false" -or "$(& $exe settings get target.max_age)" -ne "30d") { throw "your settings were changed" }
+          if ("$(& $exe settings get wrap_existing_wrapper)" -ne "true") { throw "a setting that Aurora needs was left off" }
+          if ("$(& $exe settings get target.max_age)" -ne "30d") { throw "a setting of taste was changed" }
           if (-not "$(& $exe settings get gc.max_total_size)") { throw "missing setting not added" }
-          if (-not (Get-ChildItem "$file.before-*")) { throw "no copy of the settings file" }
+          if ($old -and ("$(& $exe settings get build_script_execution)" -ne "false" -or "$(& $exe settings get share_workspace_root)" -eq "true")) { throw "an unsafe setting was left on" }
+          $copies = @(Get-ChildItem "$file.before-*")
+          if ($copies.Count -ne 1 -or (Get-Content $copies[0].FullName -Raw) -notmatch "wrap_existing_wrapper = false") { throw "no good copy of the settings file" }
+          & .\install\windows.ps1 -RestoreSettings -DryRun
+          if (-not (Test-Path $copies[0].FullName)) { throw "-DryRun put the settings back" }
+          & .\install\windows.ps1 -RestoreSettings
+          if ("$(& $exe settings get wrap_existing_wrapper)" -ne "false" -or "$(& $exe settings get target.max_age)" -ne "30d") { throw "the earlier settings did not come back" }
+          & $exe settings set gc.max_total_size 10gib; $env:MBX_WRAP_EXISTING_WRAPPER = "false"
+          $out = & .\install\windows.ps1 ${{ matrix.args }} *>&1 | Out-String; $out; Remove-Item Env:MBX_WRAP_EXISTING_WRAPPER
+          foreach ($warning in "is small for Aurora", "MBX_WRAP_EXISTING_WRAPPER") { if (($out -replace "\s+", " ") -notmatch $warning) { throw "no warning: $warning" } }
+          if ("$(& $exe settings get gc.max_total_size)" -notmatch "^10") { throw "the budget was changed" }
           & .\install\windows.ps1 -UseOurSettings ${{ matrix.args }}
           if ("$(& $exe settings get wrap_existing_wrapper)" -ne "true" -or "$(& $exe settings get target.max_age)" -ne "14d") { throw "our settings were not used" }
           $good = Get-Content $file -Raw
@@ -257,6 +278,12 @@ jobs:
         run: sh < install/unix.sh
         env:
           SHELL: /bin/bash
+      - name: After a first install there are no earlier settings to put back
+        shell: bash
+        run: |
+          if [ "$(uname -s)" = Darwin ]; then f="$HOME/Library/Application Support/mbx/config.toml"; else f=${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml; fi
+          if ls "$f".before-* 2> /dev/null; then echo "the script copied its own settings"; exit 1; fi
+          cp "$f" mine.toml; sh install/unix.sh --restore-settings; cmp "$f" mine.toml
       - name: Run it again (every step should be skipped)
         run: sh install/unix.sh
         env:
@@ -277,17 +304,26 @@ jobs:
           sh install/unix.sh
           echo "after: $($m --version)"
           [ "$($m --version)" = "$want" ] && [ "$($m settings ls)" = "$before" ]
-      - name: Settings - yours stay, --use-our-settings replaces them, a broken file stops the script
+      - name: Settings - needed ones are set, others stay, --restore-settings goes back, --use-our-settings replaces all, a broken file stops the script
         shell: bash
         env:
           SHELL: /bin/bash
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           if [ "$(uname -s)" = Darwin ] && [ -z "${XDG_CONFIG_HOME:-}" ]; then f="$HOME/Library/Application Support/mbx/config.toml"; else f="${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml"; fi
+          rm -f "$f".before-*
           mbx settings set wrap_existing_wrapper false; mbx settings set target.max_age 30d; mbx settings unset gc.max_total_size
           sh install/unix.sh
-          [ "$(mbx settings get wrap_existing_wrapper)" = false ]; [ "$(mbx settings get target.max_age)" = 30d ]; [ -n "$(mbx settings get gc.max_total_size)" ]
+          [ "$(mbx settings get wrap_existing_wrapper)" = true ]; [ "$(mbx settings get target.max_age)" = 30d ]; [ -n "$(mbx settings get gc.max_total_size)" ]
           ls "$f".before-*
+          [ "$(ls "$f".before-* | wc -l)" -eq 1 ]; grep -q "wrap_existing_wrapper = false" "$f".before-*
+          sh install/unix.sh --restore-settings --dry-run; ls "$f".before-*
+          mv "$f" real.toml; ln -s "$PWD/real.toml" "$f"   # the way people keep settings in a dotfiles folder
+          sh install/unix.sh --restore-settings; [ -L "$f" ]; rm "$f"; mv real.toml "$f"
+          [ "$(mbx settings get wrap_existing_wrapper)" = false ]; [ "$(mbx settings get target.max_age)" = 30d ]
+          mbx settings set gc.max_total_size 10gib
+          MBX_WRAP_EXISTING_WRAPPER=false sh install/unix.sh > out.txt; cat out.txt
+          grep -q "is small for Aurora" out.txt; grep -q "MBX_WRAP_EXISTING_WRAPPER" out.txt
           sh install/unix.sh --use-our-settings
           [ "$(mbx settings get wrap_existing_wrapper)" = true ]; [ "$(mbx settings get target.max_age)" = 14d ]
           cp "$f" good.toml; { echo 'no_such_setting = 1'; cat good.toml; } > "$f"

@@ -14,7 +14,8 @@
 #   ... | sh -s -- --auto-update        turn automatic updates on without asking
 #   ... | sh -s -- --no-auto-update     only turn automatic updates off, and do nothing else
 #   ... | sh -s -- --keep-version       stay on the installed mbx; also turns automatic updates off
-#   ... | sh -s -- --use-our-settings   replace settings that differ from ours (default: keep yours)
+#   ... | sh -s -- --use-our-settings   also replace settings that are a matter of taste (default: keep yours)
+#   ... | sh -s -- --restore-settings   only put back the settings from before the last change by this script
 #   ... | sh -s -- --with-fixes         build official mbx main at a fixed commit, newer than the release (needs cargo)
 #
 # What it does. It first looks at what is there; every step is skipped when it is already done:
@@ -27,7 +28,8 @@
 #      your shell's startup file, so plain `cargo` goes through mbx.
 #   3. Writes the mbx settings that are missing: cache inside a project's own rustc wrapper
 #      (Aurora's build gate), and a size budget from the free space where the cache lives
-#      (half of it, 20 to 200 GiB). Values you set yourself stay. config.toml is copied first.
+#      (half of it, 20 to 200 GiB). Values you set yourself stay, except
+#      the first one: Aurora is not cached at all without it. config.toml is copied first.
 #   4. Checks the filesystem (clone-capable or not) and runs `mbx doctor`.
 #   5. Automatic updates, only if you say yes: a daily systemd user timer (Linux) or LaunchAgent
 #      (macOS) that installs new official mbx releases once they are 3 days old. It runs a small
@@ -45,15 +47,18 @@ DRY=0
 KEEP=0
 OURS=0
 AUTO=ask
+RESTORE=0
+REPLACED=
 for arg in "$@"; do
   case $arg in
     --with-fixes) WITH_FIXES=1 ;;
     --dry-run) DRY=1 ;;
     --keep-version) KEEP=1 ;;
     --use-our-settings) OURS=1 ;;
+    --restore-settings) RESTORE=1 ;;
     --auto-update) AUTO=yes ;;
     --no-auto-update) AUTO=no ;;
-    -h|--help) sed -n '2,42p' "$0" 2>/dev/null || true; exit 0 ;;
+    -h|--help) sed -n '2,44p' "$0" 2>/dev/null || true; exit 0 ;;
     *) echo "unknown option: $arg (see the top of the script for the options)" >&2; exit 2 ;;
   esac
 done
@@ -91,6 +96,21 @@ BIN_DIR=$HOME/.local/bin
 CARGO_BIN=${CARGO_HOME:-$HOME/.cargo}/bin
 if [ "$OS" = Darwin ] && [ -z "${XDG_CONFIG_HOME:-}" ]; then CONFIG="$HOME/Library/Application Support/mbx/config.toml"
 else CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml; fi
+
+if [ "$RESTORE" = 1 ]; then
+  copy=; for f in "$CONFIG".before-*; do [ ! -f "$f" ] || copy=$f; done   # the last one is the newest
+  if [ -z "$copy" ]; then say "There are no earlier settings to put back. Nothing was changed."; exit 0; fi
+  put_back() {  # config.toml may be a link into a dotfiles folder: write through it
+    if [ -f "$CONFIG" ]; then cp -p "$CONFIG" "$CONFIG.undone-$(date +%Y%m%d-%H%M%S)"; fi
+    cat "$copy" > "$CONFIG"; rm "$copy"
+  }
+  act "put back $copy" put_back
+  [ "$DRY" = 0 ] || exit 0
+  say "Your earlier settings are back. Nothing else was changed."
+  note "The settings from before that are kept as config.toml.undone-..., in the same folder."
+  note "If Aurora builds are not cached now, run this script again without --restore-settings."
+  exit 0
+fi
 
 version_of() { "$1" --version 2>/dev/null | sed -n 's/^[^0-9]*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' | head -n 1; }
 newer() {  # newer A B: is version A higher than version B?
@@ -378,7 +398,7 @@ budget=$((free_gib / 2))
 [ "$budget" -lt 20 ] && budget=20
 [ "$budget" -gt 200 ] && budget=200
 note "$free_gib GiB free where the cache lives ($CACHE_PARENT): budget ${budget} GiB for cache + build output."
-COPIED=0
+COPIED=0; [ -f "$CONFIG" ] || COPIED=1   # nothing of yours to copy
 set_mbx() {  # set_mbx key value "why"
   if [ "$DRY" = 0 ] && [ "$COPIED" = 0 ] && [ -f "$CONFIG" ]; then
     copy=$CONFIG.before-$(date +%Y%m%d-%H%M%S); cp -p "$CONFIG" "$copy"; COPIED=1; note "(your settings file was copied to $copy first)"
@@ -392,14 +412,26 @@ setting() {  # setting key value "why": fill in what is missing, keep what you c
   yours=$(configured "$1")
   if [ -z "$yours" ]; then set_mbx "$1" "$2" "$3"
   elif [ "$yours" = "$2" ]; then note "$1 = $2: already set."
-  elif [ "$OURS" = 1 ]; then set_mbx "$1" "$2" "$3; was $yours"
-  elif [ "$1" = wrap_existing_wrapper ]; then note "WARNING: you turned $1 off. Aurora builds are then not cached at all. To turn it on: mbx settings set $1 true"
+  elif [ "$OURS" = 1 ] || [ "$1" = wrap_existing_wrapper ]; then   # without that one, Aurora is not cached at all
+    set_mbx "$1" "$2" "$3; was $yours"; REPLACED="$REPLACED $1: $yours -> $2;"
   else note "$1 = $yours is your own value: keeping it (ours would be $2)."; fi
 }
 now=$HAVE; [ "$DRY" = 1 ] || now=$(version_of "$MBX")
 if [ -n "$now" ] && newer 2.4.0 "$now"; then note "WARNING: mbx $now cannot cache Aurora builds: that needs 2.4.0 or later. Update mbx, then run this again."
-else setting wrap_existing_wrapper true "cache inside Aurora's build gate"; fi
+else
+  setting wrap_existing_wrapper true "cache inside Aurora's build gate"
+  # An environment variable (MBX_...) wins over config.toml, so look at what mbx really uses.
+  if [ "$DRY" = 0 ] && [ "$("$MBX" settings get wrap_existing_wrapper)" != true ]; then
+    note "WARNING: wrap_existing_wrapper is still off, so Aurora is not cached. Probably the environment variable MBX_WRAP_EXISTING_WRAPPER sets it. Remove that variable."
+  fi
+fi
 setting gc.max_total_size "${budget}GiB" "budget for cache + build output"
+if [ "$OURS" = 0 ]; then
+  small=$(configured gc.max_total_size | awk '{ s = toupper($0) } s ~ /^[0-9.]+ *([KMG]I?B?|B)?$/ { n = s + 0
+    if (s ~ /M/) n /= 1024; else if (s ~ /K/) n /= 1048576; else if (s !~ /G/) n /= 1073741824
+    if (n < 18) print "yes" }')
+  [ -z "$small" ] || note "WARNING: gc.max_total_size = $(configured gc.max_total_size) is small for Aurora: mbx may delete builds before you use them again. We suggest 20GiB or more."
+fi
 setting target.max_age 14d "drop a clone's build output after 14 idle days"
 
 # ---------------------------------------------------------------- 4. filesystem check
@@ -481,5 +513,9 @@ else
   else note "WARNING: the daily job could not be started. mbx itself is installed; run this script again to update."; fi
 fi
 
+if [ -n "$REPLACED" ] && [ "$DRY" = 0 ]; then
+  say "Settings of yours that were changed:$REPLACED"
+  note "Your old settings file was copied first. To put it back: run this script with --restore-settings."
+fi
 say "Done. Open a NEW terminal and build as usual (cargo build, or Aurora's scripts)."
 note "After a build: 'mbx stats' and 'mbx explain --last' show what came from the cache."

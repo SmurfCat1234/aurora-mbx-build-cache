@@ -12,7 +12,8 @@ With options (see the param block below), for example a preview that changes not
     & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -DryRun
 
 You can run it again at any time, also when mbx is already installed another way. It first looks at
-what is there, updates or fills in what is missing, and keeps settings you chose yourself.
+what is there, updates or fills in what is missing, and changes a setting of yours only when
+Aurora builds need it.
 
 What it does. Every step checks first and is skipped when it is already done:
   1. mbx itself. Not installed: the official release from GitHub (SHA-256 checked against the
@@ -32,8 +33,10 @@ What it does. Every step checks first and is skipped when it is already done:
   4. Writes mbx settings with `mbx settings set`: cache on the Dev Drive, cache inside a
      project's own rustc wrapper (Aurora's build gate), a size budget (80 % of the Dev Drive),
      and the Windows workaround for mbx #1306 (build scripts not cached; not needed with -WithFixes
-     or from 2.6.0 on; removed again when this script takes mbx to 2.6.0). It only adds what is missing: values you set yourself stay, and it tells
-     you where they differ. -UseOurSettings takes ours instead. config.toml is copied first.
+     or from 2.6.0 on; removed again when this script takes mbx to 2.6.0). Values you set
+     yourself stay, except where Aurora would not be cached or files could get mixed up: those
+     are set, and it says so. -UseOurSettings takes all of ours. config.toml is copied first, and
+     -RestoreSettings puts that copy back.
   5. Runs `mbx setup` and puts its Cargo shim first on your user PATH, so plain `cargo` goes
      through mbx, then `mbx doctor`.
   6. Automatic updates, only if you say yes (it asks; -AutoUpdate says yes in advance,
@@ -63,8 +66,11 @@ param(
     [string]$DriveLetter = "",
     # Stay on the mbx that is already installed. Also turns automatic updates off.
     [switch]$KeepVersion,
-    # Replace settings that differ from ours (default: keep yours and list the differences).
+    # Also replace the settings that are a matter of taste (default: keep yours and list the differences).
+    # Settings that Aurora builds cannot do without are always set; config.toml is copied first.
     [switch]$UseOurSettings,
+    # Only put back the settings from before the last change by this script, and do nothing else.
+    [switch]$RestoreSettings,
     # Turn automatic updates on without asking.
     [switch]$AutoUpdate,
     # Only turn automatic updates off, and do nothing else.
@@ -80,6 +86,7 @@ param(
 
 $script:oldPreference = $ErrorActionPreference
 $script:notOfficial = $false
+$startStamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $ErrorActionPreference = "Stop"
 try {
 
@@ -149,6 +156,20 @@ if ($AutoUpdate -and $KeepVersion) { throw "Use either -AutoUpdate or -KeepVersi
 if ($NoAutoUpdate) {
     if ($task) { Remove-UpdateTask "Remove the scheduled task '$taskName'" }
     Say "Automatic updates are off. Nothing else was changed."
+    return
+}
+if ($RestoreSettings) {
+    $copy = Get-ChildItem "$configFile.before-*" -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1
+    if (-not $copy) { Say "There are no earlier settings to put back. Nothing was changed."; return }
+    Act "Put back $($copy.Name)" {
+        if (Test-Path $configFile) { Copy-Item $configFile "$configFile.undone-$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
+        [IO.File]::WriteAllBytes($configFile, [IO.File]::ReadAllBytes($copy.FullName))   # config.toml may be a link: write through it
+        Remove-Item $copy.FullName
+    }
+    if ($DryRun) { return }
+    Say "Your earlier settings are back. Nothing else was changed."
+    Note "The settings from before that are kept as config.toml.undone-..., in the same folder."
+    Note "If Aurora builds are not cached now, run this script again without -RestoreSettings."
     return
 }
 $needAdmin = -not ($NoDevDrive -or $NoSystemChanges)
@@ -522,6 +543,7 @@ if ($NoDevDrive -or $NoSystemChanges) {
 
 # ---------------------------------------------------------------- 4. settings
 Say "Step 4 of 6: mbx settings ($env:APPDATA\mbx\config.toml)"
+$config = Read-MbxConfig   # again: step 1 may have changed it
 if ($devDriveGB -gt 0) { $budget = [math]::Max(20, [math]::Floor($devDriveGB * 0.8)) }
 else {
     $where = if ($env:MBX_CACHE_DIR) { $env:MBX_CACHE_DIR } elseif ($config["cache_dir"]) { $config["cache_dir"] } else { $env:LOCALAPPDATA }
@@ -540,7 +562,8 @@ if (-not $fixed) { $settings["build_script_execution"] = "false" }
 if ($budget) { $settings["gc.max_total_size"] = "${budget}GiB" }     # cache + build output budget
 $settings["target.max_age"] = "14d"                                  # drop a clone's build output after 14 idle days
 
-$script:copied = $false
+# One copy per run, of the settings from before it: none when there were none, or when step 1 already made it.
+$script:copied = -not (Test-Path $configFile) -or [bool](Get-ChildItem "$configFile.before-*" -ErrorAction SilentlyContinue | Where-Object { $_.Name -ge "config.toml.before-$startStamp" })
 function Set-Mbx($what, [string[]]$arguments) {
     Act "mbx settings $($arguments -join ' ')$what" {
         if (-not $script:copied -and (Test-Path $configFile)) {
@@ -556,22 +579,41 @@ if (Test-Path "$mbx") {
     & $mbx settings ls | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "mbx cannot read $configFile (see the message above). Fix or rename that file, then run this again." }
 }
+# Without these, Aurora builds are not cached at all, or a clone can get files that belong to another clone.
+$needed = @{
+    "wrap_existing_wrapper"  = "without it Aurora builds are not cached at all"
+    "build_script_execution" = "mbx $now can mix up files between clones on Windows, #1306"
+}
+$script:replaced = @()
 foreach ($k in $settings.Keys) {
     $v = $settings[$k]; $yours = $config[$k]
     if ($null -eq $yours) { Set-Mbx "" @("set", $k, $v) }
     elseif ($yours -eq $v) { Note "$k = ${v}: already set." }
-    elseif ($UseOurSettings) { Set-Mbx "   (was $yours)" @("set", $k, $v) }
-    elseif ($k -eq "wrap_existing_wrapper") { Write-Warning "You turned $k off. Aurora builds are then not cached at all. To turn it on: mbx settings set $k true" }
-    elseif ($k -eq "build_script_execution") { Write-Warning "You turned $k on. With mbx $now on Windows a clone can then get files that belong to another clone (mbx #1306). Safe until 2.6.0: mbx settings set $k false" }
+    elseif ($UseOurSettings -or $needed[$k]) {
+        Set-Mbx "   (was $yours$(if ($needed[$k]) { '; ' + $needed[$k] }))" @("set", $k, $v)
+        $script:replaced += "${k}: $yours -> $v"
+    }
     else { Note "$k = $yours is your own value: keeping it (ours would be $v)." }
+}
+$size = $config["gc.max_total_size"]
+if (-not $UseOurSettings -and $size -match '^\s*([\d.]+)\s*([KMG]?)(i?B)?\s*$' -and [double]$Matches[1] * @{ "" = 1; K = 1KB; M = 1MB; G = 1GB }[$Matches[2]] -lt 18GB) {
+    Write-Warning "gc.max_total_size = $size is small for Aurora: mbx may delete builds before you use them again. We suggest 20GiB or more."
 }
 if ($fixed -and $config["build_script_execution"] -eq "false") {
     if ($UseOurSettings -or $WithFixes -or ($have -and $have -lt [version]"2.6.0")) { Set-Mbx "   (this mbx has the fix, the workaround is not needed)" @("unset", "build_script_execution") }
     else { Note "build_script_execution = false was only needed before mbx 2.6.0. To cache build scripts again: mbx settings unset build_script_execution" }
 }
 if (-not $fixed -and $config["share_workspace_root"] -eq "true") {
-    if ($UseOurSettings) { Set-Mbx "   (not safe on Windows before 2.6.0)" @("unset", "share_workspace_root") }
-    else { Write-Warning "share_workspace_root is on. With mbx $now on Windows that can mix up files between clones (mbx #1306). Safe until 2.6.0: mbx settings set share_workspace_root false" }
+    Set-Mbx "   (was true; $($needed['build_script_execution']))" @("unset", "share_workspace_root")
+    $script:replaced += "share_workspace_root: true -> off"
+}
+# An environment variable (MBX_...) wins over config.toml, so look at what mbx really uses.
+if (-not $DryRun -and (Test-Path "$mbx")) {
+    foreach ($k in $needed.Keys) {
+        if ($settings[$k] -and "$(& $mbx settings get $k)" -ne $settings[$k]) {
+            Write-Warning "$k is still not $($settings[$k]): $($needed[$k]). Probably the environment variable MBX_$($k.ToUpper()) sets it. Remove that variable."
+        }
+    }
 }
 if ($found) { Note "You used mbx before: run 'mbx clean' once in each existing clone, so no old build-script output stays behind." }
 
@@ -630,6 +672,10 @@ if ($NoSystemChanges) {
     Note "What it did: $setupDir\update.log. To turn it off: run this script with -NoAutoUpdate."
 }
 
+if ($script:replaced -and -not $DryRun) {
+    Say "Settings of yours that were changed: $($script:replaced -join '; ')"
+    Note "Your old settings file was copied first. To put it back: run this script with -RestoreSettings."
+}
 Say "Done. Open a NEW terminal and build as usual (cargo build, or Aurora's scripts)."
 Note "After a build: 'mbx stats' and 'mbx explain --last' show what came from the cache."
 

@@ -392,11 +392,14 @@ Then open a **new** terminal and build as usual. **The same command installs, up
 | Older mbx from Scoop or `cargo install` | Updates it with Scoop or Cargo, so there is never a second copy |
 | Older mbx from mise, WinGet, Nix or elsewhere | Leaves it alone and tells you a new version is out |
 | Newest mbx, a newer one, or one you built yourself | Leaves the program alone and only checks the setup |
-| mbx with your own settings | **Keeps every value you set.** It adds what is missing, copies your settings file first, and lists what differs from ours |
+| mbx with your own settings | Copies your settings file first. **Changes only what Aurora cannot do without,** and tells you what it was. Everything else you set stays |
 
-- **Want our settings instead of yours?** Add `-UseOurSettings` (Windows) or `--use-our-settings` (Linux, macOS).
+- **What it always sets:** `wrap_existing_wrapper = true`, because without it Aurora builds are not cached at all. On Windows before mbx 2.6.0 also `build_script_execution = false` and `share_workspace_root` off, because otherwise a clone can get files that belong to another clone ([#1306](https://github.com/jdx/mr-boxington/issues/1306)).
+- **What it leaves as you set it:** the cache folder, the size budget, how long old builds are kept, and every other setting. It lists where yours differ, and warns if the budget is too small for Aurora.
+- **Want your old settings back?** Add `-RestoreSettings` (Windows) or `--restore-settings` (Linux, macOS). It puts back the copy from before the last change and does nothing else.
+- **Want all of our settings?** Add `-UseOurSettings` or `--use-our-settings`.
 - **Want to stay on your version?** Add `-KeepVersion` or `--keep-version`. That also turns automatic updates off.
-- **One value it does change on Windows:** from mbx 2.6.0 on it removes `build_script_execution = false`, because that was only a workaround for [#1306](https://github.com/jdx/mr-boxington/issues/1306).
+- **When the script takes mbx to 2.6.0,** it removes `build_script_execution = false` again, because the fix is in that release. If you already have 2.6.0, it only tells you how.
 
 #### Automatic updates
 
@@ -453,7 +456,7 @@ Click your system below to see what the script does, step by step.
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -DryRun
 ```
 
-**More options** (put them where `-DryRun` is): `-WithFixes` ([early access](#release-or-early-access); needs Rust, takes several minutes) · `-SizeGB 150` (choose the Dev Drive size) · `-NoDevDrive` (skip steps 2 and 3) · `-KeepVersion`, `-UseOurSettings`, `-AutoUpdate`, `-NoAutoUpdate` ([explained above](#which-case-are-you)).
+**More options** (put them where `-DryRun` is): `-WithFixes` ([early access](#release-or-early-access); needs Rust, takes several minutes) · `-SizeGB 150` (choose the Dev Drive size) · `-NoDevDrive` (skip steps 2 and 3) · `-KeepVersion`, `-UseOurSettings`, `-RestoreSettings`, `-AutoUpdate`, `-NoAutoUpdate` ([explained above](#which-case-are-you)).
 
 #### Step 1 · Install mbx
 
@@ -516,7 +519,7 @@ Register-ScheduledTask -TaskName "Mount mbx Dev Drive" -Force -Trigger (New-Sche
 
 #### Step 4 · Settings
 
-Puts the cache on the Dev Drive, lets mbx cache inside Aurora's build gate, sets a size budget (80 % of the Dev Drive), and turns build-script caching off, which 2.5.1 needs on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)). Values you set yourself stay as they are.
+Puts the cache on the Dev Drive, lets mbx cache inside Aurora's build gate, sets a size budget (80 % of the Dev Drive), and turns build-script caching off, which 2.5.1 needs on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)). Your own values stay, except the ones [Aurora cannot do without](#which-case-are-you).
 
 <details>
 <summary>Command for step 4, to run it yourself</summary>
@@ -563,7 +566,7 @@ Adds the task `Update mbx` to Windows' Task Scheduler. It runs once a day as you
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --dry-run
 ```
 
-**More options:** `--keep-version`, `--use-our-settings`, `--auto-update`, `--no-auto-update` ([explained above](#which-case-are-you)) · `--with-fixes` ([early access](#release-or-early-access); not useful on Linux).
+**More options:** `--keep-version`, `--use-our-settings`, `--restore-settings`, `--auto-update`, `--no-auto-update` ([explained above](#which-case-are-you)) · `--with-fixes` ([early access](#release-or-early-access); not useful on Linux).
 
 #### Step 1 · Install mbx
 

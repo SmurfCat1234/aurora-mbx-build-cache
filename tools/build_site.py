@@ -205,7 +205,7 @@ HERO = """<header class="hero">
 <p class="q">Undoing an edit and rebuilding</p>
 <div class="r"><div class="w">Plain Cargo</div><div class="b"><i style="--w:100%"></i>57 s</div></div>
 <div class="r"><div class="w">mbx today</div><div class="b"><i class="m" style="--w:11%"></i>6 s</div></div>
-<p class="note">Windows 11, December 2026. The second clone was measured four times, the undo once. The first build of a new commit is about 26 % slower.</p></div>
+<p class="note">Windows 11, December 2026. The second clone was measured four times with the safe setting (three with a test build of mbx); plain Cargo itself varied between 11.5 and 12.5 min. The undo was measured once, with default settings. The first build of a new commit is about 26 % slower.</p></div>
 <div class="cta"><a class="btn pri" href="#7-install-and-use">Install it</a><a class="btn" href="#4-results">All results</a><a class="btn" href="{pdf}">PDF</a><a class="btn" href="{repo}">GitHub</a></div>
 </header>"""
 

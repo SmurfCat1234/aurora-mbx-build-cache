@@ -28,7 +28,7 @@ The steps below are what it does, for doing it by hand.
    Expand-Archive $archive -DestinationPath "$env:LOCALAPPDATA\Programs\mbx" -Force
    ```
    Add `%LOCALAPPDATA%\Programs\mbx` to your user `PATH`.
-2. **Turn on Developer Mode**: Settings › System › For developers › Developer Mode. Without it mbx cannot create the `target` symlink and falls back to an ordinary `target` folder (no block sharing).
+2. **Turn on Developer Mode**: Settings › System › For developers › Developer Mode. Without it, mbx uses a junction instead of a symlink since 2.5.0 ([#1295](https://github.com/jdx/mr-boxington/pull/1295)); we have only tested with it on.
 3. **Create a Dev Drive** (ReFS). Without it, every cached output is a full copy (Windows never hard links).
    - Easiest: Settings › System › Storage › Advanced storage settings › Disks & volumes › **Create Dev Drive** › *Create new VHD*, dynamically expanding, e.g. 300 GB, on the disk with the most free space. Give it a drive letter, e.g. `R:`.
    - Or on a spare partition/unallocated space in the same dialog (a real partition avoids the VHD layer).
@@ -65,7 +65,7 @@ wrap_existing_wrapper = true
 
 [gc]
 # One budget for cache + managed targets + incremental state.
-# One Aurora build is about 30 GB; size this to the disk you give mbx.
+# Size this to the disk you give mbx.
 max_total_size = "200GiB"
 
 [target]
@@ -78,6 +78,7 @@ The same settings can be set from the command line instead of editing the file:
 ```sh
 mbx settings set cache_dir "<path>"
 mbx settings set wrap_existing_wrapper true
+mbx settings set build_script_execution false   # Windows, needed with mbx 2.5.1 (#1306)
 mbx settings set gc.max_total_size 200GiB
 mbx settings set target.max_age 14d
 ```
@@ -91,10 +92,10 @@ mbx setup --status
 
 After the first build: `mbx stats` and `mbx explain --last` show hits and misses.
 
-Settings we use that **you probably do not need**:
+Notes on three settings (on Windows with mbx 2.5.1 you do need the first one):
 
 | Setting | Why we have it | Who needs it |
 |---|---|---|
-| `build_script_execution = false` | Temporary workaround for [jdx/mr-boxington#1306](https://github.com/jdx/mr-boxington/issues/1306): on Windows a build script that writes its manifest dir with `{:?}` (escaped backslashes) could be restored into another clone. | Windows only, until the fix ([#1320](https://github.com/jdx/mr-boxington/pull/1320), merged 22 Dec) is in a release. Not needed on Linux/macOS (paths there have no backslashes to escape). |
+| `build_script_execution = false` | Temporary workaround for [jdx/mr-boxington#1306](https://github.com/jdx/mr-boxington/issues/1306): on Windows a build script that writes its manifest dir with `{:?}` (escaped backslashes) could be restored into another clone. | Windows only, until the fixes ([#1320](https://github.com/jdx/mr-boxington/pull/1320) and [#1333](https://github.com/jdx/mr-boxington/pull/1333), merged 22 Dec) are in a release. Not needed on Linux/macOS (paths there have no backslashes to escape). |
 | `CARGO_PROFILE_DEV_LTO=off` (env) | Lets mbx keep incremental state for Aurora's opt-level 1 dev profile. | Nobody on current Aurora main: [Aurora-Viewer#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879) (merged 2026-12-21) sets `lto = "off"` in the dev profile. |
 | Windows Developer Mode | Lets mbx create the `target` symlink. | Windows only; optional since mbx 2.5.0 ([#1295](https://github.com/jdx/mr-boxington/pull/1295)). |

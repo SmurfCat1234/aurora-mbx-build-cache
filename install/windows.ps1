@@ -70,7 +70,7 @@ function Test-Admin {
     (New-Object Security.Principal.WindowsPrincipal $id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 function Update-SessionPath {
-    $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
+    $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
 }
 
 $source = "https://github.com/jdx/mr-boxington"
@@ -116,7 +116,7 @@ if ($WithFixes) {
         $keep = -not ($old -and (Split-Path $mbx) -eq $InstallDir)
         if ($keep) { Note "Already installed: $mbx ($have). Skipping the download." }
         else { Note "Updating mbx $have to $latest." }
-        if ($old -and $keep) { Note "mbx $latest is out: update it the way you installed it (scoop update mr-boxington, or cargo install mbx --locked)." }
+        if ($old -and $keep) { Note "mbx $latest is out: update it the way you installed it (scoop update mr-boxington; or with Cargo, not through the mbx shim: & `"$env:USERPROFILE\.cargo\bin\cargo.exe`" install mbx --locked)." }
     }
     if (-not $keep) {
         $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "aarch64" } else { "x86_64" }
@@ -260,10 +260,16 @@ else {
 $settings = [ordered]@{}
 if ($cacheDir) { $settings["cache_dir"] = $cacheDir }
 $settings["wrap_existing_wrapper"] = "true"                          # cache inside Aurora's build gate
-# The latest release (2.5.1) can restore another clone's build-script output on Windows (#1306), so keep that off.
-$settings["build_script_execution"] = if ($WithFixes) { "true" } else { "false" }
+# Releases before 2.6.0 can restore another clone's build-script output on Windows (#1306), so keep that off there.
+$now = if (Test-Path $mbx) { "$(& $mbx --version)" -replace "^\D*([\d.]+).*$", '$1' } else { "0.0" }
+$settings["build_script_execution"] = if ($WithFixes -or [version]$now -ge [version]"2.6.0") { "true" } else { "false" }
 $settings["gc.max_total_size"] = "${budget}GiB"                      # cache + build output budget
 $settings["target.max_age"] = "14d"                                  # drop a clone's build output after 14 idle days
+# Run again later (for example to update): keep a cache folder, budget and age that are already set.
+$config = "$(Get-Content "$env:APPDATA\mbx\config.toml" -Raw -ErrorAction SilentlyContinue)"
+foreach ($k in "cache_dir", "gc.max_total_size", "target.max_age") {
+    if ($settings.Contains($k) -and $config -match ("(?m)^\s*(\w+\.)?" + ($k -split "\.")[-1] + "\s*=")) { $settings.Remove($k); Note "$k is already set: keeping it." }
+}
 foreach ($k in $settings.Keys) {
     $v = $settings[$k]
     Act "mbx settings set $k $v" {
@@ -291,6 +297,11 @@ if ($NoSystemChanges) {
             Update-SessionPath
         }
     } else { Note "$shim is already first on your user PATH." }
+}
+if (-not $NoSystemChanges -and -not $DryRun) {
+    Update-SessionPath
+    $c = Get-Command cargo -ErrorAction SilentlyContinue
+    if ($c -and (Split-Path $c.Source) -ne $shim) { Write-Warning "Another cargo comes first on your PATH: $($c.Source). Builds will not use mbx until $shim is before it in the system PATH." }
 }
 if (-not (Get-Command rustc -ErrorAction SilentlyContinue)) { Note "Rust was not found: install it from https://rustup.rs (mbx caches Cargo builds, it does not install Rust)." }
 Act "mbx doctor" { & $mbx doctor }

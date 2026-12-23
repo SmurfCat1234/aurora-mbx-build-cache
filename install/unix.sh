@@ -96,11 +96,13 @@ cargo_install() {
 if [ "$WITH_FIXES" = 1 ]; then
   note "Official mbx main at a fixed commit: not a release yet. The fixes we waited for only matter on Windows."
   act "cargo install --git $SOURCE --rev $FIX_REV mbx --locked   (several minutes)" cargo_install --git "$SOURCE" --rev "$FIX_REV"
+  if [ -x "$BIN_DIR/mbx" ]; then note "Another mbx is in $BIN_DIR and comes first on PATH: remove it (rm $BIN_DIR/mbx), or typing 'mbx' runs the old one."; fi
   MBX=${CARGO_HOME:-$HOME/.cargo}/bin/mbx
 elif command -v mbx >/dev/null 2>&1; then
   MBX=$(command -v mbx)
   have=$("$MBX" --version | sed 's/[^0-9]*\([0-9.]*\).*/\1/')
-  latest=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$SOURCE/releases/latest" 2>/dev/null | sed 's|.*/v||') || latest=
+  latest=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$SOURCE/releases/latest" 2>/dev/null) || latest=
+  case $latest in */tag/v*) latest=${latest##*/tag/v} ;; *) latest= ;; esac
   if [ -n "$latest" ] && [ "$latest" != "$have" ] && [ "$MBX" = "$BIN_DIR/mbx" ] && [ -n "$TRIPLE" ]; then
     act "update mbx $have to $latest in $BIN_DIR" install_release
   else
@@ -136,15 +138,21 @@ PATH="$SHIM_DIR:$BIN_DIR:$PATH"
 
 # ---------------------------------------------------------------- 3. settings
 say "Step 3 of 4: mbx settings"
-mkdir -p "$CACHE_PARENT"
-free_gib=$(df -Pk "$CACHE_PARENT" | awk 'NR==2 { printf "%d", $4 / 1048576 }')
+[ "$DRY" = 1 ] || mkdir -p "$CACHE_PARENT"
+dir=$CACHE_PARENT; [ -d "$dir" ] || dir=$HOME
+free_gib=$(df -Pk "$dir" | awk 'NR==2 { printf "%d", $4 / 1048576 }')
 budget=$((free_gib / 2))
 [ "$budget" -lt 20 ] && budget=20
 [ "$budget" -gt 200 ] && budget=200
 note "$free_gib GiB free where the cache lives ($CACHE_PARENT): budget ${budget} GiB for cache + build output."
 act "mbx settings set wrap_existing_wrapper true   (cache inside Aurora's build gate)" "$MBX" settings set wrap_existing_wrapper true
-act "mbx settings set gc.max_total_size ${budget}GiB" "$MBX" settings set gc.max_total_size "${budget}GiB"
-act "mbx settings set target.max_age 14d   (drop a clone's build output after 14 idle days)" "$MBX" settings set target.max_age 14d
+# Run again later (for example to update): keep a budget and age that are already set.
+if [ "$OS" = Darwin ] && [ -z "${XDG_CONFIG_HOME:-}" ]; then CONFIG="$HOME/Library/Application Support/mbx/config.toml"
+else CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml; fi
+if grep -q max_total_size "$CONFIG" 2>/dev/null; then note "Size budget already set: keeping it."
+else act "mbx settings set gc.max_total_size ${budget}GiB" "$MBX" settings set gc.max_total_size "${budget}GiB"; fi
+if grep -q max_age "$CONFIG" 2>/dev/null; then note "target.max_age already set: keeping it."
+else act "mbx settings set target.max_age 14d   (drop a clone's build output after 14 idle days)" "$MBX" settings set target.max_age 14d; fi
 
 # ---------------------------------------------------------------- 4. filesystem check
 say "Step 4 of 4: check"

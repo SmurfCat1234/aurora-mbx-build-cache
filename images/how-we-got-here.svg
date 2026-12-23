@@ -130,7 +130,7 @@
 </g>
 <g class="node">
 <rect class="box" x="40" y="858" width="195" height="80" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="52.0" y="880.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><tspan>A fix for each report</tspan></text>
+<text x="52.0" y="880.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><tspan>A fix for almost all</tspan></text>
 <text x="52.0" y="898.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>by the mbx maintainer</tspan></text>
 <text x="52.0" y="927.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><a href="https://github.com/jdx/mr-boxington/pull/1310" xlink:href="https://github.com/jdx/mr-boxington/pull/1310" target="_blank" rel="noopener"><tspan class="lk">merged, not released</tspan></a></text>
 </g>

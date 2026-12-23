@@ -38,6 +38,6 @@
 <text x="638.0" y="376.0" font-size="12.5" fill="#eef3f8" font-weight="400" text-anchor="start">14 min 31 s</text>
 <text x="876.0" y="376.0" font-size="14" fill="#c69026" font-weight="700" text-anchor="end">+26 %</text>
 <line x1="240" x2="240" y1="104" y2="388" stroke="#848d97"/>
-<text x="24.0" y="410.0" font-size="11.5" fill="#a8b2bd" font-weight="400" text-anchor="start">Second clone: the safe Windows setting, four runs on different Aurora commits, three with test builds of mbx.</text>
+<text x="24.0" y="410.0" font-size="11.5" fill="#a8b2bd" font-weight="400" text-anchor="start">Second clone: the safe Windows setting, four runs on different Aurora commits, three with a test build. Plain Cargo itself varied from 690 to 746 s.</text>
 <text x="24.0" y="428.0" font-size="11.5" fill="#a8b2bd" font-weight="400" text-anchor="start">The other rows: one run each on 20 Dec with mbx&#x27;s default settings.</text>
 </svg>

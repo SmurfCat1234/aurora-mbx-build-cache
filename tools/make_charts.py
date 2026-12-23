@@ -170,7 +170,7 @@ def at_a_glance():
         b.append(text(W - 24, y + 16, change, 14, STATUS["released"] if hi < plain else STATUS["review"], 700, anchor="end"))
         y += bh + 26
     b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 20}" stroke="{AXIS}"/>')
-    b.append(text(24, y + 2, "Second clone: the safe Windows setting, four runs on different Aurora commits, three with test builds of mbx.", 11.5, QUIET))
+    b.append(text(24, y + 2, "Second clone: the safe Windows setting, four runs on different Aurora commits, three with a test build. Plain Cargo itself varied from 690 to 746 s.", 11.5, QUIET))
     b.append(text(24, y + 20, "The other rows: one run each on 20 Dec with mbx's default settings.", 11.5, QUIET))
     save("at-a-glance.svg", svg(W, y + 38, b, title))
 
@@ -179,7 +179,7 @@ def at_a_glance():
 def second_clone():
     rows = [  # name, sub, (low, high), colour, kind
         ("Plain Cargo", "no cache", (746.2, 746.2), GREY, ""),
-        ("mbx 2.5.1, safe Windows setting", "build scripts not cached; four runs", (543.2, 686.6), ACC, "recommended today"),
+        ("mbx 2.5.1, safe Windows setting", "build scripts not cached; 3 of 4 runs: test build", (543.2, 686.6), ACC, "recommended today"),
         ("mbx 2.5.1, default settings", ["not safe on Windows (", L("#1306", mis(1306)), ")"], (481.2, 481.2), ACC2, ""),
         ("mbx with both Windows fixes", "our fork build, Dev Drive", (538.2, 538.2), ACC2, "test build"),
         ("The same + a change to Aurora", "local, not published; two runs", (115.2, 120.7), ACC2, "experiment"),
@@ -248,7 +248,7 @@ def tools_compared():
         ("sccache", "18 Dec", 80, 106, (188, "188 s")),
         ("kache", "18 Dec", None, 53, (122, "122 s")),
         ("mbx 2.2.0", "18 Dec", 86, 82, (24, "24 s")),
-        ("mbx 2.5.1", "20-22 Dec, safe setting", 127, 92, (11.5, "3-12 s")),
+        ("mbx 2.5.1", "20-22 Dec, safe setting", 126, 92, (11.5, "3-12 s")),
     ]
     W, left, pw, gap, y0, step = 940, 230, 200, 30, 112, 44
     title = "mbx keeps the no-change rebuild short; the other caches add minutes"
@@ -287,10 +287,10 @@ def misses_by_run():
         ("Run 5", "+ fix 1 (inactive without fix 2)", 16, 44),
         ("Run 6", "+ fix 2", 51, 10),
         ("Run 7", "+ fixes 4, 5 and Aurora fix 6", 59, 1),
-        ("20 Dec", "all eight fixes + share_workspace_root", 60, 1),
+        ("20 Dec", "all eight fixes; result withdrawn", 60, 1),
     ]
     W, left, unit, y0, step = 900, 300, 6.4, 100, 46
-    title = "Rebuilt steps in a second clone fell with every fix"
+    title = "Rebuilt steps in a second clone, run by run"
     b = [text(24, 36, title, 17, INK, 600),
          text(24, 60, "Compile steps mbx looked up in the second clone: green came from the cache, red was rebuilt", 12.5, QUIET)]
     for i, (run, sub, hits, miss) in enumerate(rows):
@@ -303,7 +303,7 @@ def misses_by_run():
         b.append(text(left + wh + wm + 10, y + 17, f"{hits} cached / {miss} rebuilt", 13))
     yb = y0 + len(rows) * step
     b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{yb - 14}" stroke="{AXIS}"/>')
-    b.append(text(24, yb + 26, "The last two runs had share_workspace_root on. Part of their hits probably came from bug #1306, found a day later.", 11.5, QUIET))
+    b.append(text(24, yb + 26, "The last two runs had share_workspace_root on. 20 Dec is the withdrawn 22 s result (bug #1306); run 7 probably depended on it in part.", 11.5, QUIET))
     b.append(text(24, yb + 8, "Fresh cache each run, two clones of one commit. Runs 4-7 used pre-release mbx builds; their wall times are not comparable.", 11.5, QUIET))
     save("misses-by-run.svg", svg(W, yb + 46, b, title))
 
@@ -472,7 +472,7 @@ def journey_overview():
          N(xs[3], 698, 187, 80, "ours", "Ideas for mbx",
            [[L("#1299", mdi(1299)), " ", L("#1300", mdi(1300)), " ", L("#1303", mdi(1303))], [L("#1304", mdi(1304)), " ", L("#1305", mis(1305))]])]
     g5 = Box(24, 824, 852, 130, "5 · The fixes arrive, 22 Dec")
-    e = [N(xs[0], 858, 195, 80, "released", "A fix for each report", ["by the mbx maintainer"], [L("merged, not released", mpr(1310))]),
+    e = [N(xs[0], 858, 195, 80, "released", "A fix for almost all", ["by the mbx maintainer"], [L("merged, not released", mpr(1310))]),
          N(xs[1], 858, 195, 80, "problem", "22 s withdrawn", [["it depended on ", L("#1306", mis(1306))]], "now about 9 min"),
          N(xs[2], 858, 195, 80, "released", "New reports", [[L("#1330", mis(1330)), ", ", L("#1335", mis(1335)), ", short names"]], "merged"),
          N(xs[3], 858, 187, 80, "review", "First edit in a clone", [[L("#1334", mis(1334)), " → ", L("#1337", mpr(1337))]], "still open")]
@@ -503,7 +503,7 @@ def journey_tools():
 def journey_gate():
     p = N(200, 80, 500, 64, "problem", "mbx 2.2.0 cached nothing for Aurora",
           ["Aurora's build gate is a rustc wrapper, and mbx stepped aside for wrappers"])
-    d = N(300, 186, 300, 64, "ours", ["We asked in discussion ", L("#1239", mdi(1239))], ["with a working patch"], "", mdi(1239))
+    d = N(300, 186, 300, 64, "ours", ["We asked in discussion ", L("#1239", mdi(1239))], ["with a local workaround"], "", mdi(1239))
     a = N(120, 296, 300, 80, "released", [L("#1241", mpr(1241)), " · cache inside the wrapper"], ["new setting wrap_existing_wrapper"],
           [L("released in v2.4.0", rel("v2.4.0"))], mpr(1241))
     b2 = N(480, 296, 300, 80, "released", [L("#1240", mpr(1240)), " · /EXPORT: link flags"], ["so the viewer exe can be cached"],
@@ -517,7 +517,7 @@ def journey_gate():
 def journey_misses():
     p = N(200, 80, 500, 64, "problem", "A second clone still rebuilt 10–44 steps",
           ["clone paths, timestamps and git files got into the cache keys"])
-    gm = Box(24, 184, 560, 244, "In mbx: 6 fixes, each sent as a discussion with a patch")
+    gm = Box(24, 184, 560, 244, "In mbx: 6 fixes, each reported in its own discussion")
     ga = Box(600, 184, 276, 244, "In Aurora: 2 pull requests")
     w, xs, ys = 168, [40, 216, 392], [218, 326]
     fx = [("1 · MSVC C objects", 1254, 1260), ("2 · find cl.exe", 1255, 1262), ("3 · app icon resource", 1256, 1259),
@@ -554,11 +554,11 @@ def journey_after():
 
 
 def journey_fixes():
-    p = N(200, 80, 500, 62, "released", "22 Dec: the maintainer merges a fix for each open report",
-          [["all in mbx main, waiting for the next release (", L("#1310", mpr(1310)), ")"]])
+    p = N(200, 80, 500, 62, "released", "22 Dec: the maintainer merges a fix for almost every report",
+          [["in mbx main, waiting for the next release (", L("#1310", mpr(1310)), ")"]])
     xs, w = [24, 241, 458, 675], 201
     a = [N(xs[0], 186, w, 96, "released", [L("#1306", mis(1306)), " → ", L("#1320", mpr(1320))], ["each clone gets its own", "generated files"], "merged 22 Dec", mpr(1320)),
-         N(xs[0], 322, w, 96, "problem", "Our 22 s was the bug", ["with the fix, a second", "clone takes about 9 min"], "withdrawn"),
+         N(xs[0], 322, w, 96, "problem", "Our 22 s was the bug", ["with our fork's fix, a", "clone takes about 9 min"], "withdrawn"),
          N(xs[0], 458, w, 96, "ours", "Aurora's build scripts", ["two write the clone's path;", "a local change avoids it"], "testing: about 2 min")]
     c = [N(xs[1], 322, w, 96, "problem", "Short names, again", ["aws-lc-sys still got the", "first clone's folder"], "found testing #1320"),
          N(xs[1], 458, w, 96, "released", [L("#1333", mpr(1333))], ["restores each clone's", "own short name"], "merged 23 Dec UTC", mpr(1333))]
@@ -572,7 +572,7 @@ def journey_fixes():
          N(xs[3], 370, w, 80, "released", [L("#1335", mis(1335)), " → ", L("#1336", mpr(1336))], ["mbx's own tests only"], "merged 23 Dec UTC", mpr(1336))]
     links = [(p, a[0]), (p, d[0]), (p, f[0]), (a[0], a[1]), (a[1], a[2]), (a[0], c[0]), (c[0], c[1]), (d[0], d[1]), (d[1], d[2]), (f[0], f[1])]
     flow("chapter-5-fixes.svg", "5 · The fixes arrive and the 22 seconds go (22 Dec)",
-         "Testing each fix on Aurora led to new reports, and showed that our best number was wrong. Underlined words are links.",
+         "Testing the fixes, ours and the maintainer's, led to new reports and showed that our best number was wrong. Underlined words are links.",
          [p, *a, *c, *d, *f], links, 584)
 
 

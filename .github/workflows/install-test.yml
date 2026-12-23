@@ -43,6 +43,18 @@ jobs:
       - name: Run it again (every step should be skipped)
         shell: powershell
         run: '& .\install\windows.ps1 -DryRun ${{ matrix.args }}'
+      - name: Update an older mbx (put 2.5.0 in its place, run the script again)
+        shell: powershell
+        run: |
+          $dir = "$env:LOCALAPPDATA\Programs\mbx"; $exe = (Get-ChildItem $dir -Recurse -Filter mbx.exe | Select-Object -First 1).FullName
+          $want = "$(& $exe --version)"; $before = "$(& $exe settings ls)"
+          Invoke-WebRequest "https://github.com/jdx/mr-boxington/releases/download/v2.5.0/mbx-x86_64-pc-windows-msvc.zip" -OutFile old.zip -UseBasicParsing
+          Expand-Archive old.zip old; Copy-Item (Get-ChildItem old -Recurse -Filter mbx.exe | Select-Object -First 1).FullName $exe -Force
+          "before: $(& $exe --version)"
+          & .\install\windows.ps1 ${{ matrix.args }}
+          "after: $(& $exe --version)"
+          if ("$(& $exe --version)" -ne $want) { throw "not updated" }
+          if ("$(& $exe settings ls)" -ne $before) { throw "settings changed" }
       - name: Build a project twice through mbx
         shell: powershell
         run: |
@@ -133,6 +145,27 @@ jobs:
         run: sh install/unix.sh
         env:
           SHELL: /bin/bash
+      - name: Update an older mbx (put 2.5.0 in its place, run the script again)
+        shell: bash
+        env:
+          SHELL: /bin/bash
+        run: |
+          case "$(uname -s)-$(uname -m)" in
+            Linux-x86_64) t=x86_64-unknown-linux-musl ;; Linux-*) t=aarch64-unknown-linux-musl ;; *) t=aarch64-apple-darwin ;;
+          esac
+          m=$HOME/.local/bin/mbx; export PATH="$HOME/.local/bin:$PATH"
+          want=$($m --version); before=$($m settings ls)
+          mkdir old && curl -fsSL "https://github.com/jdx/mr-boxington/releases/download/v2.5.0/mbx-$t.tar.gz" | tar -xz -C old
+          install -m 755 "$(find old -type f -name mbx | head -n 1)" "$m"
+          echo "before: $($m --version)"
+          sh install/unix.sh
+          echo "after: $($m --version)"
+          [ "$($m --version)" = "$want" ] && [ "$($m settings ls)" = "$before" ]
+      - name: Without a network lookup, keep the installed mbx
+        shell: bash
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          https_proxy=http://127.0.0.1:9 sh install/unix.sh --dry-run | tee out.txt; grep -q "Already installed" out.txt
       - name: Build a project twice through mbx
         shell: bash
         run: |

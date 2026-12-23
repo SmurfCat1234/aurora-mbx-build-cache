@@ -2,7 +2,7 @@
 
 *Part of [Build Aurora once, mbx remembers the rest](../README.md). As of 2026-12-23, mbx v2.5.1.*
 
-> **Not tested by us with Aurora.** These steps follow mbx's own documentation for v2.5.1. All our measurements are from Windows.
+**Not tested by us with Aurora.** These steps follow mbx's own documentation for v2.5.1. All our measurements are from Windows.
 
 **One command does all of this** (in a terminal; it checks each step first, and you can read it first: [install/unix.sh](../install/unix.sh)):
 

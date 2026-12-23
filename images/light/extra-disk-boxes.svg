@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 248" width="900" height="248" role="img" aria-label="Extra disk for a second clone, one box = 0.3 GB" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Extra disk for a second clone, one box = 0.3 GB</title>
+<style>a{cursor:pointer}.lk{text-decoration:underline dotted #6b778e}a:hover .lk,.lk:hover{fill:#0c428c;text-decoration:underline solid #0c428c}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:stroke-width .15s}.node:hover .box{stroke-width:3}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
+<rect x="0.5" y="0.5" width="899" height="247" rx="6" fill="#e6ebf4" stroke="#bcc7d9"/>
+<text x="24.0" y="36.0" font-size="17" fill="#141a26" font-weight="600" text-anchor="start">Extra disk for a second clone, one box = 0.3 GB</text>
+<text x="24.0" y="58.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">Build output only, before any edit. In testing means mbx&#x27;s main branch plus our Aurora patch.</text>
+<path d="M60 91.5 77.0 99.2 60 107.0 43.0 99.2z" fill="#b9a3c4"/><path d="M43.0 99.2 60 107.0V126L43.0 118.3z" fill="#8f7aa3"/><path d="M77.0 99.2 60 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M104 91.5 121.0 99.2 104 107.0 87.0 99.2z" fill="#b9a3c4"/><path d="M87.0 99.2 104 107.0V126L87.0 118.3z" fill="#8f7aa3"/><path d="M121.0 99.2 104 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M148 91.5 165.0 99.2 148 107.0 131.0 99.2z" fill="#b9a3c4"/><path d="M131.0 99.2 148 107.0V126L131.0 118.3z" fill="#8f7aa3"/><path d="M165.0 99.2 148 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M192 91.5 209.0 99.2 192 107.0 175.0 99.2z" fill="#b9a3c4"/><path d="M175.0 99.2 192 107.0V126L175.0 118.3z" fill="#8f7aa3"/><path d="M209.0 99.2 192 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M236 91.5 253.0 99.2 236 107.0 219.0 99.2z" fill="#b9a3c4"/><path d="M219.0 99.2 236 107.0V126L219.0 118.3z" fill="#8f7aa3"/><path d="M253.0 99.2 236 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M280 91.5 297.0 99.2 280 107.0 263.0 99.2z" fill="#b9a3c4"/><path d="M263.0 99.2 280 107.0V126L263.0 118.3z" fill="#8f7aa3"/><path d="M297.0 99.2 280 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M324 91.5 341.0 99.2 324 107.0 307.0 99.2z" fill="#b9a3c4"/><path d="M307.0 99.2 324 107.0V126L307.0 118.3z" fill="#8f7aa3"/><path d="M341.0 99.2 324 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M368 91.5 385.0 99.2 368 107.0 351.0 99.2z" fill="#b9a3c4"/><path d="M351.0 99.2 368 107.0V126L351.0 118.3z" fill="#8f7aa3"/><path d="M385.0 99.2 368 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M412 91.5 429.0 99.2 412 107.0 395.0 99.2z" fill="#b9a3c4"/><path d="M395.0 99.2 412 107.0V126L395.0 118.3z" fill="#8f7aa3"/><path d="M429.0 99.2 412 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M456 91.5 473.0 99.2 456 107.0 439.0 99.2z" fill="#b9a3c4"/><path d="M439.0 99.2 456 107.0V126L439.0 118.3z" fill="#8f7aa3"/><path d="M473.0 99.2 456 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M500 91.5 517.0 99.2 500 107.0 483.0 99.2z" fill="#b9a3c4"/><path d="M483.0 99.2 500 107.0V126L483.0 118.3z" fill="#8f7aa3"/><path d="M517.0 99.2 500 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M52 137.5 69.0 145.2 52 153.0 35.0 145.2z" fill="#b9a3c4"/><path d="M35.0 145.2 52 153.0V172L35.0 164.3z" fill="#8f7aa3"/><path d="M69.0 145.2 52 153.0V172l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M96 137.5 113.0 145.2 96 153.0 79.0 145.2z" fill="#b9a3c4"/><path d="M79.0 145.2 96 153.0V172L79.0 164.3z" fill="#8f7aa3"/><path d="M113.0 145.2 96 153.0V172l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M140 137.5 157.0 145.2 140 153.0 123.0 145.2z" fill="#b9a3c4"/><path d="M123.0 145.2 140 153.0V172L123.0 164.3z" fill="#8f7aa3"/><path d="M157.0 145.2 140 153.0V172l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M184 137.5 201.0 145.2 184 153.0 167.0 145.2z" fill="#b9a3c4"/><path d="M167.0 145.2 184 153.0V172L167.0 164.3z" fill="#8f7aa3"/><path d="M201.0 145.2 184 153.0V172l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M228 137.5 245.0 145.2 228 153.0 211.0 145.2z" fill="#b9a3c4"/><path d="M211.0 145.2 228 153.0V172L211.0 164.3z" fill="#8f7aa3"/><path d="M245.0 145.2 228 153.0V172l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M272 137.5 289.0 145.2 272 153.0 255.0 145.2z" fill="#b9a3c4"/><path d="M255.0 145.2 272 153.0V172L255.0 164.3z" fill="#8f7aa3"/><path d="M289.0 145.2 272 153.0V172l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M316 137.5 333.0 145.2 316 153.0 299.0 145.2z" fill="#b9a3c4"/><path d="M299.0 145.2 316 153.0V172L299.0 164.3z" fill="#8f7aa3"/><path d="M333.0 145.2 316 153.0V172l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M360 137.5 377.0 145.2 360 153.0 343.0 145.2z" fill="#b9a3c4"/><path d="M343.0 145.2 360 153.0V172L343.0 164.3z" fill="#8f7aa3"/><path d="M377.0 145.2 360 153.0V172l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M404 137.5 421.0 145.2 404 153.0 387.0 145.2z" fill="#b9a3c4"/><path d="M387.0 145.2 404 153.0V172L387.0 164.3z" fill="#8f7aa3"/><path d="M421.0 145.2 404 153.0V172l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M448 137.5 465.0 145.2 448 153.0 431.0 145.2z" fill="#b9a3c4"/><path d="M431.0 145.2 448 153.0V172L431.0 164.3z" fill="#8f7aa3"/><path d="M465.0 145.2 448 153.0V172l17.0 -7.7z" fill="#6f5c86"/>
+<path d="M492 137.5 509.0 145.2 492 153.0 475.0 145.2z" fill="#b9a3c4"/><path d="M475.0 145.2 492 153.0V172L475.0 164.3z" fill="#8f7aa3"/><path d="M509.0 145.2 492 153.0V172l17.0 -7.7z" fill="#6f5c86"/>
+<text x="24.0" y="206.0" font-size="15" fill="#141a26" font-weight="600" text-anchor="start">Plain Cargo: 6.6 GB</text>
+<text x="24.0" y="226.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">22 boxes, for every new clone</text>
+<path d="M580 84V228" stroke="#bcc7d9" stroke-width="1.5"/>
+<path d="M636 137.5 653.0 145.2 636 153.0 619.0 145.2z" fill="#ffdf9e"/><path d="M619.0 145.2 636 153.0V172L619.0 164.3z" fill="#e6ad54"/><path d="M653.0 145.2 636 153.0V172l17.0 -7.7z" fill="#cf8f35"/>
+<text x="616.0" y="206.0" font-size="15" fill="#141a26" font-weight="600" text-anchor="start">mbx, in testing: 0.1 to 0.3 GB</text>
+<text x="616.0" y="226.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">at most 1 box; the rest is shared</text>
+</svg>

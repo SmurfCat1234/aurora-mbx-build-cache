@@ -1,4 +1,4 @@
-# Timeline: every item in the mbx work for Aurora Viewer
+# Timeline of the mbx work
 
 *Part of [Build Aurora once, mbx remembers the rest](../README.md). Status as of 2026-12-23 05:25 UTC (evening of 22 Dec in California), checked on GitHub.*
 

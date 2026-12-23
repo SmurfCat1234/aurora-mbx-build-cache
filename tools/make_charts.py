@@ -606,6 +606,20 @@ def journey_left():
 
 
 # 8. Our own disk history (a snapshot, not a benchmark). Source: cleanup log 17-18 Dec, Get-PSDrive and mbx stats 19 Dec.
+def extra_disk_boxes():
+    """The extra disk of a second clone, drawn to scale: one box is 0.3 GB."""
+    import art
+    title = "Extra disk for a second clone, one box = 0.3 GB"
+    b = [text(24, 36, title, 17, INK, 600), text(24, 58, "Build output only, before any edit. In testing means mbx's main branch plus our Aurora patch.", 12.5, QUIET)]
+    for j in range(2):
+        for i in range(11):
+            b.append(art.crate(52 + 44 * i + (j == 0) * 8, 126 + 46 * j, 34, art.OLD))
+    b += [text(24, 206, "Plain Cargo: 6.6 GB", 15, INK, 600), text(24, 226, "22 boxes, for every new clone", 12.5, QUIET),
+          f'<path d="M580 84V228" stroke="{BORDER}" stroke-width="1.5"/>', art.crate(636, 172, 34),
+          text(616, 206, "mbx, in testing: 0.1 to 0.3 GB", 15, INK, 600), text(616, 226, "at most 1 box; the rest is shared", 12.5, QUIET)]
+    save("extra-disk-boxes.svg", svg(900, 248, b, title))
+
+
 def disk_history():
     rows = [
         ("All Rust build data on our PC", [("Before: per-clone folders on 3 drives", 1130, "~1,130 GB (102 folders, deleted)", GREY),
@@ -644,4 +658,5 @@ if __name__ == "__main__":
     journey_after()
     journey_fixes()
     journey_left()
+    extra_disk_boxes()
     disk_history()

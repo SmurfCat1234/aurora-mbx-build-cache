@@ -192,6 +192,8 @@ One clean run on a quiet PC, every mbx variant starting from an empty cache, Aur
 | Safe Windows setting (measured with a test build) | 4.3–4.8 GB | −27 to −35 % |
 | **mbx main + our Aurora patch (in testing)** | **0.1–0.3 GB** | **−95 % or more** |
 
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#43-disk-space" title="Open the website version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/extra-disk-boxes.svg"><img src="images/extra-disk-boxes.svg" alt="Extra disk for a second clone, drawn to scale with boxes of 0.3 GB: plain Cargo needs 22 boxes (6.6 GB), mbx in testing at most one box (0.1 to 0.3 GB)" width="820"></picture></a></p>
+
 - **Two clones together, in testing: about 8.4 GB instead of 13.2 GB (−36 %).** The first clone takes 8.2 GB, more than plain Cargo, because it also fills the cache.
 - **How the 0.1–0.3 GB were measured:** free space on the Dev Drive before and after building five clones (three on it, two on another drive with the cache on the Dev Drive). The source files of a clone, about 3.6 GB, are not included.
 - **Editing uses space again:** the first edit in such a clone added 3.6–4 GB, so it then takes about 4 GB. Each later edit added about 1.5 GB with shared incremental state, or 0.8 GB without it.
@@ -291,6 +293,8 @@ The mbx maintainer (jdx) built all five within two days. He wrote the code himse
 Every item with its cause and follow-up: [docs/timeline.md](docs/timeline.md).
 
 ## 6. Status today
+
+**Following along?** The [live tracker](https://smurfcat1234.github.io/aurora-mbx-build-cache/docs/tracker.html) on the website shows the open issues, pull requests and newest discussions of mbx, read from GitHub when you open it.
 
 - **Works today** with the official mbx 2.5.1: caching inside Aurora's build gate, most Rust dependencies reused in new clones (many C files are not, see [4.1](#41-second-clone)), undo in seconds, incremental builds.
 - **On Windows with 2.5.1, set `build_script_execution = false`** and leave `share_workspace_root` off. Our install script does this.
@@ -744,4 +748,4 @@ Windows: [Dev Drive](https://learn.microsoft.com/en-us/windows/dev-drive/), [Dev
 
 ---
 
-Text and figures: [CC BY 4.0](https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/LICENSE). Written with AI assistance (Claude Code) from our own measurement notes.
+Text and figures: [CC BY 4.0](https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/LICENSE). Written with AI assistance (Claude Code) from our own measurement notes. Mr Boxington (`images/mbx-logo.svg`, also resized inside our drawings) is from [jdx/mr-boxington](https://github.com/jdx/mr-boxington), MIT License, see [LICENSE](https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/LICENSE).

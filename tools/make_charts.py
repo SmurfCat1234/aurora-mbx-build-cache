@@ -11,21 +11,22 @@ OUT = Path(__file__).resolve().parent.parent / "images"
 OUT.mkdir(exist_ok=True)
 
 FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
-# Charcoal, blue for mbx today, gold for what is still in testing. The same colours as the website.
-BG, PANEL, BORDER = "#0b0d12", "#141821", "#343b49"
-INK, QUIET, AXIS, GRID = "#f3f5f9", "#a6afc0", "#8590a4", "#262c38"
-LINE = "#d6dbe5"  # small text inside a box
-GREY, BLUE = "#69738a", "#76adfe"
-ACC, ACC2, GOLD = "#5b9bff", "#34599a", "#ffcf5c"  # mbx today, older or special setups, in testing
+# Soft grey-blue pictures with solid, deeper boxes. The same colours as the website.
+BG, PANEL, BORDER = "#3a4358", "#465069", "#566180"
+INK, QUIET, AXIS, GRID = "#f6f8fc", "#c0c9d9", "#a3aec4", "#4c5670"
+LINE = "#dbe1ec"  # small text inside a box
+MARK = "#10151f"  # the sign inside a status mark
+GREY, BLUE = "#949fb6", "#8cbcff"
+ACC, ACC2, GOLD = "#7db4ff", "#5b84c6", "#ffd166"  # mbx today, older or special setups, in testing
 STATUS = {  # one colour per status, same in every picture
-    "step": "#98a2b5",     # a main step of the story
-    "done": "#5fd083",     # merged, released, checked
-    "wait": "#f2c14a",     # being worked on or waiting
-    "todo": "#6aa8ff",     # next on our side
-    "problem": "#ff7f78",  # not fixed
-    "off": "#e39a95",      # rejected or withdrawn
+    "step": "#a9b4c8",     # a main step of the story
+    "done": "#6fdc93",     # merged, released, checked
+    "wait": "#f7c851",     # being worked on or waiting
+    "todo": "#8fc0ff",     # next on our side
+    "problem": "#ff938c",  # not fixed
+    "off": "#efaaa5",      # rejected or withdrawn
 }
-FILL = {"step": "#252a35", "done": "#15482a", "wait": "#553d0a", "todo": "#123668", "problem": "#6b1f24", "off": "#432327"}  # solid box colours
+FILL = {"step": "#232a38", "done": "#154a2c", "wait": "#5a410b", "todo": "#163f78", "problem": "#7a2329", "off": "#4d282d"}  # solid box colours
 STATUS_WORDS = {"done": "done", "wait": "in progress or waiting", "todo": "next on our side",
                 "problem": "the problem", "off": "rejected or withdrawn"}
 
@@ -39,7 +40,7 @@ def icon(x, y, st):
     if not g:
         return ""
     return (f'<g transform="translate({x:.1f} {y:.1f})"><circle r="7" fill="{c}"/>'
-            f'<g fill="none" stroke="{BG}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{g}</g></g>')
+            f'<g fill="none" stroke="{MARK}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{g}</g></g>')
 
 
 # Every link the pictures use. The SVGs are clickable when opened as a page (or with <object>);
@@ -101,12 +102,12 @@ def svg(width, height, body, title):
 # Light theme: the same picture with GitHub's light colours, in images/light/.
 # README picks it with <picture> for readers on a light theme; the website has a switch.
 LIGHT = {
-    "#0b0d12": "#f6f8fb", "#141821": "#eaeef5", "#343b49": "#c9d1de", "#f3f5f9": "#141a26", "#a6afc0": "#515c70",
-    "#8590a4": "#76829a", "#262c38": "#dde3ec", "#d6dbe5": "#2f3848", "#69738a": "#8d98ab", "#76adfe": "#1f5fcf",
-    "#5b9bff": "#2563d9", "#34599a": "#8fb3ee", "#ffcf5c": "#dc9d0a", "#98a2b5": "#5a6579", "#5fd083": "#1c6630",
-    "#f2c14a": "#765000", "#6aa8ff": "#1a54b4", "#ff7f78": "#b0251d", "#e39a95": "#8c4540", "#252a35": "#e3e7ef",
-    "#15482a": "#c8ecd1", "#553d0a": "#fbe3a2", "#123668": "#cadfff", "#6b1f24": "#fbcac6", "#432327": "#f4dcda",
-    "#16305a": "#d6e5ff", "#bcd7ff": "#0c428c",
+    "#3a4358": "#e6ebf4", "#465069": "#d9e0ec", "#566180": "#bcc7d9", "#f6f8fc": "#141a26", "#c0c9d9": "#4a566b",
+    "#a3aec4": "#6b778e", "#4c5670": "#d0d8e6", "#dbe1ec": "#2f3848", "#10151f": "#ffffff", "#949fb6": "#8d98ab", "#8cbcff": "#1f5fcf",
+    "#7db4ff": "#2563d9", "#5b84c6": "#86a9e6", "#ffd166": "#dc9d0a", "#a9b4c8": "#556074", "#6fdc93": "#1a6330",
+    "#f7c851": "#6f4b00", "#8fc0ff": "#174fae", "#ff938c": "#a9221a", "#efaaa5": "#87403c", "#232a38": "#fbfcfe",
+    "#154a2c": "#bfe8ca", "#5a410b": "#fbe09a", "#163f78": "#c3dbff", "#7a2329": "#fac1bd", "#4d282d": "#f3d6d3",
+    "#bcd7ff": "#0c428c",
 }
 LIGHT_RE = __import__("re").compile("|".join(LIGHT), __import__("re").I)
 
@@ -140,42 +141,45 @@ def hbar(x, y, w, h, c, tip, dashed=False):
 # 0. Overview for the top of the report: what mbx 2.5.1 changes today against plain Cargo.
 # Source: benchmark of 20 Dec 2026; second clone with the safe Windows setting: four runs, 21-22 Dec.
 def at_a_glance():
-    rows = [  # name, sub, plain seconds, mbx seconds (or a range)
-        ("Second clone, today", "mbx 2.5.1 and a test build", 746.2, (543.2, 686.6)),
-        ("Second clone, in testing", "mbx main + our Aurora patch", 746.2, (39.3, 43.1)),
-        ("Undo an edit, rebuild", "back to a state built before", 57.0, 6.4),
-        ("One-line edit, rebuild", "the normal edit loop", 55.7, 61.7),
-        ("First build of a new commit", "once, while the cache fills", 690.1, 870.7),
+    T, G = "in testing", "today"
+    rows = [  # name, sub, unit, plain, mbx (or a range), state
+        ("Second clone", "mbx 2.5.1 and a test build", "s", 746.2, (543.2, 686.6), G),
+        ("Second clone", "mbx main + our Aurora patch", "s", 746.2, (39.3, 43.1), T),
+        ("New commit, fresh clone", "older commit cached; in testing", "s", 690.1, (468.3, 540.2), T),
+        ("Undo an edit, rebuild", "back to a state built before", "s", 57.0, 6.4, G),
+        ("One-line edit, rebuild", "the normal edit loop", "s", 55.7, 61.7, G),
+        ("First build, empty cache", "once, while the cache fills", "s", 690.1, 870.7, G),
+        ("Extra disk, second clone", "mbx main + our Aurora patch", "GB", 6.61, (0.1, 0.3), T),
     ]
-    W, left, maxw, y0, bh = 900, 240, 390, 112, 22
-    title = "mbx against plain Cargo: today, and what is coming"
+    W, left, maxw, y0, bh = 900, 262, 370, 112, 22
+    title = "Speed and storage: mbx against plain Cargo"
     b = [text(24, 36, title, 18, INK, 600),
          text(24, 58, "Aurora Viewer on Windows 11, 20-22 Dec 2026. Shorter is better; each pair of bars has its own scale.", 12.5, QUIET)]
-    for x, name, c in [(24, "Plain Cargo", GREY), (130, "mbx today", ACC), (228, "in testing, not released", GOLD)]:
+    for x, name, c in [(24, "mbx today", ACC), (122, "mbx in testing, not released", GOLD), (322, "Plain Cargo", GREY)]:
         b.append(f'<rect x="{x}" y="76" width="12" height="12" rx="2" fill="{c}"/>')
         b.append(text(x + 18, 87, name, 12.5, INK))
     y = y0
     pc = lambda v, base: (lambda p: f"\u2212{-p} %" if p < 0 else f"+{p} %")(round((v / base - 1) * 100))
-    for name, sub, plain, v in rows:
+    for name, sub, unit, plain, v, state in rows:
+        fmt = mins if unit == "s" else (lambda g: f"{g:g} GB")
         b.append(text(24, y + 16, name, 14.5, INK, 600))
         b.append(text(24, y + 34, sub, 12, QUIET))
         lo, hi = v if isinstance(v, tuple) else (v, v)
-        k = maxw / max(plain, hi)
-        b.append(hbar(left, y, plain * k, bh, GREY, f"Plain Cargo: {mins(plain)}"))
-        b.append(text(left + plain * k + 8, y + 16, mins(plain), 12.5, INK))
-        y += bh + 4
-        c = GOLD if "testing" in name else ACC
-        b.append(hbar(left, y, lo * k, bh, c, f"mbx: {mins(lo)}"))
-        if hi - lo > 20:
-            b.append(hbar(left + lo * k, y, (hi - lo) * k, bh, c, f"up to {mins(hi)}", True))
-        b.append(text(left + hi * k + 8, y + 16, mins(lo) + (f" to {mins(hi)}" if hi > lo else ""), 12.5, INK))
+        k, c = maxw / max(plain, hi), GOLD if state == T else ACC
+        b.append(hbar(left, y, max(3, lo * k), bh, c, f"mbx: {fmt(lo)}"))
+        if (hi - lo) * k > 6:
+            b.append(hbar(left + lo * k, y, (hi - lo) * k, bh, c, f"up to {fmt(hi)}", True))
+        b.append(text(left + max(3, hi * k) + 8, y + 16, (fmt(lo) if hi == lo else f"{fmt(lo)} to {fmt(hi)}"), 12.5, INK, 600))
+        b.append(hbar(left, y + bh + 4, plain * k, 12, GREY, f"Plain Cargo: {fmt(plain)}"))
+        b.append(text(left + plain * k + 8, y + bh + 14, fmt(plain), 12, QUIET))
         change = pc(lo, plain) + (f" to {pc(hi, plain)}" if hi > lo else "")
         b.append(text(W - 24, y + 16, change, 14, STATUS["done"] if hi < plain else STATUS["wait"], 700, anchor="end"))
-        y += bh + 26
-    b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 20}" stroke="{AXIS}"/>')
-    b.append(text(24, y + 2, "Today: four runs with the safe Windows setting, three of them with a test build. In testing: three clones on a Dev Drive. Plain Cargo: 690 to 746 s.", 11.5, QUIET))
-    b.append(text(24, y + 20, "The other rows: one run each on 20 Dec with mbx's default settings.", 11.5, QUIET))
-    save("at-a-glance.svg", svg(W, y + 38, b, title))
+        y += bh + 38
+    b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 16}" stroke="{AXIS}"/>')
+    b.append(text(24, y + 8, "Mostly one run per number, on different Aurora commits; plain Cargo varied from 690 to 746 s for a full build.", 11.5, QUIET))
+    b.append(text(24, y + 26, "Second clone today: the safe Windows setting, four runs, three with a test build. Disk: before any edit, on a Dev Drive.", 11.5, QUIET))
+    b.append(text(24, y + 44, "Undo, one-line edit and first build: mbx's default settings, not measured with the safe Windows setting.", 11.5, QUIET))
+    save("at-a-glance.svg", svg(W, y + 62, b, title))
 
 
 # 1. Second fresh clone. Sources: benchmark 20 Dec; safe-setting runs 21-22 Dec; fork build f6b2e83 on Aurora b23ec0e9, 22 Dec.
@@ -314,53 +318,34 @@ def misses_by_run():
 
 # 6. How one compile goes through mbx (explanation, no data).
 def how_mbx_works():
-    W, H = 900, 360
-    title = "Every compile asks the cache first; a hit is cloned in without compiling"
-    b = [text(24, 36, title, 17, INK, 600)]
-    b.append('<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
-             f'<path d="M0 0L10 5L0 10z" fill="{AXIS}"/></marker></defs>')
-
-    def box(x, y, w, h, words, st="step"):
-        accent = st == "done"
-        stroke, fill = STATUS[st], FILL[st]
-        out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="{2 if accent else 1.25}"/>']
-        lines = words.split("\n")
-        for i, line in enumerate(lines):
-            out.append(text(x + w / 2, y + h / 2 + 5 + (i - (len(lines) - 1) / 2) * 17, line, 13.5, INK, 600 if accent else 400, "middle"))
-        return out
-
-    def arrow(d, label=None, lx=0, ly=0):
-        out = [f'<path d="{d}" fill="none" stroke="{AXIS}" stroke-width="1.4" marker-end="url(#arr)"/>']
-        if label:
-            out.append(text(lx, ly, label, 12, QUIET))
-        return out
-
-    y1, bw, bh = 70, 180, 52
-    xs = [24, 252, 480, 708]
-    for x, words in zip(xs, ["cargo build", "mbx Cargo shim", "Aurora build gate\n(its rustc wrapper)", "mbx compile step"]):
-        b += box(x, y1, 168, bh, words)
-    for a, c in zip(xs, xs[1:]):
-        b += arrow(f"M{a + 168} {y1 + bh / 2}H{c - 4}")
-    # decision
-    cx, cy = 792, 200
-    b.append(f'<polygon points="{cx - 92},{cy} {cx},{cy - 42} {cx + 92},{cy} {cx},{cy + 42}" fill="{FILL["todo"]}" stroke="{STATUS["todo"]}" stroke-width="1.5"/>')
-    b.append(text(cx, cy - 2, "Same inputs", 13.5, INK, 400, "middle"))
-    b.append(text(cx, cy + 15, "seen before?", 13.5, INK, 400, "middle"))
-    b += arrow(f"M{cx} {y1 + bh}V{cy - 46}")
-    b += box(380, cy - 26, 210, 52, "Compile\n(rustc or cl.exe)", "wait")
-    b += arrow(f"M{cx - 92} {cy}H{594}", "no: a miss", 610, cy - 8)
-    b += box(380, 292, 210, 52, "Store the result\nin the cache", "wait")
-    b += arrow(f"M485 {cy + 26}V288")
-    b += box(660, 292, 216, 52, "Clone the result into\nthis clone's target", "done")
-    b += arrow(f"M{cx} {cy + 42}V288")
-    b.append(text(cx - 8, 262, "yes: a hit, seconds", 12, QUIET, anchor="end"))
-    b += arrow("M590 318H656", "then", 604, 310)
-    b.append(text(24, 236, "The cache lives on a disk that", 12, QUIET))
-    b.append(text(24, 253, "can clone files: a Dev Drive on", 12, QUIET))
-    b.append(text(24, 270, "Windows, APFS on macOS, btrfs or", 12, QUIET))
-    b.append(text(24, 287, "XFS on Linux. A clone shares the", 12, QUIET))
-    b.append(text(24, 304, "same disk blocks, so it is fast", 12, QUIET))
-    b.append(text(24, 321, "and costs almost no space.", 12, QUIET))
+    W, H = 900, 520
+    title = "How mbx works: compile a step once, copy it everywhere else"
+    logo = (OUT / "mbx-logo.svg").read_text(encoding="utf-8")
+    logo = "".join(l for l in logo.split("\n")[1:-2] if "<title" not in l and "<desc" not in l)
+    a = N(24, 96, 236, 92, "wait", "Clone 1: cargo build", ["nothing is cached yet, so all", "~1,060 steps are compiled"], "compiled once")
+    e = N(24, 268, 236, 92, "wait", "You change some code", ["only the steps that depend on it", "are compiled again"], "compiled once")
+    c1 = N(640, 96, 236, 92, "done", "Clone 2: cargo build", ["most steps were done before,", "so their files are put in place"], "copied, not compiled")
+    c2 = N(640, 268, 236, 92, "done", "You undo the change", ["those files are still in the cache,", "so nothing has to be compiled"], "copied, not compiled")
+    b = [ARROW, text(24, 36, title, 17, INK, 600),
+         text(24, 58, "You keep typing cargo build. mbx sits between Cargo and the compiler, also inside Aurora's build gate.", 12.5, QUIET),
+         f'<rect x="340" y="84" width="220" height="288" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.5"/>',
+         f'<svg x="400" y="104" width="100" height="100" viewBox="0 0 128 128">{logo}</svg>',
+         text(450, 232, "The mbx cache", 15, INK, 600, "middle"), text(450, 254, "one folder for all clones", 12.5, LINE, anchor="middle"),
+         text(450, 288, "Each step has a key made from:", 12.5, LINE, anchor="middle"), text(450, 308, "source files, compiler,", 12.5, INK, 600, "middle"),
+         text(450, 326, "flags, environment, inputs", 12.5, INK, 600, "middle"), text(450, 352, "same key = same result", 12.5, STATUS["done"], 600, "middle")]
+    for n, lab in ((a, "store"), (e, "store")):
+        y = n.y + 46
+        b += [f'<path d="M260 {y}H335" fill="none" stroke="{AXIS}" stroke-width="2" marker-end="url(#arr)"/>', text(298, y - 9, lab, 12, QUIET, anchor="middle")]
+    for n in (c1, c2):
+        y = n.y + 46
+        b += [f'<path d="M560 {y}H635" fill="none" stroke="{AXIS}" stroke-width="2" marker-end="url(#arr)"/>', text(598, y - 9, "reuse", 12, QUIET, anchor="middle")]
+    for n in (a, e, c1, c2):
+        b += n.draw()
+    b += [f'<rect x="24" y="396" width="852" height="100" rx="12" fill="{FILL["step"]}" stroke="{STATUS["step"]}" stroke-width="1.25"/>',
+          text(44, 422, "Why it also saves disk space", 13.5, INK, 600),
+          text(44, 444, "On a Dev Drive (Windows), APFS (macOS), btrfs or XFS (Linux) a copied file shares the disk blocks of the original.", 12.5, LINE),
+          text(44, 464, "In our test with mbx main and our Aurora patch, a second clone took 0.1 to 0.3 GB more, instead of 6.6 GB with plain Cargo.", 12.5, LINE),
+          text(44, 484, "On ext4 most files are hard-linked, which also saves space. On NTFS they are really copied, so no space is saved.", 12.5, LINE)]
     save("how-mbx-works.svg", svg(W, H, b, title))
 
 
@@ -629,7 +614,7 @@ def disk_history():
                                  ("shared store", 16.4, "16.4 GiB shared", ACC)]),
     ]
     W, left, maxw, y0 = 900, 250, 380, 96
-    title = "Our build data went from about 1.13 TB on three drives to one shared store"
+    title = "Our own PC before and after we deleted old build folders and moved to one shared store"
     b = [text(24, 36, title, 17, INK, 600),
          text(24, 60, "A snapshot of our own PC on 19 Dec 2026, not a benchmark: the two sides cover different weeks and work", 12.5, QUIET)]
     y = y0

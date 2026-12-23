@@ -1,6 +1,6 @@
 # Timeline: every item in the mbx work for Aurora Viewer
 
-*Part of [Compile once, clone freely: faster Rust builds for Aurora Viewer](../README.md). Status as of 2026-12-23 05:25 UTC (evening of 22 Dec in California), checked on GitHub.*
+*Part of [Build Aurora once, mbx remembers the rest](../README.md). Status as of 2026-12-23 05:25 UTC (evening of 22 Dec in California), checked on GitHub.*
 
 Status: ✅ released or merged · 🔬 our own test or workaround · ⏳ still open · ❗ problem. Words: **released vX** = in an official mbx release · **merged, not released** = in mbx's main branch, expected in the next release ([#1310](https://github.com/jdx/mr-boxington/pull/1310) prepares 2.6.0) · **local** = our own research, test or tool (not posted).
 

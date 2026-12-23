@@ -1,6 +1,6 @@
 # mbx setup on macOS
 
-*Part of [Compile once, clone freely: faster Rust builds for Aurora Viewer](../README.md). As of 2026-12-23, mbx v2.5.1.*
+*Part of [Build Aurora once, mbx remembers the rest](../README.md). As of 2026-12-23, mbx v2.5.1.*
 
 > **Not tested by us with Aurora.** These steps follow mbx's own documentation for v2.5.1. All our measurements are from Windows.
 

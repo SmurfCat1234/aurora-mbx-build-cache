@@ -1,6 +1,6 @@
 # mbx setup on Linux
 
-*Part of [Compile once, clone freely: faster Rust builds for Aurora Viewer](../README.md). As of 2026-12-23, mbx v2.5.1.*
+*Part of [Build Aurora once, mbx remembers the rest](../README.md). As of 2026-12-23, mbx v2.5.1.*
 
 > **Not tested by us with Aurora.** These steps follow mbx's own documentation for v2.5.1. All our measurements are from Windows, except one: on 21 Dec, in WSL2 Ubuntu 24.04 with GCC 13.3, Aurora's C++ part (`aurora-assets`) hit the cache in every further clone with `share_workspace_root` (4 hits / 0 misses, 1–4 s).
 

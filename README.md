@@ -1,6 +1,6 @@
-# Compile once, clone freely: faster Rust builds for Aurora Viewer
+# Build Aurora once, mbx remembers the rest
 
-<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/" title="Open the website version"><img src="images/social-card.png" alt="Aurora Viewer on Windows with the mbx build cache: a second fresh clone takes 12 min 26 s with plain Cargo, 9 to 11.5 minutes with mbx today and about 40 seconds in testing" width="820"></a></p> <!-- site:skip -->
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/" title="Open the website version"><img src="images/social-card.png" alt="Build Aurora once, mbx remembers the rest. Second clone: 43 s in testing, 12 min 26 s with plain Cargo. Extra disk for it: 0.3 GB in testing, 6.6 GB with plain Cargo." width="820"></a></p> <!-- site:skip -->
 
 *As of 23 Dec 2026 (UTC), mbx 2.5.1. Measured on one Windows 11 PC, plus one Linux check in WSL.*
 
@@ -15,10 +15,13 @@
 1. [Background](#1-background-why-we-did-this)
 2. [Summary](#2-summary-what-mbx-changes)
 3. [Compared with other tools](#3-compared-with-other-tools)
+   - [How mbx works](#how-mbx-works)
+   - [The other tools in detail](#the-other-tools-in-detail)
 4. [Results](#4-results)
    - [Second clone](#41-second-clone)
    - [The road back to 22 seconds](#the-road-back-to-22-seconds)
    - [Benchmark, 20 Dec](#42-benchmark-20-dec)
+   - [The first build](#the-first-build)
    - [Disk space](#43-disk-space)
 5. [How we got here](#5-how-we-got-here)
    - [Choosing a cache tool](#chapter-1-choosing-a-cache-tool)
@@ -61,22 +64,33 @@ mbx is the closest we have found. It is not all the way there for Aurora yet: th
 - **In testing: 39 to 43 seconds for a second clone** (three clones, 94–95 % less than 12 min 26 s). This needs mbx's main branch, which will become 2.6.0, a small patch to Aurora that we have not proposed yet, and `share_workspace_root` turned on. [Details and limits](#the-road-back-to-22-seconds).
 - **Undoing an edit and rebuilding takes 6 seconds instead of 57 (−89 %).** Going back to something already built in the same clone is where mbx helps most.
 - **One-line edits stay about the same** (56 → 62 s).
-- **The first build of a new commit is about 26 % slower, once** (11 min 30 s → 14 min 31 s), while the cache fills.
-- **The undo, edit and first-build numbers** are one run each on 20 Dec with mbx's default settings. We expect about the same with the safe setting, but did not measure it.
-- **Disk: little or nothing saved with the safe setting** (about 12.5–13 GB for two clones, 13.2 GB plain). The 22 % we reported earlier needs a setting that is not safe on Windows with 2.5.1.
+- **The very first build, with an empty cache, is about 26 % slower** (11 min 30 s → 14 min 31 s), because everything has to be compiled and stored. After that the cache helps with new commits too: in testing, a new commit in a fresh clone took 7 min 48 s to 9 min, 22–32 % less than a full plain build. [How to make the first build hurt less](#the-first-build).
+- **The undo, edit and first-build numbers** are one run each on 20 Dec with mbx's default settings. We expect about the same undo and edit times with the safe setting, but did not measure them.
+- **Storage: in testing, a second clone took 0.1–0.3 GB more, instead of 6.6 GB,** before any edit. Two clones together: about 8.4 GB instead of 13.2 GB. Today, with the safe setting, two clones save almost nothing (12.5–13 GB). [Disk space](#43-disk-space).
 - **Nothing changes in how you build:** after a one-time setup you keep typing `cargo build`.
 
 **Words used below.** *Build script:* a crate's `build.rs`, which can generate files. *Safe Windows setting:* `build_script_execution = false`, so build scripts run again in each clone instead of being reused. *`share_workspace_root`:* an mbx option, off by default, that also shares Aurora's own crates between clones in different folders. *Hit / miss:* a step taken from the cache / compiled again. *Build gate:* Aurora's own `rustc-wrapper`, which limits heavy compiles. *Dev Drive:* a Windows drive type where identical files can share disk space.
 
 **Why not 40 seconds today?** On Windows, 2.5.1 can hand one clone the generated files of another ([#1306](https://github.com/jdx/mr-boxington/issues/1306)), so build scripts have to run again in every clone. That is fixed in mbx, together with everything else we reported, and waits for the next release, expected to be 2.6.0. **That release alone is not expected to make a second clone much faster:** our own build with equivalent fixes took about 9 minutes. The other half is in Aurora: two of its build scripts write the clone's folder into their output, so three crates, including the app itself, still compile in every clone. Our patch removes that.
 
-<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#2-summary-what-mbx-changes" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/at-a-glance.svg"><img src="images/at-a-glance.svg" alt="mbx against plain Cargo. Second fresh clone: 12 min 26 s plain, 9 min 3 s to 11 min 27 s with mbx today (−27 to −8 %), 39 to 43 s in testing (−95 to −94 %). Undo an edit: 57 s, 6.4 s (−89 %). One-line edit: 56 s, 62 s (+11 %). First build of a new commit: 11 min 30 s, 14 min 31 s (+26 %)." width="900"></picture></a></p>
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#2-summary-what-mbx-changes" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/at-a-glance.svg"><img src="images/at-a-glance.svg" alt="Speed and storage, mbx against plain Cargo. Second clone: 9 min 3 s to 11 min 27 s today, 39 to 43 s in testing, 12 min 26 s plain. New commit in a fresh clone, older one cached: 7 min 48 s to 9 min in testing, 11 min 30 s plain. Undo an edit: 6.4 s, 57 s plain. One-line edit: 62 s, 56 s plain. First build with an empty cache: 14 min 31 s, 11 min 30 s plain. Extra disk for a second clone: 0.1 to 0.3 GB in testing, 6.6 GB plain." width="900"></picture></a></p>
 
 ## 3. Compared with other tools
 
 - **We chose mbx because it covers all four things we need:** it runs on stable Rust on Windows, Linux and macOS, works inside Aurora's build gate, reuses C/C++ objects across clones, and keeps incremental compilation. kache's documentation lists much of the same; we tested it only once, on Windows.
 - **The others:** sccache gave no gain on Aurora (second clone 52 vs 49 min); kache had the faster second clone in that test (26 min; mbx 2.2.0 took 40), but its first build timed out and a rebuild with no changes took 2 min (mbx: 24 s); Cargo's shared `build-dir` reused a stale crate across clones; Cargo's nightly shared storage only saves disk (−9 %); Forge, Relax, Blaze and Flint do not work on Windows or with Aurora's build gate.
 - **An active maintainer:** 5 releases from 16 to 21 Dec, and on 22 Dec he merged a fix for almost everything we had reported since. Ten released changes come from our reports (fixes 1–5 and 7, two small ones in v2.3.0, plus [#1240](https://github.com/jdx/mr-boxington/pull/1240) and [#1241](https://github.com/jdx/mr-boxington/pull/1241)).
+
+### How mbx works
+
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#how-mbx-works" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/how-mbx-works.svg"><img src="images/how-mbx-works.svg" alt="How mbx works. Clone 1 and code changes are compiled once and stored in one cache; clone 2 and an undone change reuse the stored files. A step is reused when source files, compiler, flags and build-script inputs are the same. On a Dev Drive, APFS, btrfs or XFS the copies share disk blocks." width="860"></picture></a></p>
+
+- **Before every step mbx asks: did I compile exactly this before?** If the source files, the compiler, the flags, the relevant environment variables and the inputs of build scripts are the same, it puts the finished files in place. If anything differs, the step is compiled, and stored if it can be reused.
+- **One cache serves all clones,** also of other projects on the PC.
+- **The limit:** a step that writes the clone's own folder into its output is kept per clone. In Aurora today that includes the app itself, so a second clone still takes 9 to 11.5 minutes. Our Aurora patch removes that.
+- **Nothing changes in how you work.** You keep typing `cargo build`.
+
+### The other tools in detail
 
 <p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#3-compared-with-other-tools" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/tools-compared.svg"><img src="images/tools-compared.svg" alt="Build time as percent of no-cache: sccache 80 and 106 percent, kache timed out and 53 percent, mbx 2.2.0 86 and 82 percent, mbx 2.5.1 126 and 73 to 92 percent; no-change rebuild 1, 188, 122, 24 and 3 to 12 seconds" width="900"></picture></a></p>
 
@@ -155,16 +169,40 @@ One clean run on a quiet PC, every mbx variant starting from an empty cache, Aur
 - **When the app itself comes from the cache, the first edit after it is slow:** 396 s in that run, because the app arrives without its incremental state. With current settings the app is compiled in each clone, so the first edit is a normal one (50 s with our fork build).
 - **One sample per cell.** Two fully cold plain builds of the same commit differed by 8 %.
 
+### The first build
+
+- **Slow only once:** with an empty cache a full build took between 773 and 875 s with mbx (different settings, mbx builds and Aurora commits), against 690 and 746 s with plain Cargo. It compiles everything and stores it as well.
+- **In testing, new commits after that were faster than a full plain build.** Each was built in a fresh clone, with an older commit already in the cache:
+
+| New commit in a fresh clone (in testing) | Sharing of incremental state off | On |
+|---|---|---|
+| 10 commits newer, same `Cargo.lock` | **468 s (7 min 48 s)** | 565 s |
+| 15 commits newer, changed `Cargo.lock` | **540 s (9 min)** | 584 s |
+
+- **What was compiled again:** 11 of the 61 steps mbx looked at in the 468 s run. The app itself is one of them and took 398 of the 468 s.
+- **Limits:** one run each, with mbx's main branch and our Aurora patch. The baseline is a full plain build of another Aurora commit (690 s). In a clone that is already built, plain Cargo also compiles only what changed; we did not compare that. We have not measured a new commit with the released 2.5.1 either.
+- **How to make the first build hurt less:** build Aurora's main branch once when you do not need the PC, for example overnight, so the slow build is out of the way. Keep the size limit large enough (we use 200 GB on our own PC), or old results are deleted and have to be compiled again.
+- **We have not found a setting that makes the empty-cache build as fast as plain Cargo.** Sharing one filled cache between several PCs might avoid it, but we have not tested that.
+
 ### 4.3 Disk space
 
+| Extra disk for a second clone, before any edit | Used | Against plain Cargo |
+|---|---|---|
+| Plain Cargo | 6.6 GB | |
+| Safe Windows setting (measured with a test build) | 4.3–4.8 GB | −27 to −35 % |
+| **mbx main + our Aurora patch (in testing)** | **0.1–0.3 GB** | **−95 % or more** |
+
+- **Two clones together, in testing: about 8.4 GB instead of 13.2 GB (−36 %).** The first clone takes 8.2 GB, more than plain Cargo, because it also fills the cache.
+- **How the 0.1–0.3 GB were measured:** free space on the Dev Drive before and after building five clones (three on it, two on another drive with the cache on the Dev Drive). The source files of a clone, about 3.6 GB, are not included.
+- **Editing uses space again:** the first edit in such a clone added 3.6–4 GB, so it then takes about 4 GB. Each later edit added about 1.5 GB with shared incremental state, or 0.8 GB without it.
 - **With the safe Windows setting we saw little saving:** the first clone took 8.2 GB and each further one 4.3–4.8 GB, so 12.5–13 GB for two against 13.2 GB plain. These runs used a test build that also stores extra data, so the real figure may be a bit lower.
 - **More clones may save more:** every clone after the first was 4.3–4.8 GB instead of about 6.6 GB. That is before any edit; the first edit in a clone added about 1.5 GB in the same test.
-- **This needs a [Dev Drive](https://learn.microsoft.com/en-us/windows/dev-drive/) on Windows,** where files can share the same disk blocks. On a normal NTFS drive every clone gets full copies.
+- **This needs a [Dev Drive](https://learn.microsoft.com/en-us/windows/dev-drive/) on Windows,** where files can share the same disk blocks. If the cache is on a normal NTFS drive, every clone gets full copies. Clones on NTFS still share when the cache is on a Dev Drive.
 - **A Dev Drive file grows but does not shrink** when files inside are deleted; `diskpart` › `compact vdisk` gives space back ([details](docs/setup-windows.md)).
 
 <p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#43-disk-space" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/disk-history.svg"><img src="images/disk-history.svg" alt="Our own PC: about 1,130 GB of build folders on three drives before; 234 GB on one Dev Drive after; cache 160.5 GiB if every project kept its own vs 16.4 GiB shared" width="860"></picture></a></p>
 
-The chart is a snapshot of our own PC on 19 Dec, not a benchmark: the 1.13 TB built up over weeks of many projects. Most of that drop comes from one shared place with a size limit, which deletes old build output by itself.
+The chart is a snapshot of our own PC on 19 Dec, not a benchmark: the 1.13 TB built up over weeks of many projects. Most of the drop is our own clean-up: we deleted 102 old build folders on 17–18 Dec. The shared place has a size limit, which should keep it from growing back.
 
 ## 5. How we got here
 
@@ -617,8 +655,6 @@ mbx keeps one copy of each build output in its cache and puts it into every clon
 <details>
 <summary><b>How mbx speeds up a build (diagram)</b> · click to expand</summary>
 
-<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#7-install-and-use" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/how-mbx-works.svg"><img src="images/how-mbx-works.svg" alt="cargo build goes through the mbx Cargo shim and Aurora's build gate to the mbx compile step; if the same inputs were seen before, the result is cloned in from the cache, otherwise it is compiled, stored and then cloned in" width="860"></picture></a></p>
-
 mbx sits between Cargo and the compiler. For every compile step it fingerprints the inputs; if it has seen that fingerprint before (in any clone), it puts the stored result in place instead of compiling. On a disk that can clone files, that "copy" shares the same disk blocks, so it is fast and costs almost no space. A step whose inputs differ between clones, for example because the clone's folder path ends up inside the output, is a **miss** and compiles again; most of our work ([chapter 3](#chapter-3-removing-the-misses-between-clones)) removed such differences. More: [how it works](https://github.com/jdx/mr-boxington/blob/v2.5.1/docs/how-it-works.md), [managed targets](https://github.com/jdx/mr-boxington/blob/v2.5.1/docs/managed-targets.md), [limits](https://github.com/jdx/mr-boxington/blob/v2.5.1/docs/limits.md).
 
 </details>
@@ -694,7 +730,7 @@ Before the final benchmark, with pre-release mbx builds, other Aurora commits an
 - **Linux check:** WSL2 Ubuntu 24.04 on ext4, GCC 13.3, Rust 1.100, mbx 2.5.1, `share_workspace_root` on, `cargo build -p aurora-assets` in four clones.
 - **Safe setting, second clone:** 687 s is stock mbx 2.5.1 on Aurora `3ff368e9`, with our large everyday cache. 573, 570 and 543 s used a separate cache, Aurora `7e46faad` and a test build of [#1319](https://github.com/jdx/mr-boxington/pull/1319).
 - **Fork build:** `f6b2e83` (2.5.1 plus our two fixes), Aurora `b23ec0e9`, `share_workspace_root` and build-script caching on: first build 835 s, second clone 538 s, edits 50 and 44 s.
-- **In testing, 39–43 s** (22 Dec): mbx main `31e8372` with [#1337](https://github.com/jdx/mr-boxington/pull/1337) (then still open) at `28e995b`, Aurora `d6a486fc8` plus our patch, a separate cache on the Dev Drive, three clones on the Dev Drive and two on NTFS, one build each. During the 39 s run another Cargo build was active.
+- **In testing, 39–43 s** (22 Dec): mbx main `31e8372` with [#1337](https://github.com/jdx/mr-boxington/pull/1337) (then still open) at `28e995b`, Aurora `d6a486fc8` plus our patch, a separate cache on the Dev Drive, three clones on the Dev Drive and two on NTFS, one build each. A fourth Dev Drive clone with the incremental-sharing settings unset took 41.5 s. New commits in a fresh clone: `cf2f706f9` → `ef19df2de` (10 commits, same `Cargo.lock`) 468 s with incremental sharing unset, 565 s with it on; `f0fccea62` → `d6a486fc8` (15 commits, changed `Cargo.lock`) 540 s and 584 s. During the 39 s run another Cargo build was active.
 - **Not verified:** Aurora with the official fixes but without our patch; anything with the released 2.6.0; the whole Aurora build on Linux or macOS; plain Cargo on the newer Aurora commits, so every percentage for a second clone compares two different commits; disk use with stock 2.5.1 and the safe setting; repeat runs for most numbers.
 - **`share_workspace_root` side effects** (20 Dec): panic messages keep relative paths, but debugger source paths read `${workspace}\…` and one V-HACD assert text shows the placeholder.
 - **Charts** are drawn by [tools/make_charts.py](https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/tools/make_charts.py) from the numbers typed in it.

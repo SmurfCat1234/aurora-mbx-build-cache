@@ -7,19 +7,33 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh
 #
-# Options go after `sh -s --`, for example:
-#   ... | sh -s -- --dry-run        print what would be done, change nothing
-#   ... | sh -s -- --with-fixes     build official mbx main at a fixed commit, newer than the release (needs cargo)
+# You can run it again at any time, also when mbx is already installed another way.
 #
-# What it does. Every step checks first and is skipped when it is already done:
-#   1. Installs mbx: the official prebuilt release (SHA-256 checked against SHA256SUMS) into
-#      ~/.local/bin (and updates it there when a newer one is out), or `cargo install` where there is no prebuilt build (Intel Macs) or with --with-fixes.
+# Options go after `sh -s --`, for example:
+#   ... | sh -s -- --dry-run            print what would be done, change nothing
+#   ... | sh -s -- --auto-update        turn automatic updates on without asking
+#   ... | sh -s -- --no-auto-update     do not ask, and turn them off if they are on
+#   ... | sh -s -- --keep-version       do not update an mbx that is already installed
+#   ... | sh -s -- --use-our-settings   replace settings that differ from ours (default: keep yours)
+#   ... | sh -s -- --with-fixes         build official mbx main at a fixed commit, newer than the release (needs cargo)
+#
+# What it does. It first looks at what is there; every step is skipped when it is already done:
+#   1. mbx itself. Not installed: the official prebuilt release (SHA-256 checked against SHA256SUMS)
+#      goes into ~/.local/bin, or `cargo install` is used where there is no prebuilt build (Intel
+#      Macs). Installed by this script or by `cargo install`, and a newer release is out: it is
+#      updated the same way. A newer version than the release, your own build, or an mbx from
+#      mise, Nix or elsewhere is left alone.
 #   2. Runs `mbx setup` and adds its Cargo shim folder (and ~/.local/bin) to the front of PATH in
 #      your shell's startup file, so plain `cargo` goes through mbx.
-#   3. Writes mbx settings with `mbx settings set`: cache inside a project's own rustc wrapper
+#   3. Writes the mbx settings that are missing: cache inside a project's own rustc wrapper
 #      (Aurora's build gate), and a size budget from the free space where the cache lives
-#      (half of it, 20 to 200 GiB).
+#      (half of it, 20 to 200 GiB). Values you set yourself stay. config.toml is copied first.
 #   4. Checks the filesystem (clone-capable or not) and runs `mbx doctor`.
+#   5. Automatic updates, only if you say yes: a daily systemd user timer (Linux) or LaunchAgent
+#      (macOS) that installs new official mbx releases once they are 3 days old. It runs a small
+#      script stored on this computer, never code from the report's repository. It does nothing
+#      while a build runs, checks the SHA-256, never jumps to a new major version, and goes back
+#      to the old mbx when the new one does not work.
 # It deletes nothing and touches nothing in your projects.
 set -eu
 
@@ -28,12 +42,19 @@ FIX_REV=a325ec1167e9d973e37fe70a087d1fe9eaf67237   # official main, 23 Dec 2026
 RELEASE=https://github.com/jdx/mr-boxington/releases/latest/download
 WITH_FIXES=0
 DRY=0
+KEEP=0
+OURS=0
+AUTO=ask
 for arg in "$@"; do
   case $arg in
     --with-fixes) WITH_FIXES=1 ;;
     --dry-run) DRY=1 ;;
-    -h|--help) sed -n '2,24p' "$0" 2>/dev/null || true; exit 0 ;;
-    *) echo "unknown option: $arg (use --with-fixes or --dry-run)" >&2; exit 2 ;;
+    --keep-version) KEEP=1 ;;
+    --use-our-settings) OURS=1 ;;
+    --auto-update) AUTO=yes ;;
+    --no-auto-update) AUTO=no ;;
+    -h|--help) sed -n '2,42p' "$0" 2>/dev/null || true; exit 0 ;;
+    *) echo "unknown option: $arg (see the top of the script for the options)" >&2; exit 2 ;;
   esac
 done
 
@@ -43,7 +64,7 @@ act() {  # act "description" command args...
   desc=$1; shift
   if [ "$DRY" = 1 ]; then printf '\033[33m    [dry run] %s\033[0m\n' "$desc"; return 0; fi
   printf '    %s\n' "$desc"
-  "$@"
+  "$@" </dev/null   # with `curl | sh`, stdin is this script itself
 }
 
 OS=$(uname -s)
@@ -67,11 +88,152 @@ case $OS in
   *) echo "This script is for Linux and macOS. On Windows use install/windows.ps1." >&2; exit 1 ;;
 esac
 BIN_DIR=$HOME/.local/bin
+CARGO_BIN=${CARGO_HOME:-$HOME/.cargo}/bin
+if [ "$OS" = Darwin ] && [ -z "${XDG_CONFIG_HOME:-}" ]; then CONFIG="$HOME/Library/Application Support/mbx/config.toml"
+else CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml; fi
+
+version_of() { "$1" --version 2>/dev/null | sed -n 's/^[^0-9]*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' | head -n 1; }
+newer() {  # newer A B: is version A higher than version B?
+  awk -v a="$1" -v b="$2" 'BEGIN { split(a, x, "."); split(b, y, "."); for (i = 1; i <= 3; i++) { if (x[i]+0 > y[i]+0) exit 0; if (x[i]+0 < y[i]+0) exit 1 } exit 1 }'
+}
+configured() {  # value that is really written in config.toml, for example: configured gc.max_total_size
+  [ -f "$CONFIG" ] || return 0
+  awk -v want="$1" '
+    /^[ \t]*\[[^][]+\]/ { s = $0; sub(/^[ \t]*\[/, "", s); sub(/\].*$/, "", s); gsub(/[ \t]/, "", s); section = s "."; next }
+    /^[ \t]*[A-Za-z0-9_.]+[ \t]*=/ {
+      k = $0; sub(/[ \t]*=.*$/, "", k); sub(/^[ \t]*/, "", k)
+      v = $0; sub(/^[^=]*=[ \t]*/, "", v)
+      if (v ~ /^"/) { sub(/^"/, "", v); sub(/".*$/, "", v) } else { sub(/[ \t]*#.*$/, "", v); sub(/[ \t]+$/, "", v) }
+      if (section k == want) { print v; exit }
+    }' "$CONFIG"
+}
 
 sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 
+# The updater. Step 1 uses it to update an mbx that this script installed; the daily job of step 5 runs the same file.
+SETUP_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/mbx-setup
+UPDATER=$SETUP_DIR/update-mbx.sh
+write_updater() {
+  mkdir -p "$SETUP_DIR"
+  cat > "$UPDATER.new" <<'UPDATER_END'
+#!/bin/sh
+# Updates one mbx to a newer official release of https://github.com/jdx/mr-boxington
+# Written by https://github.com/SmurfCat1234/aurora-mbx-build-cache (install/unix.sh).
+# Usage: update-mbx.sh MBX TRIPLE [MIN_AGE_DAYS] [WAIT_MINUTES] [any-major]
+# MIN_AGE_DAYS (3): skip younger releases, so that a bad one can be noticed first.
+# Exit code: 0 = updated or nothing to do, 1 = failed (the old mbx is still there), 2 = a build is running.
+set -u
+EXE=$1 TRIPLE=$2 AGE=${3:-3} WAIT=${4:-0} MAJOR=${5:-same-major}
+LOG=$(dirname "$0")/update.log
+tmp=
+say() {
+  printf '    %s\n' "$1"
+  { tail -n 200 "$LOG" 2>/dev/null; printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$1"; } > "$LOG.new" && mv "$LOG.new" "$LOG"
+}
+finish() { [ -z "$tmp" ] || rm -rf "$tmp"; exit "$1"; }
+fail() { say "Update failed: $1"; finish 1; }
+version_of() { "$1" --version 2>/dev/null | sed -n 's/^[^0-9]*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' | head -n 1; }
+building() { ps -A -o comm= | grep -Eq '(^|/)(cargo|rustc|mbx|clippy-driver|rustdoc)$'; }
+sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
+
+[ -x "$EXE" ] || { say "$EXE is gone: nothing to update."; finish 0; }
+have=$(version_of "$EXE"); [ -n "$have" ] || fail "$EXE does not report a version"
+tmp=$(mktemp -d) || fail "no temporary folder"
+secs=$(( $(date +%s) - AGE * 86400 ))
+limit=$(date -u -d "@$secs" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$secs" +%Y-%m-%dT%H:%M:%SZ) || fail "date did not work"
+api='https://api.github.com/repos/jdx/mr-boxington/releases?per_page=30'
+if [ -n "${GITHUB_TOKEN:-}" ]; then curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" "$api" -o "$tmp/list"
+else curl -fsSL "$api" -o "$tmp/list"; fi || fail "the list of releases could not be read"
+# One "key": value per line; keys inside release notes are escaped (\"key\") and do not match.
+new=$(tr ',{' '\n\n' < "$tmp/list" | awk -v have="$have" -v limit="$limit" -v any="$MAJOR" '
+  function higher(a, b,   x, y, i) { split(a, x, "."); split(b, y, "."); for (i = 1; i <= 3; i++) { if (x[i]+0 > y[i]+0) return 1; if (x[i]+0 < y[i]+0) return 0 } return 0 }
+  function value(s) { sub(/^[^:]*:[ \t]*/, "", s); gsub(/["\r]/, "", s); return s }
+  /^[ \t]*"tag_name"[ \t]*:/ { tag = value($0); sub(/^v/, "", tag); hidden = 0 }
+  /^[ \t]*"(draft|prerelease)"[ \t]*:[ \t]*true/ { hidden = 1 }
+  /^[ \t]*"published_at"[ \t]*:/ {
+    if (hidden || tag !~ /^[0-9]+\.[0-9]+\.[0-9]+$/ || value($0) > limit || !higher(tag, have)) next
+    split(tag, a, "."); split(have, b, ".")
+    if (a[1] != b[1] && any != "any-major") { if (higher(tag, big)) big = tag; next }
+    if (higher(tag, best)) best = tag
+  }
+  END { print best " " big }')
+big=${new#* } new=${new%% *}
+[ -z "$big" ] || say "mbx $big is a new major version: not installed automatically. Run the setup script again to take it."
+[ -n "$new" ] || { say "mbx $have is up to date."; finish 0; }
+
+archive=mbx-$TRIPLE.tar.gz
+from=https://github.com/jdx/mr-boxington/releases/download/v$new
+curl -fsSL "$from/$archive" -o "$tmp/$archive" && curl -fsSL "$from/SHA256SUMS" -o "$tmp/SHA256SUMS" || fail "the download did not work"
+want=$(grep " \*\{0,1\}$archive\$" "$tmp/SHA256SUMS" | cut -d' ' -f1)
+[ -n "$want" ] || fail "$archive is not listed in SHA256SUMS"
+[ "$(sha256 "$tmp/$archive")" = "$want" ] || fail "checksum mismatch for $archive"
+mkdir "$tmp/x" && tar -xzf "$tmp/$archive" -C "$tmp/x" || fail "$archive could not be unpacked"
+fresh=$(find "$tmp/x" -type f -name mbx | head -n 1)
+[ -n "$fresh" ] || fail "mbx not found in $archive"
+chmod 755 "$fresh"
+[ "$(version_of "$fresh")" = "$new" ] || fail "the downloaded mbx is not version $new"
+
+# Never swap mbx under a running build.
+while building; do
+  [ "$WAIT" -gt 0 ] || { say "mbx $new is ready, but a build is running: trying again next time."; finish 2; }
+  sleep 60; WAIT=$((WAIT - 1))
+done
+cp -p "$EXE" "$EXE.previous" && cp "$fresh" "$EXE.new" && chmod 755 "$EXE.new" && mv -f "$EXE.new" "$EXE" || fail "could not write $EXE"
+# An unknown or renamed setting in config.toml is an error in mbx; setup refreshes the Cargo shim, which must match mbx.
+if "$EXE" settings ls >/dev/null && "$EXE" setup --yes >/dev/null; then
+  say "Updated mbx $have to $new. The old one is kept as $EXE.previous."
+  finish 0
+fi
+mv -f "$EXE.previous" "$EXE"
+"$EXE" setup --yes >/dev/null 2>&1
+fail "mbx $new did not work with your setup. Went back to mbx $have."
+UPDATER_END
+  chmod 755 "$UPDATER.new"
+  mv -f "$UPDATER.new" "$UPDATER"
+}
+update_release() {
+  write_updater
+  rc=0; sh "$UPDATER" "$MBX" "$TRIPLE" 0 0 any-major || rc=$?
+  [ "$rc" != 2 ] || { echo "A build (cargo, rustc or mbx) is running. Let it finish, or close 'mbx tui', and run this again." >&2; exit 1; }
+  [ "$rc" = 0 ] || { echo "The update failed; mbx $HAVE is still installed. The reason is in the line above." >&2; exit 1; }
+}
+
+# ---------------------------------------------------------------- look first
+say "What is on this computer already"
+MBX=$(command -v mbx 2>/dev/null || true)
+[ -n "$MBX" ] || { [ ! -x "$BIN_DIR/mbx" ] || MBX=$BIN_DIR/mbx; }   # installed, but this terminal is older than the PATH change
+ORIGIN= HAVE=
+if [ -n "$MBX" ]; then
+  HAVE=$(version_of "$MBX")
+  case $MBX in
+    "$BIN_DIR/mbx") if [ -L "$MBX" ]; then ORIGIN=other; else ORIGIN=script; fi ;;
+    "$CARGO_BIN/mbx") ORIGIN=cargo ;;
+    */mise/*) ORIGIN=mise ;;
+    *) ORIGIN=other ;;
+  esac
+  case $ORIGIN in script) from="installed by this script" ;; cargo) from="from cargo install" ;; mise) from="from mise" ;; *) from="installed some other way" ;; esac
+  note "mbx ${HAVE:-(does not start)}, $from: $MBX"
+else note "mbx is not installed yet."; fi
+LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$SOURCE/releases/latest" 2>/dev/null) || LATEST=
+case $LATEST in */tag/v*) LATEST=${LATEST##*/tag/v} ;; *) LATEST= ;; esac
+note "Newest official release: ${LATEST:-could not be looked up}"
+if [ -f "$CONFIG" ]; then note "Settings file: $CONFIG"; else note "No mbx settings yet."; fi
+
+TIMER=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/mbx-update.timer
+AGENT_ID=io.github.smurfcat1234.mbx-update
+AGENT=$HOME/Library/LaunchAgents/$AGENT_ID.plist
+if [ "$OS" = Darwin ]; then JOB=$AGENT; else JOB=$TIMER; fi
+if [ "$AUTO" = ask ]; then
+  if [ -f "$JOB" ]; then AUTO=yes
+  elif [ "$DRY" = 0 ] && [ "$WITH_FIXES" = 0 ] && [ -z "${CI:-}" ] && [ -n "$TRIPLE" ] && [ -t 1 ] && { [ -z "$MBX" ] || [ "$ORIGIN" = script ]; } && (: </dev/tty) 2>/dev/null; then
+    printf '    Keep mbx up to date automatically? Once a day, official releases only, 3 days after they come out [Y/n] '
+    read -r answer </dev/tty || answer=n
+    case $answer in [Nn]*) AUTO=off ;; *) AUTO=yes ;; esac
+  else AUTO=off; fi
+fi
+
 # ---------------------------------------------------------------- 1. mbx itself
-say "Step 1 of 4: install mbx"
+say "Step 1 of 5: mbx itself"
 install_release() {
   tmp=$(mktemp -d)
   archive=mbx-$TRIPLE.tar.gz
@@ -91,22 +253,38 @@ install_release() {
 }
 cargo_install() {
   command -v cargo >/dev/null 2>&1 || { echo "cargo not found: install Rust from https://rustup.rs first." >&2; exit 1; }
-  cargo install "$@" mbx --locked
+  # Not through the mbx shim when the real cargo is known.
+  real=$CARGO_BIN/cargo; [ -x "$real" ] || real=cargo
+  "$real" install "$@" mbx --locked
 }
 if [ "$WITH_FIXES" = 1 ]; then
   note "Official mbx main at a fixed commit: not a release yet. The fixes we waited for only matter on Windows."
   act "cargo install --git $SOURCE --rev $FIX_REV mbx --locked   (several minutes)" cargo_install --git "$SOURCE" --rev "$FIX_REV"
   if [ -x "$BIN_DIR/mbx" ]; then note "Another mbx is in $BIN_DIR and comes first on PATH: remove it (rm $BIN_DIR/mbx), or typing 'mbx' runs the old one."; fi
-  MBX=${CARGO_HOME:-$HOME/.cargo}/bin/mbx
-elif command -v mbx >/dev/null 2>&1; then
-  MBX=$(command -v mbx)
-  have=$("$MBX" --version | sed 's/[^0-9]*\([0-9.]*\).*/\1/')
-  latest=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$SOURCE/releases/latest" 2>/dev/null) || latest=
-  case $latest in */tag/v*) latest=${latest##*/tag/v} ;; *) latest= ;; esac
-  if [ -n "$latest" ] && [ "$latest" != "$have" ] && [ "$MBX" = "$BIN_DIR/mbx" ] && [ -n "$TRIPLE" ]; then
-    act "update mbx $have to $latest in $BIN_DIR" install_release
+  MBX=$CARGO_BIN/mbx
+elif [ -n "$MBX" ]; then
+  if [ -z "$HAVE" ]; then
+    if [ "$ORIGIN" = script ] && [ -n "$TRIPLE" ]; then act "$MBX does not start: install the newest release again" install_release
+    else echo "$MBX does not start. Reinstall or remove it, then run this again." >&2; exit 1; fi
+  elif [ -z "$LATEST" ]; then note "Already installed; the newest release could not be looked up. Keeping mbx $HAVE."
+  elif newer "$HAVE" "$LATEST"; then note "Keeping mbx $HAVE: it is newer than the newest release ($LATEST)."
+  elif [ "$HAVE" = "$LATEST" ]; then note "mbx $HAVE is the newest release: nothing to install."
+  elif [ "$KEEP" = 1 ]; then note "Keeping mbx $HAVE (--keep-version); $LATEST is out."
+  elif [ "$ORIGIN" = script ] && [ -n "$TRIPLE" ]; then
+    act "update mbx $HAVE to $LATEST (keeps the old one as mbx.previous)" update_release
+  elif [ "$ORIGIN" = cargo ]; then
+    entry=$("$CARGO_BIN/cargo" install --list 2>/dev/null | grep '^mbx v' || true)
+    case $entry in
+      "") note "Keeping mbx $HAVE: cargo does not know where it came from. $LATEST is out." ;;
+      *"("*) case $entry in
+          *a325ec11*) act "update mbx $HAVE to $LATEST with cargo install   (several minutes)" cargo_install --version "$LATEST" --force ;;
+          *) note "Keeping mbx $HAVE: you built it yourself ($entry). $LATEST is out." ;;
+        esac ;;
+      *) act "update mbx $HAVE to $LATEST with cargo install   (several minutes)" cargo_install --version "$LATEST" --force ;;
+    esac
   else
-    note "Already installed: $MBX ($have, latest release: ${latest:-unknown}). Skipping the download."
+    case $ORIGIN in mise) how="mise upgrade mr-boxington" ;; *) how="the way you installed it" ;; esac
+    note "Keeping mbx $HAVE. $LATEST is out; update it with: $how"
   fi
 elif [ -n "$TRIPLE" ]; then
   act "download mbx-$TRIPLE.tar.gz from the latest official release, check its SHA-256, install to $BIN_DIR" install_release
@@ -114,11 +292,11 @@ elif [ -n "$TRIPLE" ]; then
 else
   note "No prebuilt mbx for $OS $ARCH: building it with cargo."
   act "cargo install mbx --locked" cargo_install
-  MBX=${CARGO_HOME:-$HOME/.cargo}/bin/mbx
+  MBX=$CARGO_BIN/mbx
 fi
 
 # ---------------------------------------------------------------- 2. hook into cargo
-say "Step 2 of 4: make plain 'cargo' use mbx"
+say "Step 2 of 5: make plain 'cargo' use mbx"
 act "mbx setup --yes   (installs the Cargo shim in $SHIM_DIR)" "$MBX" setup --yes
 case ${SHELL:-} in
   */zsh) RC=$HOME/.zshenv ;;
@@ -137,7 +315,7 @@ fi
 PATH="$SHIM_DIR:$BIN_DIR:$PATH"
 
 # ---------------------------------------------------------------- 3. settings
-say "Step 3 of 4: mbx settings"
+say "Step 3 of 5: mbx settings"
 [ "$DRY" = 1 ] || mkdir -p "$CACHE_PARENT"
 dir=$CACHE_PARENT; [ -d "$dir" ] || dir=$HOME
 free_gib=$(df -Pk "$dir" | awk 'NR==2 { printf "%d", $4 / 1048576 }')
@@ -145,17 +323,30 @@ budget=$((free_gib / 2))
 [ "$budget" -lt 20 ] && budget=20
 [ "$budget" -gt 200 ] && budget=200
 note "$free_gib GiB free where the cache lives ($CACHE_PARENT): budget ${budget} GiB for cache + build output."
-act "mbx settings set wrap_existing_wrapper true   (cache inside Aurora's build gate)" "$MBX" settings set wrap_existing_wrapper true
-# Run again later (for example to update): keep a budget and age that are already set.
-if [ "$OS" = Darwin ] && [ -z "${XDG_CONFIG_HOME:-}" ]; then CONFIG="$HOME/Library/Application Support/mbx/config.toml"
-else CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml; fi
-if grep -q max_total_size "$CONFIG" 2>/dev/null; then note "Size budget already set: keeping it."
-else act "mbx settings set gc.max_total_size ${budget}GiB" "$MBX" settings set gc.max_total_size "${budget}GiB"; fi
-if grep -q max_age "$CONFIG" 2>/dev/null; then note "target.max_age already set: keeping it."
-else act "mbx settings set target.max_age 14d   (drop a clone's build output after 14 idle days)" "$MBX" settings set target.max_age 14d; fi
+COPIED=0
+set_mbx() {  # set_mbx key value "why"
+  if [ "$DRY" = 0 ] && [ "$COPIED" = 0 ] && [ -f "$CONFIG" ]; then
+    copy=$CONFIG.before-$(date +%Y%m%d-%H%M%S); cp -p "$CONFIG" "$copy"; COPIED=1; note "(your settings file was copied to $copy first)"
+  fi
+  act "mbx settings set $1 $2   ($3)" "$MBX" settings set "$1" "$2"
+}
+if [ -x "$MBX" ] && ! "$MBX" settings ls >/dev/null; then
+  echo "mbx cannot read $CONFIG (see the message above). Fix or rename that file, then run this again." >&2; exit 1
+fi
+setting() {  # setting key value "why": fill in what is missing, keep what you chose
+  yours=$(configured "$1")
+  if [ -z "$yours" ]; then set_mbx "$1" "$2" "$3"
+  elif [ "$yours" = "$2" ]; then note "$1 = $2: already set."
+  elif [ "$OURS" = 1 ]; then set_mbx "$1" "$2" "$3; was $yours"
+  elif [ "$1" = wrap_existing_wrapper ]; then note "WARNING: you turned $1 off. Aurora builds are then not cached at all. To turn it on: mbx settings set $1 true"
+  else note "$1 = $yours is your own value: keeping it (ours would be $2)."; fi
+}
+setting wrap_existing_wrapper true "cache inside Aurora's build gate"
+setting gc.max_total_size "${budget}GiB" "budget for cache + build output"
+setting target.max_age 14d "drop a clone's build output after 14 idle days"
 
 # ---------------------------------------------------------------- 4. filesystem check
-say "Step 4 of 4: check"
+say "Step 4 of 5: check"
 if [ "$OS" = Linux ]; then
   fs=$(stat -f -c %T "$CACHE_PARENT" 2>/dev/null || echo unknown)
   case $fs in
@@ -168,6 +359,69 @@ else
 fi
 command -v rustc >/dev/null 2>&1 || note "Rust was not found: install it from https://rustup.rs (mbx caches Cargo builds, it does not install Rust)."
 act "mbx doctor" "$MBX" doctor || true
+
+# ---------------------------------------------------------------- 5. automatic updates
+say "Step 5 of 5: automatic updates"
+add_timer() {
+  write_updater
+  mkdir -p "$(dirname "$TIMER")"
+  cat > "${TIMER%.timer}.service" <<EOF
+[Unit]
+Description=Update mbx to a new official release
+[Service]
+Type=oneshot
+Environment="PATH=$CARGO_BIN:/usr/local/bin:/usr/bin:/bin"
+ExecStart=/bin/sh "$UPDATER" "$MBX" $TRIPLE 3 60
+EOF
+  cat > "$TIMER" <<EOF
+[Unit]
+Description=Look for a new mbx release once a day
+[Timer]
+OnCalendar=*-*-* 12:30:00
+RandomizedDelaySec=1h
+Persistent=true
+[Install]
+WantedBy=timers.target
+EOF
+  systemctl --user daemon-reload && systemctl --user enable --now mbx-update.timer
+}
+add_agent() {
+  write_updater
+  mkdir -p "$(dirname "$AGENT")"
+  cat > "$AGENT" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>$AGENT_ID</string>
+  <key>ProgramArguments</key><array>
+    <string>/bin/sh</string><string>$UPDATER</string><string>$MBX</string><string>$TRIPLE</string><string>3</string><string>60</string>
+  </array>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>$CARGO_BIN:/usr/local/bin:/usr/bin:/bin</string></dict>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>30</integer></dict>
+</dict></plist>
+EOF
+  launchctl bootout "gui/$(id -u)/$AGENT_ID" 2>/dev/null || true
+  launchctl bootstrap "gui/$(id -u)" "$AGENT"
+}
+remove_job() {
+  if [ "$OS" = Darwin ]; then launchctl bootout "gui/$(id -u)/$AGENT_ID" 2>/dev/null || true; rm -f "$AGENT"
+  else systemctl --user disable --now mbx-update.timer 2>/dev/null || true; rm -f "$TIMER" "${TIMER%.timer}.service"; fi
+}
+if [ "$AUTO" = no ]; then
+  [ ! -f "$JOB" ] || act "turn automatic updates off" remove_job
+  note "Off. Run this script again whenever you want to update."
+elif [ "$AUTO" = off ]; then
+  note "Off. Run this script again whenever you want to update, or add --auto-update."
+elif [ "$WITH_FIXES" = 1 ] || [ -z "$TRIPLE" ] || [ "$MBX" != "$BIN_DIR/mbx" ] || [ "$ORIGIN" = other ]; then
+  note "Automatic updates only work for the release that this script installs. Your mbx is $MBX: run this script again to update it, or update it where you got it."
+elif [ "$OS" = Linux ] && ! systemctl --user show-environment >/dev/null 2>&1; then
+  note "This system has no systemd user session (common in containers and some WSL setups), so there is no daily job. Run this script again to update."
+else
+  if [ "$OS" = Darwin ]; then add=add_agent; else add=add_timer; fi
+  if act "once a day, install new official releases that are at least 3 days old ($JOB)" "$add"; then
+    note "What it did: $SETUP_DIR/update.log. To turn it off: run this script with --no-auto-update."
+  else note "WARNING: the daily job could not be started. mbx itself is installed; run this script again to update."; fi
+fi
 
 say "Done. Open a NEW terminal and build as usual (cargo build, or Aurora's scripts)."
 note "After a build: 'mbx stats' and 'mbx explain --last' show what came from the cache."

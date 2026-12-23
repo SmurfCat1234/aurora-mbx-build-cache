@@ -13,6 +13,9 @@ on:
 permissions:
   contents: read
 
+env:
+  GITHUB_TOKEN: ${{ github.token }}   # only so that the shared runner addresses do not hit GitHub's anonymous limit
+
 jobs:
   windows:
     name: Windows (${{ matrix.os }}, ${{ matrix.mode }})
@@ -55,6 +58,54 @@ jobs:
           "after: $(& $exe --version)"
           if ("$(& $exe --version)" -ne $want) { throw "not updated" }
           if ("$(& $exe settings ls)" -ne $before) { throw "settings changed" }
+      - name: Settings - yours stay, -UseOurSettings replaces them, a broken file stops the script
+        shell: powershell
+        run: |
+          $exe = "$env:LOCALAPPDATA\Programs\mbx\mbx.exe"; $file = "$env:APPDATA\mbx\config.toml"
+          & $exe settings set wrap_existing_wrapper false; & $exe settings set target.max_age 30d; & $exe settings unset gc.max_total_size
+          & .\install\windows.ps1 ${{ matrix.args }}
+          if ("$(& $exe settings get wrap_existing_wrapper)" -ne "false" -or "$(& $exe settings get target.max_age)" -ne "30d") { throw "your settings were changed" }
+          if (-not "$(& $exe settings get gc.max_total_size)") { throw "missing setting not added" }
+          if (-not (Get-ChildItem "$file.before-*")) { throw "no copy of the settings file" }
+          & .\install\windows.ps1 -UseOurSettings ${{ matrix.args }}
+          if ("$(& $exe settings get wrap_existing_wrapper)" -ne "true" -or "$(& $exe settings get target.max_age)" -ne "14d") { throw "our settings were not used" }
+          $good = Get-Content $file -Raw
+          Set-Content $file ("no_such_setting = 1`r`n" + $good) -Encoding ASCII
+          $stopped = $false; try { & .\install\windows.ps1 ${{ matrix.args }} } catch { $stopped = $true; "stopped: $_" }
+          [IO.File]::WriteAllText($file, $good)
+          if (-not $stopped) { throw "a broken settings file was not noticed" }
+          & $exe settings ls | Out-Null; exit $LASTEXITCODE
+      - name: Automatic updates - wait, update, go back, turn off
+        shell: powershell
+        run: |
+          $exe = "$env:LOCALAPPDATA\Programs\mbx\mbx.exe"; $up = "$env:LOCALAPPDATA\mbx-setup\update-mbx.ps1"; $shim = "$env:LOCALAPPDATA\mbx\bin\cargo.exe"
+          function Ver { ("$(& $exe --version)" -split " ")[1] }
+          function Update([string[]]$more) { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $up -Exe $exe @more | Out-Host; $LASTEXITCODE }
+          function Old { Copy-Item (Get-ChildItem old -Recurse -Filter mbx.exe | Select-Object -First 1).FullName $exe -Force; & $exe setup --yes | Out-Null }
+          $latest = Ver
+          & .\install\windows.ps1 -AutoUpdate ${{ matrix.args }}
+          $task = Get-ScheduledTask "Update mbx"; $task.Actions | Format-List Execute, Arguments; $task.Triggers | Format-List StartBoundary, RandomDelay
+          if ($task.Principal.RunLevel -ne "Limited") { throw "the task must not run as administrator" }
+
+          $releases = Invoke-RestMethod "https://api.github.com/repos/jdx/mr-boxington/releases?per_page=30" -Headers @{ Authorization = "Bearer $env:GITHUB_TOKEN" }
+          $aged = @($releases | Where-Object { -not $_.prerelease -and $_.tag_name -match '^v2\.\d+\.\d+$' -and ([datetime]$_.published_at).ToUniversalTime() -le (Get-Date).ToUniversalTime().AddDays(-3) } | ForEach-Object { [version]$_.tag_name.Substring(1) } | Sort-Object -Descending)[0]
+          Old; if ((Update) -ne 0 -or (Ver) -ne "$aged") { throw "expected $aged (3 days old), got $(Ver)" }
+
+          Old; Copy-Item "$env:SystemRoot\System32\ping.exe" cargo.exe
+          $busy = Start-Process .\cargo.exe "-n 120 127.0.0.1" -PassThru -WindowStyle Hidden
+          if ((Update "-MinAgeDays", "0") -ne 2 -or (Ver) -ne "2.4.0") { throw "updated during a build" }
+          Stop-Process $busy; $busy.WaitForExit(); Remove-Item cargo.exe
+
+          $lock = [IO.File]::Open($shim, "Open", "Read", "None")
+          $code = Update "-MinAgeDays", "0"; $lock.Dispose()
+          if ($code -ne 1 -or (Ver) -ne "2.4.0") { throw "did not go back to 2.4.0 (exit $code, $(Ver))" }
+
+          if ((Update "-MinAgeDays", "0") -ne 0 -or (Ver) -ne $latest) { throw "not updated to $latest" }
+          & $exe setup --status; if ($LASTEXITCODE) { throw "the Cargo shim is out of date" }
+          if ((Update "-MinAgeDays", "0") -ne 0) { throw "a second run must do nothing" }
+          & .\install\windows.ps1 -NoAutoUpdate ${{ matrix.args }}
+          if (Get-ScheduledTask "Update mbx" -ErrorAction SilentlyContinue) { throw "the task is still there" }
+          Get-Content "$env:LOCALAPPDATA\mbx-setup\update.log"; exit 0
       - name: Build a project twice through mbx
         shell: powershell
         run: |
@@ -69,6 +120,41 @@ jobs:
             Push-Location "$env:RUNNER_TEMP\$d"; & $cargo build; if ($LASTEXITCODE) { exit 1 }; Pop-Location
           }
           & $mbx stats
+
+  # mbx is already there from another installer: update it the same way, and leave it alone with -KeepVersion.
+  windows-scoop:
+    name: Windows (mbx from Scoop)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: |
+          & ([scriptblock]::Create((irm https://get.scoop.sh))) -RunAsAdmin
+          $env:Path = "$HOME\scoop\shims;$env:Path"
+          scoop install mr-boxington@2.4.0
+          mbx --version
+          & .\install\windows.ps1 -NoDevDrive -KeepVersion
+          if ("$(mbx --version)" -notmatch "2\.4\.0") { throw "-KeepVersion was ignored" }
+          & .\install\windows.ps1 -NoDevDrive -AutoUpdate
+          mbx --version
+          if ("$(mbx --version)" -match "2\.4\.0") { throw "not updated" }
+          if (Test-Path "$env:LOCALAPPDATA\Programs\mbx\mbx.exe") { throw "a second mbx was installed" }
+          if (Get-ScheduledTask "Update mbx" -ErrorAction SilentlyContinue) { throw "no daily task for a Scoop install" }
+          mbx setup --status; exit $LASTEXITCODE
+
+  unix-cargo:
+    name: Linux (mbx from cargo install)
+    runs-on: ubuntu-latest
+    env:
+      SHELL: /bin/bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cargo install mbx --version 2.4.0 --locked
+          sh install/unix.sh --keep-version && mbx --version | grep -F 2.4.0
+          sh install/unix.sh && mbx --version
+          ! mbx --version | grep -F 2.4.0
+          [ ! -e ~/.local/bin/mbx ]
 
   # The early-access option: official mbx main at a fixed commit. Two checkouts of a crate that uses
   # aws-lc-sys, on C: (which keeps 8.3 short names), must each get their own build-script paths.
@@ -161,11 +247,66 @@ jobs:
           sh install/unix.sh
           echo "after: $($m --version)"
           [ "$($m --version)" = "$want" ] && [ "$($m settings ls)" = "$before" ]
+      - name: Settings - yours stay, --use-our-settings replaces them, a broken file stops the script
+        shell: bash
+        env:
+          SHELL: /bin/bash
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          if [ "$(uname -s)" = Darwin ] && [ -z "${XDG_CONFIG_HOME:-}" ]; then f="$HOME/Library/Application Support/mbx/config.toml"; else f="${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml"; fi
+          mbx settings set wrap_existing_wrapper false; mbx settings set target.max_age 30d; mbx settings unset gc.max_total_size
+          sh install/unix.sh
+          [ "$(mbx settings get wrap_existing_wrapper)" = false ]; [ "$(mbx settings get target.max_age)" = 30d ]; [ -n "$(mbx settings get gc.max_total_size)" ]
+          ls "$f".before-*
+          sh install/unix.sh --use-our-settings
+          [ "$(mbx settings get wrap_existing_wrapper)" = true ]; [ "$(mbx settings get target.max_age)" = 14d ]
+          cp "$f" good.toml; { echo 'no_such_setting = 1'; cat good.toml; } > "$f"
+          if sh install/unix.sh; then echo "a broken settings file was not noticed"; exit 1; fi
+          cp good.toml "$f"; mbx settings ls > /dev/null
+      - name: Automatic updates - wait, update, go back, turn off
+        shell: bash
+        env:
+          SHELL: /bin/bash
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          m=$HOME/.local/bin/mbx; up=$HOME/.local/share/mbx-setup/update-mbx.sh
+          case "$(uname -s)-$(uname -m)" in
+            Linux-x86_64) t=x86_64-unknown-linux-musl ;; Linux-*) t=aarch64-unknown-linux-musl ;; *) t=aarch64-apple-darwin ;;
+          esac
+          if [ "$(uname -s)" = Darwin ]; then job=$HOME/Library/LaunchAgents/io.github.smurfcat1234.mbx-update.plist; shims="$HOME/Library/Application Support/mbx/bin"
+          else job=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/mbx-update.timer; shims=$HOME/.local/share/mbx/bin; export XDG_RUNTIME_DIR=/run/user/$(id -u); sudo loginctl enable-linger "$USER"; sleep 3; fi
+          ver() { "$m" --version | cut -d' ' -f2; }
+          update() { rc=0; sh "$up" "$m" "$t" "$@" || rc=$?; }
+          old() { install -m 755 "$(find old -type f -name mbx | head -n 1)" "$m"; "$m" setup --yes > /dev/null; }
+          latest=$(ver)
+          sh install/unix.sh --auto-update
+          [ -f "$job" ] && cat "$job"
+          if [ "$(uname -s)" = Darwin ]; then launchctl print "gui/$(id -u)/io.github.smurfcat1234.mbx-update" | head -20
+          else systemctl --user list-timers mbx-update.timer; fi
+
+          aged=$(gh api 'repos/jdx/mr-boxington/releases?per_page=30' --jq '[.[]|select((.prerelease|not) and (.tag_name|test("^v2\\.[0-9]+\\.[0-9]+$")) and (.published_at|fromdate) <= now-259200)|.tag_name[1:]]|sort_by(split(".")|map(tonumber))|last')
+          old; update; [ "$rc" = 0 ] && [ "$(ver)" = "$aged" ]
+
+          # the job itself, started the way the system starts it
+          old
+          if [ "$(uname -s)" = Darwin ]; then launchctl kickstart "gui/$(id -u)/io.github.smurfcat1234.mbx-update"; for i in $(seq 30); do [ "$(ver)" = "$aged" ] && break; sleep 2; done
+          else systemctl --user start mbx-update.service; fi
+          tail -n 3 "$(dirname "$up")/update.log"; [ "$(ver)" = "$aged" ]
+
+          old; mkdir -p fake; cp "$(command -v sleep)" fake/cargo; [ "$(uname -s)" != Darwin ] || codesign -s - -f fake/cargo
+          fake/cargo 120 & busy=$!; sleep 1
+          update 0; kill $busy; [ "$rc" = 2 ]; [ "$(ver)" = 2.4.0 ]
+
+          chmod 555 "$shims"; update 0; chmod 755 "$shims"
+          echo "exit $rc, mbx $(ver)"; [ "$rc" = 1 ]; [ "$(ver)" = 2.4.0 ]
+
+          update 0; [ "$rc" = 0 ]; [ "$(ver)" = "$latest" ]; "$m" setup --status
+          sh install/unix.sh --no-auto-update; [ ! -e "$job" ]
       - name: Without a network lookup, keep the installed mbx
         shell: bash
         run: |
           export PATH="$HOME/.local/bin:$PATH"
-          https_proxy=http://127.0.0.1:9 sh install/unix.sh --dry-run | tee out.txt; grep -q "Already installed" out.txt
+          https_proxy=http://127.0.0.1:9 sh install/unix.sh --dry-run | tee out.txt; grep -q "Keeping mbx" out.txt
       - name: Build a project twice through mbx
         shell: bash
         run: |

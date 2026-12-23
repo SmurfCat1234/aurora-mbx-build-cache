@@ -63,11 +63,11 @@ The steps below are what it does, for doing it by hand.
 
 ## Settings we use (all systems)
 
-`config.toml` (location per OS in the table above):
+`config.toml` (where it is on each system: [platform-support.md](platform-support.md)):
 
 ```toml
 # Where the cache AND the managed target directories live.
-# Must be on a filesystem that can clone files (see your OS below).
+# Must be on a filesystem that can clone files (`mbx doctor` tells you).
 cache_dir = "<path>"
 
 # Aurora's scripts (check.ps1, new-task.ps1) install a build gate as Cargo's

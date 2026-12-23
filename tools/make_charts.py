@@ -11,31 +11,34 @@ OUT = Path(__file__).resolve().parent.parent / "images"
 OUT.mkdir(exist_ok=True)
 
 FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
-# Dimmed dark theme (close to GitHub's "dark dimmed"), easy on the eyes on light and dark pages.
-BG, PANEL, BORDER = "#171b20", "#1f262e", "#3d444d"
-INK, QUIET, AXIS, GRID = "#eef3f8", "#a8b2bd", "#848d97", "#30363d"
-GREY, BLUE = "#6e7781", "#539bf5"
-ACC, ACC2 = "#e58a57", "#a5603a"  # mbx
+# A night-sky palette: blue-green dark, teal for mbx. The same colours as the website.
+BG, PANEL, BORDER = "#101b21", "#18272e", "#2f434c"
+INK, QUIET, AXIS, GRID = "#ecf4f4", "#a9bbc0", "#7f959c", "#243740"
+GREY, BLUE = "#60747c", "#6fb1ee"
+ACC, ACC2 = "#45c4b0", "#2c8279"  # mbx
 STATUS = {  # one colour per status, same in every picture
-    "released": "#57ab5a",
-    "ok": "#57ab5a",
-    "review": "#c69026",
-    "noreply": "#a8b2bd",
-    "rejected": "#636e7b",
-    "ours": "#539bf5",
-    "problem": "#e5534b",
-    "chapter": "#c4ccd4",
+    "step": "#c3d0d3",     # a main step of the story
+    "done": "#84cc70",     # merged, released, checked
+    "wait": "#ebbb57",     # being worked on or waiting
+    "todo": "#6fb1ef",     # next on our side
+    "problem": "#f0827a",  # not fixed
+    "off": "#768b92",      # rejected or withdrawn
 }
-STATUS_WORDS = {
-    "problem": "problem we found",
-    "ours": "our test or workaround",
-    "released": "released or merged",
-    "review": "still open",
-    "noreply": "no reply yet",
-    "rejected": "rejected",
-}
-ICON = {"problem": "\u2757", "ours": "\U0001f52c", "released": "\u2705", "ok": "\u2705",
-        "review": "\u23f3", "noreply": "\U0001f4ac", "rejected": "\u274c", "chapter": ""}
+STATUS_WORDS = {"done": "done", "wait": "in progress or waiting", "todo": "next on our side",
+                "problem": "the problem", "off": "rejected or withdrawn"}
+
+
+def icon(x, y, st):
+    """A small round status mark, centred on x, y."""
+    c = STATUS[st]
+    g = {"done": '<path d="M-3.4 .2L-1 2.7L3.6 -2.5"/>', "wait": '<path d="M0 -3.4V.3L2.6 1.9"/>',
+         "todo": '<path d="M-3.3 0H3M.4 -2.8L3.2 0L.4 2.8"/>', "problem": '<path d="M0 -3.6V.8M0 3.2V3.4"/>',
+         "off": '<path d="M-2.5 -2.5L2.5 2.5M2.5 -2.5L-2.5 2.5"/>'}.get(st)
+    if not g:
+        return ""
+    return (f'<g transform="translate({x:.1f} {y:.1f})"><circle r="7" fill="{c}"/>'
+            f'<g fill="none" stroke="{BG}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{g}</g></g>')
+
 
 # Every link the pictures use. The SVGs are clickable when opened as a page (or with <object>);
 # GitHub shows README images as plain <img>, where links and hover do not work.
@@ -45,8 +48,6 @@ mis = lambda n: f"{MBX}/issues/{n}"
 mdi = lambda n: f"{MBX}/discussions/{n}"
 rel = lambda v: f"{MBX}/releases/tag/{v}"
 apr = lambda n: f"https://github.com/Aurora-Viewer/Aurora-Viewer/pull/{n}"
-FORK6 = "https://github.com/SmurfCat1234/mr-boxington/pull/6"
-FORK7 = "https://github.com/SmurfCat1234/mr-boxington/pull/7"
 CHECK1307 = "https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154"
 WINGET = "https://github.com/microsoft/winget-pkgs/pull/510776"
 CARGO = "https://github.com/rust-lang/cargo/issues/17453"
@@ -56,7 +57,7 @@ TOOL = {"sccache": "https://github.com/mozilla/sccache", "kache": "https://githu
 L = lambda name, url: (name, url)  # a linked piece of text
 
 STYLE = (f'<style>a{{cursor:pointer}}.lk{{text-decoration:underline dotted {AXIS}}}'
-         f'a:hover .lk,.lk:hover{{fill:#96d0ff;text-decoration:underline solid #96d0ff}}'
+         f'a:hover .lk,.lk:hover{{fill:#a5dcff;text-decoration:underline solid #a5dcff}}'
          '.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}'
          '.box{transition:fill-opacity .15s,stroke-width .15s}.node:hover .box{fill-opacity:.3;stroke-width:2.6}'
          '.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>')
@@ -98,11 +99,10 @@ def svg(width, height, body, title):
 # Light theme: the same picture with GitHub's light colours, in images/light/.
 # README picks it with <picture> for readers on a light theme; the website has a switch.
 LIGHT = {
-    "#171b20": "#ffffff", "#1f262e": "#f6f8fa", "#e58a57": "#a8431a", "#a5603a": "#d9a184", "#3d444d": "#d0d7de", "#eef3f8": "#1f2328",
-    "#a8b2bd": "#59636e", "#848d97": "#8c959f", "#30363d": "#eaeef2", "#6e7781": "#8c959f",
-    "#2f5f9e": "#80ccff", "#3f7fd0": "#54aeff", "#539bf5": "#0969da", "#96d0ff": "#0550ae",
-    "#57ab5a": "#1a7f37", "#c69026": "#9a6700", "#636e7b": "#8c959f", "#e5534b": "#cf222e",
-    "#c4ccd4": "#57606a", "#33261f": "#fbeee6",
+    "#101b21": "#ffffff", "#18272e": "#f2f7f7", "#2f434c": "#cfdcde", "#ecf4f4": "#15262c", "#a9bbc0": "#4f646b",
+    "#7f959c": "#82979e", "#243740": "#e6eeef", "#60747c": "#93a5ab", "#6fb1ee": "#1f6fb8", "#45c4b0": "#0f8576",
+    "#2c8279": "#8ccfc5", "#c3d0d3": "#5b7077", "#84cc70": "#3a8427", "#ebbb57": "#9a6a00", "#6fb1ef": "#2270b9",
+    "#f0827a": "#c43d35", "#768b92": "#5b7077", "#143434": "#e2f4f1", "#a5dcff": "#0c528c",
 }
 LIGHT_RE = __import__("re").compile("|".join(LIGHT), __import__("re").I)
 
@@ -123,11 +123,8 @@ def mins(s):
 def legend_row(x, y, keys):
     out = []
     for k in keys:
-        c = STATUS[k]
-        out.append(f'<rect x="{x}" y="{y - 13}" width="18" height="18" rx="4" fill="{c}" fill-opacity="0.18" stroke="{c}" stroke-width="1.5"/>')
-        out.append(text(x + 9, y + 1, ICON[k], 10.5, INK, anchor="middle"))
-        out.append(text(x + 24, y, STATUS_WORDS[k], 12, QUIET))
-        x += 36 + len(STATUS_WORDS[k]) * 6.4
+        out += [icon(x + 7, y - 4, k), text(x + 20, y, STATUS_WORDS[k], 12, QUIET)]
+        x += 46 + len(STATUS_WORDS[k]) * 5.9
     return out
 
 
@@ -167,7 +164,7 @@ def at_a_glance():
             b.append(hbar(left + lo * k, y, (hi - lo) * k, bh, ACC, f"up to {mins(hi)}", True))
         b.append(text(left + hi * k + 8, y + 16, mins(lo) + (f" to {mins(hi)}" if hi > lo else ""), 12.5, INK))
         change = pc(lo, plain) + (f" to {pc(hi, plain)}" if hi > lo else "")
-        b.append(text(W - 24, y + 16, change, 14, STATUS["released"] if hi < plain else STATUS["review"], 700, anchor="end"))
+        b.append(text(W - 24, y + 16, change, 14, STATUS["done"] if hi < plain else STATUS["wait"], 700, anchor="end"))
         y += bh + 26
     b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 20}" stroke="{AXIS}"/>')
     b.append(text(24, y + 2, "Second clone: the safe Windows setting, four runs on different Aurora commits, three with a test build. Plain Cargo itself varied from 690 to 746 s.", 11.5, QUIET))
@@ -298,7 +295,7 @@ def misses_by_run():
         b.append(text(24, y + 12, run, 14, INK, 600 if i == len(rows) - 1 else 400))
         b.append(rich(24, y + 29, sub, 11.5, QUIET))
         wh, wm = hits * unit, miss * unit
-        b.append(f'<rect x="{left}" y="{y}" width="{wh:.1f}" height="24" fill="{STATUS["released"]}" fill-opacity="0.75" class="vbar"><title>{hits} cached</title></rect>')
+        b.append(f'<rect x="{left}" y="{y}" width="{wh:.1f}" height="24" fill="{STATUS["done"]}" fill-opacity="0.75" class="vbar"><title>{hits} cached</title></rect>')
         b.append(f'<rect x="{left + wh:.1f}" y="{y}" width="{wm:.1f}" height="24" fill="{STATUS["problem"]}" fill-opacity="0.75" class="vbar"><title>{miss} rebuilt</title></rect>')
         b.append(text(left + wh + wm + 10, y + 17, f"{hits} cached / {miss} rebuilt", 13))
     yb = y0 + len(rows) * step
@@ -317,7 +314,7 @@ def how_mbx_works():
              f'<path d="M0 0L10 5L0 10z" fill="{AXIS}"/></marker></defs>')
 
     def box(x, y, w, h, words, accent=False):
-        stroke, fill = (ACC, "#33261f") if accent else (AXIS, PANEL)
+        stroke, fill = (ACC, "#143434") if accent else (AXIS, PANEL)
         out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="{2 if accent else 1.25}"/>']
         lines = words.split("\n")
         for i, line in enumerate(lines):
@@ -373,21 +370,22 @@ class N:  # a box in a flow; head, lines and tag may hold links (see rich), href
 
     def draw(self):
         c = STATUS[self.st]
-        dash = ' stroke-dasharray="5 4"' if self.st == "rejected" else ""
-        rect = (f'<rect class="box" x="{self.x}" y="{self.y}" width="{self.w}" height="{self.h}" rx="8" fill="{c}" '
-                f'fill-opacity="0.13" stroke="{c}" stroke-width="1.5"{dash}/>')
+        dash = ' stroke-dasharray="5 4"' if self.st == "off" else ""
+        op = "0.07" if self.st in ("step", "off") else "0.13"
+        rect = (f'<rect class="box" x="{self.x}" y="{self.y}" width="{self.w}" height="{self.h}" rx="10" fill="{c}" '
+                f'fill-opacity="{op}" stroke="{c}" stroke-opacity="0.8" stroke-width="1.4"{dash}/>')
         out = ['<g class="node">']
         if self.href:
             out.append(f'<a {link_attr(self.href)}><title>{escape(self.href)}</title>{rect}</a>')
         else:
             out.append(rect)
-        out.append(rich(self.x + 12, self.y + 22, self.head, 13.5, INK, 600))
+        out.append(rich(self.x + 13, self.y + 23, self.head, 13.5, INK, 600))
         for i, line in enumerate(self.lines):
-            out.append(rich(self.x + 12, self.y + 40 + i * 16, line, 12, QUIET))
+            out.append(rich(self.x + 13, self.y + 42 + i * 16, line, 12, QUIET))
         if self.tag:
-            tag = self.tag if isinstance(self.tag, list) else [self.tag]
-            icon = ICON.get(self.st, "")
-            out.append(rich(self.x + 12, self.y + self.h - 11, ([icon + " "] if icon else []) + tag, 12, c, 600))
+            mark = icon(self.x + 20, self.y + self.h - 16, self.st)
+            out.append(mark)
+            out.append(rich(self.x + (32 if mark else 13), self.y + self.h - 12, self.tag, 12, c, 600))
         out.append('</g>')
         return out
 
@@ -420,8 +418,8 @@ def link(a, b, label=None):
     return out
 
 
-def flow(name, title, sub, items, links, H, legend=False, foot=None):
-    b = [ARROW, text(24, 36, title, 17, INK, 600), text(24, 58, sub, 12.5, QUIET)]
+def flow(name, title, sub, items, links, H, legend=False, foot=None, extra=()):
+    b = [ARROW, text(24, 36, title, 17, INK, 600), text(24, 58, sub, 12.5, QUIET), *extra]
     for it in items:
         if isinstance(it, Box):
             b += it.draw()
@@ -435,145 +433,184 @@ def flow(name, title, sub, items, links, H, legend=False, foot=None):
         b.append(text(24, y, foot, 11.5, QUIET))
         y -= 22
     if legend:
-        b += legend_row(24, y, ["problem", "ours", "released", "review", "rejected"])
+        b += legend_row(24, y, legend if isinstance(legend, list) else ["done", "wait", "todo", "off"])
     save(name, svg(900, H, b, title))
 
 
+def fix(rep, prs):
+    """"#1306 -> #1320, #1333" with links; rep = (kind function, number)."""
+    out = [L(f"#{rep[1]}", rep[0](rep[1])), " \u2192 "]
+    for k, n in enumerate(prs):
+        out += ([", "] if k else []) + [L(f"#{n}", mpr(n))]
+    return out
+
+
 def journey_overview():
-    T, Lx, R, w, h = 315, 24, 630, 270, 86   # trunk, left and right columns
-    ys = [190, 306, 422, 538]
-    p = N(240, 80, 420, 66, "problem", "Every new clone rebuilt Aurora from scratch",
+    T, Lx, R, w, h, sw, step = 315, 24, 630, 270, 88, 246, 116   # trunk, left and right columns
+    y0 = 216
+    p = N(240, 80, 420, 64, "problem", "Every new clone rebuilt Aurora from scratch",
           ["~1,060 build steps each; build folders had grown to ~1.13 TB"])
-    trunk = [N(T, ys[0], w, h, "chapter", "1 · Choose a cache tool", [[L("mbx (Mr Boxington)", MBX), " against 6 others"]], "mbx chosen · 18 Dec"),
-             N(T, ys[1], w, h, "chapter", "2 · mbx skipped Aurora's gate", [["the gate is a rustc wrapper (", L("#1239", mdi(1239)), ")"]], "18–19 Dec"),
-             N(T, ys[2], w, h, "chapter", "3 · Misses between clones", ["10–44 steps rebuilt per clone"], "19–20 Dec"),
-             N(T, ys[3], w, h, "chapter", "Benchmark", ["undo 57 s → 6 s; a 22 s clone", "that we later had to withdraw"], "20 Dec")]
-    side = [(0, Lx, "rejected", "Other tools rejected",
+    trunk = [N(T, y0 + k * step, w, h, "step", hd, ln, tg) for k, (hd, ln, tg) in enumerate([
+        ("1 \u00b7 Choose a cache tool", [[L("mbx (Mr Boxington)", MBX), " against 6 others"]], "18 Dec"),
+        ("2 \u00b7 Get past Aurora's build gate", [["mbx skipped builds with a wrapper (", L("#1239", mdi(1239)), ")"]], "18\u201319 Dec"),
+        ("3 \u00b7 Remove the misses between clones", ["10\u201344 steps rebuilt in a second clone"], "19\u201320 Dec"),
+        ("4 \u00b7 Benchmark, then two Windows bugs", ["undoing an edit: 57 s \u2192 6 s"], "20\u201323 Dec"),
+        ("5 \u00b7 Five ideas for mbx", ["memory, parallel builds, first edits"], "21\u201323 Dec"),
+        ("6 \u00b7 What is left", ["one release, one open fix, our own part"], "today")])]
+    side = [(0, R, "off", "Other tools",
              [[L("sccache", TOOL["sccache"]), ", ", L("kache", TOOL["kache"]), ", ", L("Forge", TOOL["Forge"]), ","],
-              [L("Relax", TOOL["Relax"]), ", ", L("Blaze", TOOL["Blaze"]), ", ", L("Flint", TOOL["Flint"])]], "rejected", None),
-            (0, R, "released", "Install fixes on the way",
-             [[L("doctor", mpr(1231)), ", ", L("Scoop docs", mpr(1228)), ", ", L("WinGet", WINGET)]],
-             [L("2 released", rel("v2.3.0")), " · 1 waiting"], None),
-            (1, Lx, "released", "Two mbx fixes", [[L("#1241", mpr(1241)), " wrapper, ", L("#1240", mpr(1240)), " /EXPORT"]],
-             [L("released in v2.4.0", rel("v2.4.0"))], None),
-            (1, R, "ours", "First cache hits", ["14 cached, 10 rebuilt"], "run 4 · 19 Dec", None),
-            (2, Lx, "released", "Six fixes in mbx",
-             [["fixes ", L("1", mpr(1260)), ", ", L("2", mpr(1262)), ", ", L("3", mpr(1259)), ", ", L("4", mpr(1270)), ", ",
-               L("5", mpr(1261)), " and ", L("7", mpr(1253))]], [L("released in v2.5.0", rel("v2.5.0"))], None),
-            (2, R, "released", "Two fixes in Aurora", [[L("#6898", apr(6898)), " and ", L("#6940", apr(6940))]], "merged 21 Dec", None),
-            (3, Lx, "ours", "Random compiler crashes", ["PC hardware: CPU back to", "defaults, rerun once"], "our workaround", None),
-            (3, R, "problem", "22 s needs a setting", ["share_workspace_root, which", ["led to bug ", L("#1306", mis(1306))]], "see chapter 4", None)]
-    sides = [(trunk[k], N(x, ys[k], 246, h, st, hd, ln, tg, hr)) for k, x, st, hd, ln, tg, hr in side]
-    grp = Box(24, 664, 852, 130, "4 · Two Windows bugs and five ideas, 21 Dec")
-    xs = [40, 251, 462, 673]
-    c = [N(xs[0], 698, 195, 80, "problem", "Wrong file restored", [[L("#1306", mis(1306)), ", another clone's"]], "found 21 Dec"),
-         N(xs[1], 698, 195, 80, "problem", "aws-lc-sys misses", [[L("#1307", mis(1307)), ", 256 C files"]], "found 21 Dec"),
-         N(xs[2], 698, 195, 80, "ok", "Linux check", ["GCC in WSL, C++ part"], "no fix needed"),
-         N(xs[3], 698, 187, 80, "ours", "Ideas for mbx",
-           [[L("#1299", mdi(1299)), " ", L("#1300", mdi(1300)), " ", L("#1303", mdi(1303))], [L("#1304", mdi(1304)), " ", L("#1305", mis(1305))]])]
-    g5 = Box(24, 824, 852, 130, "5 · The fixes arrive, 22 Dec")
-    e = [N(xs[0], 858, 195, 80, "released", "A fix for almost all", ["by the mbx maintainer"], [L("merged, not released", mpr(1310))]),
-         N(xs[1], 858, 195, 80, "problem", "22 s withdrawn", [["it depended on ", L("#1306", mis(1306))]], "now about 9 min"),
-         N(xs[2], 858, 195, 80, "released", "New reports", [[L("#1330", mis(1330)), ", ", L("#1335", mis(1335)), ", short names"]], "merged"),
-         N(xs[3], 858, 187, 80, "review", "First edit in a clone", [[L("#1334", mis(1334)), " → ", L("#1337", mpr(1337))]], "still open")]
-    links = [(p, trunk[0])] + [(a, z) for a, z in zip(trunk, trunk[1:])] + sides + [(trunk[3], grp), (grp, g5)]
-    flow("how-we-got-here.svg", "How we got here: one problem, five chapters, a branch at every step",
-         "Overview. Grey boxes are the main steps; coloured boxes branch off them. Underlined words are links.",
-         [grp, g5, p, *trunk, *[z for _, z in sides], *c, *e], links, 1010, legend=True)
+              [L("Relax", TOOL["Relax"]), ", ", L("Blaze", TOOL["Blaze"]), ", ", L("Flint", TOOL["Flint"])]], "did not fit"),
+            (0, Lx, "done", "Two small install fixes",
+             [[L("doctor", mpr(1231)), " on NTFS, ", L("Scoop", mpr(1228)), " docs"]], [L("released in v2.3.0", rel("v2.3.0"))]),
+            (1, Lx, "done", "Two fixes in mbx", [[L("#1241", mpr(1241)), " wrapper, ", L("#1240", mpr(1240)), " link flags"]],
+             [L("released in v2.4.0", rel("v2.4.0"))]),
+            (1, R, "done", "First cache hits for Aurora", ["14 steps cached, 10 rebuilt"], "19 Dec"),
+            (2, Lx, "done", "Six fixes in mbx",
+             [[L("#1253", mpr(1253)), ", ", L("#1259", mpr(1259)), ", ", L("#1260", mpr(1260)), ","],
+              [L("#1261", mpr(1261)), ", ", L("#1262", mpr(1262)), ", ", L("#1270", mpr(1270))]], [L("released in v2.5.0", rel("v2.5.0"))]),
+            (2, R, "done", "Two fixes in Aurora", [[L("#6898", apr(6898)), " shaders, ", L("#6940", apr(6940)), " skins"]], "merged 21 Dec"),
+            (3, Lx, "done", "Both bugs fixed in mbx", [fix((mis, 1306), [1320, 1333]), fix((mis, 1307), [1327])], [L("merged, coming in 2.6.0", mpr(1310))]),
+            (3, R, "off", "Our best number", [["22 s for a second clone needed ", L("#1306", mis(1306))], "today: 9 to 11.5 min"], "withdrawn 22 Dec"),
+            (4, Lx, "done", "All five are in mbx main",
+             [[L("#1312", mpr(1312)), ", ", L("#1314", mpr(1314)), ", ", L("#1316", mpr(1316)), ","], [L("#1319", mpr(1319)), ", ", L("#1321", mpr(1321))]],
+             [L("merged, coming in 2.6.0", mpr(1310))]),
+            (4, R, "wait", "Four more reports followed", [["fixed: ", L("#1330", mis(1330)), ", ", L("#1334", mis(1334)), ", ", L("#1335", mis(1335))],
+              ["open: ", L("#1339", mis(1339))]], "3 fixed, 1 in progress"),
+            (5, Lx, "wait", "In mbx", [["release 2.6.0 (", L("#1310", mpr(1310)), ")"], ["memory fix ", L("#1340", mpr(1340))]], "waiting for the maintainer"),
+            (5, R, "todo", "On our side", ["time Aurora with the official fixes;", "build scripts without clone paths"], "next")]
+    sides = [(trunk[k], N(x, y0 + k * step, sw, h, st, hd, ln, tg)) for k, x, st, hd, ln, tg in side]
+    heads = [text(Lx, 196, "In mbx", 13, QUIET, 600), text(R, 196, "In Aurora, and our own tests", 13, QUIET, 600)]
+    links = [(p, trunk[0])] + [(a, z) for a, z in zip(trunk, trunk[1:])] + sides
+    flow("how-we-got-here.svg", "How we got here, step by step",
+         "The grey boxes are the steps, top to bottom. Left: what changed in mbx. Right: Aurora and our tests. Underlined words are links.",
+         [p, *trunk, *[z for _, z in sides]], links, y0 + 6 * step + 26, legend=True, extra=heads)
 
 
 def journey_tools():
     p = N(240, 80, 420, 62, "problem", "We need builds reused across clones", ["one fresh clone per task, ~1,060 build steps each"])
     xs, w = [24, 194, 364, 534, 704], 160
-    t = [N(xs[0], 186, w, 104, "rejected", [L("sccache", TOOL["sccache"])], ["2nd clone 52 min", "vs 49 min no cache"], "little gain", TOOL["sccache"]),
-         N(xs[1], 186, w, 104, "rejected", [L("kache", TOOL["kache"])], ["2nd clone 26 min", "no-change rebuild 2 min"], "slower than mbx", TOOL["kache"]),
-         N(xs[2], 186, w, 104, "ok", [L("mbx", MBX), " 2.2.0"], [[L("(Mr Boxington)", MBX)], "2nd clone 40 min", "no-change rebuild 24 s"], "chosen", MBX),
-         N(xs[3], 186, w, 104, "rejected", [L("Forge", TOOL["Forge"]), " · ", L("Relax", TOOL["Relax"])],
-           [[L("Blaze", TOOL["Blaze"]), " · ", L("Flint", TOOL["Flint"])], "no Windows / no gate"], "rejected"),
-         N(xs[4], 186, w, 104, "noreply", "Cargo shared storage", ["nightly only", "saves disk, not time"], [L("watching cargo#17453", CARGO)], CARGO)]
-    i = [N(xs[1], 344, w, 80, "released", [L("doctor", mpr(1231)), " on NTFS"], ["claimed hard links"], [L("fixed in v2.3.0", rel("v2.3.0"))], mpr(1231)),
-         N(xs[2], 344, w, 80, "released", [L("Scoop", mpr(1228)), " install docs"], ["missing from docs"], [L("fixed in v2.3.0", rel("v2.3.0"))], mpr(1228)),
-         N(xs[3], 344, w, 80, "review", [L("WinGet", WINGET), " package"], ["for mbx 2.2.0"], "waiting for a moderator", WINGET)]
-    flow("chapter-1-tools.svg", "1 · Choosing a cache tool (18 Dec)",
-         "Five candidates; installing the chosen one turned up three small fixes. Underlined words are links.",
-         [p, *t, *i], [(p, x) for x in t] + [(t[2], x, None) for x in i], 478,
-         foot="Minutes from a busy PC and an older Aurora commit: they show the shape, not exact times.")
+    t = [N(xs[0], 186, w, 106, "off", [L("sccache", TOOL["sccache"])], ["2nd clone 52 min", "vs 49 min no cache"], "little gain", TOOL["sccache"]),
+         N(xs[1], 186, w, 106, "off", [L("kache", TOOL["kache"])], ["2nd clone 26 min", "no-change rebuild 2 min"], "slower rebuilds", TOOL["kache"]),
+         N(xs[2], 186, w, 106, "done", [L("mbx", MBX), " 2.2.0"], ["2nd clone 40 min", "no-change rebuild 24 s"], "chosen", MBX),
+         N(xs[3], 186, w, 106, "off", [L("Forge", TOOL["Forge"]), " \u00b7 ", L("Relax", TOOL["Relax"])],
+           [[L("Blaze", TOOL["Blaze"]), " \u00b7 ", L("Flint", TOOL["Flint"])], "no Windows / no gate"], "did not fit"),
+         N(xs[4], 186, w, 106, "wait", "Cargo shared storage", ["nightly only", "saves disk, not time"], [L("watching #17453", CARGO)], CARGO)]
+    i = [N(xs[1], 346, w, 84, "done", [L("doctor", mpr(1231)), " on NTFS"], ["claimed hard links"], [L("fixed in v2.3.0", rel("v2.3.0"))], mpr(1231)),
+         N(xs[2], 346, w, 84, "done", [L("Scoop", mpr(1228)), " install"], ["missing from the docs"], [L("fixed in v2.3.0", rel("v2.3.0"))], mpr(1228)),
+         N(xs[3], 346, w, 84, "wait", [L("WinGet", WINGET), " package"], ["passed validation"], "needs a moderator", WINGET)]
+    z = N(194, 484, 500, 66, "done", "mbx since then: 2.2.0 \u2192 2.5.1 in three days", [["10 released changes come from our reports; 2nd clone now ", "9 to 11.5 min"]])
+    flow("chapter-1-tools.svg", "1 \u00b7 Choosing a cache tool (18 Dec)",
+         "Eight candidates; installing the chosen one turned up three small things to fix. Underlined words are links.",
+         [p, *t, *i, z], [(p, x) for x in t] + [(t[2], x, None) for x in i] + [(i[0], z), (i[1], z)], 612, legend=["done", "wait", "off"],
+         foot="Minutes on 18 Dec are from a busy PC and an older Aurora commit: compare them with each other, not with the later numbers.")
 
 
 def journey_gate():
     p = N(200, 80, 500, 64, "problem", "mbx 2.2.0 cached nothing for Aurora",
           ["Aurora's build gate is a rustc wrapper, and mbx stepped aside for wrappers"])
-    d = N(300, 186, 300, 64, "ours", ["We asked in discussion ", L("#1239", mdi(1239))], ["with a local workaround"], "", mdi(1239))
-    a = N(120, 296, 300, 80, "released", [L("#1241", mpr(1241)), " · cache inside the wrapper"], ["new setting wrap_existing_wrapper"],
+    d = N(300, 186, 300, 84, "done", ["We asked in discussion ", L("#1239", mdi(1239))], ["with a local workaround and numbers"], "answered the same day", mdi(1239))
+    a = N(120, 316, 300, 86, "done", [L("#1241", mpr(1241)), " \u00b7 cache inside the wrapper"], ["new setting wrap_existing_wrapper"],
           [L("released in v2.4.0", rel("v2.4.0"))], mpr(1241))
-    b2 = N(480, 296, 300, 80, "released", [L("#1240", mpr(1240)), " · /EXPORT: link flags"], ["so the viewer exe can be cached"],
+    b2 = N(480, 316, 300, 86, "done", [L("#1240", mpr(1240)), " \u00b7 /EXPORT: link flags"], ["so the viewer exe can be cached"],
            [L("released in v2.4.0", rel("v2.4.0"))], mpr(1240))
-    r = N(300, 420, 300, 80, "ours", "First cache hits for Aurora", ["2nd clone: 14 cached, 10 rebuilt"], "run 4 · 19 Dec")
-    flow("chapter-2-gate.svg", "2 · Making mbx cache inside Aurora's build gate (18–19 Dec)",
-         "One discussion, two fixes, both released a day later. Underlined words are links.", [p, d, a, b2, r],
-         [(p, d), (d, a), (d, b2), (a, r), (b2, r)], 530)
+    r = N(300, 448, 300, 86, "done", "First cache hits for Aurora", ["2nd clone: 14 steps cached, 10 rebuilt"], "19 Dec")
+    t = N(300, 580, 300, 86, "done", "Today", ["our install script turns the setting on;", "the gate itself did not have to change"], "works with mbx 2.5.1")
+    flow("chapter-2-gate.svg", "2 \u00b7 Making mbx cache inside Aurora's build gate (18\u201319 Dec)",
+         "One question, two fixes, both released within a day. Underlined words are links.", [p, d, a, b2, r, t],
+         [(p, d), (d, a), (d, b2), (a, r), (b2, r), (r, t)], 692)
 
 
 def journey_misses():
-    p = N(200, 80, 500, 64, "problem", "A second clone still rebuilt 10–44 steps",
+    p = N(200, 80, 500, 64, "problem", "A second clone still rebuilt 10\u201344 steps",
           ["clone paths, timestamps and git files got into the cache keys"])
     gm = Box(24, 184, 560, 244, "In mbx: 6 fixes, each reported in its own discussion")
     ga = Box(600, 184, 276, 244, "In Aurora: 2 pull requests")
     w, xs, ys = 168, [40, 216, 392], [218, 326]
-    fx = [("1 · MSVC C objects", 1254, 1260), ("2 · find cl.exe", 1255, 1262), ("3 · app icon resource", 1256, 1259),
-          ("4 · git log file", 1257, 1270), ("5 · C++ clone path", 1258, 1261), ("7 · incremental", 1251, 1253)]
-    boxes = [N(xs[k % 3], ys[k // 3], w, 92, "released", h, [[L(f"#{d}", mdi(d)), " → ", L(f"#{pr}", mpr(pr))]],
+    fx = [("1 \u00b7 MSVC C objects", 1254, 1260), ("2 \u00b7 find cl.exe", 1255, 1262), ("3 \u00b7 app icon resource", 1256, 1259),
+          ("4 \u00b7 git log file", 1257, 1270), ("5 \u00b7 C++ clone path", 1258, 1261), ("7 \u00b7 incremental", 1251, 1253)]
+    boxes = [N(xs[k % 3], ys[k // 3], w, 92, "done", h, [[L(f"#{d}", mdi(d)), " \u2192 ", L(f"#{pr}", mpr(pr))]],
                [L("released in v2.5.0", rel("v2.5.0"))], mpr(pr)) for k, (h, d, pr) in enumerate(fx)]
-    au = [N(616, 218, 244, 92, "released", "6 · shader folder", [[L("#6898", apr(6898)), ", found at run time"]], [L("merged 21 Dec", apr(6898))], apr(6898)),
-          N(616, 326, 244, 92, "released", "8 · skin and add-on folders", [[L("#6940", apr(6940)), ", found at run time"]], [L("merged 21 Dec", apr(6940))], apr(6940))]
-    r = N(200, 472, 500, 66, "ours", "Benchmark, 20 Dec", ["2nd clone: 746 s plain → 481 s mbx; a 22 s run was withdrawn later"])
-    flow("chapter-3-misses.svg", "3 · Removing the misses between clones (19–20 Dec)",
-         "Discussion → fix for each miss; fixes 1–5 and 7 shipped in mbx v2.5.0, 6 and 8 merged in Aurora", [gm, ga, p, *boxes, *au, r],
-         [(p, gm), (p, ga), (gm, r), (ga, r)], 580)
+    au = [N(616, 218, 244, 92, "done", "6 \u00b7 shader folder", [[L("#6898", apr(6898)), ", found at run time"]], "merged 21 Dec", apr(6898)),
+          N(616, 326, 244, 92, "done", "8 \u00b7 skin and add-on folders", [[L("#6940", apr(6940)), ", found at run time"]], "merged 21 Dec", apr(6940))]
+    r = N(24, 474, 276, 86, "done", "Follow-ups in mbx", [["edge cases of fix 1: ", L("#1266", mpr(1266)), ", ", L("#1289", mpr(1289))]], [L("released in v2.5.0", rel("v2.5.0"))])
+    b = N(316, 474, 268, 86, "done", "Benchmark, 20 Dec", ["2nd clone, all 8 fixes: 746 \u2192 481 s"], "next: chapter 4")
+    a2 = N(600, 474, 276, 86, "wait", "Follow-up in Aurora", [[L("#6988", apr(6988)), ": a clone inside another clone"]], "waiting for a review slot", apr(6988))
+    flow("chapter-3-misses.svg", "3 \u00b7 Removing the misses between clones (19\u201320 Dec)",
+         "Each miss was traced to one cause. Fixes 1\u20135 and 7 are in mbx v2.5.0, 6 and 8 in Aurora.", [gm, ga, p, *boxes, *au, r, b, a2],
+         [(p, gm), (p, ga), (gm, r), (gm, b), (ga, a2)], 618, legend=["done", "wait"])
 
 
 def journey_after():
-    p = N(240, 80, 420, 62, "ours", "After the benchmark (20–21 Dec)", ["daily use, a closer look, other systems"])
-    xs, w = [24, 241, 458, 675], 201
-    c1 = [N(xs[0], 186, w, 96, "problem", "Wrong file restored", [[L("#1306", mis(1306)), " · Windows"], "another clone's locales.rs"], "bug found", mis(1306)),
-          N(xs[0], 316, w, 96, "ours", "Workaround in use", ["share off, build scripts", "not cached, a scanner"], "since 21 Dec"),
-          N(xs[0], 446, w, 96, "ours", ["Our fix: ", L("fork PR #6", FORK6)], ["looks for every spelling", "of the folder path"], "→ chapter 5", FORK6)]
-    c2 = [N(xs[1], 186, w, 96, "problem", "aws-lc-sys always misses", [[L("#1307", mis(1307)), " · Windows"], "8.3 short paths"], "bug found", mis(1307)),
-          N(xs[1], 316, w, 96, "ours", ["Our fix: ", L("fork PR #7", FORK7)], ["recognises Windows'", "short folder names"], "our fix", FORK7),
-          N(xs[1], 446, w, 96, "ok", "Aurora check passed", ["2nd clone: 0 C misses", "(was 257)"], [L("results on #1307", CHECK1307)], CHECK1307)]
-    c3 = [N(xs[2], 186, w, 96, "ours", "Linux check", ["GCC 13.3 in WSL", "C++ part, 4 clones"], "our test"),
-          N(xs[2], 316, w, 96, "ok", "Shared across clones", ["4 hits / 0 misses"], "no fix needed")]
-    c4 = [N(xs[3], 186, w, 128, "ours", "Five ideas for mbx",
-            [[L("#1303", mdi(1303)), " concurrent clones"], [L("#1304", mdi(1304)), " carry incremental"],
-             [L("#1299", mdi(1299)), ", ", L("#1300", mdi(1300)), " memory"], [L("#1305", mis(1305)), " hint in explain"]], "→ chapter 5")]
-    links = [(p, c1[0]), (p, c2[0]), (p, c3[0]), (p, c4[0]), (c1[0], c1[1]), (c1[1], c1[2]),
-             (c2[0], c2[1]), (c2[1], c2[2]), (c3[0], c3[1])]
-    flow("chapter-4-after.svg", "4 · What we found after the benchmark (21 Dec)",
-         "Two Windows bugs, a good Linux result and five ideas, all reported to mbx. Underlined words are links.",
-         [p, *c1, *c2, *c3, *c4], links, 570)
+    p = N(200, 80, 500, 64, "step", "Benchmark on Aurora, 20 Dec", ["undoing an edit 57 s \u2192 6 s; a second clone in 22 s"])
+    xs, w, ys, h = [24, 241, 458, 675], 201, [188, 326, 464], 100
+    a = [N(xs[0], ys[0], w, h, "off", "Second clone in 22 s", ["possible only because it", "reused another clone's files"], "withdrawn 22 Dec"),
+         N(xs[0], ys[1], w, h, "done", "The corrected number", ["9 to 11.5 min with mbx,", "12 min 26 s without"], "used in this report")]
+    b = [N(xs[1], ys[0], w, h, "done", "Wrong file restored", [[L("#1306", mis(1306)), " \u00b7 Windows: another"], "clone's translation list"], ["fixed in ", L("#1320", mpr(1320))], mis(1306)),
+         N(xs[1], ys[1], w, h, "done", "Short names, left over", ["aws-lc-sys still got the first", "clone's folder (MYPROJ~1)"], ["fixed in ", L("#1333", mpr(1333))], mpr(1333)),
+         N(xs[1], ys[2], w, h, "done", "Checked on our PC", ["small project, 2 drives, 19", "builds: every path was right"], "passed 23 Dec")]
+    c = [N(xs[2], ys[0], w, h, "done", "aws-lc-sys never cached", [[L("#1307", mis(1307)), " \u00b7 Windows: 256 C"], "files compiled every time"], ["fixed in ", L("#1327", mpr(1327))], mis(1307)),
+         N(xs[2], ys[1], w, h, "done", "Checked twice", ["maintainer: 258 misses \u2192 2", ["our own fix: ", L("257 \u2192 0", CHECK1307)]], "passed 21 and 22 Dec")]
+    d = [N(xs[3], ys[0], w, h, "done", "Linux check", ["GCC in WSL, C++ part:", "4 hits, 0 misses"], "no fix needed"),
+         N(xs[3], ys[1], w, h, "wait", "Random compiler crashes", ["our PC's hardware, not mbx;", "a crashed build runs again"], "watching until January")]
+    z = N(xs[1], 602, 418, 84, "wait", "mbx 2.6.0", [["the release pull request ", L("#1310", mpr(1310)), " lists all three fixes"]], "waiting for the release", mpr(1310))
+    links = [(p, a[0]), (p, b[0]), (p, c[0]), (p, d[0]), (a[0], a[1]), (b[0], b[1]), (b[1], b[2]), (c[0], c[1]), (b[2], z), (c[1], z)]
+    flow("chapter-4-after.svg", "4 \u00b7 The benchmark, and two Windows bugs (20\u201323 Dec)",
+         "First three columns, top to bottom: what we found, how it was fixed, how it was checked. Underlined words are links.",
+         [p, *a, *b, *c, *d, z], links, 756, legend=["done", "wait", "off"], foot="Dates are UTC.")
 
 
 def journey_fixes():
-    p = N(200, 80, 500, 62, "released", "22 Dec: the maintainer merges a fix for almost every report",
-          [["in mbx main, waiting for the next release (", L("#1310", mpr(1310)), ")"]])
-    xs, w = [24, 241, 458, 675], 201
-    a = [N(xs[0], 186, w, 96, "released", [L("#1306", mis(1306)), " → ", L("#1320", mpr(1320))], ["each clone gets its own", "generated files"], "merged 22 Dec", mpr(1320)),
-         N(xs[0], 322, w, 96, "problem", "Our 22 s was the bug", ["with our fork's fix, a", "clone takes about 9 min"], "withdrawn"),
-         N(xs[0], 458, w, 96, "ours", "Aurora's build scripts", ["two write the clone's path;", "a local change avoids it"], "testing: about 2 min")]
-    c = [N(xs[1], 322, w, 96, "problem", "Short names, again", ["aws-lc-sys still got the", "first clone's folder"], "found testing #1320"),
-         N(xs[1], 458, w, 96, "released", [L("#1333", mpr(1333))], ["restores each clone's", "own short name"], "merged 23 Dec UTC", mpr(1333))]
-    d = [N(xs[2], 186, w, 96, "released", [L("#1304", mdi(1304)), " → ", L("#1319", mpr(1319))], ["incremental state for", "a clone at another path"], "merged 22 Dec", mpr(1319)),
-         N(xs[2], 322, w, 96, "released", [L("#1330", mis(1330)), " → ", L("#1331", mpr(1331))], ["no gain on Aurora:", "first cause"], "merged 23 Dec UTC", mpr(1331)),
-         N(xs[2], 458, w, 96, "review", [L("#1334", mis(1334)), " → ", L("#1337", mpr(1337))], ["second cause; in our test", "first edit 457 → 140 s"], "still open", mpr(1337))]
-    f = [N(xs[3], 186, w, 144, "released", "Also merged",
-           [[L("#1307", mis(1307)), " → ", L("#1327", mpr(1327)), " aws-lc-sys"], [L("#1303", mdi(1303)), " → ", L("#1321", mpr(1321)), " two builds"],
-            [L("#1299", mdi(1299)), " → ", L("#1312", mpr(1312)), " memory"], [L("#1300", mdi(1300)), " → ", L("#1314", mpr(1314)), " low memory"],
-            [L("#1305", mis(1305)), " → ", L("#1316", mpr(1316)), " hint"]], "22 Dec"),
-         N(xs[3], 370, w, 80, "released", [L("#1335", mis(1335)), " → ", L("#1336", mpr(1336))], ["mbx's own tests only"], "merged 23 Dec UTC", mpr(1336))]
-    links = [(p, a[0]), (p, d[0]), (p, f[0]), (a[0], a[1]), (a[1], a[2]), (a[0], c[0]), (c[0], c[1]), (d[0], d[1]), (d[1], d[2]), (f[0], f[1])]
-    flow("chapter-5-fixes.svg", "5 · The fixes arrive and the 22 seconds go (22 Dec)",
-         "Testing the fixes, ours and the maintainer's, led to new reports and showed that our best number was wrong. Underlined words are links.",
-         [p, *a, *c, *d, *f], links, 584)
+    xs, w, h, y0, step = [24, 241, 458, 675], 201, 88, 112, 108
+    rows = [  # (status, head, lines, tag, href) or None
+        [("done", "A hint in mbx explain", [[L("#1305", mis(1305)), ": say which setting"], "would help"], "reported 21 Dec"),
+         ("done", [L("#1316", mpr(1316))], ["names share_workspace_root", "when it applies"], "merged 22 Dec")],
+        [("done", "Two clones at once", [[L("#1303", mdi(1303)), ": wait for each other"], "instead of compiling twice"], "reported 21 Dec"),
+         ("done", [L("#1321", mpr(1321))], ["the second build waits for", "the first one's result"], "merged 22 Dec"),
+         ("step", "Tested: no gain yet", ["with the default settings 14", "of 15 steps still run twice"], "22 Dec")],
+        [("done", "Measure compiler memory", [[L("#1299", mdi(1299)), ": Windows had no"], "numbers at all"], "reported 21 Dec"),
+         ("done", [L("#1312", mpr(1312))], ["measures every compiler", "and linker"], "merged 22 Dec"),
+         ("done", "Tested: works", ["the fourth 15 GB build", "waited for free memory"], "22 Dec")],
+        [("done", "Notice low memory", [[L("#1300", mdi(1300)), ": pause new work"], "before memory runs out"], "reported 21 Dec"),
+         ("done", [L("#1314", mpr(1314))], ["reads free memory", "on Windows"], "merged 22 Dec"),
+         ("wait", ["Tested: ", L("#1339", mis(1339))], ["four first links started at", "about once; 0.14 GB was left"], "reported 23 Dec"),
+         ("wait", [L("#1340", mpr(1340))], ["a higher first guess, and one", "build links first, others wait"], "open")],
+        [("done", "A faster first edit", [[L("#1304", mdi(1304)), ": take incremental"], "state to the next clone"], "reported 21 Dec"),
+         ("done", [L("#1319", mpr(1319))], ["optional setting", ""], "merged 22 Dec"),
+         ("done", ["Tested: ", L("#1330", mis(1330))], ["no gain, first cause:", "path mapping flags"], ["fixed in ", L("#1331", mpr(1331))]),
+         ("done", [L("#1334", mis(1334)), " \u2192 ", L("#1337", mpr(1337))], ["second cause. Our test with", "both fixed: 457 \u2192 140\u2013179 s"], "merged 23 Dec")],
+        [("done", "mbx's own tests", [[L("#1335", mis(1335)), ": they replaced"], "our real cargo command"], "reported 23 Dec"),
+         ("done", [L("#1336", mpr(1336))], ["tests use their own", "folder now"], "merged 23 Dec")],
+    ]
+    items, links = [], []
+    for k, row in enumerate(rows):
+        prev = None
+        for c, (st, hd, ln, tg) in enumerate(row):
+            n = N(xs[c], y0 + k * step, w, h, st, hd, ln, tg)
+            items.append(n)
+            if prev:
+                links.append((prev, n))
+            prev = n
+    heads = [text(x, 98, t, 13, QUIET, 600) for x, t in zip(xs, ["What we asked for", "What the maintainer built", "What our test showed", "Follow-up"])]
+    flow("chapter-5-fixes.svg", "5 \u00b7 Five ideas for mbx, and what testing them found (21\u201323 Dec)",
+         "One row per report, left to right. The last row came up while testing. Underlined words are links.",
+         items, links, y0 + 6 * step + 48, legend=["done", "wait"], foot="Dates are UTC.", extra=heads)
+
+
+def journey_left():
+    xs, w, h = [24, 316, 608], 268, 100
+    ys = [122, 262, 402]
+    m = [N(xs[0], ys[0], w, h, "wait", "mbx 2.6.0", [["release pull request ", L("#1310", mpr(1310))], "with the merged fixes of chapters 4, 5"], "no date yet", mpr(1310)),
+         N(xs[0], ys[1], w, h, "done", [L("#1337", mpr(1337)), " \u00b7 faster first edits"], [["fixes ", L("#1334", mis(1334)), ", the last known cause"]], "merged 23 Dec, not released", mpr(1337)),
+         N(xs[0], ys[2], w, h, "wait", [L("#1340", mpr(1340)), " \u00b7 memory of first links"], [["for ", L("#1339", mis(1339)), "; parallel release builds"]], "open", mpr(1340))]
+    o = [N(xs[1], ys[0], w, h, "todo", "Update the installer", ["switch the build-script cache back on;", "retire the early-access option"], "when 2.6.0 is out"),
+         N(xs[1], ys[1], w, h, "todo", "Time Aurora again", ["with the official fixes, on a Dev Drive", "and on a normal drive"], "being prepared"),
+         N(xs[1], ys[2], w, h, "todo", "Aurora: no clone paths", ["second clone 9 to 2 min in our test, but", "a slow first edit without #1337"], "needs new timings")]
+    e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed, version 2.2.0"], "needs a moderator", WINGET),
+         N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "waiting for a review slot", apr(6988)),
+         N(xs[2], ys[2], w, h, "todo", "macOS and Linux", ["the installer is tested there;", "a full Aurora build is not"], "not measured")]
+    heads = [text(x, 104, t, 13, QUIET, 600) for x, t in zip(xs, ["In mbx", "On our side", "Elsewhere"])]
+    flow("chapter-6-left.svg", "6 \u00b7 What is left (as of 23 Dec)", "Left: what we wait for in mbx. Middle: what we do with it. Underlined words are links.",
+         [*m, *o, *e], [(m[0], o[0]), (m[1], o[1]), (o[1], o[2])], 556, legend=["done", "wait", "todo"], extra=heads)
 
 
 # 8. Our own disk history (a snapshot, not a benchmark). Source: cleanup log 17-18 Dec, Get-PSDrive and mbx stats 19 Dec.
@@ -614,4 +651,5 @@ if __name__ == "__main__":
     journey_misses()
     journey_after()
     journey_fixes()
+    journey_left()
     disk_history()

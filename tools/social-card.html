@@ -5,7 +5,7 @@
             --screenshot=images/social-card.png http://localhost:8765/tools/social-card.html
      Discord shows it about 400 px wide: keep text large and elements few. -->
 <html lang="en"><head><meta charset="utf-8"><style>
-html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#111417;
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:radial-gradient(900px 420px at 8% -6%,#17635e,transparent 72%),radial-gradient(800px 480px at 104% 40%,#174a72,transparent 72%),radial-gradient(900px 360px at 45% 112%,#274d2b,transparent 72%),#0a1317;
  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#f0f6fc}
 .card{box-sizing:border-box;width:1200px;height:630px;padding:42px 64px 34px;display:flex;flex-direction:column}
 h1{font-size:60px;line-height:1.05;margin:0 0 14px;font-weight:700;letter-spacing:-.8px}
@@ -13,9 +13,9 @@ h1{font-size:60px;line-height:1.05;margin:0 0 14px;font-weight:700;letter-spacin
 .row{display:grid;grid-template-columns:200px 1fr;align-items:center;height:62px}
 .who{font-size:30px;color:#d6dee6}
 .b{display:flex;align-items:center;font-size:36px;font-weight:700;white-space:nowrap}
-.b i{display:block;height:44px;background:#3d444d;margin-right:18px}
-.b i.m{background:#e58a57}.b i.t{border:3px dashed #e58a57;border-left:0;background:none;box-sizing:border-box;margin-left:-18px}
-.foot{margin-top:auto;display:flex;justify-content:space-between;font-size:22px;color:#9ea8b3}
+.b i{display:block;height:44px;border-radius:10px;background:#60747c;margin-right:18px}
+.b i.m{background:#45c4b0}.b i.t{border:3px dashed #45c4b0;border-left:0;background:none;box-sizing:border-box;margin-left:-18px}
+.foot{margin-top:auto;display:flex;justify-content:space-between;font-size:22px;color:#a9bbc0}
 </style></head><body><div class="card">
 <h1>Faster Rust builds for<br>Aurora Viewer with mbx</h1>
 <div class="q">Build a second fresh clone</div>
@@ -24,5 +24,5 @@ h1{font-size:60px;line-height:1.05;margin:0 0 14px;font-weight:700;letter-spacin
 <div class="q">Undo an edit and rebuild</div>
 <div class="row"><div class="who">Plain Cargo</div><div class="b"><i style="width:590px"></i>57 s</div></div>
 <div class="row"><div class="who">With mbx</div><div class="b"><i class="m" style="width:66px"></i>6 s</div></div>
-<div class="foot"><span>Measured on Windows 11, December 2026</span><span>smurfcat1234.github.io/aurora-mbx-build-cache</span></div>
+<div class="foot"><span>Windows 11, December 2026. Fastest clones: test build</span><span>smurfcat1234.github.io/aurora-mbx-build-cache</span></div>
 </div></body></html>

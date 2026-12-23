@@ -1,95 +1,173 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 584" width="900" height="584" role="img" aria-label="5 · The fixes arrive and the 22 seconds go (22 Dec)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-<title>5 · The fixes arrive and the 22 seconds go (22 Dec)</title>
-<style>a{cursor:pointer}.lk{text-decoration:underline dotted #848d97}a:hover .lk,.lk:hover{fill:#96d0ff;text-decoration:underline solid #96d0ff}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:fill-opacity .15s,stroke-width .15s}.node:hover .box{fill-opacity:.3;stroke-width:2.6}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
-<rect x="0.5" y="0.5" width="899" height="583" rx="6" fill="#171b20" stroke="#3d444d"/>
-<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#848d97"/></marker></defs>
-<text x="24.0" y="36.0" font-size="17" fill="#eef3f8" font-weight="600" text-anchor="start">5 · The fixes arrive and the 22 seconds go (22 Dec)</text>
-<text x="24.0" y="58.0" font-size="12.5" fill="#a8b2bd" font-weight="400" text-anchor="start">Testing the fixes, ours and the maintainer&#x27;s, led to new reports and showed that our best number was wrong. Underlined words are links.</text>
-<path d="M450.0 142V156.0H124.5V183" fill="none" stroke="#848d97" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M450.0 142V156.0H558.5V183" fill="none" stroke="#848d97" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M450.0 142V156.0H775.5V183" fill="none" stroke="#848d97" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M124.5 282V296.0H124.5V319" fill="none" stroke="#848d97" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M124.5 418V432.0H124.5V455" fill="none" stroke="#848d97" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M124.5 282V296.0H341.5V319" fill="none" stroke="#848d97" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M341.5 418V432.0H341.5V455" fill="none" stroke="#848d97" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M558.5 282V296.0H558.5V319" fill="none" stroke="#848d97" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M558.5 418V432.0H558.5V455" fill="none" stroke="#848d97" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M775.5 330V344.0H775.5V367" fill="none" stroke="#848d97" stroke-width="1.4" marker-end="url(#arr)"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 808" width="900" height="808" role="img" aria-label="5 · Five ideas for mbx, and what testing them found (21–23 Dec)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>5 · Five ideas for mbx, and what testing them found (21–23 Dec)</title>
+<style>a{cursor:pointer}.lk{text-decoration:underline dotted #7f959c}a:hover .lk,.lk:hover{fill:#a5dcff;text-decoration:underline solid #a5dcff}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:fill-opacity .15s,stroke-width .15s}.node:hover .box{fill-opacity:.3;stroke-width:2.6}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
+<rect x="0.5" y="0.5" width="899" height="807" rx="6" fill="#101b21" stroke="#2f434c"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7f959c"/></marker></defs>
+<text x="24.0" y="36.0" font-size="17" fill="#ecf4f4" font-weight="600" text-anchor="start">5 · Five ideas for mbx, and what testing them found (21–23 Dec)</text>
+<text x="24.0" y="58.0" font-size="12.5" fill="#a9bbc0" font-weight="400" text-anchor="start">One row per report, left to right. The last row came up while testing. Underlined words are links.</text>
+<text x="24.0" y="98.0" font-size="13" fill="#a9bbc0" font-weight="600" text-anchor="start">What we asked for</text>
+<text x="241.0" y="98.0" font-size="13" fill="#a9bbc0" font-weight="600" text-anchor="start">What the maintainer built</text>
+<text x="458.0" y="98.0" font-size="13" fill="#a9bbc0" font-weight="600" text-anchor="start">What our test showed</text>
+<text x="675.0" y="98.0" font-size="13" fill="#a9bbc0" font-weight="600" text-anchor="start">Follow-up</text>
+<path d="M225 156.0H238" fill="none" stroke="#7f959c" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M225 264.0H238" fill="none" stroke="#7f959c" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M442 264.0H455" fill="none" stroke="#7f959c" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M225 372.0H238" fill="none" stroke="#7f959c" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M442 372.0H455" fill="none" stroke="#7f959c" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M225 480.0H238" fill="none" stroke="#7f959c" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M442 480.0H455" fill="none" stroke="#7f959c" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M659 480.0H672" fill="none" stroke="#7f959c" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M225 588.0H238" fill="none" stroke="#7f959c" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M442 588.0H455" fill="none" stroke="#7f959c" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M659 588.0H672" fill="none" stroke="#7f959c" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M225 696.0H238" fill="none" stroke="#7f959c" stroke-width="1.4" marker-end="url(#arr)"/>
 <g class="node">
-<rect class="box" x="200" y="80" width="500" height="62" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="212.0" y="102.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><tspan>22 Dec: the maintainer merges a fix for almost every report</tspan></text>
-<text x="212.0" y="120.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>in mbx main, waiting for the next release (</tspan><a href="https://github.com/jdx/mr-boxington/pull/1310" xlink:href="https://github.com/jdx/mr-boxington/pull/1310" target="_blank" rel="noopener"><tspan class="lk">#1310</tspan></a><tspan>)</tspan></text>
+<rect class="box" x="24" y="112" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="37.0" y="135.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><tspan>A hint in mbx explain</tspan></text>
+<text x="37.0" y="154.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/issues/1305" xlink:href="https://github.com/jdx/mr-boxington/issues/1305" target="_blank" rel="noopener"><tspan class="lk">#1305</tspan></a><tspan>: say which setting</tspan></text>
+<text x="37.0" y="170.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>would help</tspan></text>
+<g transform="translate(44.0 184.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="56.0" y="188.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>reported 21 Dec</tspan></text>
 </g>
 <g class="node">
-<a href="https://github.com/jdx/mr-boxington/pull/1320" xlink:href="https://github.com/jdx/mr-boxington/pull/1320" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1320</title><rect class="box" x="24" y="186" width="201" height="96" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
-<text x="36.0" y="208.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/issues/1306" xlink:href="https://github.com/jdx/mr-boxington/issues/1306" target="_blank" rel="noopener"><tspan class="lk">#1306</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1320" xlink:href="https://github.com/jdx/mr-boxington/pull/1320" target="_blank" rel="noopener"><tspan class="lk">#1320</tspan></a></text>
-<text x="36.0" y="226.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>each clone gets its own</tspan></text>
-<text x="36.0" y="242.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>generated files</tspan></text>
-<text x="36.0" y="271.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><tspan>merged 22 Dec</tspan></text>
+<rect class="box" x="241" y="112" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="254.0" y="135.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1316" xlink:href="https://github.com/jdx/mr-boxington/pull/1316" target="_blank" rel="noopener"><tspan class="lk">#1316</tspan></a></text>
+<text x="254.0" y="154.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>names share_workspace_root</tspan></text>
+<text x="254.0" y="170.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>when it applies</tspan></text>
+<g transform="translate(261.0 184.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="273.0" y="188.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>merged 22 Dec</tspan></text>
 </g>
 <g class="node">
-<rect class="box" x="24" y="322" width="201" height="96" rx="8" fill="#e5534b" fill-opacity="0.13" stroke="#e5534b" stroke-width="1.5"/>
-<text x="36.0" y="344.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><tspan>Our 22 s was the bug</tspan></text>
-<text x="36.0" y="362.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>with our fork&#x27;s fix, a</tspan></text>
-<text x="36.0" y="378.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>clone takes about 9 min</tspan></text>
-<text x="36.0" y="407.0" font-size="12" fill="#e5534b" font-weight="600" text-anchor="start"><tspan>❗ </tspan><tspan>withdrawn</tspan></text>
+<rect class="box" x="24" y="220" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="37.0" y="243.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><tspan>Two clones at once</tspan></text>
+<text x="37.0" y="262.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1303" xlink:href="https://github.com/jdx/mr-boxington/discussions/1303" target="_blank" rel="noopener"><tspan class="lk">#1303</tspan></a><tspan>: wait for each other</tspan></text>
+<text x="37.0" y="278.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>instead of compiling twice</tspan></text>
+<g transform="translate(44.0 292.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="56.0" y="296.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>reported 21 Dec</tspan></text>
 </g>
 <g class="node">
-<rect class="box" x="24" y="458" width="201" height="96" rx="8" fill="#539bf5" fill-opacity="0.13" stroke="#539bf5" stroke-width="1.5"/>
-<text x="36.0" y="480.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><tspan>Aurora&#x27;s build scripts</tspan></text>
-<text x="36.0" y="498.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>two write the clone&#x27;s path;</tspan></text>
-<text x="36.0" y="514.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>a local change avoids it</tspan></text>
-<text x="36.0" y="543.0" font-size="12" fill="#539bf5" font-weight="600" text-anchor="start"><tspan>🔬 </tspan><tspan>testing: about 2 min</tspan></text>
+<rect class="box" x="241" y="220" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="254.0" y="243.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1321" xlink:href="https://github.com/jdx/mr-boxington/pull/1321" target="_blank" rel="noopener"><tspan class="lk">#1321</tspan></a></text>
+<text x="254.0" y="262.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>the second build waits for</tspan></text>
+<text x="254.0" y="278.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>the first one&#x27;s result</tspan></text>
+<g transform="translate(261.0 292.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="273.0" y="296.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>merged 22 Dec</tspan></text>
 </g>
 <g class="node">
-<rect class="box" x="241" y="322" width="201" height="96" rx="8" fill="#e5534b" fill-opacity="0.13" stroke="#e5534b" stroke-width="1.5"/>
-<text x="253.0" y="344.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><tspan>Short names, again</tspan></text>
-<text x="253.0" y="362.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>aws-lc-sys still got the</tspan></text>
-<text x="253.0" y="378.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>first clone&#x27;s folder</tspan></text>
-<text x="253.0" y="407.0" font-size="12" fill="#e5534b" font-weight="600" text-anchor="start"><tspan>❗ </tspan><tspan>found testing #1320</tspan></text>
+<rect class="box" x="458" y="220" width="201" height="88" rx="10" fill="#c3d0d3" fill-opacity="0.07" stroke="#c3d0d3" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="471.0" y="243.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><tspan>Tested: no gain yet</tspan></text>
+<text x="471.0" y="262.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>with the default settings 14</tspan></text>
+<text x="471.0" y="278.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>of 15 steps still run twice</tspan></text>
+
+<text x="471.0" y="296.0" font-size="12" fill="#c3d0d3" font-weight="600" text-anchor="start"><tspan>22 Dec</tspan></text>
 </g>
 <g class="node">
-<a href="https://github.com/jdx/mr-boxington/pull/1333" xlink:href="https://github.com/jdx/mr-boxington/pull/1333" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1333</title><rect class="box" x="241" y="458" width="201" height="96" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
-<text x="253.0" y="480.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1333" xlink:href="https://github.com/jdx/mr-boxington/pull/1333" target="_blank" rel="noopener"><tspan class="lk">#1333</tspan></a></text>
-<text x="253.0" y="498.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>restores each clone&#x27;s</tspan></text>
-<text x="253.0" y="514.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>own short name</tspan></text>
-<text x="253.0" y="543.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><tspan>merged 23 Dec UTC</tspan></text>
+<rect class="box" x="24" y="328" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="37.0" y="351.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><tspan>Measure compiler memory</tspan></text>
+<text x="37.0" y="370.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1299" xlink:href="https://github.com/jdx/mr-boxington/discussions/1299" target="_blank" rel="noopener"><tspan class="lk">#1299</tspan></a><tspan>: Windows had no</tspan></text>
+<text x="37.0" y="386.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>numbers at all</tspan></text>
+<g transform="translate(44.0 400.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="56.0" y="404.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>reported 21 Dec</tspan></text>
 </g>
 <g class="node">
-<a href="https://github.com/jdx/mr-boxington/pull/1319" xlink:href="https://github.com/jdx/mr-boxington/pull/1319" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1319</title><rect class="box" x="458" y="186" width="201" height="96" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
-<text x="470.0" y="208.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1304" xlink:href="https://github.com/jdx/mr-boxington/discussions/1304" target="_blank" rel="noopener"><tspan class="lk">#1304</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1319" xlink:href="https://github.com/jdx/mr-boxington/pull/1319" target="_blank" rel="noopener"><tspan class="lk">#1319</tspan></a></text>
-<text x="470.0" y="226.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>incremental state for</tspan></text>
-<text x="470.0" y="242.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>a clone at another path</tspan></text>
-<text x="470.0" y="271.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><tspan>merged 22 Dec</tspan></text>
+<rect class="box" x="241" y="328" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="254.0" y="351.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1312" xlink:href="https://github.com/jdx/mr-boxington/pull/1312" target="_blank" rel="noopener"><tspan class="lk">#1312</tspan></a></text>
+<text x="254.0" y="370.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>measures every compiler</tspan></text>
+<text x="254.0" y="386.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>and linker</tspan></text>
+<g transform="translate(261.0 400.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="273.0" y="404.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>merged 22 Dec</tspan></text>
 </g>
 <g class="node">
-<a href="https://github.com/jdx/mr-boxington/pull/1331" xlink:href="https://github.com/jdx/mr-boxington/pull/1331" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1331</title><rect class="box" x="458" y="322" width="201" height="96" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
-<text x="470.0" y="344.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/issues/1330" xlink:href="https://github.com/jdx/mr-boxington/issues/1330" target="_blank" rel="noopener"><tspan class="lk">#1330</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1331" xlink:href="https://github.com/jdx/mr-boxington/pull/1331" target="_blank" rel="noopener"><tspan class="lk">#1331</tspan></a></text>
-<text x="470.0" y="362.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>no gain on Aurora:</tspan></text>
-<text x="470.0" y="378.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>first cause</tspan></text>
-<text x="470.0" y="407.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><tspan>merged 23 Dec UTC</tspan></text>
+<rect class="box" x="458" y="328" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="471.0" y="351.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><tspan>Tested: works</tspan></text>
+<text x="471.0" y="370.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>the fourth 15 GB build</tspan></text>
+<text x="471.0" y="386.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>waited for free memory</tspan></text>
+<g transform="translate(478.0 400.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="490.0" y="404.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>22 Dec</tspan></text>
 </g>
 <g class="node">
-<a href="https://github.com/jdx/mr-boxington/pull/1337" xlink:href="https://github.com/jdx/mr-boxington/pull/1337" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1337</title><rect class="box" x="458" y="458" width="201" height="96" rx="8" fill="#c69026" fill-opacity="0.13" stroke="#c69026" stroke-width="1.5"/></a>
-<text x="470.0" y="480.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/issues/1334" xlink:href="https://github.com/jdx/mr-boxington/issues/1334" target="_blank" rel="noopener"><tspan class="lk">#1334</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1337" xlink:href="https://github.com/jdx/mr-boxington/pull/1337" target="_blank" rel="noopener"><tspan class="lk">#1337</tspan></a></text>
-<text x="470.0" y="498.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>second cause; in our test</tspan></text>
-<text x="470.0" y="514.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>first edit 457 → 140 s</tspan></text>
-<text x="470.0" y="543.0" font-size="12" fill="#c69026" font-weight="600" text-anchor="start"><tspan>⏳ </tspan><tspan>still open</tspan></text>
+<rect class="box" x="24" y="436" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="37.0" y="459.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><tspan>Notice low memory</tspan></text>
+<text x="37.0" y="478.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1300" xlink:href="https://github.com/jdx/mr-boxington/discussions/1300" target="_blank" rel="noopener"><tspan class="lk">#1300</tspan></a><tspan>: pause new work</tspan></text>
+<text x="37.0" y="494.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>before memory runs out</tspan></text>
+<g transform="translate(44.0 508.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="56.0" y="512.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>reported 21 Dec</tspan></text>
 </g>
 <g class="node">
-<rect class="box" x="675" y="186" width="201" height="144" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="687.0" y="208.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><tspan>Also merged</tspan></text>
-<text x="687.0" y="226.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/issues/1307" xlink:href="https://github.com/jdx/mr-boxington/issues/1307" target="_blank" rel="noopener"><tspan class="lk">#1307</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1327" xlink:href="https://github.com/jdx/mr-boxington/pull/1327" target="_blank" rel="noopener"><tspan class="lk">#1327</tspan></a><tspan> aws-lc-sys</tspan></text>
-<text x="687.0" y="242.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1303" xlink:href="https://github.com/jdx/mr-boxington/discussions/1303" target="_blank" rel="noopener"><tspan class="lk">#1303</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1321" xlink:href="https://github.com/jdx/mr-boxington/pull/1321" target="_blank" rel="noopener"><tspan class="lk">#1321</tspan></a><tspan> two builds</tspan></text>
-<text x="687.0" y="258.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1299" xlink:href="https://github.com/jdx/mr-boxington/discussions/1299" target="_blank" rel="noopener"><tspan class="lk">#1299</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1312" xlink:href="https://github.com/jdx/mr-boxington/pull/1312" target="_blank" rel="noopener"><tspan class="lk">#1312</tspan></a><tspan> memory</tspan></text>
-<text x="687.0" y="274.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1300" xlink:href="https://github.com/jdx/mr-boxington/discussions/1300" target="_blank" rel="noopener"><tspan class="lk">#1300</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1314" xlink:href="https://github.com/jdx/mr-boxington/pull/1314" target="_blank" rel="noopener"><tspan class="lk">#1314</tspan></a><tspan> low memory</tspan></text>
-<text x="687.0" y="290.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/issues/1305" xlink:href="https://github.com/jdx/mr-boxington/issues/1305" target="_blank" rel="noopener"><tspan class="lk">#1305</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1316" xlink:href="https://github.com/jdx/mr-boxington/pull/1316" target="_blank" rel="noopener"><tspan class="lk">#1316</tspan></a><tspan> hint</tspan></text>
-<text x="687.0" y="319.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><tspan>22 Dec</tspan></text>
+<rect class="box" x="241" y="436" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="254.0" y="459.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1314" xlink:href="https://github.com/jdx/mr-boxington/pull/1314" target="_blank" rel="noopener"><tspan class="lk">#1314</tspan></a></text>
+<text x="254.0" y="478.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>reads free memory</tspan></text>
+<text x="254.0" y="494.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>on Windows</tspan></text>
+<g transform="translate(261.0 508.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="273.0" y="512.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>merged 22 Dec</tspan></text>
 </g>
 <g class="node">
-<a href="https://github.com/jdx/mr-boxington/pull/1336" xlink:href="https://github.com/jdx/mr-boxington/pull/1336" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1336</title><rect class="box" x="675" y="370" width="201" height="80" rx="8" fill="#57ab5a" fill-opacity="0.13" stroke="#57ab5a" stroke-width="1.5"/></a>
-<text x="687.0" y="392.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/issues/1335" xlink:href="https://github.com/jdx/mr-boxington/issues/1335" target="_blank" rel="noopener"><tspan class="lk">#1335</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1336" xlink:href="https://github.com/jdx/mr-boxington/pull/1336" target="_blank" rel="noopener"><tspan class="lk">#1336</tspan></a></text>
-<text x="687.0" y="410.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>mbx&#x27;s own tests only</tspan></text>
-<text x="687.0" y="439.0" font-size="12" fill="#57ab5a" font-weight="600" text-anchor="start"><tspan>✅ </tspan><tspan>merged 23 Dec UTC</tspan></text>
+<rect class="box" x="458" y="436" width="201" height="88" rx="10" fill="#ebbb57" fill-opacity="0.13" stroke="#ebbb57" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="471.0" y="459.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><tspan>Tested: </tspan><a href="https://github.com/jdx/mr-boxington/issues/1339" xlink:href="https://github.com/jdx/mr-boxington/issues/1339" target="_blank" rel="noopener"><tspan class="lk">#1339</tspan></a></text>
+<text x="471.0" y="478.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>four first links started at</tspan></text>
+<text x="471.0" y="494.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>about once; 0.14 GB was left</tspan></text>
+<g transform="translate(478.0 508.0)"><circle r="7" fill="#ebbb57"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
+<text x="490.0" y="512.0" font-size="12" fill="#ebbb57" font-weight="600" text-anchor="start"><tspan>reported 23 Dec</tspan></text>
 </g>
+<g class="node">
+<rect class="box" x="675" y="436" width="201" height="88" rx="10" fill="#ebbb57" fill-opacity="0.13" stroke="#ebbb57" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="688.0" y="459.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1340" xlink:href="https://github.com/jdx/mr-boxington/pull/1340" target="_blank" rel="noopener"><tspan class="lk">#1340</tspan></a></text>
+<text x="688.0" y="478.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>a higher first guess, and one</tspan></text>
+<text x="688.0" y="494.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>build links first, others wait</tspan></text>
+<g transform="translate(695.0 508.0)"><circle r="7" fill="#ebbb57"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
+<text x="707.0" y="512.0" font-size="12" fill="#ebbb57" font-weight="600" text-anchor="start"><tspan>open</tspan></text>
+</g>
+<g class="node">
+<rect class="box" x="24" y="544" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="37.0" y="567.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><tspan>A faster first edit</tspan></text>
+<text x="37.0" y="586.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/discussions/1304" xlink:href="https://github.com/jdx/mr-boxington/discussions/1304" target="_blank" rel="noopener"><tspan class="lk">#1304</tspan></a><tspan>: take incremental</tspan></text>
+<text x="37.0" y="602.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>state to the next clone</tspan></text>
+<g transform="translate(44.0 616.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="56.0" y="620.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>reported 21 Dec</tspan></text>
+</g>
+<g class="node">
+<rect class="box" x="241" y="544" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="254.0" y="567.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1319" xlink:href="https://github.com/jdx/mr-boxington/pull/1319" target="_blank" rel="noopener"><tspan class="lk">#1319</tspan></a></text>
+<text x="254.0" y="586.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>optional setting</tspan></text>
+<text x="254.0" y="602.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan></tspan></text>
+<g transform="translate(261.0 616.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="273.0" y="620.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>merged 22 Dec</tspan></text>
+</g>
+<g class="node">
+<rect class="box" x="458" y="544" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="471.0" y="567.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><tspan>Tested: </tspan><a href="https://github.com/jdx/mr-boxington/issues/1330" xlink:href="https://github.com/jdx/mr-boxington/issues/1330" target="_blank" rel="noopener"><tspan class="lk">#1330</tspan></a></text>
+<text x="471.0" y="586.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>no gain, first cause:</tspan></text>
+<text x="471.0" y="602.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>path mapping flags</tspan></text>
+<g transform="translate(478.0 616.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="490.0" y="620.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>fixed in </tspan><a href="https://github.com/jdx/mr-boxington/pull/1331" xlink:href="https://github.com/jdx/mr-boxington/pull/1331" target="_blank" rel="noopener"><tspan class="lk">#1331</tspan></a></text>
+</g>
+<g class="node">
+<rect class="box" x="675" y="544" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="688.0" y="567.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/issues/1334" xlink:href="https://github.com/jdx/mr-boxington/issues/1334" target="_blank" rel="noopener"><tspan class="lk">#1334</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1337" xlink:href="https://github.com/jdx/mr-boxington/pull/1337" target="_blank" rel="noopener"><tspan class="lk">#1337</tspan></a></text>
+<text x="688.0" y="586.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>second cause. Our test with</tspan></text>
+<text x="688.0" y="602.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>both fixed: 457 → 140–179 s</tspan></text>
+<g transform="translate(695.0 616.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="707.0" y="620.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>merged 23 Dec</tspan></text>
+</g>
+<g class="node">
+<rect class="box" x="24" y="652" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="37.0" y="675.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><tspan>mbx&#x27;s own tests</tspan></text>
+<text x="37.0" y="694.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/issues/1335" xlink:href="https://github.com/jdx/mr-boxington/issues/1335" target="_blank" rel="noopener"><tspan class="lk">#1335</tspan></a><tspan>: they replaced</tspan></text>
+<text x="37.0" y="710.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>our real cargo command</tspan></text>
+<g transform="translate(44.0 724.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="56.0" y="728.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>reported 23 Dec</tspan></text>
+</g>
+<g class="node">
+<rect class="box" x="241" y="652" width="201" height="88" rx="10" fill="#84cc70" fill-opacity="0.13" stroke="#84cc70" stroke-opacity="0.8" stroke-width="1.4"/>
+<text x="254.0" y="675.0" font-size="13.5" fill="#ecf4f4" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1336" xlink:href="https://github.com/jdx/mr-boxington/pull/1336" target="_blank" rel="noopener"><tspan class="lk">#1336</tspan></a></text>
+<text x="254.0" y="694.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>tests use their own</tspan></text>
+<text x="254.0" y="710.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start"><tspan>folder now</tspan></text>
+<g transform="translate(261.0 724.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="273.0" y="728.0" font-size="12" fill="#84cc70" font-weight="600" text-anchor="start"><tspan>merged 23 Dec</tspan></text>
+</g>
+<text x="24.0" y="788.0" font-size="11.5" fill="#a9bbc0" font-weight="400" text-anchor="start">Dates are UTC.</text>
+<g transform="translate(31.0 762.0)"><circle r="7" fill="#84cc70"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="44.0" y="766.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start">done</text>
+<g transform="translate(100.6 762.0)"><circle r="7" fill="#ebbb57"/><g fill="none" stroke="#101b21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
+<text x="113.6" y="766.0" font-size="12" fill="#a9bbc0" font-weight="400" text-anchor="start">in progress or waiting</text>
 </svg>

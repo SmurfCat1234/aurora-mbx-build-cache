@@ -1,35 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 376" width="900" height="376" role="img" aria-label="Rebuilt steps in a second clone, run by run" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>Rebuilt steps in a second clone, run by run</title>
-<style>a{cursor:pointer}.lk{text-decoration:underline dotted #8c959f}a:hover .lk,.lk:hover{fill:#0550ae;text-decoration:underline solid #0550ae}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:fill-opacity .15s,stroke-width .15s}.node:hover .box{fill-opacity:.3;stroke-width:2.6}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
-<rect x="0.5" y="0.5" width="899" height="375" rx="6" fill="#ffffff" stroke="#d0d7de"/>
-<text x="24.0" y="36.0" font-size="17" fill="#1f2328" font-weight="600" text-anchor="start">Rebuilt steps in a second clone, run by run</text>
-<text x="24.0" y="60.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">Compile steps mbx looked up in the second clone: green came from the cache, red was rebuilt</text>
-<text x="24.0" y="112.0" font-size="14" fill="#1f2328" font-weight="400" text-anchor="start">Run 4</text>
-<text x="24.0" y="129.0" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start"><tspan>mbx with </tspan><a href="https://github.com/jdx/mr-boxington/pull/1240" xlink:href="https://github.com/jdx/mr-boxington/pull/1240" target="_blank" rel="noopener"><tspan class="lk">#1240</tspan></a><tspan> + </tspan><a href="https://github.com/jdx/mr-boxington/pull/1241" xlink:href="https://github.com/jdx/mr-boxington/pull/1241" target="_blank" rel="noopener"><tspan class="lk">#1241</tspan></a><tspan> only</tspan></text>
-<rect x="300" y="100" width="89.6" height="24" fill="#1a7f37" fill-opacity="0.75" class="vbar"><title>14 cached</title></rect>
-<rect x="389.6" y="100" width="64.0" height="24" fill="#cf222e" fill-opacity="0.75" class="vbar"><title>10 rebuilt</title></rect>
-<text x="463.6" y="117.0" font-size="13" fill="#1f2328" font-weight="400" text-anchor="start">14 cached / 10 rebuilt</text>
-<text x="24.0" y="158.0" font-size="14" fill="#1f2328" font-weight="400" text-anchor="start">Run 5</text>
-<text x="24.0" y="175.0" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start"><tspan>+ fix 1 (inactive without fix 2)</tspan></text>
-<rect x="300" y="146" width="102.4" height="24" fill="#1a7f37" fill-opacity="0.75" class="vbar"><title>16 cached</title></rect>
-<rect x="402.4" y="146" width="281.6" height="24" fill="#cf222e" fill-opacity="0.75" class="vbar"><title>44 rebuilt</title></rect>
-<text x="694.0" y="163.0" font-size="13" fill="#1f2328" font-weight="400" text-anchor="start">16 cached / 44 rebuilt</text>
-<text x="24.0" y="204.0" font-size="14" fill="#1f2328" font-weight="400" text-anchor="start">Run 6</text>
-<text x="24.0" y="221.0" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start"><tspan>+ fix 2</tspan></text>
-<rect x="300" y="192" width="326.4" height="24" fill="#1a7f37" fill-opacity="0.75" class="vbar"><title>51 cached</title></rect>
-<rect x="626.4" y="192" width="64.0" height="24" fill="#cf222e" fill-opacity="0.75" class="vbar"><title>10 rebuilt</title></rect>
-<text x="700.4" y="209.0" font-size="13" fill="#1f2328" font-weight="400" text-anchor="start">51 cached / 10 rebuilt</text>
-<text x="24.0" y="250.0" font-size="14" fill="#1f2328" font-weight="400" text-anchor="start">Run 7</text>
-<text x="24.0" y="267.0" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start"><tspan>+ fixes 4, 5 and Aurora fix 6</tspan></text>
-<rect x="300" y="238" width="377.6" height="24" fill="#1a7f37" fill-opacity="0.75" class="vbar"><title>59 cached</title></rect>
-<rect x="677.6" y="238" width="6.4" height="24" fill="#cf222e" fill-opacity="0.75" class="vbar"><title>1 rebuilt</title></rect>
-<text x="694.0" y="255.0" font-size="13" fill="#1f2328" font-weight="400" text-anchor="start">59 cached / 1 rebuilt</text>
-<text x="24.0" y="296.0" font-size="14" fill="#1f2328" font-weight="600" text-anchor="start">20 Dec</text>
-<text x="24.0" y="313.0" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start"><tspan>all eight fixes; result withdrawn</tspan></text>
-<rect x="300" y="284" width="384.0" height="24" fill="#1a7f37" fill-opacity="0.75" class="vbar"><title>60 cached</title></rect>
-<rect x="684.0" y="284" width="6.4" height="24" fill="#cf222e" fill-opacity="0.75" class="vbar"><title>1 rebuilt</title></rect>
-<text x="700.4" y="301.0" font-size="13" fill="#1f2328" font-weight="400" text-anchor="start">60 cached / 1 rebuilt</text>
-<line x1="300" x2="300" y1="92" y2="316" stroke="#8c959f"/>
-<text x="24.0" y="356.0" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start">The last two runs had share_workspace_root on. 20 Dec is the withdrawn 22 s result (bug #1306); run 7 probably depended on it in part.</text>
-<text x="24.0" y="338.0" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start">Fresh cache each run, two clones of one commit. Runs 4-7 used pre-release mbx builds; their wall times are not comparable.</text>
+<style>a{cursor:pointer}.lk{text-decoration:underline dotted #82979e}a:hover .lk,.lk:hover{fill:#0c528c;text-decoration:underline solid #0c528c}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:fill-opacity .15s,stroke-width .15s}.node:hover .box{fill-opacity:.3;stroke-width:2.6}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
+<rect x="0.5" y="0.5" width="899" height="375" rx="6" fill="#ffffff" stroke="#cfdcde"/>
+<text x="24.0" y="36.0" font-size="17" fill="#15262c" font-weight="600" text-anchor="start">Rebuilt steps in a second clone, run by run</text>
+<text x="24.0" y="60.0" font-size="12.5" fill="#4f646b" font-weight="400" text-anchor="start">Compile steps mbx looked up in the second clone: green came from the cache, red was rebuilt</text>
+<text x="24.0" y="112.0" font-size="14" fill="#15262c" font-weight="400" text-anchor="start">Run 4</text>
+<text x="24.0" y="129.0" font-size="11.5" fill="#4f646b" font-weight="400" text-anchor="start"><tspan>mbx with </tspan><a href="https://github.com/jdx/mr-boxington/pull/1240" xlink:href="https://github.com/jdx/mr-boxington/pull/1240" target="_blank" rel="noopener"><tspan class="lk">#1240</tspan></a><tspan> + </tspan><a href="https://github.com/jdx/mr-boxington/pull/1241" xlink:href="https://github.com/jdx/mr-boxington/pull/1241" target="_blank" rel="noopener"><tspan class="lk">#1241</tspan></a><tspan> only</tspan></text>
+<rect x="300" y="100" width="89.6" height="24" fill="#3a8427" fill-opacity="0.75" class="vbar"><title>14 cached</title></rect>
+<rect x="389.6" y="100" width="64.0" height="24" fill="#c43d35" fill-opacity="0.75" class="vbar"><title>10 rebuilt</title></rect>
+<text x="463.6" y="117.0" font-size="13" fill="#15262c" font-weight="400" text-anchor="start">14 cached / 10 rebuilt</text>
+<text x="24.0" y="158.0" font-size="14" fill="#15262c" font-weight="400" text-anchor="start">Run 5</text>
+<text x="24.0" y="175.0" font-size="11.5" fill="#4f646b" font-weight="400" text-anchor="start"><tspan>+ fix 1 (inactive without fix 2)</tspan></text>
+<rect x="300" y="146" width="102.4" height="24" fill="#3a8427" fill-opacity="0.75" class="vbar"><title>16 cached</title></rect>
+<rect x="402.4" y="146" width="281.6" height="24" fill="#c43d35" fill-opacity="0.75" class="vbar"><title>44 rebuilt</title></rect>
+<text x="694.0" y="163.0" font-size="13" fill="#15262c" font-weight="400" text-anchor="start">16 cached / 44 rebuilt</text>
+<text x="24.0" y="204.0" font-size="14" fill="#15262c" font-weight="400" text-anchor="start">Run 6</text>
+<text x="24.0" y="221.0" font-size="11.5" fill="#4f646b" font-weight="400" text-anchor="start"><tspan>+ fix 2</tspan></text>
+<rect x="300" y="192" width="326.4" height="24" fill="#3a8427" fill-opacity="0.75" class="vbar"><title>51 cached</title></rect>
+<rect x="626.4" y="192" width="64.0" height="24" fill="#c43d35" fill-opacity="0.75" class="vbar"><title>10 rebuilt</title></rect>
+<text x="700.4" y="209.0" font-size="13" fill="#15262c" font-weight="400" text-anchor="start">51 cached / 10 rebuilt</text>
+<text x="24.0" y="250.0" font-size="14" fill="#15262c" font-weight="400" text-anchor="start">Run 7</text>
+<text x="24.0" y="267.0" font-size="11.5" fill="#4f646b" font-weight="400" text-anchor="start"><tspan>+ fixes 4, 5 and Aurora fix 6</tspan></text>
+<rect x="300" y="238" width="377.6" height="24" fill="#3a8427" fill-opacity="0.75" class="vbar"><title>59 cached</title></rect>
+<rect x="677.6" y="238" width="6.4" height="24" fill="#c43d35" fill-opacity="0.75" class="vbar"><title>1 rebuilt</title></rect>
+<text x="694.0" y="255.0" font-size="13" fill="#15262c" font-weight="400" text-anchor="start">59 cached / 1 rebuilt</text>
+<text x="24.0" y="296.0" font-size="14" fill="#15262c" font-weight="600" text-anchor="start">20 Dec</text>
+<text x="24.0" y="313.0" font-size="11.5" fill="#4f646b" font-weight="400" text-anchor="start"><tspan>all eight fixes; result withdrawn</tspan></text>
+<rect x="300" y="284" width="384.0" height="24" fill="#3a8427" fill-opacity="0.75" class="vbar"><title>60 cached</title></rect>
+<rect x="684.0" y="284" width="6.4" height="24" fill="#c43d35" fill-opacity="0.75" class="vbar"><title>1 rebuilt</title></rect>
+<text x="700.4" y="301.0" font-size="13" fill="#15262c" font-weight="400" text-anchor="start">60 cached / 1 rebuilt</text>
+<line x1="300" x2="300" y1="92" y2="316" stroke="#82979e"/>
+<text x="24.0" y="356.0" font-size="11.5" fill="#4f646b" font-weight="400" text-anchor="start">The last two runs had share_workspace_root on. 20 Dec is the withdrawn 22 s result (bug #1306); run 7 probably depended on it in part.</text>
+<text x="24.0" y="338.0" font-size="11.5" fill="#4f646b" font-weight="400" text-anchor="start">Fresh cache each run, two clones of one commit. Runs 4-7 used pre-release mbx builds; their wall times are not comparable.</text>
 </svg>

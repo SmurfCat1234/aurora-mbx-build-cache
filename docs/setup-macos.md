@@ -40,15 +40,15 @@ The steps below are what it does, for doing it by hand.
    diskutil apfs addVolume disk3 APFS RustDev -quota 300g
    ```
    Then `cache_dir = "/Volumes/RustDev/mbx"` in `~/Library/Application Support/mbx/config.toml`. Clones work only **within** a volume, so the cache and the targets must both be on it (they are, by default, when `cache_dir` is there).
-5. Config: put the common settings from 2.1 into `~/Library/Application Support/mbx/config.toml` (only `cache_dir` if you moved it; `wrap_existing_wrapper`, `[gc]`, `[target]` as above). Do not set `build_script_execution = false` (Windows-only workaround).
+5. Config: put the settings from [Settings we use](#settings-we-use-all-systems) below into `~/Library/Application Support/mbx/config.toml` (only `cache_dir` if you moved it; `wrap_existing_wrapper`, `[gc]`, `[target]` as above). Do not set `build_script_execution = false` (Windows-only workaround).
 
 ## Settings we use (all systems)
 
-`config.toml` (location per OS in the table above):
+`config.toml` (where it is on each system: [platform-support.md](platform-support.md)):
 
 ```toml
 # Where the cache AND the managed target directories live.
-# Must be on a filesystem that can clone files (see your OS below).
+# Must be on a filesystem that can clone files (`mbx doctor` tells you).
 cache_dir = "<path>"
 
 # Aurora's scripts (check.ps1, new-task.ps1) install a build gate as Cargo's

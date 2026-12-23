@@ -2,7 +2,7 @@
 
 *Part of [Faster Rust builds for Aurora Viewer with mbx](../README.md). As of 2026-12-22, mbx v2.5.1.*
 
-Marks: **[V]** read in mbx v2.5.1 source or docs on 2026-12-21; **[2]** documentation claim, not checked further; **[I]** our inference. Only Windows was tested with Aurora.
+Marks: **[V]** read in mbx v2.5.1 source or docs on 2026-12-21; **[2]** documentation claim, not checked further; **[I]** our inference. Only Windows was tested with the whole of Aurora; on Linux we checked its C++ part (WSL2).
 
 ## Support matrix
 
@@ -21,7 +21,7 @@ Marks: **[V]** read in mbx v2.5.1 source or docs on 2026-12-21; **[2]** document
 | NFS cache/target | not checked [V docs] | refused [V docs] | refused [V docs] |
 | Native link caching | link.exe / lld-link, keyed on MSVC + SDK + CRT [V docs] | cc driver + linker + startup objects/libc [V docs] | cc driver + linker + SDK (needs `xcrun`) [V docs] |
 | C/C++ caching (cc / cmake crates) | yes, cl.exe adapter [V docs] | yes, gcc/clang [V docs] | yes, clang [V docs] |
-| Aurora tested by us | **yes** (all our numbers) | **no** | **no** |
+| Aurora tested by us | **yes** (all our numbers) | C++ part only (WSL2, 21 Dec) | **no** |
 
 Key rule for space saving, all three OSes [V docs + source]: the cache store and the target directory must be on **the same filesystem/volume**. Managed targets live under `<cache_dir>/targets/` by default, so where the **checkout** lives does not matter: only `cache_dir` (and `target.root`, if you set it) must sit on a clone-capable filesystem. A `target.root` on another volume gets plain copies; moving managed targets across volumes deletes the old outputs instead of copying them (they are restored from the cache on the next build).
 
@@ -42,4 +42,4 @@ Key rule for space saving, all three OSes [V docs + source]: the cache store and
 
 Aurora's build gate is not Windows-only: `scripts/common.ps1` builds it with a platform-specific extension (`$IsWindows` / `$IsLinux` / `$IsMacOS` branches) and writes `<root>/.cargo/config.toml` from `check.ps1` and `new-task.ps1` [V, Aurora 23a1dd1c]. So `wrap_existing_wrapper = true` is the right default for Aurora developers on every OS that runs those scripts with pwsh [I].
 
-`share_workspace_root` stays off in our setup (removed 2026-12-21 because of [#1306](https://github.com/jdx/mr-boxington/issues/1306)); the report should not recommend it until the fix ([#1320](https://github.com/jdx/mr-boxington/pull/1320), [#1333](https://github.com/jdx/mr-boxington/pull/1333)) is in a release.
+`share_workspace_root` stays off in our setup (since 2026-12-21, because of [#1306](https://github.com/jdx/mr-boxington/issues/1306)). Leave it off on Windows until the fixes ([#1320](https://github.com/jdx/mr-boxington/pull/1320), [#1333](https://github.com/jdx/mr-boxington/pull/1333)) are in a release.

@@ -28,10 +28,11 @@ What it does. Every step checks first and is skipped when it is already done:
   5. Runs `mbx setup` and puts its Cargo shim first on your user PATH, so plain `cargo` goes
      through mbx, then `mbx doctor`.
 
-It deletes nothing and touches nothing in your projects. Undo: remove the Dev Drive in
-Settings > System > Storage > Disks & volumes, delete the task "Mount mbx Dev Drive",
-run `mbx setup --uninstall`, remove %LOCALAPPDATA%\mbx\bin and the mbx folder from your user
-PATH, and delete %APPDATA%\mbx\config.toml.
+It deletes nothing and touches nothing in your projects. Undo: run `mbx setup --uninstall`,
+remove %LOCALAPPDATA%\mbx\bin and the mbx folder from your user PATH, and delete
+%APPDATA%\mbx\config.toml. ONLY if this script created the Dev Drive: delete the task
+"Mount mbx Dev Drive", detach the drive in Settings > System > Storage > Disks & volumes, and
+delete mbx-devdrive.vhdx. If you already had a Dev Drive, keep it and delete only its mbx folder.
 #>
 [CmdletBinding()]
 param(

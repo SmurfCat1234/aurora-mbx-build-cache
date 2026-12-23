@@ -81,20 +81,20 @@ jobs:
             & $cargo new --quiet --vcs none --name check "$root\$d"
             Add-Content "$root\$d\Cargo.toml" 'aws-lc-sys = "0.45"'
             if ($d -ne "checkout-number-one") { Copy-Item "$root\checkout-number-one\Cargo.lock" "$root\$d" }
+            Set-Content "$root\$d\marker.txt" $d
             Push-Location "$root\$d"
             $t = Get-Date; & $cargo build; if ($LASTEXITCODE) { exit 1 }
             "$d built in $([int]((Get-Date) - $t).TotalSeconds) s"
-            $out = Get-ChildItem target\debug\build -Directory -Filter "aws-lc-sys-*" | ForEach-Object { Join-Path $_.FullName "output" } | Where-Object { Test-Path $_ }
-            $lines = Get-Content $out | Where-Object { $_ -match "^cargo:(root|include)=" }
+            # The script's printed lines: build\<pkg>-<hash>\output, or build\<pkg>\<hash>\run\stdout since Cargo 1.100.
+            $files = Get-ChildItem target\debug\build\aws-lc-sys* -Recurse -File | Where-Object { $_.Name -in "output", "stdout" }
+            $lines = $files | ForEach-Object { Get-Content -LiteralPath $_.FullName } | Where-Object { $_ -match "^cargo:(root|include)=" }
             if (-not $lines) { throw "no cargo:root line found" }
-            $lines
             foreach ($l in $lines) {
-              $full = (Get-Item -LiteralPath ($l -replace "^[^=]+=", "")).FullName
-              $long = (New-Object -ComObject Scripting.FileSystemObject).GetFolder($full).Path
-              $other = @("checkout-number-one", "checkout-number-two") | Where-Object { $_ -ne $d }
-              $target = (Get-Item target).Target
-              "  -> $long   (target: $target)"
-              if ($long -match $other) { throw "$d was given the other checkout's path" }
+              # Which checkout does the path belong to? Short names make the text unreliable, so read a marker file there.
+              $top = ($l -replace "^[^=]+=", "") -replace "\\target\\.*$", ""
+              $owner = Get-Content -LiteralPath "$top\marker.txt"
+              "  $l  -> $owner"
+              if ($owner -ne $d) { throw "$d was given the path of $owner" }
             }
             Pop-Location
           }

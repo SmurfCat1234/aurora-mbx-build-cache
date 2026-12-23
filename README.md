@@ -190,7 +190,7 @@ Aurora [#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879) (dev pr
 
 ### Chapter 5: The fixes arrive and the 22 seconds go
 
-<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#chapter-5-the-fixes-arrive-and-the-22-seconds-go" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/chapter-5-fixes.svg"><img src="images/chapter-5-fixes.svg" alt="22 to 23 Dec: eight reports each lead to a merged pull request; testing the fix for #1306 shows the 22 s result depended on the bug; follow-up reports lead to #1331, #1333, #1336 merged and #1337 open" width="900"></picture></a></p>
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#chapter-5-the-fixes-arrive-and-the-22-seconds-go" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/chapter-5-fixes.svg"><img src="images/chapter-5-fixes.svg" alt="22 to 23 Dec: seven reports each lead to a merged pull request; testing the fix for #1306 shows the 22 s result depended on the bug; follow-up reports lead to #1331, #1333, #1336 merged and #1337 open" width="900"></picture></a></p>
 
 **All in one day.** Between 22 Dec 04:57 and 23 Dec 02:41 UTC the mbx maintainer (jdx) merged a pull request for each of our open reports. He wrote the fixes himself, from our descriptions and tests; mbx does not take code from outside. None of it is in a release yet.
 

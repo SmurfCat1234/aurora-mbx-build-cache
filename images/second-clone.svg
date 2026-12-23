@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 494" width="900" height="494" role="img" aria-label="A second clone: 12 min 26 s plain, 9 to 11.5 min today, about 40 s in testing" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 546" width="900" height="546" role="img" aria-label="A second clone: 12 min 26 s plain, 9 to 11.5 min today, about 40 s in testing" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>A second clone: 12 min 26 s plain, 9 to 11.5 min today, about 40 s in testing</title>
 <style>a{cursor:pointer}.lk{text-decoration:underline dotted #a3aec4}a:hover .lk,.lk:hover{fill:#bcd7ff;text-decoration:underline solid #bcd7ff}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:stroke-width .15s}.node:hover .box{stroke-width:3}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
-<rect x="0.5" y="0.5" width="899" height="493" rx="6" fill="#3a4358" stroke="#566180"/>
+<rect x="0.5" y="0.5" width="899" height="545" rx="6" fill="#3a4358" stroke="#566180"/>
 <text x="24.0" y="36.0" font-size="17" fill="#f6f8fc" font-weight="600" text-anchor="start">A second clone: 12 min 26 s plain, 9 to 11.5 min today, about 40 s in testing</text>
 <text x="24.0" y="60.0" font-size="12.5" fill="#c0c9d9" font-weight="400" text-anchor="start">Full build of a second fresh clone, wall clock, Windows 11, 20-22 Dec 2026 (shorter is better)</text>
 <text x="24.0" y="108.0" font-size="14" fill="#f6f8fc" font-weight="400" text-anchor="start">Plain Cargo</text>
@@ -26,14 +26,18 @@
 <rect class="vbar" x="290.0" y="304" width="23.2" height="28" rx="2" fill="#5b84c6"><title>The same + a change to Aurora: 55.9 s</title></rect>
 <rect class="vbar" x="313.2" y="304" width="26.9" height="28" rx="2" fill="none" stroke="#5b84c6" stroke-width="1.5" stroke-dasharray="4 3"><title>up to 2 min 1 s</title></rect>
 <text x="350.1" y="323.0" font-size="13" fill="#f6f8fc" font-weight="400" text-anchor="start">55.9 s to 2 min 1 s (older experiment)</text>
-<text x="24.0" y="368.0" font-size="14" fill="#f6f8fc" font-weight="600" text-anchor="start">mbx main + the same Aurora change</text>
-<text x="24.0" y="386.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start"><tspan>all official fixes, not released; six clones</tspan></text>
-<rect class="vbar" x="290.0" y="356" width="15.7" height="28" rx="2" fill="#ffd166"><title>mbx main + the same Aurora change: 37.9 s</title></rect>
-<text x="317.9" y="375.0" font-size="13" fill="#f6f8fc" font-weight="600" text-anchor="start">37.9 s to 43.1 s (in testing)</text>
-<text x="24.0" y="420.0" font-size="14" fill="#c0c9d9" font-weight="400" text-anchor="start">mbx 2.5.1 + share_workspace_root</text>
-<text x="24.0" y="438.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start"><tspan>depended on bug </tspan><a href="https://github.com/jdx/mr-boxington/issues/1306" xlink:href="https://github.com/jdx/mr-boxington/issues/1306" target="_blank" rel="noopener"><tspan class="lk">#1306</tspan></a></text>
-<rect class="vbar" x="290.0" y="408" width="9.0" height="28" rx="2" fill="none" stroke="#c0c9d9" stroke-width="1.5" stroke-dasharray="4 3"><title>mbx 2.5.1 + share_workspace_root: 21.6 s</title></rect>
-<text x="309.0" y="427.0" font-size="13" fill="#c0c9d9" font-weight="400" text-anchor="start">21.6 s (withdrawn)</text>
-<line x1="290" x2="290" y1="88" y2="444" stroke="#a3aec4"/>
-<text x="24.0" y="474.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">Different Aurora commits and mbx builds, mostly one run each: read it as orders of magnitude, not as a ranking.</text>
+<text x="24.0" y="368.0" font-size="14" fill="#f6f8fc" font-weight="600" text-anchor="start">mbx main, Aurora unchanged</text>
+<text x="24.0" y="386.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start"><tspan>all official fixes, not released</tspan></text>
+<rect class="vbar" x="290.0" y="356" width="216.0" height="28" rx="2" fill="#5b84c6"><title>mbx main, Aurora unchanged: 8 min 40 s</title></rect>
+<text x="516.0" y="375.0" font-size="13" fill="#f6f8fc" font-weight="600" text-anchor="start">8 min 40 s (in testing)</text>
+<text x="24.0" y="420.0" font-size="14" fill="#f6f8fc" font-weight="600" text-anchor="start">mbx main + the same Aurora change</text>
+<text x="24.0" y="438.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start"><tspan>all official fixes, not released; six clones</tspan></text>
+<rect class="vbar" x="290.0" y="408" width="15.7" height="28" rx="2" fill="#ffd166"><title>mbx main + the same Aurora change: 37.9 s</title></rect>
+<text x="317.9" y="427.0" font-size="13" fill="#f6f8fc" font-weight="600" text-anchor="start">37.9 s to 43.1 s (in testing)</text>
+<text x="24.0" y="472.0" font-size="14" fill="#c0c9d9" font-weight="400" text-anchor="start">mbx 2.5.1 + share_workspace_root</text>
+<text x="24.0" y="490.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start"><tspan>depended on bug </tspan><a href="https://github.com/jdx/mr-boxington/issues/1306" xlink:href="https://github.com/jdx/mr-boxington/issues/1306" target="_blank" rel="noopener"><tspan class="lk">#1306</tspan></a></text>
+<rect class="vbar" x="290.0" y="460" width="9.0" height="28" rx="2" fill="none" stroke="#c0c9d9" stroke-width="1.5" stroke-dasharray="4 3"><title>mbx 2.5.1 + share_workspace_root: 21.6 s</title></rect>
+<text x="309.0" y="479.0" font-size="13" fill="#c0c9d9" font-weight="400" text-anchor="start">21.6 s (withdrawn)</text>
+<line x1="290" x2="290" y1="88" y2="496" stroke="#a3aec4"/>
+<text x="24.0" y="526.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">Different Aurora commits and mbx builds, mostly one run each: read it as orders of magnitude, not as a ranking.</text>
 </svg>

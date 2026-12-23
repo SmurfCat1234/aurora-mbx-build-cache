@@ -44,10 +44,10 @@
 <g class="node">
 <rect class="box" x="316" y="262" width="268" height="100" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/>
 <text x="329.0" y="285.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>Time Aurora again</tspan></text>
-<text x="329.0" y="304.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>with mbx main: second clone 38 to 43 s;</tspan></text>
-<text x="329.0" y="320.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>without our Aurora patch: not finished</tspan></text>
+<text x="329.0" y="304.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>mbx main: second clone 38 to 43 s with</tspan></text>
+<text x="329.0" y="320.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>our Aurora patch, 520 s without</tspan></text>
 <g transform="translate(336.0 346.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="348.0" y="350.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>running</tspan></text>
+<text x="348.0" y="350.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>again with 2.6.0</tspan></text>
 </g>
 <g class="node">
 <rect class="box" x="316" y="402" width="268" height="100" rx="10" fill="#163f78" stroke="#8fc0ff" stroke-width="1.5"/>

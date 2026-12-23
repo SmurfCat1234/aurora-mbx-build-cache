@@ -190,6 +190,7 @@ def second_clone():
         ("mbx 2.5.1, default settings", ["not safe on Windows (", L("#1306", mis(1306)), ")"], (481.2, 481.2), ACC2, ""),
         ("mbx with both Windows fixes", "our fork build, Dev Drive", (538.2, 538.2), ACC2, "test build"),
         ("The same + a change to Aurora", "not published; the slow runs: busy PC", (55.9, 120.7), ACC2, "older experiment"),
+        ("mbx main, Aurora unchanged", "all official fixes, not released", (520.0, 520.0), ACC2, "in testing"),
         ("mbx main + the same Aurora change", "all official fixes, not released; six clones", (37.9, 43.1), GOLD, "in testing"),
         ("mbx 2.5.1 + share_workspace_root", ["depended on bug ", L("#1306", mis(1306))], (21.6, 21.6), QUIET, "withdrawn"),
     ]
@@ -595,7 +596,7 @@ def journey_left():
          N(xs[0], ys[1], w, h, "done", [L("#1337", mpr(1337)), " \u00b7 faster first edits"], [["fixes ", L("#1334", mis(1334)), ", the last known cause"]], "merged 23 Dec, not released", mpr(1337)),
          N(xs[0], ys[2], w, h, "wait", [L("#1341", mpr(1341)), " \u00b7 memory of first links"], [["follow-up to ", L("#1340", mpr(1340)), ", merged 23 Dec"]], "open", mpr(1341))]
     o = [N(xs[1], ys[0], w, h, "todo", "Update the installer", ["switch the build-script cache back on;", "retire the early-access option"], "when 2.6.0 is out"),
-         N(xs[1], ys[1], w, h, "wait", "Time Aurora again", ["with mbx main: second clone 38 to 43 s;", "without our Aurora patch: not finished"], "running"),
+         N(xs[1], ys[1], w, h, "wait", "Time Aurora again", ["mbx main: second clone 38 to 43 s with", "our Aurora patch, 520 s without"], "again with 2.6.0"),
          N(xs[1], ys[2], w, h, "todo", "Aurora: no clone paths", ["the patch behind the 40 s: two build", "scripts stop writing the clone's folder"], "to be proposed to Aurora")]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed, version 2.2.0"], "needs a moderator", WINGET),
          N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "waiting for a review slot", apr(6988)),

@@ -330,7 +330,7 @@ jobs:
           fake/cargo -c 'sleep 120; true' & busy=$!; sleep 1
           update 0; kill $busy; [ "$rc" = 2 ]; [ "$(ver)" = 2.4.0 ]
 
-          printf 'my own build' >> "$m"; [ "$(uname -s)" != Darwin ] || codesign -s - -f "$m"
+          if [ "$(uname -s)" = Darwin ]; then codesign -s - -f -i my-own-build "$m"; else printf 'my own build' >> "$m"; fi   # macOS refuses a signed file with extra bytes
           update 0; [ "$rc" = 3 ]; [ "$(ver)" = 2.4.0 ]
           sh install/unix.sh; [ "$(ver)" = 2.4.0 ]; [ ! -e "$job" ]
           old; sh install/unix.sh --auto-update; [ -f "$job" ]; old

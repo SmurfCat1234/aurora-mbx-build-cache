@@ -157,12 +157,12 @@
 <text x="56.0" y="872.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>waiting for the maintainer</tspan></text>
 </g>
 <g class="node">
-<rect class="box" x="630" y="796" width="246" height="88" rx="10" fill="#c3dbff" stroke="#174fae" stroke-width="1.5"/>
-<text x="643.0" y="819.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>On our side</tspan></text>
-<text x="643.0" y="838.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>propose our Aurora patch;</tspan></text>
-<text x="643.0" y="854.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>time the 2.6.0 release</tspan></text>
-<g transform="translate(650.0 868.0)"><circle r="7" fill="#174fae"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.3 0H3M.4 -2.8L3.2 0L.4 2.8"/></g></g>
-<text x="662.0" y="872.0" font-size="12" fill="#174fae" font-weight="600" text-anchor="start"><tspan>next</tspan></text>
+<rect class="box" x="630" y="796" width="246" height="88" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/>
+<text x="643.0" y="819.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>In Aurora</tspan></text>
+<text x="643.0" y="838.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>our patch </tspan><a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" target="_blank" rel="noopener"><tspan class="lk">#7093</tspan></a></text>
+<text x="643.0" y="854.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>then time the 2.6.0 release</tspan></text>
+<g transform="translate(650.0 868.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
+<text x="662.0" y="872.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>waiting for a review slot</tspan></text>
 </g>
 <g transform="translate(31.0 914.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
 <text x="44.0" y="918.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">done</text>

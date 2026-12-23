@@ -51,12 +51,12 @@
 <text x="348.0" y="350.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>again with 2.6.0</tspan></text>
 </g>
 <g class="node">
-<rect class="box" x="316" y="402" width="268" height="100" rx="10" fill="#c3dbff" stroke="#174fae" stroke-width="1.5"/>
-<text x="329.0" y="425.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>Aurora: no clone paths</tspan></text>
+<a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" target="_blank" rel="noopener"><title>https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093</title><rect class="box" x="316" y="402" width="268" height="100" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/></a>
+<text x="329.0" y="425.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>Aurora </tspan><a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" target="_blank" rel="noopener"><tspan class="lk">#7093</tspan></a><tspan>: no clone paths</tspan></text>
 <text x="329.0" y="444.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>the patch behind the 40 s: two build</tspan></text>
 <text x="329.0" y="460.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>scripts stop writing the clone&#x27;s folder</tspan></text>
-<g transform="translate(336.0 486.0)"><circle r="7" fill="#174fae"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.3 0H3M.4 -2.8L3.2 0L.4 2.8"/></g></g>
-<text x="348.0" y="490.0" font-size="12" fill="#174fae" font-weight="600" text-anchor="start"><tspan>to be proposed to Aurora</tspan></text>
+<g transform="translate(336.0 486.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
+<text x="348.0" y="490.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>waiting for a review slot</tspan></text>
 </g>
 <g class="node">
 <a href="https://github.com/microsoft/winget-pkgs/pull/510776" xlink:href="https://github.com/microsoft/winget-pkgs/pull/510776" target="_blank" rel="noopener"><title>https://github.com/microsoft/winget-pkgs/pull/510776</title><rect class="box" x="608" y="122" width="268" height="100" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/></a>

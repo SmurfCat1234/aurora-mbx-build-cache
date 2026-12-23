@@ -469,7 +469,7 @@ def journey_overview():
              [L("merged, coming in 2.6.0", mpr(1310))]),
             (4, R, "done", "Four more reports followed", [[L("#1330", mis(1330)), ", ", L("#1334", mis(1334)), ","], [L("#1335", mis(1335)), ", ", L("#1339", mis(1339))]], "all four fixed"),
             (5, Lx, "wait", "In mbx", [["release 2.6.0 (", L("#1310", mpr(1310)), ")"], "all our fixes are merged"], "waiting for the maintainer"),
-            (5, R, "todo", "On our side", ["propose our Aurora patch;", "time the 2.6.0 release"], "next")]
+            (5, R, "wait", "In Aurora", [["our patch ", L("#7093", apr(7093))], "then time the 2.6.0 release"], "waiting for a review slot")]
     sides = [(trunk[k], N(x, y0 + k * step, sw, h, st, hd, ln, tg)) for k, x, st, hd, ln, tg in side]
     heads = [text(Lx, 196, "In mbx", 13, QUIET, 600), text(R, 196, "In Aurora, and our own tests", 13, QUIET, 600)]
     links = [(p, trunk[0])] + [(a, z) for a, z in zip(trunk, trunk[1:])] + sides
@@ -597,7 +597,7 @@ def journey_left():
          N(xs[0], ys[2], w, h, "done", [L("#1341", mpr(1341)), " \u00b7 memory of first links"], [["follow-up to ", L("#1340", mpr(1340)), ","], "several release builds at once"], "merged 23 Dec, not released", mpr(1341))]
     o = [N(xs[1], ys[0], w, h, "todo", "Update the installer", ["switch the build-script cache back on;", "retire the early-access option"], "when 2.6.0 is out"),
          N(xs[1], ys[1], w, h, "wait", "Time Aurora again", ["mbx main: second clone 38 to 43 s with", "our Aurora patch, 520 s without"], "again with 2.6.0"),
-         N(xs[1], ys[2], w, h, "todo", "Aurora: no clone paths", ["the patch behind the 40 s: two build", "scripts stop writing the clone's folder"], "to be proposed to Aurora")]
+         N(xs[1], ys[2], w, h, "wait", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["the patch behind the 40 s: two build", "scripts stop writing the clone's folder"], "waiting for a review slot", apr(7093))]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed, version 2.2.0"], "needs a moderator", WINGET),
          N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "waiting for a review slot", apr(6988)),
          N(xs[2], ys[2], w, h, "todo", "macOS and Linux", ["the installer is tested there;", "a full Aurora build is not"], "not measured")]

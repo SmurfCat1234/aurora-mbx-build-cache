@@ -10,6 +10,8 @@
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh
 ```
 
+It also works when mbx is already installed: it updates it, keeps your own settings, and can keep mbx up to date for you ([which case are you?](../README.md#which-case-are-you)).
+
 The steps below are what it does, for doing it by hand.
 
 ## Steps

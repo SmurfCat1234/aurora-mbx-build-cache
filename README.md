@@ -381,15 +381,54 @@ irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/i
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh
 ```
 
-Then open a **new** terminal and build as usual. If you have used mbx before, also run `mbx clean` once in each existing clone. When mbx 2.6.0 is out, run the same command again to update (if you took early access, follow "Going back" below; if you installed mbx with Scoop or Cargo, update it there). Click your system below to see what the script does, step by step.
+Then open a **new** terminal and build as usual. **The same command installs, updates and repairs:** it first looks at what is on your computer and only does what is missing. If you have used mbx before, also run `mbx clean` once in each existing clone.
+
+#### Which case are you?
+
+| Your computer | What the command does |
+|---|---|
+| No mbx yet | Installs the newest official release and sets everything up |
+| Older mbx, installed by this script | Updates it. If the new version does not work with your setup, it puts the old one back |
+| Older mbx from Scoop or `cargo install` | Updates it with Scoop or Cargo, so there is never a second copy |
+| Older mbx from mise, WinGet, Nix or elsewhere | Leaves it alone and tells you a new version is out |
+| Newest mbx, a newer one, or one you built yourself | Leaves the program alone and only checks the setup |
+| mbx with your own settings | **Keeps every value you set.** It adds what is missing, copies your settings file first, and lists what differs from ours |
+
+- **Want our settings instead of yours?** Add `-UseOurSettings` (Windows) or `--use-our-settings` (Linux, macOS).
+- **Want to stay on your version?** Add `-KeepVersion` or `--keep-version`. That also turns automatic updates off.
+- **One value it does change on Windows:** from mbx 2.6.0 on it removes `build_script_execution = false`, because that was only a workaround for [#1306](https://github.com/jdx/mr-boxington/issues/1306).
+
+#### Automatic updates
+
+mbx has no update function of its own, so the script offers one. It asks once, **"Keep mbx up to date automatically?"**, and does nothing if you say no.
+
+- **What it does:** once a day it looks for a new official mbx release and installs it, checked against `SHA256SUMS`.
+- **It waits 3 days after a release,** so that a bad one can be noticed first. You can always get the newest one at once by running the command above.
+- **It never gets in the way:** nothing is swapped while a build runs, and if the new version does not start or cannot read your settings, the old one comes back.
+- **It never jumps to a new major version** (2.x to 3.x) by itself. That may change how mbx behaves, so it is your decision.
+- **It runs a small script stored on your computer,** not code from this website. What it did is in `update.log` next to it (`%LOCALAPPDATA%\mbx-setup` on Windows, `~/.local/share/mbx-setup` on Linux and macOS).
+- **Change your mind:** `-AutoUpdate` turns it on, `-NoAutoUpdate` turns it off and does nothing else (`--auto-update` and `--no-auto-update` on Linux and macOS).
+- **Only for mbx installed by this script.** With Scoop, Cargo or mise, update it there or run the command again. Linux needs systemd for the daily check; without it, run the command again now and then.
+
+Options go at the end of these commands:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -AutoUpdate
+```
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --auto-update
+```
+
+Click your system below to see what the script does, step by step.
 
 #### Check it before you run it
 
 - **Read the script yourself:** [install/windows.ps1](https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/install/windows.ps1) · [install/unix.sh](https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/install/unix.sh). Plain text with a comment on every step.
 - **What it downloads:** only mbx, from its [official release page](https://github.com/jdx/mr-boxington/releases/latest), checked against the release's `SHA256SUMS` before use. Early access and Intel Macs are different: there Cargo downloads mbx's source and its dependencies and builds them.
-- **What it leaves alone:** your files and your projects. It sends nothing anywhere.
+- **What it leaves alone:** your files and your projects. It sends nothing anywhere; if you turn on automatic updates, it asks GitHub once a day for the list of mbx releases.
 - **What it changes on Windows:** it turns on Developer Mode, creates a Dev Drive file (it starts small and can grow to at most 400 GB), adds a startup task that attaches that drive, puts mbx first on your user `PATH`, and writes mbx's settings. From then on **every** Rust project on this PC builds through mbx, not only Aurora. `-NoDevDrive` skips the first three.
-- **How to undo that:** run `mbx setup --uninstall`, remove the two mbx folders from your user `PATH`, and delete `%APPDATA%\mbx\config.toml`. **Only if the script created the Dev Drive:** delete the task `Mount mbx Dev Drive`, detach the drive in Settings › System › Storage › Disks & volumes, and delete the file `mbx-devdrive.vhdx`. If you already had a Dev Drive, keep it and delete only its `mbx` folder. Developer Mode stays on until you turn it off in Settings.
+- **How to undo that:** run the script with `-NoAutoUpdate` (this only turns automatic updates off), then `mbx setup --uninstall`, remove the two mbx folders from your user `PATH`, and delete `%APPDATA%\mbx\config.toml`. **Only if the script created the Dev Drive:** delete the task `Mount mbx Dev Drive`, detach the drive in Settings › System › Storage › Disks & volumes, and delete the file `mbx-devdrive.vhdx`. If you already had a Dev Drive, keep it and delete only its `mbx` folder. Developer Mode stays on until you turn it off in Settings.
 - **Preview first:** preview mode prints every step and changes nothing (the command is in each system's block below).
 - **Tested on fresh machines:** GitHub runs both scripts on clean Windows, Linux and macOS machines after every change and once a week, and builds a project through mbx: [latest results](https://github.com/SmurfCat1234/aurora-mbx-build-cache/actions/workflows/install-test.yml).
 - **These scripts are ours, not part of mbx.** If you prefer, install mbx the official way and run each step yourself; the commands are in the blocks below.
@@ -406,19 +445,19 @@ Then open a **new** terminal and build as usual. If you have used mbx before, al
 - **Going back:** on Windows run `& "$HOME\.cargo\bin\cargo.exe" uninstall mbx` (not plain `cargo`: that goes through the mbx.exe being removed); on Linux and macOS `cargo uninstall mbx`. Then run the normal command again and `mbx clean` once in each clone.
 
 <details>
-<summary><b>Windows 11 (what we use): what the script does, in 5 steps</b> · click to expand</summary>
+<summary><b>Windows 11 (what we use): what the script does, in 6 steps</b> · click to expand</summary>
 
-**All 5 steps in one go:** the Windows command at the top of this section, in PowerShell as Administrator. To see what it would do first, without changing anything:
+**All 6 steps in one go:** the Windows command at the top of this section, in PowerShell as Administrator. To see what it would do first, without changing anything:
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -DryRun
 ```
 
-**More options** (put them where `-DryRun` is): `-WithFixes` ([early access](#release-or-early-access); needs Rust, takes several minutes) · `-SizeGB 150` (choose the Dev Drive size) · `-NoDevDrive` (skip steps 2 and 3).
+**More options** (put them where `-DryRun` is): `-WithFixes` ([early access](#release-or-early-access); needs Rust, takes several minutes) · `-SizeGB 150` (choose the Dev Drive size) · `-NoDevDrive` (skip steps 2 and 3) · `-KeepVersion`, `-UseOurSettings`, `-AutoUpdate`, `-NoAutoUpdate` ([explained above](#which-case-are-you)).
 
 #### Step 1 · Install mbx
 
-Downloads the official build for your PC from the [mbx release page](https://github.com/jdx/mr-boxington/releases/latest), checks it against the release's `SHA256SUMS`, unpacks it to `%LOCALAPPDATA%\Programs\mbx` and adds that folder to your `PATH`. If the script installed an older release before, it updates it; an mbx from somewhere else (Scoop, Cargo) is left as it is.
+Downloads the official build for your PC from the [mbx release page](https://github.com/jdx/mr-boxington/releases/latest), checks it against the release's `SHA256SUMS`, unpacks it to `%LOCALAPPDATA%\Programs\mbx` and adds that folder to your `PATH`. If mbx is already there, it is updated or left alone as in [the table above](#which-case-are-you).
 
 <details>
 <summary>Command for step 1, to run it yourself</summary>
@@ -455,7 +494,7 @@ reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v Allow
 A Dev Drive is a fast ReFS drive inside one file, where Windows can share identical blocks between files. The script picks the drive with the most free space, makes the file there, mounts it as a new drive letter (e.g. `R:`) and adds a task that re-attaches it after a restart.
 
 - **Size is automatic:** at most half of that drive's free space (64–400 GB). The file only grows as the cache fills.
-- **Already have a Dev Drive?** It is used instead.
+- **Already have a Dev Drive,** or a cache folder set in mbx? That is used instead.
 - **Can't make one** (older Windows, too little space)? The script says so and carries on; mbx still works, just without the disk saving.
 
 <details>
@@ -477,7 +516,7 @@ Register-ScheduledTask -TaskName "Mount mbx Dev Drive" -Force -Trigger (New-Sche
 
 #### Step 4 · Settings
 
-Puts the cache on the Dev Drive, lets mbx cache inside Aurora's build gate, sets a size budget (80 % of the Dev Drive), and turns build-script caching off, which 2.5.1 needs on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)).
+Puts the cache on the Dev Drive, lets mbx cache inside Aurora's build gate, sets a size budget (80 % of the Dev Drive), and turns build-script caching off, which 2.5.1 needs on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)). Values you set yourself stay as they are.
 
 <details>
 <summary>Command for step 4, to run it yourself</summary>
@@ -509,22 +548,26 @@ mbx doctor    # in a NEW terminal; should say the cache can clone (reflink)
 
 </details>
 
+#### Step 6 · Automatic updates, if you want them
+
+Adds the task `Update mbx` to Windows' Task Scheduler. It runs once a day as you, without administrator rights ([how it behaves](#automatic-updates)).
+
 </details>
 
 <details>
-<summary><b>Linux: what the script does, in 4 steps</b> · click to expand</summary>
+<summary><b>Linux: what the script does, in 5 steps</b> · click to expand</summary>
 
-**All 4 steps in one go:** the Linux and macOS command at the top of this section. To see what it would do first, without changing anything:
+**All 5 steps in one go:** the Linux and macOS command at the top of this section. To see what it would do first, without changing anything:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --dry-run
 ```
 
-**More options:** `--with-fixes` ([early access](#release-or-early-access); not useful on Linux).
+**More options:** `--keep-version`, `--use-our-settings`, `--auto-update`, `--no-auto-update` ([explained above](#which-case-are-you)) · `--with-fixes` ([early access](#release-or-early-access); not useful on Linux).
 
 #### Step 1 · Install mbx
 
-Downloads the official build for your PC (x86_64 or ARM64) from the [mbx release page](https://github.com/jdx/mr-boxington/releases/latest), checks it and puts it in `~/.local/bin`. If it installed an older release there before, it updates it.
+Downloads the official build for your PC (x86_64 or ARM64) from the [mbx release page](https://github.com/jdx/mr-boxington/releases/latest), checks it and puts it in `~/.local/bin`. If mbx is already there, it is updated or left alone as in [the table above](#which-case-are-you).
 
 <details>
 <summary>Command for step 1, to run it yourself</summary>
@@ -585,14 +628,18 @@ mbx doctor
 
 </details>
 
+#### Step 5 · Automatic updates, if you want them
+
+Adds a systemd timer for your user, `mbx-update.timer` ([how it behaves](#automatic-updates)).
+
 **Measured on Linux** (21 Dec, WSL2 Ubuntu 24.04, GCC 13.3): Aurora's C++ part ([V-HACD](https://github.com/kmammou/v-hacd) in `aurora-assets`) is reused across clones, 4 hits / 0 misses in each of three more clones, 1–4 s. No extra fix is needed. The whole Aurora build was not timed on Linux.
 
 </details>
 
 <details>
-<summary><b>macOS: what the script does, in 4 steps</b> · click to expand</summary>
+<summary><b>macOS: what the script does, in 5 steps</b> · click to expand</summary>
 
-**All 4 steps in one go:** the same command as Linux, at the top of this section. Same options (`--dry-run`, `--with-fixes`).
+**All 5 steps in one go:** the same command as Linux, at the top of this section. Same options.
 
 #### Step 1 · Install mbx
 
@@ -655,6 +702,10 @@ mbx doctor
 
 </details>
 
+#### Step 5 · Automatic updates, if you want them
+
+Adds a LaunchAgent for your user, `io.github.smurfcat1234.mbx-update` ([how it behaves](#automatic-updates)).
+
 We have not built Aurora on a Mac; Clang is expected to behave like GCC on Linux.
 
 </details>
@@ -690,6 +741,7 @@ All downloads: [mbx releases](https://github.com/jdx/mr-boxington/releases) (che
 | Remove one project's build output | `mbx clean` (in that project; not by deleting the `target` link) |
 | See what a cleanup would remove | `mbx gc --dry-run` |
 | Change a setting | `mbx settings set <key> <value>` |
+| Update mbx | run the [install command](#one-command-does-all-the-steps) again, or turn on [automatic updates](#automatic-updates) |
 
 Optional settings we use: `[gc] max_total_size = "200GiB"` (the cache, every clone's build output and incremental data share this one limit) and `[target] max_age = "14d"`; see [mbx configuration](https://github.com/jdx/mr-boxington/blob/v2.5.1/docs/configuration.md). Leave `share_workspace_root` off for now ([why](#62-known-problems)). Aurora [#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879) (merged 21 Dec) made the old `CARGO_PROFILE_DEV_LTO=off` variable unnecessary.
 

@@ -90,6 +90,9 @@ $startStamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $ErrorActionPreference = "Stop"
 try {
 
+# Run another program. When this script's output is recorded, Windows PowerShell turns every line that a program
+# prints as a warning into an error; with "Stop" that would end the script. The exit code is what counts.
+function Run([scriptblock]$command) { $ErrorActionPreference = "Continue"; & $command }
 function Say($text) { Write-Host "==> $text" -ForegroundColor Cyan }
 function Note($text) { Write-Host "    $text" }
 function Act($text, [scriptblock]$action) {
@@ -107,7 +110,7 @@ function Update-SessionPath {
 
 # Version of an mbx.exe, or $null when it does not start.
 function Get-MbxVersion($exe) {
-    try { $v = "$(& $exe --version)" } catch { return $null }
+    try { $v = "$(Run { & $exe --version })" } catch { return $null }
     if ($v -match '(\d+\.\d+\.\d+)') { [version]$Matches[1] } else { $null }
 }
 # Values that are really written in config.toml ("gc.max_total_size" -> "200GiB"); defaults are not in it.
@@ -195,13 +198,14 @@ param(
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+function Run([scriptblock]$command) { $ErrorActionPreference = "Continue"; & $command }   # a warning on stderr is no error
 $log = Join-Path $PSScriptRoot "update.log"
 function Log($text) {
     Write-Host "    $text"
     $old = @(Get-Content $log -ErrorAction SilentlyContinue | Select-Object -Last 200)
     ($old + "$(Get-Date -Format 'yyyy-MM-dd HH:mm') $text") | Set-Content $log -Encoding UTF8
 }
-function VersionOf($file) { if ("$(& $file --version)" -match '(\d+\.\d+\.\d+)') { [version]$Matches[1] } else { throw "$file does not report a version" } }
+function VersionOf($file) { if ("$(Run { & $file --version })" -match '(\d+\.\d+\.\d+)') { [version]$Matches[1] } else { throw "$file does not report a version" } }
 function Building { [bool](Get-Process cargo, rustc, mbx, clippy-driver, rustdoc -ErrorAction SilentlyContinue) }
 function Get-Official($version, $folder) {   # download one official mbx.exe, checked against its SHA256SUMS
     $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "aarch64" } else { "x86_64" }
@@ -221,7 +225,7 @@ function Get-Official($version, $folder) {   # download one official mbx.exe, ch
 function Setup {   # from the home folder: inside a project, mbx setup could edit that project's mise.toml
     Push-Location $env:USERPROFILE
     $mise = $env:MISE_CONFIG_FILE; $env:MISE_CONFIG_FILE = $null
-    try { & $Exe setup --yes | Out-Null; $LASTEXITCODE -eq 0 } finally { $env:MISE_CONFIG_FILE = $mise; Pop-Location }
+    try { Run { & $Exe setup --yes } | Out-Null; $LASTEXITCODE -eq 0 } finally { $env:MISE_CONFIG_FILE = $mise; Pop-Location }
 }
 $tmp = $null
 $previous = "$Exe.previous"
@@ -263,14 +267,14 @@ try {
     Move-Item $Exe $previous -Force
     try {
         Move-Item "$Exe.new" $Exe
-        & $Exe settings ls | Out-Null      # an unknown or renamed setting in config.toml is an error in mbx
+        Run { & $Exe settings ls } | Out-Null      # an unknown or renamed setting in config.toml is an error in mbx
         if ($LASTEXITCODE -ne 0) { throw "mbx $new cannot read your config.toml" }
         if (-not (Setup)) { throw "mbx $new setup failed" }      # refreshes the Cargo shim, which must match mbx
         # Releases before 2.6.0 needed build-script caching off on Windows (mbx #1306). Back to the default now.
-        if ($have -lt [version]"2.6.0" -and $new -ge [version]"2.6.0" -and "$(& $Exe settings get build_script_execution)" -eq "false") {
+        if ($have -lt [version]"2.6.0" -and $new -ge [version]"2.6.0" -and "$(Run { & $Exe settings get build_script_execution })" -eq "false") {
             $config = "$env:APPDATA\mbx\config.toml"
             if (Test-Path $config) { Copy-Item $config "$config.before-$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
-            & $Exe settings unset build_script_execution | Out-Null
+            Run { & $Exe settings unset build_script_execution } | Out-Null
             if ($LASTEXITCODE -ne 0) { throw "could not remove the build_script_execution workaround" }
             Log "Build-script caching is on again: mbx $new has the fix for #1306."
         }
@@ -317,7 +321,7 @@ if ($found) {
     if ($origin -eq "cargo") {
         $realCargo = Join-Path $cargoHome "bin\cargo.exe"
         if (-not (Test-Path $realCargo)) { $realCargo = (Get-Command cargo -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source }
-        if ($realCargo) { $entry = "$(& $realCargo install --list | Where-Object { $_ -match '^mbx v' })" }
+        if ($realCargo) { $entry = "$(Run { & $realCargo install --list } | Where-Object { $_ -match '^mbx v' })" }
         $early = $entry -match $fixRev.Substring(0, 8)
     }
     $names = @{ script = "installed by this script"; scoop = "from Scoop"; cargo = "from cargo install"; mise = "from mise"; winget = "from WinGet"; other = "installed some other way" }
@@ -348,7 +352,7 @@ if ($WithFixes) {
     Note "Official mbx main at commit $($fixRev.Substring(0, 8)): not a release yet, and not timed with Aurora."
     Act "cargo install --git $source --rev $fixRev mbx --locked   (several minutes)" {
         $env:MBX_REQUIRE_BUILD_SCRIPT_LAUNCHER = "1"   # stop if the Windows helper cannot be built in
-        try { & $realCargo install --git $source --rev $fixRev mbx --locked } finally { Remove-Item Env:MBX_REQUIRE_BUILD_SCRIPT_LAUNCHER }
+        try { Run { & $realCargo install --git $source --rev $fixRev mbx --locked } } finally { Remove-Item Env:MBX_REQUIRE_BUILD_SCRIPT_LAUNCHER }
         if ($LASTEXITCODE -ne 0) { throw "cargo install failed (exit $LASTEXITCODE)" }
     }
     $first = Get-Command mbx -ErrorAction SilentlyContinue
@@ -371,7 +375,7 @@ if ($WithFixes) {
         } elseif ($origin -eq "script") {
             Act "Update mbx $have to $latest (keeps the old one as mbx.exe.previous)" {
                 Write-Updater
-                & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $updater -Exe $mbx -MinAgeDays 0 -AllowMajor
+                Run { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $updater -Exe $mbx -MinAgeDays 0 -AllowMajor }
                 if ($LASTEXITCODE -eq 3) { $script:notOfficial = $true; return }
                 if ($LASTEXITCODE -eq 2) { throw "A build (cargo, rustc or mbx) is running. Let it finish, or close 'mbx tui', and run this again." }
                 if ($LASTEXITCODE -ne 0) { throw "The update failed; mbx $have is still installed. The reason is in the line above." }
@@ -379,7 +383,7 @@ if ($WithFixes) {
             $ownBuild = $script:notOfficial; $planned = $latest
         } elseif ($origin -eq "scoop") {
             Act "Update mbx $have to $latest with Scoop (scoop update mr-boxington)" {
-                cmd /c "scoop update & scoop update mr-boxington" | ForEach-Object { Note $_ }
+                Run { cmd /c "scoop update & scoop update mr-boxington" } | ForEach-Object { Note $_ }
                 $now = Get-MbxVersion $mbx
                 if ($now -eq $have) { Write-Warning "Scoop kept mbx $have. Its package may not be ready yet, or you pinned or held this version. Going on with $have." }
             }
@@ -391,7 +395,7 @@ if ($WithFixes) {
                 # $realCargo, not the mbx shim: that would hold the mbx.exe that is being replaced.
                 $planned = $latest; $early = $false
                 Act "Update mbx $have to $latest with cargo install   (several minutes)" {
-                    & $realCargo install mbx --version "$latest" --locked --force
+                    Run { & $realCargo install mbx --version "$latest" --locked --force }
                     if ($LASTEXITCODE -ne 0) { throw "cargo install failed (exit $LASTEXITCODE)" }
                 }
             }
@@ -571,12 +575,12 @@ function Set-Mbx($what, [string[]]$arguments) {
             Copy-Item $configFile $copy; $script:copied = $true
             Note "(your settings file was copied to $copy first)"
         }
-        & $mbx settings @arguments | Out-Null
+        Run { & $mbx settings @arguments } | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "mbx settings $($arguments -join ' ') failed" }
     }
 }
 if (Test-Path "$mbx") {
-    & $mbx settings ls | Out-Null
+    Run { & $mbx settings ls } | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "mbx cannot read $configFile (see the message above). Fix or rename that file, then run this again." }
 }
 # Without these, Aurora builds are not cached at all, or a clone can get files that belong to another clone.
@@ -610,7 +614,7 @@ if (-not $fixed -and $config["share_workspace_root"] -eq "true") {
 # An environment variable (MBX_...) wins over config.toml, so look at what mbx really uses.
 if (-not $DryRun -and (Test-Path "$mbx")) {
     foreach ($k in $needed.Keys) {
-        if ($settings[$k] -and "$(& $mbx settings get $k)" -ne $settings[$k]) {
+        if ($settings[$k] -and "$(Run { & $mbx settings get $k })" -ne $settings[$k]) {
             Write-Warning "$k is still not $($settings[$k]): $($needed[$k]). Probably the environment variable MBX_$($k.ToUpper()) sets it. Remove that variable."
         }
     }
@@ -625,7 +629,7 @@ if ($NoSystemChanges) {
     Act "mbx setup --yes   (installs the Cargo shim)" {
         Push-Location $env:USERPROFILE   # inside a project, mbx setup could edit that project's mise.toml
         $mise = $env:MISE_CONFIG_FILE; $env:MISE_CONFIG_FILE = $null
-        try { & $mbx setup --yes } finally { $env:MISE_CONFIG_FILE = $mise; Pop-Location }
+        try { Run { & $mbx setup --yes } } finally { $env:MISE_CONFIG_FILE = $mise; Pop-Location }
         if ($LASTEXITCODE -ne 0) { throw "mbx setup failed" }
     }
     $shim = Join-Path $env:LOCALAPPDATA "mbx\bin"
@@ -644,7 +648,7 @@ if (-not $NoSystemChanges -and -not $DryRun) {
     if ($c -and (Split-Path $c.Source) -ne $shim) { Write-Warning "Another cargo comes first on your PATH: $($c.Source). Builds will not use mbx until $shim is before it in the system PATH." }
 }
 if (-not (Get-Command rustc -ErrorAction SilentlyContinue)) { Note "Rust was not found: install it from https://rustup.rs (mbx caches Cargo builds, it does not install Rust)." }
-Act "mbx doctor" { & $mbx doctor }
+Act "mbx doctor" { Run { & $mbx doctor } }
 
 # ---------------------------------------------------------------- 6. automatic updates
 Say "Step 6 of 6: automatic updates"

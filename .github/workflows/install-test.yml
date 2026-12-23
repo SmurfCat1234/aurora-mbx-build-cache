@@ -87,8 +87,8 @@ jobs:
           & .\install\windows.ps1 -RestoreSettings
           if ("$(& $exe settings get wrap_existing_wrapper)" -ne "false" -or "$(& $exe settings get target.max_age)" -ne "30d") { throw "the earlier settings did not come back" }
           & $exe settings set gc.max_total_size 10gib; $env:MBX_WRAP_EXISTING_WRAPPER = "false"
-          $out = & .\install\windows.ps1 ${{ matrix.args }} *>&1 | Out-String; $out; Remove-Item Env:MBX_WRAP_EXISTING_WRAPPER
-          foreach ($warning in "is small for Aurora", "MBX_WRAP_EXISTING_WRAPPER") { if (($out -replace "\s+", " ") -notmatch $warning) { throw "no warning: $warning" } }
+          $out = & .\install\windows.ps1 ${{ matrix.args }} *>&1 | Out-String -Width 4000; $out; Remove-Item Env:MBX_WRAP_EXISTING_WRAPPER
+          foreach ($warning in "is small for Aurora", "Probably the environment variable MBX_WRAP_EXISTING_WRAPPER") { if (($out -replace "\s+", " ") -notmatch $warning) { throw "no warning: $warning" } }
           if ("$(& $exe settings get gc.max_total_size)" -notmatch "^10") { throw "the budget was changed" }
           & .\install\windows.ps1 -UseOurSettings ${{ matrix.args }}
           if ("$(& $exe settings get wrap_existing_wrapper)" -ne "true" -or "$(& $exe settings get target.max_age)" -ne "14d") { throw "our settings were not used" }
@@ -323,7 +323,7 @@ jobs:
           [ "$(mbx settings get wrap_existing_wrapper)" = false ]; [ "$(mbx settings get target.max_age)" = 30d ]
           mbx settings set gc.max_total_size 10gib
           MBX_WRAP_EXISTING_WRAPPER=false sh install/unix.sh > out.txt; cat out.txt
-          grep -q "is small for Aurora" out.txt; grep -q "MBX_WRAP_EXISTING_WRAPPER" out.txt
+          grep -q "is small for Aurora" out.txt; grep -q "Probably the environment variable MBX_WRAP_EXISTING_WRAPPER" out.txt
           sh install/unix.sh --use-our-settings
           [ "$(mbx settings get wrap_existing_wrapper)" = true ]; [ "$(mbx settings get target.max_age)" = 14d ]
           cp "$f" good.toml; { echo 'no_such_setting = 1'; cat good.toml; } > "$f"

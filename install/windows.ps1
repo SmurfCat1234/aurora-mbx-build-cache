@@ -36,8 +36,8 @@ What it does. Every step checks first and is skipped when it is already done:
      you where they differ. -UseOurSettings takes ours instead. config.toml is copied first.
   5. Runs `mbx setup` and puts its Cargo shim first on your user PATH, so plain `cargo` goes
      through mbx, then `mbx doctor`.
-  6. Automatic updates, only if you say yes (it asks; -AutoUpdate or -NoAutoUpdate answer in
-     advance): a daily task for your user that installs new official mbx releases once they are
+  6. Automatic updates, only if you say yes (it asks; -AutoUpdate says yes in advance,
+     -NoAutoUpdate only turns them off): a daily task for your user that installs new official mbx releases once they are
      3 days old. It runs a small script stored on this PC, never code from the report's repository.
      It does nothing while a build runs, checks the SHA-256, never jumps to a new major version,
      and goes back to the old mbx when the new one does not work.
@@ -61,13 +61,13 @@ param(
     [string]$VhdFolder = "",
     # Drive letter for a new Dev Drive. Default: the first free one of R M X Y Z Q P O.
     [string]$DriveLetter = "",
-    # Do not update an mbx that is already installed.
+    # Stay on the mbx that is already installed. Also turns automatic updates off.
     [switch]$KeepVersion,
     # Replace settings that differ from ours (default: keep yours and list the differences).
     [switch]$UseOurSettings,
     # Turn automatic updates on without asking.
     [switch]$AutoUpdate,
-    # Do not ask, and remove automatic updates if this script turned them on before.
+    # Only turn automatic updates off, and do nothing else.
     [switch]$NoAutoUpdate,
     # Skip Developer Mode and the Dev Drive: the cache stays on C: (works, but every clone gets full copies).
     [switch]$NoDevDrive,
@@ -123,7 +123,7 @@ function Read-MbxConfig {
 # Where an mbx.exe came from, by its folder.
 function Get-MbxOrigin($exe) {
     $dir = Split-Path $exe
-    if ($dir -eq $InstallDir) { "script" }
+    if ($dir -eq $InstallDir -or ($task -and "$($task.Actions[0].Arguments)" -like "*-Exe `"$exe`"*")) { "script" }   # the daily task names a folder chosen with -InstallDir
     elseif ($exe -match '\\scoop\\') { "scoop" }
     elseif ($dir -eq (Join-Path $cargoHome "bin")) { "cargo" }
     elseif ($exe -match '\\mise\\') { "mise" }
@@ -145,8 +145,9 @@ function Remove-UpdateTask($text) {
         catch { throw "Windows did not allow it: $($_.Exception.Message) Run this once in PowerShell as administrator." }
     }
 }
-if ($NoAutoUpdate -and $task) {
-    Remove-UpdateTask "Remove the scheduled task '$taskName'"
+if ($AutoUpdate -and $KeepVersion) { throw "Use either -AutoUpdate or -KeepVersion." }
+if ($NoAutoUpdate) {
+    if ($task) { Remove-UpdateTask "Remove the scheduled task '$taskName'" }
     Say "Automatic updates are off. Nothing else was changed."
     return
 }
@@ -224,7 +225,9 @@ try {
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ("mbx-update-" + [guid]::NewGuid())
     New-Item -ItemType Directory $tmp | Out-Null
     # Only replace an official release: a build of your own can have the same version number.
-    if ($all.tag_name -contains "v$have") { $official = (Get-FileHash (Get-Official $have "$tmp\old")).Hash } else { $official = "" }
+    $official = ""
+    try { $official = (Get-FileHash (Get-Official $have "$tmp\old")).Hash }
+    catch { if ("$([int]$_.Exception.Response.StatusCode)" -ne "404") { throw } }   # 404: there is no such release
     if ((Get-FileHash $Exe).Hash -ne $official) { Log "mbx $new is out, but this mbx $have is not the official build of that version (your own build?): left alone."; exit 3 }
     $fresh = Get-Official $new "$tmp\new"
     if ((VersionOf $fresh) -ne $new) { throw "the downloaded mbx is not version $new" }
@@ -306,7 +309,7 @@ $env:MBX_CACHE_DIR, $env:MBX_WRAP_EXISTING_WRAPPER, $env:MBX_BUILD_SCRIPT_EXECUT
     ForEach-Object { Write-Warning "MBX_... environment variables are set here. They win over the settings file that this script writes." }
 
 $wantUpdates = [bool]$AutoUpdate
-if (-not ($AutoUpdate -or $NoAutoUpdate -or $task -or $WithFixes -or $DryRun -or $NoSystemChanges -or $env:CI) -and (-not $found -or $origin -eq "script")) {
+if (-not ($AutoUpdate -or $KeepVersion -or $task -or $WithFixes -or $DryRun -or $NoSystemChanges -or $env:CI) -and (-not $found -or $origin -eq "script")) {
     try { $wantUpdates = (Read-Host "    Keep mbx up to date automatically? Once a day, official releases only, 3 days after they come out [Y/n]") -notmatch '^\s*n' }
     catch { Note "No answer possible here: automatic updates stay off (-AutoUpdate turns them on)." }
 }
@@ -606,8 +609,9 @@ Say "Step 6 of 6: automatic updates"
 $canUpdate = -not $WithFixes -and -not $ownBuild -and $mbx -and (Get-MbxOrigin $mbx) -eq "script"
 if ($NoSystemChanges) {
     Note "Test mode: skipped."
-} elseif ($NoAutoUpdate) {
-    Note "Off. Run this script again whenever you want to update."
+} elseif ($KeepVersion) {
+    if ($task) { Remove-UpdateTask "Remove the scheduled task '$taskName', because you want to keep this version" }
+    Note "Off (-KeepVersion)."
 } elseif (-not $wantUpdates -and -not $task) {
     Note "Off. Run this script again whenever you want to update, or add -AutoUpdate."
 } elseif (-not $canUpdate) {

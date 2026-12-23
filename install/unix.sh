@@ -12,8 +12,8 @@
 # Options go after `sh -s --`, for example:
 #   ... | sh -s -- --dry-run            print what would be done, change nothing
 #   ... | sh -s -- --auto-update        turn automatic updates on without asking
-#   ... | sh -s -- --no-auto-update     turn them off if they are on (and do nothing else); otherwise do not ask
-#   ... | sh -s -- --keep-version       do not update an mbx that is already installed
+#   ... | sh -s -- --no-auto-update     only turn automatic updates off, and do nothing else
+#   ... | sh -s -- --keep-version       stay on the installed mbx; also turns automatic updates off
 #   ... | sh -s -- --use-our-settings   replace settings that differ from ours (default: keep yours)
 #   ... | sh -s -- --with-fixes         build official mbx main at a fixed commit, newer than the release (needs cargo)
 #
@@ -128,8 +128,8 @@ remove_job() {
   if [ "$OS" = Darwin ]; then launchctl bootout "gui/$(id -u)/$AGENT_ID" 2>/dev/null || true; rm -f "$AGENT"
   else systemctl --user disable --now mbx-update.timer 2>/dev/null || true; rm -f "$TIMER" "${TIMER%.timer}.service"; fi
 }
-if [ "$AUTO" = no ] && [ -f "$JOB" ]; then
-  act "turn automatic updates off" remove_job
+if [ "$AUTO" = no ]; then
+  [ ! -f "$JOB" ] || act "turn automatic updates off" remove_job
   say "Automatic updates are off. Nothing else was changed."
   exit 0
 fi
@@ -202,7 +202,12 @@ official() {  # official VERSION FOLDER: download one official mbx, checked agai
 }
 # Only replace an official release: a build of your own can have the same version number.
 same=no
-if grep -q "\"tag_name\" *: *\"v$have\"" "$tmp/list"; then official "$have" "$tmp/old"; ! cmp -s "$file" "$EXE" || same=yes; fi
+code=$(curl -sSLI -o /dev/null -w '%{http_code}' "https://github.com/jdx/mr-boxington/releases/download/v$have/$archive") || fail "GitHub could not be reached"
+case $code in
+  200) official "$have" "$tmp/old"; ! cmp -s "$file" "$EXE" || same=yes ;;
+  404) ;;   # there is no such release
+  *) fail "GitHub answered $code for mbx $have" ;;
+esac
 [ "$same" = yes ] || { say "mbx $new is out, but this mbx $have is not the official build of that version (your own build?): left alone."; finish 3; }
 official "$new" "$tmp/new"; fresh=$file
 chmod 755 "$fresh"
@@ -260,8 +265,11 @@ case $LATEST in */tag/v*) LATEST=${LATEST##*/tag/v} ;; *) LATEST= ;; esac
 note "Newest official release: ${LATEST:-could not be looked up}"
 if [ -f "$CONFIG" ]; then note "Settings file: $CONFIG"; else note "No mbx settings yet."; fi
 
+if [ "$AUTO" = yes ] && [ "$KEEP" = 1 ]; then echo "Use either --auto-update or --keep-version." >&2; exit 2; fi
 if [ "$AUTO" = ask ]; then
-  if [ -f "$JOB" ]; then AUTO=yes
+  if [ "$KEEP" = 1 ]; then AUTO=off
+    [ ! -f "$JOB" ] || act "turn automatic updates off, because you want to keep this version" remove_job
+  elif [ -f "$JOB" ]; then AUTO=yes
   elif [ "$DRY" = 0 ] && [ "$WITH_FIXES" = 0 ] && [ -z "${CI:-}" ] && [ -n "$TRIPLE" ] && [ -t 1 ] && { [ -z "$MBX" ] || [ "$ORIGIN" = script ]; } && (: </dev/tty) 2>/dev/null; then
     printf '    Keep mbx up to date automatically? Once a day, official releases only, 3 days after they come out [Y/n] '
     read -r answer </dev/tty || answer=n
@@ -459,9 +467,7 @@ EOF
   launchctl bootout "gui/$(id -u)/$AGENT_ID" 2>/dev/null || true
   launchctl bootstrap "gui/$(id -u)" "$AGENT"
 }
-if [ "$AUTO" = no ]; then
-  note "Off. Run this script again whenever you want to update."
-elif [ "$AUTO" = off ]; then
+if [ "$AUTO" = off ]; then
   note "Off. Run this script again whenever you want to update, or add --auto-update."
 elif [ "$WITH_FIXES" = 1 ] || [ -z "$TRIPLE" ] || [ "$MBX" != "$BIN_DIR/mbx" ] || [ "$ORIGIN" = other ]; then
   [ ! -f "$JOB" ] || act "turn automatic updates off: they would switch cargo back to another mbx" remove_job

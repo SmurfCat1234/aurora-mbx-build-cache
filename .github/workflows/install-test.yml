@@ -110,12 +110,18 @@ jobs:
           if ((Ver) -ne "2.4.0") { throw "the script replaced a build of my own" }
           if (Get-ScheduledTask "Update mbx" -ErrorAction SilentlyContinue) { throw "daily updates stayed on for a build of my own" }
 
+          Invoke-WebRequest "https://github.com/jdx/mr-boxington/releases/download/v1.14.0/mbx-x86_64-pc-windows-msvc.zip" -OutFile older.zip -UseBasicParsing
+          Expand-Archive older.zip older; Copy-Item (Get-ChildItem older -Recurse -Filter mbx.exe | Select-Object -First 1).FullName $exe -Force
+          if ((Update "-MinAgeDays", "0", "-AllowMajor") -ne 0 -or (Ver) -ne $latest) { throw "an official release that is no longer in the list was not updated" }
           Old; if ((Update "-MinAgeDays", "0") -ne 0 -or (Ver) -ne $latest) { throw "not updated to $latest" }
           & $exe setup --status; if ($LASTEXITCODE) { throw "the Cargo shim is out of date" }
           if ((Update "-MinAgeDays", "0") -ne 0) { throw "a second run must do nothing" }
           & .\install\windows.ps1 -AutoUpdate ${{ matrix.args }}
           if (-not (Get-ScheduledTask "Update mbx")) { throw "no task" }
+          Old
           & .\install\windows.ps1 -NoAutoUpdate
+          & .\install\windows.ps1 -NoAutoUpdate
+          if ((Ver) -ne "2.4.0") { throw "-NoAutoUpdate did more than turn updates off" }
           if (Get-ScheduledTask "Update mbx" -ErrorAction SilentlyContinue) { throw "the task is still there" }
           Get-Content "$env:LOCALAPPDATA\mbx-setup\update.log"; exit 0
       - name: Build a project twice through mbx
@@ -148,7 +154,9 @@ jobs:
           & .\install\windows.ps1 -NoDevDrive
           if ("$(mbx --version)" -notmatch "2\.4\.0") { throw "the pinned version was replaced" }
           "--- an old version from the normal bucket"
-          Set-Content "$HOME\scoop\apps\mr-boxington\current\install.json" '{ "bucket": "main", "architecture": "64bit" }' -Encoding ASCII
+          $records = Get-ChildItem "$HOME\scoop\apps\mr-boxington\current" -Filter "*install.json"; $records.Name   # the name differs between Scoop versions
+          if (-not $records) { throw "Scoop's install record was not found" }
+          $records | ForEach-Object { Set-Content $_.FullName '{ "bucket": "main", "architecture": "64bit" }' -Encoding ASCII }
           & .\install\windows.ps1 -NoDevDrive -KeepVersion
           if ("$(mbx --version)" -notmatch "2\.4\.0") { throw "-KeepVersion was ignored" }
           & .\install\windows.ps1 -NoDevDrive -AutoUpdate
@@ -331,7 +339,13 @@ jobs:
           echo "exit $rc, mbx $(ver)"; [ "$rc" = 1 ]; [ "$(ver)" = 2.4.0 ]
 
           update 0; [ "$rc" = 0 ]; [ "$(ver)" = "$latest" ]; "$m" setup --status
-          sh install/unix.sh --no-auto-update; [ ! -e "$job" ]
+          mkdir older && curl -fsSL "https://github.com/jdx/mr-boxington/releases/download/v1.14.0/mbx-$t.tar.gz" | tar -xz -C older
+          install -m 755 "$(find older -type f -name mbx | head -n 1)" "$m"
+          update 0 0 any-major; [ "$rc" = 0 ]; [ "$(ver)" = "$latest" ]   # official, but no longer in the list of releases
+          old
+          sh install/unix.sh --no-auto-update; sh install/unix.sh --no-auto-update; [ ! -e "$job" ]; [ "$(ver)" = 2.4.0 ]
+          sh install/unix.sh --auto-update; [ -f "$job" ]
+          sh install/unix.sh --keep-version; [ ! -e "$job" ]
       - name: Without a network lookup, keep the installed mbx
         shell: bash
         run: |

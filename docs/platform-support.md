@@ -1,6 +1,6 @@
 # mbx on Windows, Linux and macOS: what differs
 
-*Part of [Faster Rust builds for Aurora Viewer with mbx](../README.md). As of 2026-12-22, mbx v2.5.1.*
+*Part of [Compile once, clone freely: faster Rust builds for Aurora Viewer](../README.md). As of 2026-12-23, mbx v2.5.1.*
 
 Marks: **[V]** read in mbx v2.5.1 source or docs on 2026-12-21; **[2]** documentation claim, not checked further; **[I]** our inference. Only Windows was tested with the whole of Aurora; on Linux we checked its C++ part (WSL2).
 

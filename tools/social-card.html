@@ -5,24 +5,23 @@
             --screenshot=images/social-card.png http://localhost:8765/tools/social-card.html
      Discord shows it about 400 px wide: keep text large and elements few. -->
 <html lang="en"><head><meta charset="utf-8"><style>
-html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:radial-gradient(900px 420px at 8% -6%,#17635e,transparent 72%),radial-gradient(800px 480px at 104% 40%,#174a72,transparent 72%),radial-gradient(900px 360px at 45% 112%,#274d2b,transparent 72%),#0a1317;
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#12151c;
  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#f0f6fc}
 .card{box-sizing:border-box;width:1200px;height:630px;padding:42px 64px 34px;display:flex;flex-direction:column}
-h1{font-size:60px;line-height:1.05;margin:0 0 14px;font-weight:700;letter-spacing:-.8px}
+h1{font-size:74px;line-height:1.05;margin:0 0 14px;font-weight:700;letter-spacing:-.8px}
 .q{font-size:29px;color:#d6dee6;margin:12px 0 10px;font-weight:600}
-.row{display:grid;grid-template-columns:200px 1fr;align-items:center;height:62px}
+.row{display:grid;grid-template-columns:200px 1fr;align-items:center;height:74px}
 .who{font-size:30px;color:#d6dee6}
 .b{display:flex;align-items:center;font-size:36px;font-weight:700;white-space:nowrap}
-.b i{display:block;height:44px;border-radius:10px;background:#60747c;margin-right:18px}
-.b i.m{background:#45c4b0}.b i.t{border:3px dashed #45c4b0;border-left:0;background:none;box-sizing:border-box;margin-left:-18px}
+.b i{display:block;height:44px;border-radius:10px;background:#69738a;margin-right:18px}
+.b i.m{background:#6ea6ff}.b i.t{border:3px dashed #6ea6ff;border-left:0;background:none;box-sizing:border-box;margin-left:-18px}
 .foot{margin-top:auto;display:flex;justify-content:space-between;font-size:22px;color:#a9bbc0}
+.b i.n{background:#ffcf5c}.b.g{color:#ffcf5c}.b small{font-size:25px;font-weight:600;margin-left:12px;color:#d0d6e1}.top{display:flex;justify-content:space-between;align-items:center}
 </style></head><body><div class="card">
-<h1>Faster Rust builds for<br>Aurora Viewer with mbx</h1>
-<div class="q">Build a second fresh clone</div>
+<div class="top"><h1>Compile once,<br>clone freely</h1><svg width="170" height="170" viewBox="0 0 24 24"><path d="M3 9.2 12 14v8.2L3 17.4z" fill="#3f7ff0"/><path d="M21 9.2 12 14v8.2l9-4.8z" fill="#2350b0"/><path d="M12 1.8 21 6.6 12 11.4 3 6.6z" fill="#ffc83d"/></svg></div>
+<div class="q">Building a second clone of Aurora Viewer</div>
 <div class="row"><div class="who">Plain Cargo</div><div class="b"><i style="width:590px"></i>12 min 26 s</div></div>
-<div class="row"><div class="who">With mbx</div><div class="b"><i class="m" style="width:430px"></i><i class="t" style="width:113px"></i>9 to 11.5 min</div></div>
-<div class="q">Undo an edit and rebuild</div>
-<div class="row"><div class="who">Plain Cargo</div><div class="b"><i style="width:590px"></i>57 s</div></div>
-<div class="row"><div class="who">With mbx</div><div class="b"><i class="m" style="width:66px"></i>6 s</div></div>
-<div class="foot"><span>Windows 11, December 2026. Fastest clones: test build</span><span>smurfcat1234.github.io/aurora-mbx-build-cache</span></div>
+<div class="row"><div class="who">mbx today</div><div class="b"><i class="m" style="width:430px"></i><i class="t" style="width:113px"></i>9 to 11.5 min</div></div>
+<div class="row"><div class="who">mbx next</div><div class="b g"><i class="n" style="width:34px"></i>about 40 s<small>in testing: unreleased mbx + Aurora patch</small></div></div>
+<div class="foot"><span>Windows 11, December 2026</span><span>smurfcat1234.github.io/aurora-mbx-build-cache</span></div>
 </div></body></html>

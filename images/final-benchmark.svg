@@ -1,52 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1040 266" width="1040" height="266" role="img" aria-label="Benchmark of 20 Dec: faster clones and undo, a slower first build" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>Benchmark of 20 Dec: faster clones and undo, a slower first build</title>
-<style>a{cursor:pointer}.lk{text-decoration:underline dotted #7f959c}a:hover .lk,.lk:hover{fill:#a5dcff;text-decoration:underline solid #a5dcff}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:fill-opacity .15s,stroke-width .15s}.node:hover .box{fill-opacity:.3;stroke-width:2.6}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
-<rect x="0.5" y="0.5" width="1039" height="265" rx="6" fill="#101b21" stroke="#2f434c"/>
-<text x="24.0" y="36.0" font-size="17" fill="#ecf4f4" font-weight="600" text-anchor="start">Benchmark of 20 Dec: faster clones and undo, a slower first build</text>
-<text x="24.0" y="60.0" font-size="12.5" fill="#a9bbc0" font-weight="400" text-anchor="start">mbx 2.5.1 with default settings (build scripts cached), Aurora main 9233d08, one run per bar (shorter is better)</text>
-<rect x="24" y="113" width="12" height="12" rx="2" fill="#60747c"/>
-<text x="44.0" y="124.0" font-size="13" fill="#ecf4f4" font-weight="400" text-anchor="start">Plain Cargo</text>
-<rect x="24" y="153" width="12" height="12" rx="2" fill="#2c8279"/>
-<text x="44.0" y="164.0" font-size="13" fill="#ecf4f4" font-weight="400" text-anchor="start">mbx, older Aurora</text>
-<rect x="24" y="193" width="12" height="12" rx="2" fill="#45c4b0"/>
-<text x="44.0" y="204.0" font-size="13" fill="#ecf4f4" font-weight="400" text-anchor="start">mbx, current Aurora</text>
-<text x="180.0" y="92.0" font-size="12.5" fill="#ecf4f4" font-weight="600" text-anchor="start">Second clone</text>
-<line x1="180" x2="180" y1="104" y2="216" stroke="#7f959c"/>
-<rect class="vbar" x="180" y="110" width="90.0" height="20" rx="2" fill="#60747c"><title>Plain Cargo, Second clone: 746 s</title></rect>
-<text x="275.0" y="124.0" font-size="11.5" fill="#ecf4f4" font-weight="400" text-anchor="start">746 s</text>
-<rect class="vbar" x="180" y="150" width="60.8" height="20" rx="2" fill="#2c8279"><title>mbx, older Aurora, Second clone: 504 s</title></rect>
-<text x="245.8" y="164.0" font-size="11.5" fill="#ecf4f4" font-weight="400" text-anchor="start">504 s</text>
-<rect class="vbar" x="180" y="190" width="58.0" height="20" rx="2" fill="#45c4b0"><title>mbx, current Aurora, Second clone: 481 s</title></rect>
-<text x="243.0" y="204.0" font-size="11.5" fill="#ecf4f4" font-weight="400" text-anchor="start">481 s</text>
-<text x="350.0" y="92.0" font-size="12.5" fill="#ecf4f4" font-weight="600" text-anchor="start">First build, empty cache</text>
-<line x1="350" x2="350" y1="104" y2="216" stroke="#7f959c"/>
-<rect class="vbar" x="350" y="110" width="71.0" height="20" rx="2" fill="#60747c"><title>Plain Cargo, First build, empty cache: 690 s</title></rect>
-<text x="426.0" y="124.0" font-size="11.5" fill="#ecf4f4" font-weight="400" text-anchor="start">690 s</text>
-<rect class="vbar" x="350" y="150" width="90.0" height="20" rx="2" fill="#2c8279"><title>mbx, older Aurora, First build, empty cache: 875 s</title></rect>
-<text x="445.0" y="164.0" font-size="11.5" fill="#ecf4f4" font-weight="400" text-anchor="start">875 s</text>
-<rect class="vbar" x="350" y="190" width="89.6" height="20" rx="2" fill="#45c4b0"><title>mbx, current Aurora, First build, empty cache: 871 s</title></rect>
-<text x="444.6" y="204.0" font-size="11.5" fill="#ecf4f4" font-weight="400" text-anchor="start">871 s</text>
-<text x="520.0" y="92.0" font-size="12.5" fill="#ecf4f4" font-weight="600" text-anchor="start">One-line edit</text>
-<line x1="520" x2="520" y1="104" y2="216" stroke="#7f959c"/>
-<rect class="vbar" x="520" y="110" width="81.3" height="20" rx="2" fill="#60747c"><title>Plain Cargo, One-line edit: 56 s</title></rect>
-<text x="606.3" y="124.0" font-size="11.5" fill="#ecf4f4" font-weight="400" text-anchor="start">56 s</text>
-<text x="526.0" y="164.0" font-size="11.5" fill="#a9bbc0" font-weight="400" text-anchor="start" font-style="italic">not measured</text>
-<rect class="vbar" x="520" y="190" width="90.0" height="20" rx="2" fill="#45c4b0"><title>mbx, current Aurora, One-line edit: 62 s</title></rect>
-<text x="615.0" y="204.0" font-size="11.5" fill="#ecf4f4" font-weight="400" text-anchor="start">62 s</text>
-<text x="690.0" y="92.0" font-size="12.5" fill="#ecf4f4" font-weight="600" text-anchor="start">Undo the edit</text>
-<line x1="690" x2="690" y1="104" y2="216" stroke="#7f959c"/>
-<rect class="vbar" x="690" y="110" width="90.0" height="20" rx="2" fill="#60747c"><title>Plain Cargo, Undo the edit: 57 s</title></rect>
-<text x="785.0" y="124.0" font-size="11.5" fill="#ecf4f4" font-weight="400" text-anchor="start">57 s</text>
-<text x="696.0" y="164.0" font-size="11.5" fill="#a9bbc0" font-weight="400" text-anchor="start" font-style="italic">not measured</text>
-<rect class="vbar" x="690" y="190" width="10.1" height="20" rx="2" fill="#45c4b0"><title>mbx, current Aurora, Undo the edit: 6.4 s</title></rect>
-<text x="705.1" y="204.0" font-size="11.5" fill="#ecf4f4" font-weight="400" text-anchor="start">6.4 s</text>
-<text x="860.0" y="92.0" font-size="12.5" fill="#ecf4f4" font-weight="600" text-anchor="start">Disk, two clones</text>
-<line x1="860" x2="860" y1="104" y2="216" stroke="#7f959c"/>
-<rect class="vbar" x="860" y="110" width="90.0" height="20" rx="2" fill="#60747c"><title>Plain Cargo, Disk, two clones: 13.2 GB</title></rect>
-<text x="955.0" y="124.0" font-size="11.5" fill="#ecf4f4" font-weight="400" text-anchor="start">13.2 GB</text>
-<rect class="vbar" x="860" y="150" width="72.3" height="20" rx="2" fill="#2c8279"><title>mbx, older Aurora, Disk, two clones: 10.6 GB</title></rect>
-<text x="937.3" y="164.0" font-size="11.5" fill="#ecf4f4" font-weight="400" text-anchor="start">10.6 GB</text>
-<rect class="vbar" x="860" y="190" width="70.2" height="20" rx="2" fill="#45c4b0"><title>mbx, current Aurora, Disk, two clones: 10.3 GB</title></rect>
-<text x="935.2" y="204.0" font-size="11.5" fill="#ecf4f4" font-weight="400" text-anchor="start">10.3 GB</text>
-<text x="24.0" y="246.0" font-size="11.5" fill="#a9bbc0" font-weight="400" text-anchor="start">Current Aurora = with #6898 and #6940, merged on 21 Dec. We do not recommend the default settings on Windows with mbx 2.5.1 (bug #1306).</text>
+<style>a{cursor:pointer}.lk{text-decoration:underline dotted #8590a4}a:hover .lk,.lk:hover{fill:#bcd7ff;text-decoration:underline solid #bcd7ff}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:stroke-width .15s}.node:hover .box{stroke-width:3}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
+<rect x="0.5" y="0.5" width="1039" height="265" rx="6" fill="#0b0d12" stroke="#343b49"/>
+<text x="24.0" y="36.0" font-size="17" fill="#f3f5f9" font-weight="600" text-anchor="start">Benchmark of 20 Dec: faster clones and undo, a slower first build</text>
+<text x="24.0" y="60.0" font-size="12.5" fill="#a6afc0" font-weight="400" text-anchor="start">mbx 2.5.1 with default settings (build scripts cached), Aurora main 9233d08, one run per bar (shorter is better)</text>
+<rect x="24" y="113" width="12" height="12" rx="2" fill="#69738a"/>
+<text x="44.0" y="124.0" font-size="13" fill="#f3f5f9" font-weight="400" text-anchor="start">Plain Cargo</text>
+<rect x="24" y="153" width="12" height="12" rx="2" fill="#34599a"/>
+<text x="44.0" y="164.0" font-size="13" fill="#f3f5f9" font-weight="400" text-anchor="start">mbx, older Aurora</text>
+<rect x="24" y="193" width="12" height="12" rx="2" fill="#5b9bff"/>
+<text x="44.0" y="204.0" font-size="13" fill="#f3f5f9" font-weight="400" text-anchor="start">mbx, current Aurora</text>
+<text x="180.0" y="92.0" font-size="12.5" fill="#f3f5f9" font-weight="600" text-anchor="start">Second clone</text>
+<line x1="180" x2="180" y1="104" y2="216" stroke="#8590a4"/>
+<rect class="vbar" x="180" y="110" width="90.0" height="20" rx="2" fill="#69738a"><title>Plain Cargo, Second clone: 746 s</title></rect>
+<text x="275.0" y="124.0" font-size="11.5" fill="#f3f5f9" font-weight="400" text-anchor="start">746 s</text>
+<rect class="vbar" x="180" y="150" width="60.8" height="20" rx="2" fill="#34599a"><title>mbx, older Aurora, Second clone: 504 s</title></rect>
+<text x="245.8" y="164.0" font-size="11.5" fill="#f3f5f9" font-weight="400" text-anchor="start">504 s</text>
+<rect class="vbar" x="180" y="190" width="58.0" height="20" rx="2" fill="#5b9bff"><title>mbx, current Aurora, Second clone: 481 s</title></rect>
+<text x="243.0" y="204.0" font-size="11.5" fill="#f3f5f9" font-weight="400" text-anchor="start">481 s</text>
+<text x="350.0" y="92.0" font-size="12.5" fill="#f3f5f9" font-weight="600" text-anchor="start">First build, empty cache</text>
+<line x1="350" x2="350" y1="104" y2="216" stroke="#8590a4"/>
+<rect class="vbar" x="350" y="110" width="71.0" height="20" rx="2" fill="#69738a"><title>Plain Cargo, First build, empty cache: 690 s</title></rect>
+<text x="426.0" y="124.0" font-size="11.5" fill="#f3f5f9" font-weight="400" text-anchor="start">690 s</text>
+<rect class="vbar" x="350" y="150" width="90.0" height="20" rx="2" fill="#34599a"><title>mbx, older Aurora, First build, empty cache: 875 s</title></rect>
+<text x="445.0" y="164.0" font-size="11.5" fill="#f3f5f9" font-weight="400" text-anchor="start">875 s</text>
+<rect class="vbar" x="350" y="190" width="89.6" height="20" rx="2" fill="#5b9bff"><title>mbx, current Aurora, First build, empty cache: 871 s</title></rect>
+<text x="444.6" y="204.0" font-size="11.5" fill="#f3f5f9" font-weight="400" text-anchor="start">871 s</text>
+<text x="520.0" y="92.0" font-size="12.5" fill="#f3f5f9" font-weight="600" text-anchor="start">One-line edit</text>
+<line x1="520" x2="520" y1="104" y2="216" stroke="#8590a4"/>
+<rect class="vbar" x="520" y="110" width="81.3" height="20" rx="2" fill="#69738a"><title>Plain Cargo, One-line edit: 56 s</title></rect>
+<text x="606.3" y="124.0" font-size="11.5" fill="#f3f5f9" font-weight="400" text-anchor="start">56 s</text>
+<text x="526.0" y="164.0" font-size="11.5" fill="#a6afc0" font-weight="400" text-anchor="start" font-style="italic">not measured</text>
+<rect class="vbar" x="520" y="190" width="90.0" height="20" rx="2" fill="#5b9bff"><title>mbx, current Aurora, One-line edit: 62 s</title></rect>
+<text x="615.0" y="204.0" font-size="11.5" fill="#f3f5f9" font-weight="400" text-anchor="start">62 s</text>
+<text x="690.0" y="92.0" font-size="12.5" fill="#f3f5f9" font-weight="600" text-anchor="start">Undo the edit</text>
+<line x1="690" x2="690" y1="104" y2="216" stroke="#8590a4"/>
+<rect class="vbar" x="690" y="110" width="90.0" height="20" rx="2" fill="#69738a"><title>Plain Cargo, Undo the edit: 57 s</title></rect>
+<text x="785.0" y="124.0" font-size="11.5" fill="#f3f5f9" font-weight="400" text-anchor="start">57 s</text>
+<text x="696.0" y="164.0" font-size="11.5" fill="#a6afc0" font-weight="400" text-anchor="start" font-style="italic">not measured</text>
+<rect class="vbar" x="690" y="190" width="10.1" height="20" rx="2" fill="#5b9bff"><title>mbx, current Aurora, Undo the edit: 6.4 s</title></rect>
+<text x="705.1" y="204.0" font-size="11.5" fill="#f3f5f9" font-weight="400" text-anchor="start">6.4 s</text>
+<text x="860.0" y="92.0" font-size="12.5" fill="#f3f5f9" font-weight="600" text-anchor="start">Disk, two clones</text>
+<line x1="860" x2="860" y1="104" y2="216" stroke="#8590a4"/>
+<rect class="vbar" x="860" y="110" width="90.0" height="20" rx="2" fill="#69738a"><title>Plain Cargo, Disk, two clones: 13.2 GB</title></rect>
+<text x="955.0" y="124.0" font-size="11.5" fill="#f3f5f9" font-weight="400" text-anchor="start">13.2 GB</text>
+<rect class="vbar" x="860" y="150" width="72.3" height="20" rx="2" fill="#34599a"><title>mbx, older Aurora, Disk, two clones: 10.6 GB</title></rect>
+<text x="937.3" y="164.0" font-size="11.5" fill="#f3f5f9" font-weight="400" text-anchor="start">10.6 GB</text>
+<rect class="vbar" x="860" y="190" width="70.2" height="20" rx="2" fill="#5b9bff"><title>mbx, current Aurora, Disk, two clones: 10.3 GB</title></rect>
+<text x="935.2" y="204.0" font-size="11.5" fill="#f3f5f9" font-weight="400" text-anchor="start">10.3 GB</text>
+<text x="24.0" y="246.0" font-size="11.5" fill="#a6afc0" font-weight="400" text-anchor="start">Current Aurora = with #6898 and #6940, merged on 21 Dec. We do not recommend the default settings on Windows with mbx 2.5.1 (bug #1306).</text>
 </svg>

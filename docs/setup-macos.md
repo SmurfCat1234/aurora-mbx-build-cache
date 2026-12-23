@@ -1,6 +1,6 @@
 # mbx setup on macOS
 
-*Part of [Faster Rust builds for Aurora Viewer with mbx](../README.md). As of 2026-12-21, mbx v2.5.1.*
+*Part of [Faster Rust builds for Aurora Viewer with mbx](../README.md). As of 2026-12-22, mbx v2.5.1.*
 
 > **Not tested by us with Aurora.** These steps follow mbx's own documentation for v2.5.1. All our measurements are from Windows.
 
@@ -88,6 +88,6 @@ Settings we use that **you probably do not need**:
 
 | Setting | Why we have it | Who needs it |
 |---|---|---|
-| `build_script_execution = false` | Temporary workaround for [jdx/mr-boxington#1306](https://github.com/jdx/mr-boxington/issues/1306): on Windows a build script that writes its manifest dir with `{:?}` (escaped backslashes) could be restored into another clone. | Windows only, until [#1306](https://github.com/jdx/mr-boxington/issues/1306) is fixed in a release. Not needed on Linux/macOS (paths there have no backslashes to escape). |
+| `build_script_execution = false` | Temporary workaround for [jdx/mr-boxington#1306](https://github.com/jdx/mr-boxington/issues/1306): on Windows a build script that writes its manifest dir with `{:?}` (escaped backslashes) could be restored into another clone. | Windows only, until the fix ([#1320](https://github.com/jdx/mr-boxington/pull/1320), merged 22 Dec) is in a release. Not needed on Linux/macOS (paths there have no backslashes to escape). |
 | `CARGO_PROFILE_DEV_LTO=off` (env) | Lets mbx keep incremental state for Aurora's opt-level 1 dev profile. | Nobody on current Aurora main: [Aurora-Viewer#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879) (merged 2026-12-21) sets `lto = "off"` in the dev profile. |
-| Windows Developer Mode | Lets mbx create the `target` symlink. | Windows only. |
+| Windows Developer Mode | Lets mbx create the `target` symlink. | Windows only; optional since mbx 2.5.0 ([#1295](https://github.com/jdx/mr-boxington/pull/1295)). |

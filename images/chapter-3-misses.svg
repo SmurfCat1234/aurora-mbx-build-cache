@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 580" width="900" height="580" role="img" aria-label="3 · Removing the misses between clones (19–20 Dec)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>3 · Removing the misses between clones (19–20 Dec)</title>
 <style>a{cursor:pointer}.lk{text-decoration:underline dotted #848d97}a:hover .lk,.lk:hover{fill:#96d0ff;text-decoration:underline solid #96d0ff}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:fill-opacity .15s,stroke-width .15s}.node:hover .box{fill-opacity:.3;stroke-width:2.6}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
-<rect x="0.5" y="0.5" width="899" height="579" rx="10" fill="#1b1f25" stroke="#3d444d"/>
+<rect x="0.5" y="0.5" width="899" height="579" rx="6" fill="#171b20" stroke="#3d444d"/>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#848d97"/></marker></defs>
 <text x="24.0" y="36.0" font-size="17" fill="#eef3f8" font-weight="600" text-anchor="start">3 · Removing the misses between clones (19–20 Dec)</text>
 <text x="24.0" y="58.0" font-size="12.5" fill="#a8b2bd" font-weight="400" text-anchor="start">Discussion → fix for each miss; fixes 1–5 and 7 shipped in mbx v2.5.0, 6 and 8 merged in Aurora</text>
-<rect x="24" y="184" width="560" height="244" rx="10" fill="#252b33" fill-opacity="0.6" stroke="#3d444d" stroke-width="1.25"/>
+<rect x="24" y="184" width="560" height="244" rx="10" fill="#1f262e" fill-opacity="0.6" stroke="#3d444d" stroke-width="1.25"/>
 <text x="38.0" y="206.0" font-size="13" fill="#eef3f8" font-weight="600" text-anchor="start">In mbx: 6 fixes, each sent as a discussion with a patch</text>
-<rect x="600" y="184" width="276" height="244" rx="10" fill="#252b33" fill-opacity="0.6" stroke="#3d444d" stroke-width="1.25"/>
+<rect x="600" y="184" width="276" height="244" rx="10" fill="#1f262e" fill-opacity="0.6" stroke="#3d444d" stroke-width="1.25"/>
 <text x="614.0" y="206.0" font-size="13" fill="#eef3f8" font-weight="600" text-anchor="start">In Aurora: 2 pull requests</text>
 <path d="M450.0 144V158.0H304.0V181" fill="none" stroke="#848d97" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M450.0 144V158.0H738.0V181" fill="none" stroke="#848d97" stroke-width="1.4" marker-end="url(#arr)"/>
@@ -68,7 +68,7 @@
 </g>
 <g class="node">
 <rect class="box" x="200" y="472" width="500" height="66" rx="8" fill="#539bf5" fill-opacity="0.13" stroke="#539bf5" stroke-width="1.5"/>
-<text x="212.0" y="494.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><tspan>Final benchmark, 20 Dec</tspan></text>
-<text x="212.0" y="512.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>2nd clone: 746 s plain → 504 s mbx → 22 s with every fix + share</tspan></text>
+<text x="212.0" y="494.0" font-size="13.5" fill="#eef3f8" font-weight="600" text-anchor="start"><tspan>Benchmark, 20 Dec</tspan></text>
+<text x="212.0" y="512.0" font-size="12" fill="#a8b2bd" font-weight="400" text-anchor="start"><tspan>2nd clone: 746 s plain → 481 s mbx; a 22 s run was withdrawn later</tspan></text>
 </g>
 </svg>

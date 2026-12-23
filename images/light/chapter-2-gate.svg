@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 530" width="900" height="530" role="img" aria-label="2 · Making mbx cache inside Aurora&#x27;s build gate (18–19 Dec)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>2 · Making mbx cache inside Aurora&#x27;s build gate (18–19 Dec)</title>
 <style>a{cursor:pointer}.lk{text-decoration:underline dotted #8c959f}a:hover .lk,.lk:hover{fill:#0550ae;text-decoration:underline solid #0550ae}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:fill-opacity .15s,stroke-width .15s}.node:hover .box{fill-opacity:.3;stroke-width:2.6}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
-<rect x="0.5" y="0.5" width="899" height="529" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="0.5" y="0.5" width="899" height="529" rx="6" fill="#ffffff" stroke="#d0d7de"/>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker></defs>
 <text x="24.0" y="36.0" font-size="17" fill="#1f2328" font-weight="600" text-anchor="start">2 · Making mbx cache inside Aurora&#x27;s build gate (18–19 Dec)</text>
 <text x="24.0" y="58.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">One discussion, two fixes, both released a day later. Underlined words are links.</text>

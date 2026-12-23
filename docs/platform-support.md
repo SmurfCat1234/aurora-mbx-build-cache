@@ -1,6 +1,6 @@
 # mbx on Windows, Linux and macOS: what differs
 
-*Part of [Faster Rust builds for Aurora Viewer with mbx](../README.md). As of 2026-12-21, mbx v2.5.1.*
+*Part of [Faster Rust builds for Aurora Viewer with mbx](../README.md). As of 2026-12-22, mbx v2.5.1.*
 
 Marks: **[V]** read in mbx v2.5.1 source or docs on 2026-12-21; **[2]** documentation claim, not checked further; **[I]** our inference. Only Windows was tested with Aurora.
 
@@ -14,7 +14,7 @@ Marks: **[V]** read in mbx v2.5.1 source or docs on 2026-12-21; **[2]** document
 | Cache works | yes [V, our daily use] | yes [2, upstream docs/CI] | yes [2, upstream docs/CI] |
 | Copy-on-write restore (reflink) | ReFS / Dev Drive only (`FSCTL_DUPLICATE_EXTENTS_TO_FILE`) [V source] | Btrfs, XFS with `reflink=1`, ZFS (block cloning) [V docs], bcachefs [I: supports `FICLONE`]; via `FICLONE` ioctl [V source] | APFS (`clonefile`) [V source] — the default macOS filesystem |
 | Fallback without reflink | **copy** (never hard links on Windows) [V source: `hard_link_cached_output` returns false on `cfg(windows)`] | **hard link** for `.rlib`/`.rmeta`, proc macros, build scripts, test/bench harnesses; copy for bins, examples, cdylib/dylib/staticlib [V source+docs] | same as Linux (rarely needed: APFS clones) [V] |
-| Managed `target` symlink | needs Developer Mode (or admin) [V docs] | works by default [V docs] | works by default [V docs] |
+| Managed `target` symlink | a symlink with Developer Mode (or admin), otherwise a junction since 2.5.0 ([#1295](https://github.com/jdx/mr-boxington/pull/1295); not tested by us) [V docs] | works by default [V docs] | works by default [V docs] |
 | Default `cache_dir` | `%LOCALAPPDATA%\mbx` [V] | `~/.cache/mbx` (`$XDG_CACHE_HOME`) [V] | `~/Library/Caches/mbx` [V] |
 | Config file | `%APPDATA%\mbx\config.toml` [V] | `~/.config/mbx/config.toml` (`$XDG_CONFIG_HOME`) [V] | `~/Library/Application Support/mbx/config.toml`, or `$XDG_CONFIG_HOME/mbx/config.toml` if that variable is an absolute path [V] |
 | Cargo shim dir after `mbx setup` | `%LOCALAPPDATA%\mbx\bin` (ours) [V] | `~/.local/share/mbx/bin` [V docs] | `~/Library/Application Support/mbx/bin` [V docs] |
@@ -37,9 +37,9 @@ Key rule for space saving, all three OSes [V docs + source]: the cache store and
 | fix 6 | Find the shader reload folder at run time, not from `CARGO_MANIFEST_DIR` | [Aurora-Viewer#6898](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898) (merged 21 Dec) [V] | yes | yes (only matters with `share_workspace_root`) [I] |
 | fix 7 | Keep incremental state for opt-level 1 compiles | [#1253](https://github.com/jdx/mr-boxington/pull/1253) (merged) [V] | yes | **yes**, OS-independent [I] |
 | fix 8 | Find the skins folder at run time, not from `CARGO_MANIFEST_DIR` | [Aurora-Viewer#6940](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940) (merged 21 Dec) [V] | yes | yes (only with `share_workspace_root`) [I] |
-| — | `mbx explain` should suggest `share_workspace_root` when a C object misses on `${workspace}` | [#1305](https://github.com/jdx/mr-boxington/issues/1305) (open) [V] | yes | the hint would apply there too, but on GCC/Clang the root map cannot fix `__FILE__`, so the hint should be worded differently there [I] |
-| — | Build-script `OUT_DIR` naming the manifest dir with escaped backslashes restored into other checkouts | [#1306](https://github.com/jdx/mr-boxington/issues/1306) (open) [V] | yes → we set `build_script_execution = false` | not affected: Unix paths have no `\` for `{:?}` to escape, so mbx's literal path scan finds them [I from [#1306](https://github.com/jdx/mr-boxington/issues/1306)'s root-cause analysis] |
+| — | `mbx explain` should suggest `share_workspace_root` when a C object misses on `${workspace}` | [#1305](https://github.com/jdx/mr-boxington/issues/1305), fixed by [#1316](https://github.com/jdx/mr-boxington/pull/1316) (merged, not released) [V] | yes | the hint would apply there too, but on GCC/Clang the root map cannot fix `__FILE__`, so the hint should be worded differently there [I] |
+| — | Build-script `OUT_DIR` naming the manifest dir with escaped backslashes restored into other checkouts | [#1306](https://github.com/jdx/mr-boxington/issues/1306), fixed by [#1320](https://github.com/jdx/mr-boxington/pull/1320) and [#1333](https://github.com/jdx/mr-boxington/pull/1333) (merged, not released) [V] | yes → we set `build_script_execution = false` | not affected: Unix paths have no `\` for `{:?}` to escape, so mbx's literal path scan finds them [I from [#1306](https://github.com/jdx/mr-boxington/issues/1306)'s root-cause analysis] |
 
 Aurora's build gate is not Windows-only: `scripts/common.ps1` builds it with a platform-specific extension (`$IsWindows` / `$IsLinux` / `$IsMacOS` branches) and writes `<root>/.cargo/config.toml` from `check.ps1` and `new-task.ps1` [V, Aurora 23a1dd1c]. So `wrap_existing_wrapper = true` is the right default for Aurora developers on every OS that runs those scripts with pwsh [I].
 
-`share_workspace_root` stays off in our setup (removed 2026-12-21 because of [#1306](https://github.com/jdx/mr-boxington/issues/1306)); the report should not recommend it until [#1306](https://github.com/jdx/mr-boxington/issues/1306) is fixed in a release.
+`share_workspace_root` stays off in our setup (removed 2026-12-21 because of [#1306](https://github.com/jdx/mr-boxington/issues/1306)); the report should not recommend it until the fix ([#1320](https://github.com/jdx/mr-boxington/pull/1320), [#1333](https://github.com/jdx/mr-boxington/pull/1333)) is in a release.

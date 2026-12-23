@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 580" width="900" height="580" role="img" aria-label="3 · Removing the misses between clones (19–20 Dec)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>3 · Removing the misses between clones (19–20 Dec)</title>
 <style>a{cursor:pointer}.lk{text-decoration:underline dotted #8c959f}a:hover .lk,.lk:hover{fill:#0550ae;text-decoration:underline solid #0550ae}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:fill-opacity .15s,stroke-width .15s}.node:hover .box{fill-opacity:.3;stroke-width:2.6}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
-<rect x="0.5" y="0.5" width="899" height="579" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="0.5" y="0.5" width="899" height="579" rx="6" fill="#ffffff" stroke="#d0d7de"/>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker></defs>
 <text x="24.0" y="36.0" font-size="17" fill="#1f2328" font-weight="600" text-anchor="start">3 · Removing the misses between clones (19–20 Dec)</text>
 <text x="24.0" y="58.0" font-size="12.5" fill="#59636e" font-weight="400" text-anchor="start">Discussion → fix for each miss; fixes 1–5 and 7 shipped in mbx v2.5.0, 6 and 8 merged in Aurora</text>
@@ -68,7 +68,7 @@
 </g>
 <g class="node">
 <rect class="box" x="200" y="472" width="500" height="66" rx="8" fill="#0969da" fill-opacity="0.13" stroke="#0969da" stroke-width="1.5"/>
-<text x="212.0" y="494.0" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="start"><tspan>Final benchmark, 20 Dec</tspan></text>
-<text x="212.0" y="512.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>2nd clone: 746 s plain → 504 s mbx → 22 s with every fix + share</tspan></text>
+<text x="212.0" y="494.0" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="start"><tspan>Benchmark, 20 Dec</tspan></text>
+<text x="212.0" y="512.0" font-size="12" fill="#59636e" font-weight="400" text-anchor="start"><tspan>2nd clone: 746 s plain → 481 s mbx; a 22 s run was withdrawn later</tspan></text>
 </g>
 </svg>

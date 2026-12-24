@@ -132,7 +132,7 @@ The upper rows come from our 18 Dec tool benchmark (older Aurora commit, busy PC
 - **Do not read this as a ranking.** The rows come from 20–22 Dec, different Aurora commits (plain Cargo was not run again on the newest one) and different mbx builds, mostly one run each. The step counts are counted differently by different mbx versions.
 - **What the 291 rebuilt steps are:** 257 small C files, almost all from aws-lc-sys ([#1307](https://github.com/jdx/mr-boxington/issues/1307)), and 34 Rust crates. The app crate alone takes most of the time.
 - **The two fixes alone do not make a visible difference in time.** 538 s is about the same as the fastest run with the safe setting (543 s). What they change is that build-script results can be cached without mixing up clones.
-- **The official fixes alone, without the Aurora change, are not timed yet.** We expect about the same as our fork build, around 9 minutes.
+- **The official fixes alone, without the Aurora change, took 520 s,** about the same as our fork build.
 
 #### The road back to 22 seconds
 
@@ -164,7 +164,7 @@ On 20 Dec a second clone took 21.6 s. It reused 60 of 61 steps, the app included
 - **Settings in this test:** `share_workspace_root` on, build scripts cached, clones on a Dev Drive.
 - **On a normal NTFS drive** (cache still on the Dev Drive), state not shared: two clones took 45 s each, the first edit 468 s and later edits 46–47 s. With the state shared it was slower: 131 and 48 s for the clones, 222 s for the first edit and 103–123 s for later ones. One run each.
 - **Without our Aurora patch** the same mbx took 520 s for a second clone (8 min 40 s; six steps are compiled again, the app is one of them). Because the app is compiled there, the first edit after it is a normal one: 50 s. So the patch saves about 8 minutes on a clone that is only built or run, but only a little over a minute on a clone that is edited next (clone plus first edit: 493 s against 570 s), unless the incremental state is shared too (3.5 min).
-- **What has to happen:** mbx 2.6.0 has to be released, Aurora has to accept the patch ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093)), and `share_workspace_root` has to be turned on. Do not turn it on with 2.5.1. Until then nobody can use this.
+- **What has to happen:** mbx 2.6.0 has to be released, Aurora has to accept the patch ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093)), and `share_workspace_root` has to be turned on. Do not turn it on with 2.5.1. mbx's main branch, which our script installs, already has the fixes; the Aurora patch is what is missing for everyone else.
 
 ### 4.2 Benchmark, 20 Dec
 
@@ -308,6 +308,7 @@ The mbx maintainer (jdx) built all five within two days, from our descriptions a
 | WinGet package ([#510776](https://github.com/microsoft/winget-pkgs/pull/510776)) | WinGet moderators | ⏳ validation passed, waiting for a moderator |
 | Repeated `PATH` lookups before every C file on Windows ([#1344](https://github.com/jdx/mr-boxington/issues/1344)) | mbx maintainer | ⏳ reported 24 Dec (UTC); fix open as [#1347](https://github.com/jdx/mr-boxington/pull/1347) |
 | Edits got slower with `shared_incremental` on, in a crate that mbx cannot cache ([#1345](https://github.com/jdx/mr-boxington/issues/1345)) | mbx maintainer | ⏳ reported 24 Dec (UTC): with ripgrep, later edits took 3.1 s instead of 1.6 s; fix open as [#1346](https://github.com/jdx/mr-boxington/pull/1346), ripgrep not timed with it yet |
+| Builds on Windows wait for mbx's automatic clean-up ([#1348](https://github.com/jdx/mr-boxington/issues/1348)) | mbx maintainer | ⏳ reported 24 Dec (UTC); until it is fixed, `MBX_GC_AUTO=0` avoids it |
 | Store shared incremental state once, from the unedited build, instead of after every edit | us | 🔬 prototype: one test failed for a reason we do not know yet and passed when run alone; the other failures are not from the prototype; speed not measured |
 | Time a full Aurora build on macOS and Linux | us | ➡️ not measured yet |
 
@@ -322,7 +323,7 @@ Every item with its cause and follow-up: [docs/timeline.md](docs/timeline.md).
 - **If you stay on 2.5.1 on Windows, set `build_script_execution = false`** and leave `share_workspace_root` off. The script does this when you ask it for the release (`-Release`).
 - **Every bug we reported to mbx up to 23 Dec is fixed in its main branch.** The last of those fixes, [#1341](https://github.com/jdx/mr-boxington/pull/1341), was merged that day. The fixes that change mbx itself are listed for mbx 2.6.0 in the [release pull request #1310](https://github.com/jdx/mr-boxington/pull/1310), which has no date yet.
 - **In testing:** with those fixes and a small patch to Aurora ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), open), a second clone takes [38 to 43 seconds](#the-road-back-to-22-seconds). With the fixes alone it took 520 seconds.
-- **Two newer reports are open, and the maintainer has proposed a fix for each** ([#1346](https://github.com/jdx/mr-boxington/pull/1346), [#1347](https://github.com/jdx/mr-boxington/pull/1347), not merged yet): [#1344](https://github.com/jdx/mr-boxington/issues/1344), extra work before every C file in a first build on Windows ([The first build](#the-first-build) explains it), and [#1345](https://github.com/jdx/mr-boxington/issues/1345), slower edits when the optional `shared_incremental` is on and mbx cannot cache a crate. We found that one while timing ripgrep.
+- **Three newer reports are open. For two of them the maintainer has proposed a fix** ([#1346](https://github.com/jdx/mr-boxington/pull/1346), [#1347](https://github.com/jdx/mr-boxington/pull/1347), not merged yet): [#1344](https://github.com/jdx/mr-boxington/issues/1344), extra work before every C file in a first build on Windows ([The first build](#the-first-build) explains it), and [#1345](https://github.com/jdx/mr-boxington/issues/1345), slower edits when the optional `shared_incremental` is on and mbx cannot cache a crate. We found that one while timing ripgrep. The third is [#1348](https://github.com/jdx/mr-boxington/issues/1348): on Windows, a build can stand still until mbx's automatic clean-up is done ([what to do](#62-known-problems)).
 - **We are also trying out a prototype** that stores shared incremental state only once. It is not finished and not part of 2.6.0. [Chapter 6](#chapter-6-what-is-left) has the details.
 - **Next on our side:** get that patch through Aurora's review, and measure again with the released 2.6.0.
 
@@ -351,6 +352,8 @@ After updating to that release, every build script runs once more. That is expec
 - **Linux and macOS** should not be affected, because their paths have no backslashes (by reasoning, not tested).
 
 **aws-lc-sys's 256 C files never hit the cache on Windows with 2.5.1 ([#1307](https://github.com/jdx/mr-boxington/issues/1307)).** This costs time but never gives a wrong result.
+
+**On Windows a build can stand still while mbx cleans up its cache.** When the clean-up (`mbx gc`) starts by itself during a build, Cargo waits until it has finished; in one of our large builds that took about 10 minutes. The build then goes on normally. Reported as [#1348](https://github.com/jdx/mr-boxington/issues/1348), not fixed yet. To avoid it, set the environment variable `MBX_GC_AUTO=0`, and then run `mbx gc` yourself now and then, because the cache is no longer cleaned up by itself.
 
 **`mbx gc` may keep build output of deleted clones** when the cache is on another drive than the clone, which is the normal case with a Dev Drive. Run `mbx clean` before you delete a clone. Fixed in [#1326](https://github.com/jdx/mr-boxington/pull/1326) (reported by someone else), also waiting for the release.
 
@@ -791,7 +794,7 @@ Optional settings we use: `[gc] max_total_size = "200GiB"` (the cache, every clo
 
 ### 8.2 Reports and ideas
 
-| Item | What | Status, 24 Dec 06:26 UTC |
+| Item | What | Status, 24 Dec 09:25 UTC |
 |---|---|---|
 | [#1306](https://github.com/jdx/mr-boxington/issues/1306) → [#1320](https://github.com/jdx/mr-boxington/pull/1320) | Build-script output restored into other clones (Windows) | ✅ merged, not released |
 | Comments on [#1320](https://github.com/jdx/mr-boxington/pull/1320) → [#1333](https://github.com/jdx/mr-boxington/pull/1333) | The same through 8.3 short names (aws-lc-sys) | ✅ merged, not released |
@@ -806,6 +809,7 @@ Optional settings we use: `[gc] max_total_size = "200GiB"` (the cache, every clo
 | [#1335](https://github.com/jdx/mr-boxington/issues/1335) → [#1336](https://github.com/jdx/mr-boxington/pull/1336) | mbx's Windows tests replaced the developer's Cargo shim | ✅ merged |
 | [#1344](https://github.com/jdx/mr-boxington/issues/1344) → [#1347](https://github.com/jdx/mr-boxington/pull/1347) | mbx looks up the `PATH` folders about 2,000 times before each C file when `cl.exe` is not on `PATH` (Windows) | ⏳ fix open |
 | [#1345](https://github.com/jdx/mr-boxington/issues/1345) → [#1346](https://github.com/jdx/mr-boxington/pull/1346) | With `shared_incremental` on, a crate that mbx cannot cache compiles from scratch on every edit | ⏳ fix open |
+| [#1348](https://github.com/jdx/mr-boxington/issues/1348) | On Windows a build waits until the automatic `mbx gc` has finished | ⏳ open |
 | Aurora [#6988](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988) | Edge cases of the two folder lookups from fixes 6 and 8 | ⏳ open, has a merge conflict; no effect on build time |
 | [cargo#17453](https://github.com/rust-lang/cargo/issues/17453) | Windows data for `-Zshared-object-storage`: −9 % disk, −16 % with trim-paths | prepared, not posted |
 | [winget-pkgs#510776](https://github.com/microsoft/winget-pkgs/pull/510776) | WinGet package for mbx | ⏳ checks passed, waiting for a moderator; still at 2.2.0 |

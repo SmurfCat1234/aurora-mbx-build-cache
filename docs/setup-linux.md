@@ -66,6 +66,8 @@ The steps below are what it does, for doing it by hand.
    - Then in `~/.config/mbx/config.toml`: `cache_dir = "/mnt/rustdev/mbx"`. Your checkouts can stay where they are; their `target` links point into the cache directory.
    - Test cloning first: `cd /mnt/rustdev && head -c 1M /dev/urandom > a && cp --reflink=always a b && echo clones-ok; rm -f a b`.
 5. Do not put `cache_dir` on NFS: mbx refuses to build there on Linux and macOS.
+6. **Old `target` folders** from plain Cargo: delete them, or move them into mbx with `mbx adopt -r ~/code` (add `--dry-run` to look first; works only on the same filesystem as the cache). The script lists them all and asks ([details](../README.md#old-build-folders-and-other-caches)).
+7. **Using sccache, kache or another compiler cache?** Remove it from `RUSTC_WRAPPER` and from `rustc-wrapper` in `~/.cargo/config.toml`; mbx cannot work together with it.
 
 ## Settings we use (all systems)
 

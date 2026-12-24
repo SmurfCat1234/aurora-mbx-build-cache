@@ -22,6 +22,9 @@
 #       --old-builds=move|delete|keep   only that step, without asking; keep just lists them
 #       --old-builds-in=DIR             only that step, and search DIR instead of your home folder
 #   ... | sh -s -- --switch-off-other-cache   switch sccache, kache and the like off for Rust without asking
+#   ... | sh -s -- --fast-first-edit    also make the first edit in a new clone fast (needs mbx main or 2.6.0, and
+#       Rust 1.100). Only helps when the clone gets the app from the cache, which Aurora does not do yet without our
+#       patch. Costs about 1 GB per commit you build.
 #
 # What it does. It first looks at what is there; every step is skipped when it is already done.
 # Another cache tool (sccache, kache, cachepot, ccache) set as Cargo's rustc wrapper does not work
@@ -33,11 +36,14 @@
 #      takes the official release: a prebuilt one, checked against SHA256SUMS, or `cargo install`
 #      where there is none (Intel Macs). mbx goes into ~/.local/bin. Your own build, a newer mbx, or
 #      one from mise, Nix or elsewhere is left alone. --keep-version keeps the mbx you have.
+#      Building from source needs a C compiler; without one it stops and says what to install.
 #   2. Runs `mbx setup` and adds its Cargo shim folder (and ~/.local/bin) to the front of PATH in
-#      your shell's startup file, so plain `cargo` goes through mbx.
+#      your shell's startup file, so plain `cargo` goes through mbx. zsh on macOS also
+#      gets it in ~/.zprofile, bash on Linux also in its login file (scripts, IDE tasks). At the end it checks which
+#      cargo a new terminal and a new non-interactive login shell find.
 #   3. Writes the mbx settings that are missing: cache inside a project's own rustc wrapper
 #      (Aurora's build gate), and a size budget from the free space where the cache lives
-#      (half of it, 20 to 200 GiB). Values you set yourself stay, except
+#      (half of it, 20 to 200 GiB; on WSL at most 50). Values you set yourself stay, except
 #      the first one: Aurora is not cached at all without it. config.toml is copied first.
 #   4. Checks the filesystem (clone-capable or not) and runs `mbx doctor`.
 #   5. Old build folders: lists the `target` folders that plain Cargo left in your home folder and asks
@@ -50,6 +56,7 @@
 # Without your answer (or --old-builds=move|delete) nothing in your projects is moved or deleted.
 set -eu
 unset CDPATH   # it would send a relative `cd` somewhere else
+ORIG_PATH=$PATH
 
 SOURCE=https://github.com/jdx/mr-boxington
 RELEASE=https://github.com/jdx/mr-boxington/releases/latest/download
@@ -65,6 +72,7 @@ OLD=ask
 OLD_IN=
 ONLY_OLD=0
 SWITCH_OFF=0
+FAST=0
 for arg in "$@"; do
   case $arg in
     --with-fixes) WITH_FIXES=1 ;;
@@ -78,6 +86,7 @@ for arg in "$@"; do
     --old-builds=ask|--old-builds=move|--old-builds=delete|--old-builds=keep) OLD=${arg#*=}; ONLY_OLD=1 ;;
     --old-builds-in=?*) OLD_IN=${arg#*=}; ONLY_OLD=1 ;;
     --switch-off-other-cache) SWITCH_OFF=1 ;;
+    --fast-first-edit) FAST=1 ;;
     -h|--help) sed -n '2,/^set -eu/p' "$0" 2>/dev/null || true; exit 0 ;;
     *) echo "unknown option: $arg (see the top of the script for the options)" >&2; exit 2 ;;
   esac
@@ -266,8 +275,8 @@ old_builds() {
   done 3< "$work/sorted"
   [ "$count" -le 15 ] || note "and $((count - 15)) more"
   note "Total: $(human "$total") in $count folder(s)."
-  note "These come from plain Cargo, and mbx cannot reuse them."
-  note "Whatever you choose, a project compiles once more the next time."
+  note "Most come from plain Cargo, and mbx can hardly reuse those."
+  note "Expect each project to compile once more the next time, whatever you choose."
   note "A target folder can also hold programs you built and still use."
 
   choice=$OLD
@@ -601,7 +610,8 @@ if [ -n "$MBX" ]; then
   if [ "$ORIGIN" = script ] && { [ "$(sed -n 2p "$MAIN_FILE" 2>/dev/null)" = "$(sha256 "$MBX")" ] || cmp -s "$SETUP_DIR/main/bin/mbx" "$MBX"; }; then
     EARLY=1; case $(sed -n 1p "$MAIN_FILE" 2>/dev/null) in release*) name=mbx ;; esac   # built from a release, where there is no prebuilt one
   fi
-  case $ORIGIN in script) from="installed by this script" ;; cargo) from="from cargo install" ;; mise) from="from mise" ;; *) from="installed some other way" ;; esac
+  # Only for a build of its own does this script know that it put the file there.
+  case $ORIGIN in script) from="in ~/.local/bin"; [ "$EARLY" = 0 ] || from="installed by this script" ;; cargo) from="from cargo install" ;; mise) from="from mise" ;; *) from="installed some other way" ;; esac
   if [ "$EARLY" = 1 ]; then note "$name ($HAVE), $from: $MBX"; else note "mbx ${HAVE:-(does not start)}, $from: $MBX"; fi
 else note "mbx is not installed yet."; fi
 LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$SOURCE/releases/latest" 2>/dev/null) || LATEST=
@@ -663,9 +673,23 @@ install_release() {
   install -m 755 "$found" "$BIN_DIR/mbx"
   rm -rf "$tmp"
 }
+need_cc() {  # call before a build from source: nothing has been changed yet
+  if [ "$OS" = Darwin ]; then   # /usr/bin/cc is there even without the tools, so ask xcode-select
+    ! xcode-select -p >/dev/null 2>&1 </dev/null || return 0
+    cc_hint="Run: xcode-select --install"
+  else
+    ! command -v cc >/dev/null 2>&1 || return 0
+    cc_hint="Debian/Ubuntu: sudo apt install build-essential. Fedora: sudo dnf group install development-tools. Arch: sudo pacman -S base-devel."
+  fi
+  no_cc="No C compiler was found, and building mbx from source needs one. $cc_hint Then run this again."
+  if [ "$DRY" = 1 ]; then note "WARNING: $no_cc"; else echo "$no_cc" >&2; exit 1; fi
+}
 cargo_install() {
   [ -n "$real" ] || { echo "cargo not found: install Rust from https://rustup.rs first." >&2; exit 1; }
-  "$real" install "$@" mbx --locked
+  target=$SETUP_DIR/build   # a build folder of our own, removed also after a failure, so nothing stays in /tmp
+  rc=0; CARGO_TARGET_DIR="$target" "$real" install "$@" mbx --locked || rc=$?
+  rm -rf "$target"
+  return $rc
 }
 run_setup() { ( cd "$HOME" && unset MISE_CONFIG_FILE && "$1" setup --yes ); }   # inside a project it could edit that project's mise.toml
 build_mbx() {  # build_mbx "what" cargo arguments: build in a folder of its own, try it, and only then put it in $BIN_DIR
@@ -673,11 +697,13 @@ build_mbx() {  # build_mbx "what" cargo arguments: build in a folder of its own,
   root=$SETUP_DIR/main; new=$root/bin/mbx; dest=$BIN_DIR/mbx
   kept="Nothing was changed."; [ -z "$MBX" ] || kept="Nothing was changed: you still have the mbx from before."
   if [ -e "$root" ] && [ -z "$(version_of "$new")" ]; then rm -rf "$root"; fi   # damaged: cargo would call it up to date
-  cargo_install --root "$root" "$@" || { echo "The build of $what failed (see above). $kept" >&2; exit 1; }
+  # $root/bin on PATH only here: else cargo asks you to add it, and mbx does not run from there.
+  ( PATH=$PATH:$root/bin; export PATH; cargo_install --root "$root" "$@" ) || { echo "The build of $what failed (see above). $kept" >&2; exit 1; }
   [ -n "$(version_of "$new")" ] || { echo "The new $what does not start. $kept" >&2; exit 1; }
   "$new" settings ls >/dev/null || { echo "The new $what cannot read your settings file $CONFIG (see the message above). Fix or rename that file and run this again. $kept" >&2; exit 1; }
   commit=$("$real" install --root "$root" --list 2>/dev/null </dev/null | sed -n 's/^mbx v.*#\([0-9a-f]\{7,40\}\)).*/\1/p')
-  if [ -x "$dest" ] && cmp -s "$new" "$dest"; then note "You already have the newest one${commit:+, commit $commit}."
+  same=0
+  if [ -x "$dest" ] && cmp -s "$new" "$dest"; then same=1
   else
     mkdir -p "$BIN_DIR"; had=0
     if [ "$ORIGIN" = script ]; then keep=$dest.previous; else keep=$dest.before-$(date +%Y%m%d-%H%M%S); fi   # not used until now: may be yours
@@ -690,12 +716,19 @@ build_mbx() {  # build_mbx "what" cargo arguments: build in a folder of its own,
     fi
   fi
   { echo "${commit:-release}"; sha256 "$dest"; } > "$MAIN_FILE"
-  note "Installed: official $what${commit:+ at commit $commit, $SOURCE/commit/$commit}"
+  if [ "$same" = 1 ]; then note "You already have the newest one: official $what${commit:+ at commit $commit}. Nothing was installed."
+  else note "Installed: official $what${commit:+ at commit $commit, $SOURCE/commit/$commit}"; fi
 }
 [ -z "$HINT" ] || note "NOTE: $HINT"
+will=$HAVE   # the version that will be there after this step, for a preview; empty: mbx main or not looked up
+swapped=0    # 1: this step puts a release in place of the mbx found
 if [ "$MAIN" = 1 ]; then
   note "The newest commit of the official mbx main branch: not a release yet, so it can have new problems."
-  act "build it: cargo install --git $SOURCE --branch main mbx --locked   (several minutes the first time)" build_mbx "mbx main" --git "$SOURCE" --branch main
+  build_desc="build it: cargo install --git $SOURCE --branch main mbx --locked   (several minutes the first time)"
+  [ -z "$(version_of "$SETUP_DIR/main/bin/mbx")" ] || build_desc="look for a newer commit, and build only then: cargo install --git $SOURCE --branch main mbx --locked"
+  will=
+  need_cc
+  act "$build_desc" build_mbx "mbx main" --git "$SOURCE" --branch main
   # An older one from cargo install would be a second copy.
   case $ORIGIN:$entry in
     cargo:) note "Another mbx is in $CARGO_BIN and cargo does not know it. The new one, $BIN_DIR/mbx, has to come before it on PATH." ;;
@@ -706,49 +739,96 @@ if [ "$MAIN" = 1 ]; then
   MBX=$BIN_DIR/mbx
 elif [ -n "$MBX" ]; then
   if [ -z "$HAVE" ]; then
-    if [ "$ORIGIN" = script ] && [ -n "$TRIPLE" ]; then act "$MBX does not start: install the newest release again" install_release
+    if [ "$ORIGIN" = script ] && [ -n "$TRIPLE" ]; then will=$LATEST swapped=1; act "$MBX does not start: install the newest release again" install_release
     else echo "$MBX does not start. Reinstall or remove it, then run this again." >&2; exit 1; fi
   elif [ -z "$LATEST" ]; then note "Already installed; the newest release could not be looked up. Keeping mbx $HAVE."
   elif [ "$EARLY" = 1 ] && [ "$KEEP" = 1 ]; then note "Keeping $name $HAVE (--keep-version)."
   elif [ "$EARLY" = 1 ] && [ "$ORIGIN" = script ] && { [ "$TAKE_RELEASE" = 1 ] || ! newer "$HAVE" "$LATEST"; }; then
+    will=$LATEST swapped=1
     if [ -n "$TRIPLE" ]; then act "change mbx main to the release $LATEST (keeps the old one as mbx.previous)" update_release any-release
-    else act "build the release $LATEST: cargo install mbx --locked   (several minutes)" build_mbx "mbx $LATEST" --version "$LATEST"; fi
+    else need_cc; act "build the release $LATEST: cargo install mbx --locked   (several minutes)" build_mbx "mbx $LATEST" --version "$LATEST"; fi
   elif newer "$HAVE" "$LATEST"; then note "Keeping mbx $HAVE: it is newer than the newest release ($LATEST)."
   elif [ "$OWN" = 1 ]; then note "Keeping mbx $HAVE: it is not an official build (your own?). To use the newest mbx main instead: add --with-fixes."
   elif [ "$HAVE" = "$LATEST" ] && ! { [ "$EARLY" = 1 ] && [ "$TAKE_RELEASE" = 1 ]; }; then note "mbx $HAVE is the newest release: nothing to install."
   elif [ "$KEEP" = 1 ]; then note "Keeping mbx $HAVE (--keep-version); $LATEST is out."
   elif [ "$ORIGIN" = script ] && [ -n "$TRIPLE" ]; then
+    will=$LATEST swapped=1
     act "update mbx $HAVE to $LATEST (keeps the old one as mbx.previous)" update_release
   elif [ "$ORIGIN" = cargo ]; then
     case $entry in
       "") note "Keeping mbx $HAVE: cargo does not know where it came from. $LATEST is out." ;;
-      *"("*) if [ "$EARLY" = 1 ]; then act "update mbx $HAVE to $LATEST with cargo install   (several minutes)" cargo_install --version "$LATEST" --force
+      *"("*) if [ "$EARLY" = 1 ]; then will=$LATEST swapped=1; need_cc; act "update mbx $HAVE to $LATEST with cargo install   (several minutes)" cargo_install --version "$LATEST" --force
         else note "Keeping mbx $HAVE: you built it yourself ($entry). $LATEST is out."; fi ;;
-      *) act "update mbx $HAVE to $LATEST with cargo install   (several minutes)" cargo_install --version "$LATEST" --force ;;
+      *) will=$LATEST swapped=1; need_cc; act "update mbx $HAVE to $LATEST with cargo install   (several minutes)" cargo_install --version "$LATEST" --force ;;
     esac
   else
     case $ORIGIN in mise) how="mise upgrade mr-boxington" ;; *) how="the way you installed it" ;; esac
     note "Keeping mbx $HAVE. $LATEST is out; update it with: $how"
   fi
 elif [ -n "$TRIPLE" ]; then
+  will=$LATEST swapped=1
   act "download mbx-$TRIPLE.tar.gz from the latest official release, check its SHA-256, install to $BIN_DIR" install_release
   MBX=$BIN_DIR/mbx
 else
   note "No prebuilt mbx for $OS $ARCH: building it with cargo."
+  will=$LATEST swapped=1
+  need_cc
   act "build it: cargo install mbx --locked   (several minutes)" build_mbx "mbx $LATEST" ${LATEST:+--version "$LATEST"}
   MBX=$BIN_DIR/mbx
 fi
 
 # ---------------------------------------------------------------- 2. hook into cargo
+login_cargo() {  # login_cargo -lic|-lc: sets FOUND to the cargo such a new shell of yours runs (empty: none); fails when that cannot be told
+  FOUND=
+  case ${SHELL:-} in */sh|*/bash|*/zsh|*/dash|*/ksh|*/fish) ;; *) return 1 ;; esac
+  [ -x "$SHELL" ] || return 1
+  answer_file=$(mktemp) || return 1
+  # A new terminal does not have the cargo folders from this one: its startup files have to add them.
+  clean=$( IFS=:; set -f; p=; for d in $ORIG_PATH; do [ "$d" = "$SHIM_DIR" ] || [ "$d" = "$CARGO_BIN" ] || p=${p:+$p:}$d; done; printf '%s' "$p" )
+  set -- "$SHELL" "$1" 'echo; echo mbx-check; command -v cargo'
+  # In a session of its own, so that an interactive shell cannot take the terminal away from the script.
+  if command -v setsid >/dev/null 2>&1; then set -- setsid "$@"
+  elif command -v perl >/dev/null 2>&1; then set -- perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV; exit 127' "$@"; fi
+  ( cd "$HOME" && PATH=$clean && export PATH && exec "$@" ) </dev/null >"$answer_file" 2>/dev/null &
+  pid=$!; waited=0; late=0
+  while kill -0 "$pid" 2>/dev/null; do   # no `timeout` command: macOS has none
+    if [ "$waited" -ge 10 ]; then late=1; kill -9 "-$pid" 2>/dev/null || kill -9 "$pid" 2>/dev/null || true; break; fi
+    sleep 1; waited=$((waited + 1))
+  done
+  wait "$pid" 2>/dev/null || true
+  # Your startup files may print things too: the answer is the line after the mark.
+  FOUND=$(awk 'f && $0 != "" { print; exit } $0 == "mbx-check" { f = 1 }' "$answer_file")
+  case $FOUND in /*|alias\ *|cargo) ;; *) FOUND= ;; esac
+  told=0; grep -qx mbx-check "$answer_file" || told=1
+  [ "$late" = 0 ] || [ -n "$FOUND" ] || told=1
+  rm -f "$answer_file"
+  return "$told"
+}
+shim_first() {  # both kinds of new login shell run mbx's cargo
+  login_cargo -lic && shim_found && login_cargo -lc && shim_found
+}
+shim_found() {  # is FOUND the cargo shim of mbx?
+  case $FOUND in /*/cargo) [ "$(physical "${FOUND%/*}")" = "$(physical "$SHIM_DIR")" ] ;; *) return 1 ;; esac
+}
+add_line() {  # add_line FILE: put $LINE into that startup file, unless it is there and still wins
+  # The line has to come after rustup's own line, or plain cargo goes past mbx.
+  if [ -f "$1" ] && awk '/# mbx build cache/ { ok = 1; if (index($0, "/.cargo/bin")) safe = 1 } /\.cargo\/env/ { if (!safe) ok = 0 } END { exit !ok }' "$1"; then
+    note "$1 already puts mbx first on PATH."
+  else
+    act "add to $1: $LINE" sh -c 'printf "\n%s\n" "$1" >> "$2"' sh "$LINE" "$1"
+  fi
+}
 say "Step 2 of 6: make plain 'cargo' use mbx"
 act "mbx setup --yes   (installs the Cargo shim in $SHIM_DIR)" run_setup "$MBX"
+LOGIN_RC=   # a second startup file that needs the line
 case ${SHELL:-} in
-  */zsh) RC=$HOME/.zshenv ;;
-  */bash) RC=$HOME/.bashrc
-    if [ "$OS" = Darwin ]; then   # Terminal opens login shells there, and bash then reads the first of these
-      RC=$HOME/.bash_profile
-      for f in .bash_profile .bash_login .profile; do if [ -f "$HOME/$f" ]; then RC=$HOME/$f; break; fi; done
-    fi ;;
+  */zsh) RC=$HOME/.zshenv
+    # macOS login shells reorder PATH after .zshenv (path_helper), so the line also goes into .zprofile.
+    [ "$OS" != Darwin ] || LOGIN_RC=${ZDOTDIR:-$HOME}/.zprofile ;;
+  */bash) login=$HOME/.profile   # a login shell reads only the first of these that exists
+    for f in .bash_profile .bash_login .profile; do if [ -f "$HOME/$f" ]; then login=$HOME/$f; break; fi; done
+    if [ "$OS" = Darwin ]; then RC=$login   # Terminal opens login shells there
+    else RC=$HOME/.bashrc LOGIN_RC=$login; fi ;;   # .bashrc often returns early when the shell is not interactive
   */fish) RC= ; note "fish: add this yourself: fish_add_path --prepend '$SHIM_DIR' '$BIN_DIR'" ;;
   *) RC=$HOME/.profile ;;
 esac
@@ -756,11 +836,12 @@ LINE="export PATH=\"$SHIM_DIR:$BIN_DIR:\$PATH\"  # mbx build cache"
 # No Rust yet: rustup will add its folder in front later, unless it is already on PATH. So name it now, after mbx.
 if [ ! -x "$CARGO_BIN/cargo" ] && ! command -v rustc >/dev/null 2>&1; then LINE="export PATH=\"$SHIM_DIR:$BIN_DIR:$CARGO_BIN:\$PATH\"  # mbx build cache"; fi
 if [ -n "${RC:-}" ]; then
-  # The line has to come after rustup's own line, or plain cargo goes past mbx.
-  if [ -f "$RC" ] && awk '/# mbx build cache/ { ok = 1; if (index($0, "/.cargo/bin")) safe = 1 } /\.cargo\/env/ { if (!safe) ok = 0 } END { exit !ok }' "$RC"; then
-    note "$RC already puts mbx first on PATH."
+  # Without Rust yet the line is needed anyway: rustup would otherwise put its cargo in front later.
+  if [ "$DRY" = 0 ] && { [ -x "$CARGO_BIN/cargo" ] || command -v rustc >/dev/null 2>&1; } && shim_first; then
+    note "A new login shell already finds mbx's cargo first: no PATH line added."
   else
-    act "add to $RC: $LINE" sh -c 'printf "\n%s\n" "$1" >> "$2"' sh "$LINE" "$RC"
+    add_line "$RC"
+    [ -z "$LOGIN_RC" ] || add_line "$LOGIN_RC"
   fi
 fi
 PATH="$SHIM_DIR:$BIN_DIR:$PATH"
@@ -775,7 +856,18 @@ free_gib=$(df -Pk "$dir" | awk 'NR==2 { printf "%d", $4 / 1048576 }')
 budget=$((free_gib / 2))
 [ "$budget" -lt 20 ] && budget=20
 [ "$budget" -gt 200 ] && budget=200
+# WSL: df shows the free space of the virtual disk, which can be far more than the Windows drive under it has.
+wsl=0
+if [ "$OS" = Linux ] && grep -qi microsoft /proc/version 2>/dev/null; then
+  wsl=1; [ "$budget" -le 50 ] || budget=50
+fi
 note "$free_gib GiB free where the cache lives ($CACHE_PARENT): budget ${budget} GiB for cache + build output."
+if [ "$wsl" = 1 ]; then
+  yours=$(configured gc.max_total_size)
+  if [ -z "$yours" ] || [ "$yours" = "${budget}GiB" ] || [ "$OURS" = 1 ]; then
+    note "WSL: the Linux disk is a file on a Windows drive (normally C:) that grows and does not shrink by itself, so the budget is at most 50 GiB, whatever is shown as free."
+  fi
+fi
 COPIED=0; [ -f "$CONFIG" ] || COPIED=1   # nothing of yours to copy
 set_mbx() {  # set_mbx key value "why"
   if [ "$DRY" = 0 ] && [ "$COPIED" = 0 ] && [ -f "$CONFIG" ]; then
@@ -794,7 +886,7 @@ setting() {  # setting key value "why": fill in what is missing, keep what you c
     set_mbx "$1" "$2" "$3; was $yours"; REPLACED="$REPLACED $1: $yours -> $2;"
   else note "$1 = $yours is your own value: keeping it (ours would be $2)."; fi
 }
-now=$HAVE; [ "$DRY" = 1 ] || now=$(version_of "$MBX")
+now=$will; [ "$DRY" = 1 ] || now=$(version_of "$MBX")
 switch_off
 if [ -n "$now" ] && newer 2.4.0 "$now"; then note "WARNING: mbx $now cannot cache Aurora builds: that needs 2.4.0 or later. Update mbx, then run this again."
 elif [ "$OTHER_ON" = 1 ]; then note "wrap_existing_wrapper is not changed while $OTHER is still on."
@@ -813,6 +905,26 @@ if [ "$OURS" = 0 ]; then
   [ -z "$small" ] || note "WARNING: gc.max_total_size = $(configured gc.max_total_size) is small for Aurora: mbx may delete builds before you use them again. We suggest 20GiB or more."
 fi
 setting target.max_age 14d "drop a clone's build output after 14 idle days"
+if [ "$FAST" = 1 ]; then
+  is_main=$MAIN; [ "$EARLY" = 0 ] || [ "$swapped" = 1 ] || [ "$name" != "mbx main" ] || is_main=1
+  rustc=$(command -v rustc || echo "$CARGO_BIN/rustc")
+  rust=$(version_of "$rustc" </dev/null)
+  if [ "$is_main" = 0 ] && { [ -z "$now" ] || newer 2.6.0 "$now"; }; then note "WARNING: --fast-first-edit needs mbx main or 2.6.0: not set."
+  elif [ -z "$rust" ] || newer 1.100.0 "$rust"; then note "WARNING: --fast-first-edit needs Rust 1.100 or later${rust:+ (this is $rust)}: not set."
+  else
+    for key in share_workspace_root shared_incremental_any_path; do   # asked for, so also over your own value
+      yours=$(configured "$key")
+      if [ "$yours" = true ]; then note "$key = true: already set."
+      else
+        set_mbx "$key" true "you asked for it with --fast-first-edit${yours:+; was $yours}"
+        [ -z "$yours" ] || REPLACED="$REPLACED $key: $yours -> true;"
+      fi
+      if [ "$DRY" = 0 ] && [ "$("$MBX" settings get "$key")" != true ]; then
+        note "WARNING: $key is still not true. Probably the environment variable MBX_$(echo "$key" | tr '[:lower:]' '[:upper:]') sets it. Remove that variable."
+      fi
+    done
+  fi
+fi
 
 # ---------------------------------------------------------------- 4. filesystem check
 say "Step 4 of 6: check"
@@ -828,6 +940,7 @@ else
 fi
 command -v rustc >/dev/null 2>&1 || note "Rust was not found: install it from https://rustup.rs (mbx caches Cargo builds, it does not install Rust)."
 act "mbx doctor" "$MBX" doctor || true
+[ "$OS" != Darwin ] || [ "$DRY" = 1 ] || note "On macOS a warning above about access times (atime) is normal."
 
 # ---------------------------------------------------------------- 5. old build folders
 say "Step 5 of 6: old build folders"
@@ -906,6 +1019,18 @@ if [ "$OTHER_ON" = 1 ]; then
   if [ "$(configured wrap_existing_wrapper)" = true ]; then say "WARNING: $OTHER is still on, and wrap_existing_wrapper is true in your mbx settings: do not use the two together."
   else say "mbx is installed, but it caches nothing yet."; fi
   note "Switch $OTHER off, then run this script again (with --switch-off-other-cache it changes your Cargo config for you)."
+fi
+if [ "$DRY" = 0 ]; then
+  for mode in -lic -lc; do
+    if [ "$mode" = -lic ]; then who="a new terminal"; else who="a new login shell that is not interactive (scripts, IDE tasks)"; fi
+    if ! login_cargo "$mode"; then note "Could not check which cargo $who finds: 'command -v cargo' there should print $SHIM_DIR/cargo"; break
+    elif ! shim_found; then
+      say "WARNING: $who runs ${FOUND:-no cargo at all}, not mbx's cargo ($SHIM_DIR/cargo), so it goes past mbx."
+      note "Something in your shell's startup files puts another folder first. Put this after it:"
+      note "  export PATH=\"$SHIM_DIR:\$PATH\""
+      break
+    fi
+  done
 fi
 say "Done. Open a NEW terminal and build as usual (cargo build, or Aurora's scripts)."
 note "After a build: 'mbx stats' and 'mbx explain --last' show what came from the cache."

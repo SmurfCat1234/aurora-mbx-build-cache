@@ -76,6 +76,9 @@ param(
     [string]$VhdFolder = "",
     # Drive letter for a new Dev Drive. Default: the first free one of R M X Y Z Q P O.
     [string]$DriveLetter = "",
+    # Also make the first edit in a new clone fast (needs mbx main or 2.6.0, and Rust 1.100). Only helps when the clone
+    # gets the app from the cache, which Aurora does not do yet without our patch. Costs about 1 GB per commit you build.
+    [switch]$FastFirstEdit,
     # Stay on the mbx that is already installed. Also turns automatic updates off.
     [switch]$KeepVersion,
     # Also replace the settings that are a matter of taste (default: keep yours and list the differences).
@@ -421,8 +424,8 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
     if ($old.Count -gt 15) { Note "and $($old.Count - 15) more" }
     Note "Total: $(Format-Size $total) in $(Format-Folders $old.Count)."
     if ($script:unsure.Count) { Note $leftOut }
-    Note "These come from plain Cargo; mbx cannot reuse them."
-    Note "Each project compiles once more the next time, whatever you choose."
+    Note "Most come from plain Cargo, and mbx can hardly reuse those."
+    Note "Expect each project to compile once more the next time, whatever you choose."
     Note "A target folder can hold programs you built and still use."
 
     $age = "$(Get-Setting 'target.max_age')"; if (-not $age) { $age = "30d" }
@@ -800,10 +803,11 @@ if ($buildMain) {
             try {
                 Move-Item "$mbx.new" $mbx
                 if (-not $NoSystemChanges -and -not (Invoke-MbxSetup $mbx)) { throw "mbx setup failed" }
-                Note "Watching for half a minute whether a virus scanner blocks the new mbx..."
-                foreach ($i in 1..4) {
+                # Microsoft Defender's answer can take more than two minutes; once it is there, the next look at the file sets it off.
+                Note "Watching for 3 minutes whether a virus scanner blocks the new mbx (if so, the old one comes back)..."
+                foreach ($i in 1..19) {
                     if ($blocked = Get-BlockedFile $mbx) { throw "$blocked is gone or cannot be opened. $blockedText" }
-                    if ($i -lt 4) { Start-Sleep -Seconds 10 }
+                    if ($i -lt 19) { Start-Sleep -Seconds 10 }
                 }
             } catch {
                 $what = $_.Exception.Message
@@ -1043,6 +1047,14 @@ if (-not $fixed) { $settings["build_script_execution"] = "false" }
 if ($budget) { $settings["gc.max_total_size"] = "${budget}GiB" }     # cache + build output budget
 $settings["target.max_age"] = "14d"                                  # drop a clone's build output after 14 idle days
 
+if ($FastFirstEdit) {
+    $rust = try { "$(Run { & rustc --version })" } catch { "" }
+    $rust = if ($rust -match '(\d+\.\d+\.\d+)') { [version]$Matches[1] }
+    if (-not $fixed) { Write-Warning "-FastFirstEdit needs mbx main or 2.6.0: not set." }
+    elseif (-not $rust -or $rust -lt [version]"1.100.0") { Write-Warning "-FastFirstEdit needs Rust 1.100 or later$(if ($rust) { " (this is $rust)" }): not set." }
+    else { $settings["share_workspace_root"] = "true"; $settings["shared_incremental_any_path"] = "true" }
+}
+
 # One copy per run, of the settings from before it: none when there were none, or when step 1 already made it.
 $script:copied = -not (Test-Path $configFile) -or [bool](Get-ChildItem "$configFile.before-*" -ErrorAction SilentlyContinue | Where-Object { $_.Name -ge "config.toml.before-$startStamp" })
 function Set-Mbx($what, [string[]]$arguments) {
@@ -1065,6 +1077,7 @@ $needed = @{
     "wrap_existing_wrapper"  = "without it Aurora builds are not cached at all"
     "build_script_execution" = "mbx $now can mix up files between clones on Windows, #1306"
 }
+if ($FastFirstEdit) { $needed["share_workspace_root"] = $needed["shared_incremental_any_path"] = "you asked for it with -FastFirstEdit" }
 $script:replaced = @()
 foreach ($k in $settings.Keys) {
     $v = $settings[$k]; $yours = $config[$k]
@@ -1171,6 +1184,7 @@ if ($stayOn) {
     Write-Warning "mbx is installed, but it caches nothing until $otherName is switched off:"
     $stayOn | ForEach-Object { Note $_ }
 }
+if ($buildMain) { Note "If Windows Security blocks mbx later, leave it blocked and run this script again with -Release." }
 Say "Done. Open a NEW terminal and build as usual (cargo build, or Aurora's scripts)."
 Note "After a build: 'mbx stats' and 'mbx explain --last' show what came from the cache."
 

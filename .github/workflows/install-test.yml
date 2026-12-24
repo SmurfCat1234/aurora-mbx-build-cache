@@ -344,6 +344,16 @@ jobs:
           }
           & $mbx explain --last
           & $mbx stats
+      - name: Fast first edits only when asked for
+        shell: powershell
+        run: |
+          function Get-Both { "$(mbx settings get share_workspace_root) $(mbx settings get shared_incremental_any_path)" }
+          if ((Get-Both) -match "true") { throw "on without being asked: $(Get-Both)" }
+          rustup update stable; rustc --version
+          $out = & .\install\windows.ps1 -NoDevDrive -FastFirstEdit *>&1 | Out-String -Width 4000; $out
+          if ([version]("$(rustc --version)" -split " ")[1] -ge [version]"1.100.0") { if ((Get-Both) -ne "true true") { throw "not set: $(Get-Both)" } }
+          elseif ($out -notmatch "needs Rust 1.100") { throw "no word about Rust" }
+          mbx settings unset share_workspace_root; mbx settings unset shared_incremental_any_path; exit 0
       - name: The same command again changes nothing in the mbx main build
         shell: powershell
         run: |
@@ -452,6 +462,25 @@ jobs:
           if PATH=/usr/bin:/bin command -v cargo; then echo "this machine has a system cargo: skipped"; exit 0; fi
           if PATH=/usr/bin:/bin:/usr/sbin:/sbin CARGO_HOME=/no-cargo sh install/unix.sh 2> err.txt; then echo "did not stop"; exit 1; fi
           cat err.txt; grep -q "rustup.rs" err.txt; [ ! -e ~/.local/bin/mbx ]
+      - name: Without a C compiler it stops, says what to install and changes nothing
+        shell: bash
+        run: |
+          mkdir nocc
+          if [ "$(uname -s)" = Darwin ]; then
+            printf '#!/bin/sh\nexit 2\n' > nocc/xcode-select; chmod +x nocc/xcode-select
+            path=$PWD/nocc:$PATH; hint="xcode-select --install"
+          else
+            for f in /usr/bin/* /bin/*; do ln -sfn "$f" "nocc/${f##*/}"; done; rm nocc/cc
+            path=$PWD/nocc; hint="apt install build-essential"
+          fi
+          state() { for f in ~/.zshenv ~/.zprofile ~/.bashrc ~/.bash_profile ~/.profile; do [ ! -f "$f" ] || cksum "$f"; done
+            ls -d ~/.local/bin/mbx ~/.local/share/mbx-setup ~/.local/share/mbx ~/.config/mbx "$HOME/Library/Application Support/mbx" 2> /dev/null || true; }
+          before=$(state)
+          if PATH=$path sh install/unix.sh --with-fixes 2> err.txt; then echo "did not stop"; exit 1; fi
+          cat err.txt; grep -q "No C compiler" err.txt; grep -qF -- "$hint" err.txt
+          [ "$(state)" = "$before" ]
+          PATH=$path sh install/unix.sh --with-fixes --dry-run > out.txt; cat out.txt; grep -q "WARNING: No C compiler" out.txt
+          rm -rf nocc err.txt out.txt
       - name: From a release with daily updates to mbx main, but not from a build of your own
         shell: bash
         run: |
@@ -505,6 +534,42 @@ jobs:
           command -v cargo mbx; mbx --version; mbx settings ls
           for d in one two; do cargo new --quiet --vcs none "$RUNNER_TEMP/$d"; echo 'itoa = "1"' >> "$RUNNER_TEMP/$d/Cargo.toml"; (cd "$RUNNER_TEMP/$d" && cargo build); done
           mbx stats
+      - name: A new zsh login shell finds mbx's cargo first, and ~/.zprofile has the line once after two runs
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          SHELL: /bin/zsh
+        run: |
+          shim="$HOME/Library/Application Support/mbx/bin/cargo"
+          # path_helper puts /usr/local/bin before what ~/.zshenv added: have a cargo there, as on many Macs
+          made=0; if [ ! -e /usr/local/bin/cargo ]; then sudo mkdir -p /usr/local/bin; printf '#!/bin/sh\nexit 1\n' | sudo tee /usr/local/bin/cargo > /dev/null; sudo chmod 755 /usr/local/bin/cargo; made=1; fi
+          trap '[ "$made" = 0 ] || sudo rm /usr/local/bin/cargo' EXIT
+          sh install/unix.sh --keep-version | tee out.txt
+          if grep -q "WARNING: a new terminal" out.txt; then echo "the end check failed"; exit 1; fi
+          sh install/unix.sh --keep-version | tee out.txt
+          grep -q "already finds mbx's cargo first" out.txt
+          [ "$(grep -c '# mbx build cache' ~/.zprofile)" -eq 1 ]
+          found=$(env PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/zsh -lic 'command -v cargo' < /dev/null | tail -n 1)
+          echo "a new login shell runs $found"; [ "$found" = "$shim" ]
+      - name: A bash login shell that is not interactive (bash -lc) finds the shim; the login file has the line once
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          SHELL: /bin/bash
+        run: |
+          shim=${XDG_DATA_HOME:-$HOME/.local/share}/mbx/bin/cargo
+          login=$HOME/.profile; for f in .bash_profile .bash_login .profile; do if [ -f "$HOME/$f" ]; then login=$HOME/$f; break; fi; done
+          # start without this script's lines, as on a fresh Ubuntu
+          for f in ~/.bashrc "$login"; do [ ! -f "$f" ] || sed -i '/# mbx build cache/d' "$f"; done
+          sh install/unix.sh --keep-version | tee out.txt
+          if grep -q "WARNING: a new" out.txt; then echo "the end check failed"; exit 1; fi
+          sh install/unix.sh --keep-version | tee out.txt
+          grep -q "already finds mbx's cargo first" out.txt
+          [ "$(grep -c '# mbx build cache' "$login")" -eq 1 ]
+          for mode in -lc -lic; do
+            found=$(env PATH=/usr/local/bin:/usr/bin:/bin bash $mode 'command -v cargo' < /dev/null | tail -n 1)
+            echo "bash $mode runs $found"; [ "$found" = "$shim" ]
+          done
       - name: Old build folders - keep, move with the installed mbx, delete; links, tracked files and mounts stay
         shell: bash
         env:
@@ -567,6 +632,20 @@ jobs:
           sh install/unix.sh --keep-version --switch-off-other-cache | tee "$t/out.txt"
           grep -q '^# switched off for mbx' "$f"; if grep -q '^rustc-wrapper' "$f"; then exit 1; fi
           cmp "$t/with" "$f".before-*; [ "$(mbx settings get wrap_existing_wrapper)" = true ]
+      - name: --fast-first-edit is off unless asked for, and needs Rust 1.100
+        shell: bash
+        env:
+          SHELL: /bin/bash
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          both() { echo "$(mbx settings get share_workspace_root) $(mbx settings get shared_incremental_any_path)"; }
+          case "$(both)" in *true*) echo "on without being asked: $(both)"; exit 1 ;; esac
+          rustup update stable; rustc --version
+          sh install/unix.sh --fast-first-edit | tee out.txt
+          v=$(rustc --version | cut -d' ' -f2); v=${v%%-*}
+          if [ "$(printf '%s\n' 1.100.0 "$v" | sort -t. -k1,1n -k2,2n -k3,3n | head -n 1)" = 1.100.0 ]; then [ "$(both)" = "true true" ]
+          else grep -q "needs Rust 1.100" out.txt; fi
+          mbx settings unset share_workspace_root; mbx settings unset shared_incremental_any_path
       - name: Back to the release with --release
         shell: bash
         run: |

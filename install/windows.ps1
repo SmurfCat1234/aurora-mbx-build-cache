@@ -140,6 +140,15 @@ function Invoke-MbxSetup($exe) {
     $mise = $env:MISE_CONFIG_FILE; $env:MISE_CONFIG_FILE = $null
     try { Run { & $exe setup --yes } | Out-Host; $LASTEXITCODE -eq 0 } finally { $env:MISE_CONFIG_FILE = $mise; Pop-Location }
 }
+# A virus scanner may take a new program away, or refuse to open it, some seconds after it was put in place.
+# Reads mbx and the Cargo shim (a scanner looks when a file is read) and gives back the first one that is missing or blocked.
+function Get-BlockedFile($exe) {
+    $files = @($exe); $cargoShim = Join-Path $env:LOCALAPPDATA "mbx\bin\cargo.exe"
+    if (-not $NoSystemChanges) { $files += $cargoShim }
+    foreach ($f in $files) { try { [void](Get-FileHash -LiteralPath $f -ErrorAction Stop) } catch { return $f } }
+    if (-not (Get-MbxVersion $exe)) { return $exe }
+}
+$blockedText = "Microsoft Defender or another virus scanner may have blocked it (look in Windows Security > Protection history). Leave it blocked. With -Release this script installs the released mbx instead"
 function Add-MbxFolder($dir) {
     $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
     if ($NoSystemChanges) { Note "Test mode: not adding $dir to PATH." }
@@ -433,7 +442,7 @@ if ($buildMain) {
         try { Run { & $realCargo install --root $root --git $source --branch main mbx --locked } } finally { Remove-Item Env:MBX_REQUIRE_BUILD_SCRIPT_LAUNCHER }
         $kept = if ($found) { "Nothing was changed: you still have the mbx from before." } else { "Nothing was changed. With -Release this script installs the newest release instead." }
         if ($LASTEXITCODE -ne 0) { throw "The build of mbx main failed (exit $LASTEXITCODE; see above). $kept" }
-        if (-not (Get-MbxVersion $fresh)) { throw "The new mbx main does not start. $kept" }
+        if (-not (Get-MbxVersion $fresh)) { throw "The new mbx main is missing or does not start. $blockedText. $kept" }
         Run { & $fresh settings ls } | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "The new mbx main cannot read your settings file $configFile (see the message above). Fix or rename that file and run this again. $kept" }
         $commit = if ("$(Run { & $realCargo install --root $root --list } | Where-Object { $_ -match '^mbx v' })" -match '#([0-9a-f]{7,40})\)') { $Matches[1] }
@@ -448,14 +457,21 @@ if ($buildMain) {
             try {
                 Move-Item "$mbx.new" $mbx
                 if (-not $NoSystemChanges -and -not (Invoke-MbxSetup $mbx)) { throw "mbx setup failed" }
+                Note "Watching for half a minute whether a virus scanner blocks the new mbx..."
+                foreach ($i in 1..4) {
+                    if ($blocked = Get-BlockedFile $mbx) { throw "$blocked is gone or cannot be opened. $blockedText" }
+                    if ($i -lt 4) { Start-Sleep -Seconds 10 }
+                }
             } catch {
                 $what = $_.Exception.Message
-                if (Test-Path $mbx) { Move-Item $mbx "$mbx.failed-$([guid]::NewGuid())" -Force }   # a running file can be renamed, not deleted
+                if (Test-Path $mbx) { Move-Item $mbx "$mbx.failed-$([guid]::NewGuid())" -Force -ErrorAction SilentlyContinue }   # a running file can be renamed, not deleted
+                Remove-Item "$mbx.new" -Force -ErrorAction SilentlyContinue
                 if ($old) { Move-Item $old $mbx -Force }
                 $before = @($found + @($mbx) | Where-Object { Test-Path $_ })
                 if ($before) { [void](Invoke-MbxSetup $before[0]) }
+                elseif (-not $NoSystemChanges) { Remove-Item (Join-Path $env:LOCALAPPDATA "mbx\bin\cargo.exe") -Force -ErrorAction SilentlyContinue }   # or plain cargo would stop working
                 Remove-Item "$mbx.failed-*" -Force -ErrorAction SilentlyContinue
-                throw "The new mbx main could not be set up: $what (see above; a running build can be the reason). $(if ($found) { 'Went back to the mbx from before.' })"
+                throw "The new mbx main could not be set up: $what (see above; a running build can also be the reason). $(if ($before) { 'Went back to the mbx from before.' } else { 'There is no mbx now; plain cargo works as before.' })"
             }
         }
         Set-Content $mainFile "$commit", $hash -Encoding ASCII
@@ -786,6 +802,9 @@ if ($NoSystemChanges) {
 if ($script:replaced -and -not $DryRun) {
     Say "Settings of yours that were changed: $($script:replaced -join '; ')"
     Note "Your old settings file was copied first. To put it back: run this script with -RestoreSettings."
+}
+if (-not $DryRun -and $buildMain -and ($blocked = Get-BlockedFile $mbx)) {
+    throw "mbx was installed, but now $blocked is gone or cannot be opened. $blockedText. Run it with -Release now: until then plain cargo may not work."
 }
 Say "Done. Open a NEW terminal and build as usual (cargo build, or Aurora's scripts)."
 Note "After a build: 'mbx stats' and 'mbx explain --last' show what came from the cache."

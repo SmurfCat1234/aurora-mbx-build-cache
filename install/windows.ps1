@@ -169,7 +169,8 @@ function Get-RealCargo {
 # Did this script build that mbx.exe from mbx main? The build folder counts too: a run can be interrupted before it is noted down.
 function Test-MbxMain($exe) {
     $known = @(Get-Content $mainFile -ErrorAction SilentlyContinue)[1], (Get-FileHash (Join-Path $setupDir "main\bin\mbx.exe") -ErrorAction SilentlyContinue).Hash
-    $known -contains (Get-FileHash $exe).Hash
+    $hash = (Get-FileHash $exe -ErrorAction SilentlyContinue).Hash   # nothing when a virus scanner blocks the file
+    [bool]$hash -and $known -contains $hash
 }
 $cargoMain = "jdx/mr-boxington(\?branch=main)?#|#a325ec11"   # official main from cargo install: by hand, or by this script until 23 Dec 2026
 # What cargo knows about an installed mbx: "mbx v2.5.1:" or "mbx v2.5.1 (https://...?branch=main#a23f49f3):", or nothing.
@@ -485,7 +486,7 @@ if ($buildMain) {
     }
     Add-MbxFolder (Split-Path $mbx)
 } else {
-    $install = -not $found
+    $install = -not $found; $dropCargo = $false
     if ($hint) { Write-Warning $hint }
     if ($found) {
         $mbx = $found[0]
@@ -502,6 +503,8 @@ if ($buildMain) {
                 if ($LASTEXITCODE -eq 2) { throw "A build (cargo, rustc or mbx) is running. Let it finish, or close 'mbx tui', and run this again." }
                 if ($LASTEXITCODE -ne 0) { throw "That failed; you still have mbx main. The reason is in the line above." }
             }
+        } elseif ($early -and $origin -eq "cargo" -and $Release) {   # the ready-made download, not another build on this PC
+            $early = $false; $install = $true; $dropCargo = $true
         } elseif ($have -gt $latest) { Note "Keeping mbx ${have}: it is newer than the newest release ($latest)."
         } elseif ($ownBuild) { Note "Keeping mbx ${have}: it is not an official build (your own?). To use the newest mbx main instead: add -WithFixes."
         } elseif ($have -eq $latest -and -not ($early -and $Release)) { Note "mbx $have is the newest release: nothing to install."
@@ -564,6 +567,12 @@ if ($buildMain) {
             $unpacked = Get-ChildItem $InstallDir -Recurse -Filter mbx.exe | Select-Object -First 1
             if (-not $unpacked) { throw "mbx.exe not found in $archive" }
             $mbx = $unpacked.FullName
+        }
+        if ($dropCargo) {
+            Act "Remove the mbx main from cargo install, so that the release is used: cargo uninstall mbx" {
+                Run { & $realCargo uninstall mbx }
+                if ($LASTEXITCODE -ne 0) { throw "cargo uninstall mbx failed (see above). The release is $mbx, but the old one may come first on your PATH." }
+            }
         }
         Add-MbxFolder (Split-Path $mbx)
     }

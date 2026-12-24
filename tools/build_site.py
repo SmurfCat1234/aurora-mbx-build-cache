@@ -55,7 +55,7 @@ code{font:85% ui-monospace,Consolas,monospace;background:var(--code);padding:.2e
 li{margin:4px 0}li>ul,li>ol{margin-top:4px}
 table{border-collapse:separate;border-spacing:0;display:block;overflow:auto;margin:0 0 16px;border:1px solid var(--border);border-radius:12px}
 th,td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:8px 13px;vertical-align:top}th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
-th{font-weight:600;background:var(--soft);color:var(--ink);text-align:left}tr:nth-child(2n) td{background:var(--stripe)}
+th{font-weight:600;background:var(--soft);color:var(--ink);text-align:left}th.mid,td.mid{text-align:center}tr:nth-child(2n) td{background:var(--stripe)}
 img{max-width:100%}svg.fig{max-width:100%;height:auto}.figbg{fill:var(--fig);stroke:var(--border)}hr{border:0;border-top:1px solid var(--border);margin:28px 0}
 /* cards; each section has its own accent colour */
 .sec,.intro{position:relative;background:var(--card);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--shadow);padding:22px 30px 18px;margin:26px 0}
@@ -119,7 +119,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .btn.how{border-color:transparent;background:none;padding:11px 6px}.btn.how svg:last-child{transition:transform .2s}.btn.how:hover{transform:none}.btn.how svg:first-child{color:var(--coral)}.btn.how:hover svg:last-child{transform:translateX(4px)}
 @media(max-width:980px){.hero{padding-top:112px}.hero .top{grid-template-columns:1fr;gap:20px}.scene{justify-content:flex-start}.cmp{grid-template-columns:1fr}}
 @media(max-width:940px){.brand span,.bar .x{display:none}.brand{margin-right:4px}.nav{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 26px),transparent);padding:0 10px}}
-@media(max-width:800px){.th-dark,.th-light{overflow-x:auto;-webkit-overflow-scrolling:touch}html[data-theme=light] .th-light,html:not([data-theme=light]) .th-dark{display:block}svg.fig{max-width:none;min-width:780px}}
+@media screen and (max-width:800px){td.long{min-width:215px}}@media(max-width:800px){.th-dark,.th-light{overflow-x:auto;-webkit-overflow-scrolling:touch}html[data-theme=light] .th-light,html:not([data-theme=light]) .th-dark{display:block}svg.fig{max-width:none;min-width:780px}}
 @media(max-width:760px){.scene{gap:10px}.scene .mr{width:104px}.clone{width:50px}.cmp .c{padding:16px 16px 6px}.sec,.intro{padding:18px 16px 12px}.band{margin:-18px -16px 16px;padding:0 16px;min-height:104px}.band h1,.band h2{max-width:none;font-size:1.35em;margin:14px 60px 14px 0}.band .pic{opacity:.42;width:286px}.end>*{max-width:none}.end .pic{opacity:.35}.band::after,.end::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1c1230b3 55%,#1c123080)}.end>*{z-index:1}.end{width:calc(100% - 24px);padding:22px 18px}.wrap{padding:0 12px 70px}}
 /* live tracker */
 .live{background:var(--card);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--shadow);padding:20px 24px 16px;margin:26px 0;--acc1:var(--teal)}
@@ -432,6 +432,11 @@ def inline(s):
     return s
 
 
+def long_cell(c):
+    """Cells with a sentence keep a readable width on phones."""
+    return ' class="long"' if len(re.sub(r'\]\([^)]*\)', '', c)) > 60 else ''
+
+
 def cells(row):
     row = row.strip()
     if row.startswith('|'):
@@ -482,13 +487,14 @@ def convert(md):
             flush(); out.append('<hr>'); i += 1; continue
         if s.startswith('|') and i + 1 < len(lines) and re.match(r'\s*\|[\s:|-]+\|\s*$', lines[i + 1]):
             flush()
-            head = cells(l); i += 2
+            head = cells(l)
+            mid = [' class="mid"' if re.fullmatch(r':-+:', c.strip()) else '' for c in cells(lines[i + 1])]; i += 2
             rows = []
             while i < len(lines) and lines[i].strip().startswith('|'):
                 rows.append(cells(lines[i])); i += 1
-            t = ['<table><thead><tr>'] + [f'<th>{inline(c)}</th>' for c in head] + ['</tr></thead><tbody>']
+            t = ['<table><thead><tr>'] + [f'<th{a}>{inline(c)}</th>' for a, c in zip(mid, head)] + ['</tr></thead><tbody>']
             for r in rows:
-                t.append('<tr>' + ''.join(f'<td>{inline(c)}</td>' for c in r) + '</tr>')
+                t.append('<tr>' + ''.join(f'<td{a or long_cell(c)}>{inline(c)}</td>' for a, c in zip(mid, r)) + '</tr>')
             out.append(''.join(t) + '</tbody></table>')
             continue
         lm = re.match(r'(\s*)([-*]|\d+\.) (.*)', l)

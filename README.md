@@ -96,19 +96,35 @@ mbx is the closest we have found. It is not all the way there for Aurora yet: th
 
 <p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#3-compared-with-other-tools" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/tools-compared.svg"><img src="images/tools-compared.svg" alt="Build time as percent of no-cache: sccache 80 and 106 percent, kache timed out and 53 percent, mbx 2.2.0 86 and 82 percent, mbx 2.5.1 126 and 73 to 92 percent; no-change rebuild 1, 188, 122, 24 and 3 to 12 seconds" width="900"></picture></a></p>
 
-The upper rows come from our 18 Dec tool benchmark (older Aurora commit, busy PC); the mbx 2.5.1 row comes from 20–22 Dec, with the setting that is safe on Windows for the second clone (64 % with the default settings). "Gate" = works with Aurora's build gate (a `rustc-wrapper`); "–" = we did not check. mbx 2.2.0 had no compiler cache hits in the 18 Dec test, so its 82 % is not a caching gain: it shows how much times vary on a busy PC. Treat differences below about 20 % in those rows as noise, sccache's included.
+The upper rows come from our 18 Dec tool benchmark (older Aurora commit, busy PC); the mbx 2.5.1 row comes from 20–22 Dec, with the setting that is safe on Windows for the second clone (64 % with the default settings). "Build gate" = works with Aurora's own `rustc-wrapper`. mbx 2.2.0 had no compiler cache hits in the 18 Dec test, so its 82 % is not a caching gain: it shows how much times vary on a busy PC. Treat differences below about 20 % in those rows as noise, sccache's included.
 
-| Tool | Windows | Linux | macOS | Stable Rust | Gate | Reuse across clones | C/C++ | Incremental | Verdict |
-|---|---|---|---|---|---|---|---|---|---|
-| **[mbx (Mr Boxington)](https://github.com/jdx/mr-boxington)** | ✅ | ✅ | ✅ | ✅ | ✅ since 2.4.0 | ⚠️ most Rust dependencies; with the safe Windows setting 13–34 crates still compile per clone, with the coming fixes three Aurora crates, and none of them with our Aurora patch | ✅ (its largest part, aws-lc-sys, only from the next release) | ✅ | **Chosen.** Very active: 5 releases 16–21 Dec |
-| [sccache](https://github.com/mozilla/sccache) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ none on Aurora (2nd clone 52 vs 49 min) | ✅ | ❌ | Little gain; uninstalled |
-| [kache](https://github.com/kunobi-ninja/kache) | ✅ | ✅ (its docs) | ✅ (its docs) | ✅ | ⚠️ | ⚠️ 2nd clone 26 vs 49 min, no-change rebuild 2 min | ✅ (its docs) | ✅ (its docs) | Fast second clone, but first build timed out and slow no-change rebuilds; not retested since |
-| Cargo shared [`build-dir`](https://doc.rust-lang.org/cargo/reference/build-cache.html) | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ builds take turns; reused a stale crate (E0432) | ✅ | ✅ | Not safe across clones |
-| Cargo `-Zshared-object-storage` ([cargo#17453](https://github.com/rust-lang/cargo/issues/17453)) | ✅ | ✅ | ✅ | ❌ nightly | ✅ | ❌ disk only (−9 %) | ❌ | ❌ | Watch |
-| [Forge](https://github.com/0xtlt/forge) | ⚠️ experimental | ✅ | ✅ | ⚠️ | ❌ replaces it | ✅ small test | – | – | Rejected: bypasses the gate |
-| [Relax](https://github.com/makepad/relax) | ⚠️ untested upstream | ✅ | ✅ | ✅ | ❌ | ⚠️ per package | ❌ | – | Rejected: JIT runner, no binaries |
-| [Blaze](https://github.com/indexable-inc/blaze) | ❌ | ✅ | ✅ | ❌ | ❌ | – | – | – | Rejected: no Windows |
-| [Flint](https://github.com/Ataraxy-Labs/flint) | ❌ | ✅ | ✅ | ❌ nightly | – | – | ❌ | – | Rejected: does not build on Windows |
+| Tool | Windows | Linux | macOS | Stable Rust | Build gate | Reuse across clones | C/C++ | Incremental |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **[mbx](https://github.com/jdx/mr-boxington)** | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ | ✅ |
+| [sccache](https://github.com/mozilla/sccache) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
+| [kache](https://github.com/kunobi-ninja/kache) | ✅ | ✅ | ✅ | ✅ | ⚠️ | ⚠️ | ✅ | ✅ |
+| Cargo [`build-dir`](https://doc.rust-lang.org/cargo/reference/build-cache.html) | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ | ✅ |
+| Cargo [shared objects](https://github.com/rust-lang/cargo/issues/17453) | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| [Forge](https://github.com/0xtlt/forge) | ⚠️ | ✅ | ✅ | ⚠️ | ❌ | ✅ | – | – |
+| [Relax](https://github.com/makepad/relax) | ⚠️ | ✅ | ✅ | ✅ | ❌ | ⚠️ | ❌ | – |
+| [Blaze](https://github.com/indexable-inc/blaze) | ❌ | ✅ | ✅ | ❌ | ❌ | – | – | – |
+| [Flint](https://github.com/Ataraxy-Labs/flint) | ❌ | ✅ | ✅ | ❌ | – | – | ❌ | – |
+
+✅ yes · ⚠️ partly or with limits · ❌ no · a dash means not checked
+
+**Tool by tool:**
+
+| Tool | What we found |
+|---|---|
+| **mbx** | **Chosen.** Works inside the build gate since 2.4.0. Reuses most Rust dependencies: with the safe Windows setting 13–34 crates still compile per clone, with the coming fixes three Aurora crates, and none of them with our Aurora patch. The largest C part, aws-lc-sys, is reused only from the next release on. Very active: 5 releases 16–21 Dec. |
+| sccache | **Uninstalled.** Little gain: nothing reused across Aurora clones (second clone 52 min, 49 without a cache). |
+| kache | **Not chosen.** Fast second clone (26 min, 49 without a cache), but the first build timed out and a rebuild without changes took 2 min. Not retested since. Linux, macOS, C/C++ and incremental are from its docs. |
+| Cargo `build-dir` | **Not safe across clones.** One shared build folder: builds take turns, and a clone reused a stale crate (error E0432). |
+| Cargo shared objects | **Watching.** The `-Zshared-object-storage` option. Saves disk only (−9 %), and needs nightly Rust. |
+| Forge | **Rejected.** Replaces the build gate instead of working with it. Windows support is experimental; reuse worked in a small test. |
+| Relax | **Rejected.** Runs the program directly (JIT) and makes no binaries. Reuse is per package; Windows is untested by its authors. |
+| Blaze | **Rejected.** No Windows support. |
+| Flint | **Rejected.** Does not build on Windows, and needs nightly Rust. |
 
 ## 4. Results
 

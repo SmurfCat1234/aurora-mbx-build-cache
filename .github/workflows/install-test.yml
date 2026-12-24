@@ -193,6 +193,13 @@ jobs:
           & .\install\windows.ps1 -NoDevDrive
           if ((Get-Command mbx).Source -ne "$env:LOCALAPPDATA\Programs\mbx\mbx.exe") { throw "wrong mbx: $((Get-Command mbx).Source)" }
           if (Test-Path "$HOME\.cargo\bin\mbx.exe") { throw "the old copy is still there" }
+          mbx setup --status; if ($LASTEXITCODE) { exit 1 }
+          "--- mbx main from cargo install becomes the ready-made release with -Release, not another build"
+          Remove-Item "$env:LOCALAPPDATA\Programs\mbx\*", "$env:LOCALAPPDATA\mbx-setup\mbx-main.txt" -Recurse -Force
+          & "$HOME\.cargo\bin\cargo.exe" install --git https://github.com/jdx/mr-boxington --branch main mbx --locked; if ($LASTEXITCODE) { exit 1 }
+          $out = & .\install\windows.ps1 -NoDevDrive -Release *>&1 | Out-String; $out
+          if ($out -notmatch "checksum OK") { throw "the release was not downloaded" }
+          if ((Test-Path "$HOME\.cargo\bin\mbx.exe") -or -not (Test-Path "$env:LOCALAPPDATA\Programs\mbx\mbx.exe")) { throw "wrong mbx left" }
           mbx setup --status; exit $LASTEXITCODE
 
   unix-cargo:
@@ -301,7 +308,32 @@ jobs:
             if ($stopped -notmatch $says[$case]) { throw "wrong or no message" }
             if ((Get-FileHash $exe).Hash -ne $before) { throw "the old mbx is gone" }
           }
-          & $exe setup --yes; exit $LASTEXITCODE
+          & $exe setup --yes; if ($LASTEXITCODE) { exit 1 }
+          # A virus scanner takes the new mbx away some seconds after it was installed (played by a second PowerShell).
+          $env:FAKE = "works"; $new = (Get-FileHash $env:FAKE_MBX).Hash
+          foreach ($way in "deleted", "blocked", "deleted, nothing before") {
+            if ($way -match "nothing") { Remove-Item "$env:LOCALAPPDATA\Programs\mbx\*", "$env:LOCALAPPDATA\mbx-setup\mbx-main.txt", $shim -Recurse -Force -ErrorAction SilentlyContinue }
+            $scanner = Start-Job -ArgumentList $exe, $new, ($way -eq "blocked") {
+              param($exe, $new, $block)
+              foreach ($i in 1..600) {
+                if ((Get-FileHash $exe -ErrorAction SilentlyContinue).Hash -eq $new) {
+                  Start-Sleep 6
+                  if ($block) { $f = $null; while (-not $f) { try { $f = [IO.File]::Open($exe, "Open", "Read", "Delete") } catch { Start-Sleep -Milliseconds 100 } }; Start-Sleep 15; $f.Dispose() } else { while (Test-Path $exe) { Remove-Item $exe -Force -ErrorAction SilentlyContinue } }
+                  return "took $exe"
+                }
+                Start-Sleep -Milliseconds 200
+              }
+            }
+            $stopped = ""; try { & .\install\windows.ps1 -NoDevDrive } catch { $stopped = "$_" }
+            Receive-Job $scanner -Wait -AutoRemoveJob
+            "${way}: $stopped"
+            if ($stopped -notmatch "virus scanner") { throw "wrong or no message" }
+            if ($way -match "nothing") {
+              if ($stopped -notmatch "There is no mbx now" -or (Test-Path $exe) -or (Test-Path $shim)) { throw "something of the blocked mbx is left" }
+            } elseif ((Get-FileHash $exe).Hash -ne $before) { throw "the old mbx did not come back" }
+            else { & $exe setup --status; if ($LASTEXITCODE) { throw "the shim does not belong to the old mbx" } }
+          }
+          exit 0
       - name: Back to the release with -Release
         shell: powershell
         run: |

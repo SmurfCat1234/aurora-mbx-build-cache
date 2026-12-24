@@ -373,6 +373,7 @@ jobs:
       - name: The commit that this script used before is updated to the newest one, and then stays
         shell: bash
         run: |
+          rm ~/.local/bin/mbx   # left by the steps above
           cargo install --git https://github.com/jdx/mr-boxington --rev a325ec1167e9d973e37fe70a087d1fe9eaf67237 mbx --locked
           sh install/unix.sh
           m=$HOME/.local/bin/mbx; [ ! -e ~/.cargo/bin/mbx ]; cat ~/.local/share/mbx-setup/mbx-main.txt

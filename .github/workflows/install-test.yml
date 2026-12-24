@@ -241,6 +241,7 @@ jobs:
           & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\mbx-setup\update-mbx.ps1" -Exe $release -MinAgeDays 0
           if ($LASTEXITCODE) { throw "the daily check failed" }
           if ([version]("$(mbx --version)" -split " ")[1] -lt [version]"2.6.0" -and (Get-FileHash $release).Hash -ne $hash) { throw "the daily check brought an old release back" }
+          Add-Content $env:GITHUB_PATH "$env:LOCALAPPDATA\Programs\mbx"   # the next steps do not read the new PATH by themselves
       - name: Two checkouts of an aws-lc-sys project
         shell: powershell
         run: |

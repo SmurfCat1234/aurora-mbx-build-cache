@@ -9,7 +9,7 @@
 <text x="316.0" y="104.0" font-size="13" fill="#c0c9d9" font-weight="600" text-anchor="start">On our side</text>
 <text x="608.0" y="104.0" font-size="13" fill="#c0c9d9" font-weight="600" text-anchor="start">Elsewhere</text>
 <path d="M292 172.0H313" fill="none" stroke="#a3aec4" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M292 312.0H313" fill="none" stroke="#a3aec4" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M292 452.0H313" fill="none" stroke="#a3aec4" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M450.0 362V376.0H450.0V399" fill="none" stroke="#a3aec4" stroke-width="1.4" marker-end="url(#arr)"/>
 <g class="node">
 <a href="https://github.com/jdx/mr-boxington/pull/1310" xlink:href="https://github.com/jdx/mr-boxington/pull/1310" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/pull/1310</title><rect class="box" x="24" y="122" width="268" height="100" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/></a>
@@ -44,20 +44,20 @@
 <text x="348.0" y="210.0" font-size="12" fill="#8fc0ff" font-weight="600" text-anchor="start"><tspan>when 2.6.0 is out</tspan></text>
 </g>
 <g class="node">
-<rect class="box" x="316" y="262" width="268" height="100" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/>
-<text x="329.0" y="285.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>Time Aurora again</tspan></text>
-<text x="329.0" y="304.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>mbx main: second clone 38 to 43 s with</tspan></text>
-<text x="329.0" y="320.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>our Aurora patch, 520 s without</tspan></text>
-<g transform="translate(336.0 346.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="348.0" y="350.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>again with 2.6.0</tspan></text>
+<rect class="box" x="316" y="402" width="268" height="100" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/>
+<text x="329.0" y="425.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>Time Aurora again</tspan></text>
+<text x="329.0" y="444.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>newest main: a new clone in 14 to 16 s,</tspan></text>
+<text x="329.0" y="460.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>plain Cargo 10 min 13 s (laptop)</tspan></text>
+<g transform="translate(336.0 486.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
+<text x="348.0" y="490.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>more runs, then 2.6.0</tspan></text>
 </g>
 <g class="node">
-<a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" target="_blank" rel="noopener"><title>https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093</title><rect class="box" x="316" y="402" width="268" height="100" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/></a>
-<text x="329.0" y="425.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>Aurora </tspan><a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" target="_blank" rel="noopener"><tspan class="lk">#7093</tspan></a><tspan>: no clone paths</tspan></text>
-<text x="329.0" y="444.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>the patch behind the 40 s: two build</tspan></text>
-<text x="329.0" y="460.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>scripts stop writing the clone&#x27;s folder</tspan></text>
-<g transform="translate(336.0 486.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="348.0" y="490.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>waiting for a review slot</tspan></text>
+<a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" target="_blank" rel="noopener"><title>https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093</title><rect class="box" x="316" y="262" width="268" height="100" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/></a>
+<text x="329.0" y="285.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>Aurora </tspan><a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" target="_blank" rel="noopener"><tspan class="lk">#7093</tspan></a><tspan>: no clone paths</tspan></text>
+<text x="329.0" y="304.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>behind the fast clone: two build</tspan></text>
+<text x="329.0" y="320.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>scripts stop writing the clone&#x27;s folder</tspan></text>
+<g transform="translate(336.0 346.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
+<text x="348.0" y="350.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>waiting for a review slot</tspan></text>
 </g>
 <g class="node">
 <a href="https://github.com/microsoft/winget-pkgs/pull/510776" xlink:href="https://github.com/microsoft/winget-pkgs/pull/510776" target="_blank" rel="noopener"><title>https://github.com/microsoft/winget-pkgs/pull/510776</title><rect class="box" x="608" y="122" width="268" height="100" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/></a>

@@ -35,7 +35,7 @@
 <text x="37.0" y="368.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>9 to 11.5 min with mbx,</tspan></text>
 <text x="37.0" y="384.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>12 min 26 s without</tspan></text>
 <g transform="translate(44.0 410.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
-<text x="56.0" y="414.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><tspan>today&#x27;s numbers</tspan></text>
+<text x="56.0" y="414.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><tspan>safe setting, 22 Dec</tspan></text>
 </g>
 <g class="node">
 <rect class="box" x="24" y="464" width="201" height="100" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/>
@@ -43,7 +43,7 @@
 <text x="37.0" y="506.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>38 to 43 s: mbx main plus a</tspan></text>
 <text x="37.0" y="522.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>small patch to Aurora</tspan></text>
 <g transform="translate(44.0 548.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="56.0" y="552.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>in testing, 23 Dec</tspan></text>
+<text x="56.0" y="552.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>in testing, 22 Dec</tspan></text>
 </g>
 <g class="node">
 <a href="https://github.com/jdx/mr-boxington/issues/1306" xlink:href="https://github.com/jdx/mr-boxington/issues/1306" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington/issues/1306</title><rect class="box" x="241" y="188" width="201" height="100" rx="10" fill="#bfe8ca" stroke="#1a6330" stroke-width="1.5"/></a>

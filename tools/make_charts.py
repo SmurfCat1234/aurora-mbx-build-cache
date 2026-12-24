@@ -1,9 +1,10 @@
 """Draw the report's charts as plain SVG files in ../images.
 
-Every number is typed below with its source, so the charts can be redrawn
+The measured numbers come from data/measurements.json, so the charts can be redrawn
 when a measurement changes:  python tools/make_charts.py
 No third-party packages are needed.
 """
+import sys
 from pathlib import Path
 from html import escape
 
@@ -45,6 +46,9 @@ def icon(x, y, st):
 
 # Every link the pictures use. The SVGs are clickable when opened as a page (or with <object>);
 # GitHub shows README images as plain <img>, where links and hover do not work.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from data import DATA, one, span  # noqa: E402  every measured number is in data/measurements.json
+
 MBX = "https://github.com/jdx/mr-boxington"
 mpr = lambda n: f"{MBX}/pull/{n}"
 mis = lambda n: f"{MBX}/issues/{n}"
@@ -138,67 +142,64 @@ def hbar(x, y, w, h, c, tip, dashed=False):
     return f'<rect class="vbar" x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="2" {fill}><title>{escape(tip)}</title></rect>'
 
 
-# 0. Overview for the top of the report: what mbx 2.5.1 changes today against plain Cargo.
-# Source: benchmark of 20 Dec 2026; second clone with the safe Windows setting: four runs, 21-22 Dec.
+# 0. Overview for the top of the report: the newest mbx main against plain Cargo, both on the laptop, 24 Dec 2026.
 def at_a_glance():
-    T, G = "in testing", "today"
-    rows = [  # name, sub, unit, plain, mbx (or a range), state
-        ("Second clone", "mbx 2.5.1 and a test build", "s", 746.2, (543.2, 686.6), G),
-        ("Second clone", "mbx main + our Aurora patch", "s", 746.2, (37.9, 43.1), T),
-        ("New commit, fresh clone", "older commit cached; in testing", "s", 690.1, (468.3, 540.2), T),
-        ("Undo an edit, rebuild", "back to a state built before", "s", 57.0, 6.4, G),
-        ("One-line edit, rebuild", "the normal edit loop", "s", 55.7, 61.7, G),
-        ("First build, empty cache", "once, while the cache fills", "s", 690.1, 870.7, G),
-        ("Extra disk, second clone", "mbx main + our Aurora patch", "GB", 6.61, (0.1, 0.3), T),
+    P, M = "laptop-cargo.", "laptop-main."
+    mean = lambda who: sum(one(who + k) for k in ("edit-1", "edit-2", "edit-3")) / 3
+    rows = [  # name, sub, plain, mbx
+        ("Build a new clone", "of a commit built before; two runs", span(P + "new-clone"), span(M + "new-clone")),
+        ("First edit in that clone", "one changed file", span(P + "first-edit"), span(M + "first-edit")),
+        ("Later edits", "average of three files", (mean(P),) * 2, (mean(M),) * 2),
+        ("Undo the last edit", "the other edits stay; two runs", span(P + "undo-last"), span(M + "undo-last")),
+        ("Very first build", "empty cache", span(P + "first-build"), span(M + "first-build")),
     ]
     W, left, maxw, y0, bh = 900, 262, 370, 112, 22
-    title = "Speed and storage: mbx against plain Cargo"
-    b = [text(24, 36, title, 18, INK, 600),
-         text(24, 58, "Aurora Viewer on Windows 11, 20-22 Dec 2026. Shorter is better; each pair of bars has its own scale.", 12.5, QUIET)]
-    for x, name, c in [(24, "mbx today", ACC), (122, "mbx in testing, not released", GOLD), (322, "Plain Cargo", GREY)]:
-        b.append(f'<rect x="{x}" y="76" width="12" height="12" rx="2" fill="{c}"/>')
+    show = lambda v: mins(v) if v >= 60 else mins(float(f"{v:.1f}"))
+    b = [text(24, 36, "Newest mbx main against plain Cargo", 18, INK, 600),
+         text(24, 58, "Aurora Viewer on one Windows 11 laptop, 24 Dec 2026. Shorter is better; each pair of bars has its own scale.", 12.5, QUIET)]
+    for x, name, col in [(24, "mbx main 476479e, in testing", GOLD), (238, "Plain Cargo", GREY)]:
+        b.append(f'<rect x="{x}" y="76" width="12" height="12" rx="2" fill="{col}"/>')
         b.append(text(x + 18, 87, name, 12.5, INK))
     y = y0
     pc = lambda v, base: (lambda p: f"\u2212{-p} %" if p < 0 else f"+{p} %")(round((v / base - 1) * 100))
-    for name, sub, unit, plain, v, state in rows:
-        fmt = mins if unit == "s" else (lambda g: f"{g:g} GB")
+    for name, sub, (plain, _), (lo, hi) in rows:
         b.append(text(24, y + 16, name, 14.5, INK, 600))
         b.append(text(24, y + 34, sub, 12, QUIET))
-        lo, hi = v if isinstance(v, tuple) else (v, v)
-        k, c = maxw / max(plain, hi), GOLD if state == T else ACC
-        b.append(hbar(left, y, max(3, lo * k), bh, c, f"mbx: {fmt(lo)}"))
+        k = maxw / max(plain, hi)
+        b.append(hbar(left, y, max(3, lo * k), bh, GOLD, f"mbx: {show(lo)}"))
         if (hi - lo) * k > 6:
-            b.append(hbar(left + lo * k, y, (hi - lo) * k, bh, c, f"up to {fmt(hi)}", True))
-        b.append(text(left + max(3, hi * k) + 8, y + 16, (fmt(lo) if hi == lo else f"{fmt(lo)} to {fmt(hi)}"), 12.5, INK, 600))
-        b.append(hbar(left, y + bh + 4, plain * k, 12, GREY, f"Plain Cargo: {fmt(plain)}"))
-        b.append(text(left + plain * k + 8, y + bh + 14, fmt(plain), 12, QUIET))
-        change = pc(lo, plain) + (f" to {pc(hi, plain)}" if hi > lo else "")
-        b.append(text(W - 24, y + 16, change, 14, STATUS["done"] if hi < plain else STATUS["wait"], 700, anchor="end"))
+            b.append(hbar(left + lo * k, y, (hi - lo) * k, bh, GOLD, f"up to {show(hi)}", True))
+        b.append(text(left + max(3, hi * k) + 8, y + 16, show(lo) if hi == lo else f"{show(lo).removesuffix(' s')} to {show(hi)}", 12.5, INK, 600))
+        b.append(hbar(left, y + bh + 4, plain * k, 12, GREY, f"Plain Cargo: {show(plain)}"))
+        b.append(text(left + plain * k + 8, y + bh + 14, show(plain), 12, QUIET))
+        near = abs(hi / plain - 1) < .03
+        change = "about the same" if near else pc(hi, plain) if pc(lo, plain) == pc(hi, plain) or hi < plain else f"{pc(lo, plain)} to {pc(hi, plain)}"
+        b.append(text(W - 24, y + 16, change, 14, QUIET if near else STATUS["done"] if hi < plain else STATUS["wait"], 700, anchor="end"))
         y += bh + 38
     b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 16}" stroke="{AXIS}"/>')
-    b.append(text(24, y + 8, "Mostly one run per number, on different Aurora commits; plain Cargo varied from 690 to 746 s for a full build.", 11.5, QUIET))
-    b.append(text(24, y + 26, "Second clone today: the safe Windows setting, four runs, three with a test build. Disk: before any edit, on a Dev Drive.", 11.5, QUIET))
-    b.append(text(24, y + 44, "Undo, one-line edit and first build: mbx's default settings, not measured with the safe Windows setting.", 11.5, QUIET))
-    save("at-a-glance.svg", svg(W, y + 62, b, title))
+    b.append(text(24, y + 8, "One run per number unless it says two. Plain Cargo ran in a quieter night: differences of a few seconds are not certain.", 11.5, QUIET))
+    b.append(text(24, y + 26, "mbx with share_workspace_root and shared_incremental_any_path on; Aurora with our patch (#7093) on both sides.", 11.5, QUIET))
+    save("at-a-glance.svg", svg(W, y + 44, b, "Newest mbx main against plain Cargo"))
 
 
 # 1. Second fresh clone. Sources: benchmark 20 Dec; safe-setting runs 21-22 Dec; fork build f6b2e83 on Aurora b23ec0e9, 22 Dec.
 def second_clone():
     rows = [  # name, sub, (low, high), colour, kind
-        ("Plain Cargo", "no cache", (746.2, 746.2), GREY, ""),
-        ("mbx 2.5.1, safe Windows setting", "build scripts not cached; 3 of 4 runs: test build", (543.2, 686.6), ACC, "the released version"),
-        ("mbx 2.5.1, default settings", ["not safe on Windows (", L("#1306", mis(1306)), ")"], (481.2, 481.2), ACC2, ""),
-        ("mbx with both Windows fixes", "our fork build, Dev Drive", (538.2, 538.2), ACC2, "test build"),
-        ("The same + a change to Aurora", "not published; the slow runs: busy PC", (55.9, 120.7), ACC2, "older experiment"),
-        ("mbx main, Aurora unchanged", "all official fixes, not released", (520.0, 520.0), ACC2, "what our script installs"),
-        ("mbx main + the same Aurora change", "all official fixes, not released; six clones", (37.9, 43.1), GOLD, "in testing"),
-        ("mbx 2.5.1 + share_workspace_root", ["depended on bug ", L("#1306", mis(1306))], (21.6, 21.6), QUIET, "withdrawn"),
+        ("Plain Cargo", "no cache", span("plain.second-clone"), GREY, ""),
+        ("mbx 2.5.1, safe Windows setting", "build scripts not cached; the released version", span("safe.second-clone"), ACC, "released"),
+        ("The same, test build of mbx", "three runs", span("safe-test.second-clone"), ACC2, "test build"),
+        ("mbx 2.5.1, default settings", ["not safe on Windows (", L("#1306", mis(1306)), ")"], span("r251.second-clone"), ACC2, ""),
+        ("mbx with both Windows fixes", "our fork build, Dev Drive", span("fork.second-clone"), ACC2, "test build"),
+        ("The same + a change to Aurora", "first version of #7093; the slow runs: busy PC", (span("fork-patch.second-clone")[0], span("fork-patch.second-clone-busy")[1]), ACC2, "older experiment"),
+        ("mbx main of 22 Dec, Aurora unchanged", "the official fixes of that day", span("main.second-clone"), ACC2, "not released"),
+        ("mbx main of 22 Dec + #7093", "our Aurora patch; six clones", span("patch.second-clone"), GOLD, "in testing"),
+        ("mbx 2.5.1 + share_workspace_root", ["depended on bug ", L("#1306", mis(1306))], span("withdrawn.second-clone"), QUIET, "withdrawn"),
     ]
     W, left, maxw, y0, step = 900, 290, 310, 96, 52
-    title = "A second clone: 12 min 26 s plain, 9 to 11.5 min today, about 40 s in testing"
+    title = "A second clone on PC 1: 12 min 26 s plain, about 40 s in testing (20-22 Dec)"
     b = [text(24, 36, title, 17, INK, 600),
-         text(24, 60, "Full build of a second fresh clone, wall clock, Windows 11, 20-22 Dec 2026 (shorter is better)", 12.5, QUIET)]
-    k = maxw / 746.2
+         text(24, 60, "Full build of a second fresh clone, wall clock, Windows 11 desktop (shorter is better)", 12.5, QUIET)]
+    k = maxw / one("plain.second-clone")
     for i, (name, sub, (lo, hi), c, kind) in enumerate(rows):
         y, gone = y0 + i * step, kind == "withdrawn"
         b.append(text(24, y + 12, name, 14, QUIET if gone else INK, 600 if kind.startswith(("rec", "in t")) else 400))
@@ -217,12 +218,13 @@ def second_clone():
 def final_benchmark():
     setups = ["Plain Cargo", "mbx, older Aurora", "mbx, current Aurora"]
     colours = [GREY, ACC2, ACC]
+    who = ["plain", "r251old", "r251"]
     panels = [  # title, unit, values (None = not measured), note on a value
-        ("Second clone", "s", [746, 504, 481], {}),
-        ("First build, empty cache", "s", [690, 875, 871], {}),
-        ("One-line edit", "s", [56, None, 62], {}),
-        ("Undo the edit", "s", [57, None, 6.4], {}),
-        ("Disk, two clones", "GB", [13.2, 10.6, 10.3], {}),
+        ("Second clone", "s", [round(one(f"{x}.second-clone")) for x in who], {}),
+        ("First build, empty cache", "s", [round(one(f"{x}.first-build")) for x in who], {}),
+        ("One-line edit", "s", [round(one("plain.edit")), None, round(one("r251.edit"))], {}),
+        ("Undo the edit", "s", [one("plain.undo"), None, one("r251.undo")], {}),
+        ("Disk, two clones", "GB", [one(f"{x}.two-clones-disk") for x in who], {}),
     ]
     W, left, pw, gap, y0, step = 1040, 180, 152, 18, 110, 40
     title = "Benchmark of 20 Dec: faster clones and undo, a slower first build"
@@ -253,11 +255,7 @@ def final_benchmark():
 # 3. Tools compared. Source: 18 Dec tool benchmark (older Aurora commit, busy PC) + final benchmark row.
 def tools_compared():
     rows = [  # name, sub, first build %, second clone %, no-change rebuild seconds (label)
-        ("No cache", "18 Dec", 100, 100, (1, "1 s")),
-        ("sccache", "18 Dec", 80, 106, (188, "188 s")),
-        ("kache", "18 Dec", None, 53, (122, "122 s")),
-        ("mbx 2.2.0", "18 Dec", 86, 82, (24, "24 s")),
-        ("mbx 2.5.1", "20-22 Dec, safe setting", 126, 92, (11.5, "3-12 s")),
+        *[(r["name"], r["when"], r["first"], r["clone"], (r["same"], r["same_label"])) for r in DATA["tool_test"]],
     ]
     W, left, pw, gap, y0, step = 940, 230, 200, 30, 112, 44
     title = "mbx keeps the no-change rebuild short; the other caches add minutes"
@@ -291,12 +289,13 @@ def tools_compared():
 
 # 4. Misses in the second clone, run by run. Source: mbx summary + explain, runs 4-7 (19 Dec) and final benchmark (20 Dec).
 def misses_by_run():
+    M = DATA["hits_and_misses"]
     rows = [
-        ("Run 4", ["mbx with ", L("#1240", mpr(1240)), " + ", L("#1241", mpr(1241)), " only"], 14, 10),
-        ("Run 5", "+ fix 1 (inactive without fix 2)", 16, 44),
-        ("Run 6", "+ fix 2", 51, 10),
-        ("Run 7", "+ fixes 4, 5 and Aurora fix 6", 59, 1),
-        ("20 Dec", "all eight fixes; result withdrawn", 60, 1),
+        ("Run 4", ["mbx with ", L("#1240", mpr(1240)), " + ", L("#1241", mpr(1241)), " only"], *M["Run 4"]),
+        ("Run 5", "+ fix 1 (inactive without fix 2)", *M["Run 5"]),
+        ("Run 6", "+ fix 2", *M["Run 6"]),
+        ("Run 7", "+ fixes 4, 5 and Aurora fix 6", *M["Run 7"]),
+        ("20 Dec", "all eight fixes; result withdrawn", *M["20 Dec"]),
     ]
     W, left, unit, y0, step = 900, 300, 6.4, 100, 46
     title = "Rebuilt steps in a second clone, run by run"
@@ -464,14 +463,14 @@ def journey_overview():
               [L("#1261", mpr(1261)), ", ", L("#1262", mpr(1262)), ", ", L("#1270", mpr(1270))]], [L("released in v2.5.0", rel("v2.5.0"))]),
             (2, R, "done", "Two fixes in Aurora", [[L("#6898", apr(6898)), " shaders, ", L("#6940", apr(6940)), " skins"]], "merged 21 Dec"),
             (3, Lx, "done", "Both bugs fixed in mbx", [fix((mis, 1306), [1320, 1333]), fix((mis, 1307), [1327])], [L("merged, coming in 2.6.0", mpr(1310))]),
-            (3, R, "wait", "The 22 s second clone", [["it needed the bug ", L("#1306", mis(1306))], "without the bug: 38 to 43 s"], "in testing, not released"),
+            (3, R, "wait", "The 22 s second clone", [["it needed the bug ", L("#1306", mis(1306))], "without the bug: 38 to 43 s"], "newest main, laptop: 14 to 16 s"),
             (4, Lx, "done", "All five are in mbx main",
              [[L("#1312", mpr(1312)), ", ", L("#1314", mpr(1314)), ", ", L("#1316", mpr(1316)), ","], [L("#1319", mpr(1319)), ", ", L("#1321", mpr(1321))]],
              [L("merged, coming in 2.6.0", mpr(1310))]),
             (4, R, "done", "Four more reports followed", [[L("#1330", mis(1330)), ", ", L("#1334", mis(1334)), ","], [L("#1335", mis(1335)), ", ", L("#1339", mis(1339))]], "all four fixed"),
             (5, Lx, "done", "All five fixed in mbx main",
              [[L("#1346", mpr(1346)), ", ", L("#1347", mpr(1347)), ", ", L("#1350", mpr(1350)), ","], [L("#1352", mpr(1352)), ", ", L("#1353", mpr(1353)), ", ", L("#1360", mpr(1360))]], "merged, not released"),
-            (5, R, "wait", "Build after a commit", ["about 6 min instead of 41 s;", ["an early ", L("#1360", mpr(1360)), " worked"]], "final version to be timed"),
+            (5, R, "done", "Build after a commit", ["371 s before the fixes,", ["47 s now, with ", L("#1353", mpr(1353)), " on"]], "timed 24 Dec, laptop"),
             (6, Lx, "wait", "In mbx", [["release 2.6.0 (", L("#1310", mpr(1310)), ")"], "with the fixes for our reports"], "waiting for the maintainer"),
             (6, R, "wait", "In Aurora", [["our patch ", L("#7093", apr(7093))], "then time the 2.6.0 release"], "waiting for a review slot")]
     sides = [(trunk[k], N(x, y0 + k * step, sw, h, st, hd, ln, tg)) for k, x, st, hd, ln, tg in side]
@@ -540,8 +539,8 @@ def journey_after():
     p = N(200, 80, 500, 64, "step", "Benchmark on Aurora, 20 Dec", ["undoing an edit 57 s \u2192 6 s; a second clone in 22 s"])
     xs, w, ys, h = [24, 241, 458, 675], 201, [188, 326, 464], 100
     a = [N(xs[0], ys[0], w, h, "off", "Second clone in 22 s", ["possible only because it", "reused another clone's files"], "withdrawn 22 Dec"),
-         N(xs[0], ys[1], w, h, "done", "The corrected number", ["9 to 11.5 min with mbx,", "12 min 26 s without"], "today's numbers"),
-         N(xs[0], ys[2], w, h, "wait", "The same, without the bug", ["38 to 43 s: mbx main plus a", "small patch to Aurora"], "in testing, 23 Dec")]
+         N(xs[0], ys[1], w, h, "done", "The corrected number", ["9 to 11.5 min with mbx,", "12 min 26 s without"], "safe setting, 22 Dec"),
+         N(xs[0], ys[2], w, h, "wait", "The same, without the bug", ["38 to 43 s: mbx main plus a", "small patch to Aurora"], "in testing, 22 Dec")]
     b = [N(xs[1], ys[0], w, h, "done", "Wrong file restored", [[L("#1306", mis(1306)), " \u00b7 Windows: another"], "clone's translation list"], ["fixed in ", L("#1320", mpr(1320))], mis(1306)),
          N(xs[1], ys[1], w, h, "done", "Short names, left over", ["aws-lc-sys still got the first", "clone's folder (MYPROJ~1)"], ["fixed in ", L("#1333", mpr(1333))], mpr(1333)),
          N(xs[1], ys[2], w, h, "done", "Checked on our PC", ["small project, 2 drives, 19", "builds: every path was right"], "passed 23 Dec")]
@@ -606,10 +605,10 @@ def journey_day():
         [("done", "First build after a commit", [[L("#1349", mis(1349)), ": 6 minutes"], "instead of 41 s"], "reported 13:25"),
          ("done", [L("#1352", mpr(1352))], ["keeps the state when only", "the version text changes"], "merged 16:09"),
          ("problem", ["Tested: ", L("#1357", mis(1357))], ["no help for Aurora, which", "has inline assembly"], "reported 16:22"),
-         ("done", [L("#1360", mpr(1360))], ["allows harmless assembly;", "early version worked"], "merged 19:42")],
+         ("done", [L("#1360", mpr(1360))], ["allows harmless assembly;", "Aurora: 371 \u2192 67 s"], "merged 19:42")],
         [("done", "First edit in a new clone", [[L("#1351", mdi(1351)), ": store the state"], "once, not on every edit"], "our idea"),
          ("done", [L("#1353", mpr(1353))], ["optional setting; Linux", "test 32.3 \u2192 4.0 s"], "merged 15:02"),
-         ("todo", "Not timed on Aurora", ["next, on our", "second PC"], "to do")],
+         ("done", "Works on Aurora", ["first edit 347 \u2192 65 s,", "laptop"], "tested 24 Dec")],
     ]
     items, links = [], []
     for k, row in enumerate(rows):
@@ -633,14 +632,14 @@ def journey_left():
          N(xs[0], ys[1], w, h, "done", [L("#1360", mpr(1360)), " \u00b7 build after a commit"], [["for ", L("#1357", mis(1357)), ": keeps the state in"], "programs with harmless assembly"], "merged 24 Dec, not released", mpr(1360)),
          N(xs[0], ys[2], w, h, "done", [L("#1353", mpr(1353)), " \u00b7 first edits"], ["the state is stored once, with", "the unedited build (optional)"], "merged 24 Dec, not released", mpr(1353))]
     o = [N(xs[1], ys[0], w, h, "todo", "The installer goes back", ["it builds mbx main for now and takes", "the release by itself again"], "when 2.6.0 is out"),
-         N(xs[1], ys[1], w, h, "wait", "Time Aurora again", ["mbx main: second clone 38 to 43 s with", "our Aurora patch, 520 s without"], "again with 2.6.0"),
-         N(xs[1], ys[2], w, h, "wait", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["the patch behind the 40 s: two build", "scripts stop writing the clone's folder"], "waiting for a review slot", apr(7093))]
+         N(xs[1], ys[2], w, h, "wait", "Time Aurora again", ["newest main: a new clone in 14 to 16 s,", "plain Cargo 10 min 13 s (laptop)"], "more runs, then 2.6.0"),
+         N(xs[1], ys[1], w, h, "wait", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["behind the fast clone: two build", "scripts stop writing the clone's folder"], "waiting for a review slot", apr(7093))]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed, version 2.2.0"], "needs a moderator", WINGET),
          N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "has a merge conflict", apr(6988)),
          N(xs[2], ys[2], w, h, "todo", "macOS and Linux", ["the installer is tested there;", "a full Aurora build is not"], "not measured")]
     heads = [text(x, 104, t, 13, QUIET, 600) for x, t in zip(xs, ["In mbx", "On our side", "Elsewhere"])]
     flow("chapter-7-left.svg", "7 \u00b7 What is left (as of 24 Dec)", "Left: what we wait for in mbx. Middle: what we do with it. Underlined words are links.",
-         [*m, *o, *e], [(m[0], o[0]), (m[1], o[1]), (o[1], o[2])], 556, legend=["done", "wait", "todo"], extra=heads)
+         [*m, *o, *e], [(m[0], o[0]), (m[2], o[1]), (o[2], o[1])], 556, legend=["done", "wait", "todo"], extra=heads)
 
 
 # 8. Our own disk history (a snapshot, not a benchmark). Source: cleanup log 17-18 Dec, Get-PSDrive and mbx stats 19 Dec.
@@ -660,10 +659,10 @@ def extra_disk_boxes():
 
 def disk_history():
     rows = [
-        ("All Rust build data on our PC", [("Before: per-clone folders on 3 drives", 1130, "~1,130 GB (102 folders, deleted)", GREY),
-                                           ("After: one 300 GB Dev Drive", 234, "234 GB used, incl. test clones", ACC)]),
-        ("Cache, all projects", [("if every project kept its own", 160.5, "160.5 GiB if each project kept its own", GREY),
-                                 ("shared store", 16.4, "16.4 GiB shared", ACC)]),
+        ("All Rust build data on our PC", [("Before: per-clone folders on 3 drives", DATA["own_disk"]["before"], "~1,130 GB (102 folders, deleted)", GREY),
+                                           ("After: one 300 GB Dev Drive", DATA["own_disk"]["after"], "234 GB used, incl. test clones", ACC)]),
+        ("Cache, all projects", [("if every project kept its own", DATA["own_disk"]["separate"], "160.5 GiB if each project kept its own", GREY),
+                                 ("shared store", DATA["own_disk"]["shared"], "16.4 GiB shared", ACC)]),
     ]
     W, left, maxw, y0 = 900, 250, 380, 96
     title = "Our own PC before and after we deleted old build folders and moved to one shared store"
@@ -673,7 +672,7 @@ def disk_history():
     for group, bars in rows:
         b.append(text(24, y + 26, group, 14))
         for _, v, lab, c in bars:
-            w = max(v / 1130 * maxw, 3)
+            w = max(v / DATA["own_disk"]["before"] * maxw, 3)
             b.append(f'<rect x="{left}" y="{y}" width="{w:.1f}" height="24" rx="2" fill="{c}"/>')
             b.append(text(left + w + 8, y + 17, lab, 13))
             y += 32

@@ -7,6 +7,7 @@ hover effects inside them work; a switch in the top bar flips dark/light (dark b
 import html, json, pathlib, re, shutil, sys, urllib.parse
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import data
 import art, social_cards
 
 sys.stdout.reconfigure(encoding='utf-8')
@@ -23,7 +24,7 @@ def meta(title, name):
     _, img = social_cards.picture(name)
     url = SITE + ('' if name == 'index' else f'docs/{name}.html')
     big = big.replace('<br>', ' ')
-    alt = big + (' In testing: a second clone in 43 s, not 12 min 26 s; its extra disk 0.3 GB, not 6.6 GB.' if name == 'index' else f'. {line}.')
+    alt = big + ('. ' + social_cards.PROMISE if name == 'index' else f'. {line}.')
     m = lambda k, v, a='property': f'<meta {a}="{k}" content="{html.escape(str(v), quote=True)}">'
     return (m('description', text.replace('\n', ' '), 'name') + m('og:type', 'website' if name == 'index' else 'article') + m('og:site_name', 'Aurora Viewer × mbx build cache')
             + m('og:title', title) + m('og:description', text) + m('og:url', url) + m('og:image', SITE + img) + m('og:image:type', 'image/png')
@@ -68,7 +69,7 @@ img{max-width:100%}svg.fig{max-width:100%;height:auto}.figbg{fill:var(--fig);str
 .end{position:relative;overflow:hidden;max-width:1040px;box-sizing:border-box;margin:-40px auto 26px;width:calc(100% - 44px);border-radius:18px;padding:30px;min-height:170px;color:#fff;background:linear-gradient(90deg,#47294a,#9a5062 48%,#f4b676);box-shadow:var(--shadow)}
 .end b{display:block;font-size:1.5em;margin-bottom:14px}.end>*{position:relative;z-index:1;max-width:calc(100% - 330px)}.end .pic{position:absolute;z-index:0;right:0;bottom:0;height:150px;width:412px;max-width:none}
 .end .btn{background:#2b183299;border-color:#ffffff55;color:#fff}.end .btn:hover{background:#2b1832cc}
-html.js .sec{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}html.js .sec.in{opacity:1;transform:none}
+html.js .sec{transform:translateY(20px);transition:transform .6s cubic-bezier(.2,.7,.2,1)}html.js .sec.in{transform:none}
 /* floating top bar: the only glass on the page */
 .bar{position:sticky;top:12px;z-index:20;max-width:1290px;margin:12px auto 0;box-sizing:border-box;width:calc(100% - 24px);display:flex;align-items:center;gap:2px;padding:7px 8px 7px 16px;font-size:14px;border-radius:18px;
  background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid var(--border);box-shadow:var(--shadow);transition:padding .3s}
@@ -105,6 +106,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .cmp .c{background:var(--card);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--shadow);padding:20px 24px 10px}.cmp h2{display:flex;font-size:1.3em;margin:0 0 4px}.cmp h2 svg{width:22px;height:22px;color:var(--acc1)}.cmp .c+.c{--acc1:var(--violet)}
 .cmp .row{display:block;color:var(--text);padding:13px 0 14px;border-top:1px solid var(--edge)}.cmp h2+.row{border-top:0}.cmp .row:hover{text-decoration:none}.cmp .row:hover .l b{color:var(--acc1)}
 .cmp .l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cmp .l b{color:var(--ink);font-weight:600;transition:color .2s}.cmp .pc{margin-left:auto;font-weight:700;font-size:1.12em;color:var(--green);font-variant-numeric:tabular-nums}
+.cmp .pc.up{color:var(--coral)}.cmp .pc.eq{color:var(--quiet)}.cmp .sub{margin:0 0 4px;font-size:.88em;color:var(--quiet)}.cmp .end-sub{border-top:1px solid var(--edge);padding:12px 0 10px;margin:0}.cmp .sub+.row{border-top:0}
 .cmp .v{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;white-space:nowrap}.cmp .v i{display:block;height:20px;border-radius:4px;flex:none;width:calc((100% - 170px)*var(--w));min-width:4px;background:var(--acc1);transform-origin:0 0;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both}.cmp .v{margin-top:7px;color:var(--ink);font-weight:700;font-size:1.06em}
 .cmp .v.t i{background:var(--goldbar)}.cmp .v.p{margin-top:5px;font-weight:400;font-size:.88em;color:var(--quiet)}.cmp .v.p i{height:8px;background:var(--base)}
 @keyframes grow{from{transform:scaleX(0)}}
@@ -119,7 +121,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .btn.how{border-color:transparent;background:none;padding:11px 6px}.btn.how svg:last-child{transition:transform .2s}.btn.how:hover{transform:none}.btn.how svg:first-child{color:var(--coral)}.btn.how:hover svg:last-child{transform:translateX(4px)}
 @media(max-width:980px){.hero{padding-top:112px}.hero .top{grid-template-columns:1fr;gap:20px}.scene{justify-content:flex-start}.cmp{grid-template-columns:1fr}}
 @media(max-width:940px){.brand span,.bar .x{display:none}.brand{margin-right:4px}.nav{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 26px),transparent);padding:0 10px}}
-@media screen and (max-width:800px){td.long{min-width:215px}}@media(max-width:800px){.th-dark,.th-light{overflow-x:auto;-webkit-overflow-scrolling:touch}html[data-theme=light] .th-light,html:not([data-theme=light]) .th-dark{display:block}svg.fig{max-width:none;min-width:780px}}
+@media screen and (max-width:800px){td.long{min-width:215px}td:not(.mid):not(.long){min-width:92px}}@media(max-width:800px){.th-dark,.th-light{overflow-x:auto;-webkit-overflow-scrolling:touch}html[data-theme=light] .th-light,html:not([data-theme=light]) .th-dark{display:block}svg.fig{max-width:none;min-width:780px}}
+@media screen and (max-width:800px){.th-dark::before,.th-light::before{content:"Swipe sideways to see the whole picture \2192";display:block;position:sticky;left:0;width:max-content;font-size:.8em;color:var(--quiet);text-align:left;margin-bottom:4px}}
 @media(max-width:760px){.scene{gap:10px}.scene .mr{width:104px}.clone{width:50px}.cmp .c{padding:16px 16px 6px}.sec,.intro{padding:18px 16px 12px}.band{margin:-18px -16px 16px;padding:0 16px;min-height:104px}.band h1,.band h2{max-width:none;font-size:1.35em;margin:14px 60px 14px 0}.band .pic{opacity:.42;width:286px}.end>*{max-width:none}.end .pic{opacity:.35}.band::after,.end::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1c1230b3 55%,#1c123080)}.end>*{z-index:1}.end{width:calc(100% - 24px);padding:22px 18px}.wrap{padding:0 12px 70px}}
 /* live tracker */
 .live{background:var(--card);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--shadow);padding:20px 24px 16px;margin:26px 0;--acc1:var(--teal)}
@@ -301,20 +304,52 @@ window.addEventListener('scroll',function(){if(card&&!card.matches(':hover'))hid
 HERO = """<header class="hero sky"><canvas class="au" aria-hidden="true"></canvas><canvas class="st" aria-hidden="true"></canvas>
 <svg class="ridge" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path class="far" d="M0 92 130 40 250 78 392 18 520 74 640 46 790 92 930 30 1060 76 1200 26 1330 70 1440 38V150H0z"/><path class="mid" d="M0 112 170 74 300 104 470 58 650 108 820 80 980 112 1150 66 1310 104 1440 80V150H0z"/></svg>
 <div class="top"><div><p class="eye">Aurora Viewer &times; mbx build cache</p>
-<h1>Build Aurora once.<br>mbx remembers the rest.</h1>
-<p class="lead">A full build of Aurora Viewer takes about 12 minutes and 7 GB, and every new clone used to pay that again. mbx, also known as Mr Boxington, keeps what was compiled and hands it to the next clone.</p>
+<h1>Faster new clones,<br>less disk space.</h1>
+<p class="lead">mbx is a build cache for Cargo: code compiled in one clone is reused in the next one. In testing, a new clone of Aurora Viewer builds in <b>@CLONE@</b> instead of @PLAIN@, and in an earlier test took <b>@DISK@</b> more disk space instead of @PDISK@.</p>
 <div class="cta"><a class="btn pri" href="#7-install-and-use"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16"/></svg>Install it</a><a class="btn res" href="#4-results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>See the results</a><a class="btn how" href="#how-mbx-works">How it works<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
 <div class="scene"><a class="mr" href="https://mr-boxington.jdx.dev" title="mbx (Mr Boxington), the build cache" target="_blank" rel="noopener"><img src="images/mbx-logo.svg" alt="Mr Boxington, the mbx logo: a cardboard box with a monocle and a mustache"></a><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 2</div><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 3</div><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 4</div></div></div></header>"""
+HERO = (HERO.replace('@CLONE@', f'{max(data.runs("laptop-main.new-clone")):.0f} s').replace('@PLAIN@', data.show('laptop-cargo.new-clone', 'm'))
+        .replace('@DISK@', f'{data.span("patch.extra-disk")[1]:g} GB').replace('@PDISK@', data.show('plain.extra-disk', 'gb')))
 
-NUMBERS = """<div class="cmp"><div class="c"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2h5"/></svg>Speed</h2>
-<a class="row" href="#41-second-clone"><span class="l"><b>Build a second clone</b><span class="tag">in testing</span><span class="pc">&minus;94 %</span></span><span class="v t"><i style="--w:.058"></i>43 s</span><span class="v p"><i style="--w:1"></i>plain Cargo 12 min 26 s</span></a>
-<a class="row" href="#the-first-build"><span class="l"><b>New commit in a fresh clone</b><span class="tag">in testing</span><span class="pc">&minus;22 to &minus;32 %</span></span><span class="v t"><i style="--w:.783"></i>7 min 48 s to 9 min</span><span class="v p"><i style="--w:1"></i>plain Cargo 11 min 30 s</span></a>
-<a class="row" href="#42-benchmark-20-dec"><span class="l"><b>Undo an edit and rebuild</b><span class="tag now">works today</span><span class="pc">&minus;89 %</span></span><span class="v"><i style="--w:.112"></i>6.4 s</span><span class="v p"><i style="--w:1"></i>plain Cargo 57 s</span></a></div>
-<div class="c"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Storage</h2>
-<a class="row" href="#43-disk-space"><span class="l"><b>Extra disk for a second clone</b><span class="tag">in testing</span><span class="pc">&minus;95 %</span></span><span class="v t"><i style="--w:.046"></i>0.3 GB</span><span class="v p"><i style="--w:1"></i>plain Cargo 6.6 GB</span></a>
-<a class="row" href="#43-disk-space"><span class="l"><b>Two clones together</b><span class="tag">in testing</span><span class="pc">&minus;36 %</span></span><span class="v t"><i style="--w:.636"></i>8.4 GB</span><span class="v p"><i style="--w:1"></i>plain Cargo 13.2 GB</span></a>
-<a class="row" href="#43-disk-space"><span class="l"><b>Two clones, today's safe setting</b><span class="tag now">today</span><span class="pc">&minus;2 to &minus;5 %</span></span><span class="v"><i style="--w:.985"></i>12.5 to 13 GB</span><span class="v p"><i style="--w:1"></i>plain Cargo 13.2 GB</span></a></div></div>
-<p class="note">Measured on one Windows 11 PC, December 2026, mostly one run each; disk before any edit. <b>In testing</b> means mbx's main branch plus a small patch to Aurora; neither is released. <b>With the released mbx 2.5.1 a second clone took 11 min 27 s</b> (9 to 9.5 min with a test build). The undo time is with mbx's default settings. <a href="#4-results">All results, with their limits</a>.</p>"""
+CLOCK = '''<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2h5"/></svg>'''
+DISKS = '''<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>'''
+
+
+def number_row(link, name, tag, base, lo, hi, fmt):
+    """One comparison of the home page: mbx (lo to hi) against plain Cargo, with bars to scale."""
+    k = max(base, hi)
+    p = [round((v / base - 1) * 100) for v in (lo, hi)]
+    sign = lambda v: f'&minus;{-v} %' if v < 0 else f'+{v} %'
+    near = max(abs(v) for v in p) < 3
+    change = 'same' if near else sign(p[1]) if hi < base and p[1] - p[0] < 3 or p[0] == p[1] else f'{sign(p[0])} to {sign(p[1])}'
+    value = fmt(lo) if fmt(lo) == fmt(hi) else (fmt(lo).rsplit(' ', 1)[0] if fmt(lo)[-1] == fmt(hi)[-1] and 'min' not in fmt(hi) else fmt(lo)) + ' to ' + fmt(hi)
+    return (f'<a class="row" href="#{link}"><span class="l"><b>{name}</b>' + (f'<span class="tag{" now" if tag == "released" else ""}">{tag}</span>' if tag else '')
+            + f'<span class="pc{" eq" if near else " up" if hi > base else ""}">{change}</span></span><span class="v t"><i style="--w:{hi / k:.3f}"></i>{value}</span>'
+            + f'<span class="v p"><i style="--w:{base / k:.3f}"></i>plain Cargo {fmt(base)}</span></a>')
+
+
+def numbers():
+    d = data
+    whole = lambda v: d.minutes(round(v))
+    gb = lambda v: f'{v:.1f}'.removesuffix('.0') + ' GB'
+    c, m, top = 'laptop-cargo.', 'laptop-main.', 'newest-mbx-main-against-plain-cargo'
+    mean = lambda who: sum(d.one(who + k) for k in ('edit-1', 'edit-2', 'edit-3')) / 3
+    speed = (number_row(top, 'Build a new clone', '', d.one(c + 'new-clone'), *d.span(m + 'new-clone'), whole)
+             + number_row(top, 'First edit in that clone', '', d.one(c + 'first-edit'), *d.span(m + 'first-edit'), whole)
+             + number_row(top, 'Later edits, on average', '', mean(c), mean(m), mean(m), whole)
+             + number_row(top, 'Very first build', '', d.one(c + 'first-build'), *d.span(m + 'first-build'), whole))
+    space = (number_row('43-disk-space', 'Extra disk for a new clone', 'in testing', d.one('plain.extra-disk'), *d.span('patch.extra-disk'), gb)
+             + number_row('43-disk-space', 'Two clones together', 'in testing', d.one('plain.two-clones-disk'), *[d.one('patch.two-clones-disk')] * 2, gb)
+             + number_row('43-disk-space', 'Two clones, safe setting', 'test build', d.one('plain.two-clones-disk'), *d.span('safe.two-clones-disk'), gb))
+    return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Speed</h2><p class="sub">Newest mbx main, in testing. Laptop, 24 Dec.</p>{speed}</div>'
+            f'<div class="c"><h2>{DISKS}Storage</h2><p class="sub">Desktop PC, 20 to 22 Dec, with the mbx main of 22 Dec.</p>{space}'
+            '<p class="sub end-sub">Free space on a Dev Drive, before any edit. The first edit in a clone adds about 4 GB. By plain file size mbx is not smaller; the clones share disk blocks.</p></div></div>'
+            '<p class="note"><b>In testing</b> means mbx\'s main branch (not released), two optional settings and a small patch to Aurora that is still in review. Most numbers are single runs, and plain Cargo ran in a quieter night. '
+            f'<b>With the released mbx 2.5.1 the gain is small:</b> on the desktop PC a second clone took {d.minutes(d.one("safe.second-clone"))} instead of {d.minutes(d.one("plain.second-clone"))}. '
+            '<a href="#4-results">All results, with their limits</a>.</p>')
+
+
+NUMBERS = numbers()
 
 
 def tracker(snap, full):
@@ -571,7 +606,7 @@ def build():
     snap = tr.snapshot(link_cards.get, texts)
     for md in pages:
         text = md.read_text(encoding='utf-8')
-        text = '\n'.join(l for l in text.split('\n') if '<!-- site:skip -->' not in l)
+        text = '\n'.join(l for l in text.split('\n') if '<!-- site:skip -->' not in l and not re.match(r'<!-- /?table\b', l))
         body = convert(text)
         body = re.sub(r'<a href="[^"]*github\.io[^"]*"[^>]*>\s*(<picture>.*?</picture>)\s*</a>', r'\1', body, flags=re.S)
         body = re.sub(r'<picture>.*?</picture>|<img [^>]*src="[^"]+\.svg"[^>]*>',

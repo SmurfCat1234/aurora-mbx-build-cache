@@ -1,6 +1,6 @@
 # mbx on Windows, Linux and macOS: what differs
 
-*Part of [Build Aurora once, mbx remembers the rest](../README.md). As of 2026-12-23, mbx v2.5.1.*
+*Part of [Faster new clones of Aurora Viewer, less disk space](../README.md). As of 2026-12-24: newest release mbx v2.5.1; mbx 2.6.0 is not out yet.*
 
 Marks: **[V]** read in mbx v2.5.1 source or docs on 2026-12-21; **[2]** documentation claim, not checked further; **[I]** our inference. Only Windows was tested with the whole of Aurora; on Linux we checked its C++ part (WSL2).
 

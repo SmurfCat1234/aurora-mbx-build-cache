@@ -16,14 +16,17 @@
 #   ... | sh -s -- --keep-version       stay on the installed mbx; also turns automatic updates off
 #   ... | sh -s -- --use-our-settings   also replace settings that are a matter of taste (default: keep yours)
 #   ... | sh -s -- --restore-settings   only put back the settings from before the last change by this script
-#   ... | sh -s -- --with-fixes         build the newest official mbx main instead of the release (needs cargo)
+#   ... | sh -s -- --release            take the newest official release, even while it is older than 2.6.0
+#   ... | sh -s -- --with-fixes         build the newest official mbx main, also when 2.6.0 or later is released
 #
 # What it does. It first looks at what is there; every step is skipped when it is already done:
-#   1. mbx itself. Not installed: the official prebuilt release (SHA-256 checked against SHA256SUMS)
-#      goes into ~/.local/bin, or `cargo install` is used where there is no prebuilt build (Intel
-#      Macs). Installed by this script or by `cargo install`, and a newer release is out: it is
-#      updated the same way. A newer version than the release, your own build, or an mbx from
-#      mise, Nix or elsewhere is left alone.
+#   1. mbx itself. Until mbx 2.6.0 is released, it builds the newest commit of the official mbx main
+#      branch with cargo (needs Rust, takes several minutes) and says which commit it installed. An
+#      mbx that this script or `cargo install` put there earlier is replaced; when the build fails or
+#      the new mbx does not start, you keep the one you had. From 2.6.0 on, or with --release now, it
+#      takes the official release: a prebuilt one, checked against SHA256SUMS, into ~/.local/bin, or
+#      `cargo install` where there is none (Intel Macs). Your own build, a newer mbx, or one from
+#      mise, Nix or elsewhere is left alone. --keep-version keeps the mbx you have.
 #   2. Runs `mbx setup` and adds its Cargo shim folder (and ~/.local/bin) to the front of PATH in
 #      your shell's startup file, so plain `cargo` goes through mbx.
 #   3. Writes the mbx settings that are missing: cache inside a project's own rustc wrapper
@@ -42,6 +45,7 @@ set -eu
 SOURCE=https://github.com/jdx/mr-boxington
 RELEASE=https://github.com/jdx/mr-boxington/releases/latest/download
 WITH_FIXES=0
+TAKE_RELEASE=0
 DRY=0
 KEEP=0
 OURS=0
@@ -51,16 +55,18 @@ REPLACED=
 for arg in "$@"; do
   case $arg in
     --with-fixes) WITH_FIXES=1 ;;
+    --release) TAKE_RELEASE=1 ;;
     --dry-run) DRY=1 ;;
     --keep-version) KEEP=1 ;;
     --use-our-settings) OURS=1 ;;
     --restore-settings) RESTORE=1 ;;
     --auto-update) AUTO=yes ;;
     --no-auto-update) AUTO=no ;;
-    -h|--help) sed -n '2,44p' "$0" 2>/dev/null || true; exit 0 ;;
+    -h|--help) sed -n '2,/^set -eu/p' "$0" 2>/dev/null || true; exit 0 ;;
     *) echo "unknown option: $arg (see the top of the script for the options)" >&2; exit 2 ;;
   esac
 done
+if [ "$WITH_FIXES" = 1 ] && [ "$TAKE_RELEASE" = 1 ]; then echo "Use either --release or --with-fixes." >&2; exit 2; fi
 
 say() { printf '\033[36m==> %s\033[0m\n' "$*"; }
 note() { printf '    %s\n' "$*"; }
@@ -155,7 +161,7 @@ fi
 
 # The updater. Step 1 uses it to update an mbx that this script installed; the daily job of step 5 runs the same file.
 SETUP_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/mbx-setup
-EARLY_FILE=$SETUP_DIR/early-access.txt   # the commit that --with-fixes built last
+EARLY_FILE=$SETUP_DIR/early-access.txt   # the mbx main commit that this script built last
 UPDATER=$SETUP_DIR/update-mbx.sh
 write_updater() {
   mkdir -p "$SETUP_DIR"
@@ -163,7 +169,8 @@ write_updater() {
 #!/bin/sh
 # Updates one mbx to a newer official release of https://github.com/jdx/mr-boxington
 # Written by https://github.com/SmurfCat1234/aurora-mbx-build-cache (install/unix.sh).
-# Usage: update-mbx.sh MBX TRIPLE [MIN_AGE_DAYS] [WAIT_MINUTES] [any-major]
+# Usage: update-mbx.sh MBX TRIPLE [MIN_AGE_DAYS] [WAIT_MINUTES] [any-major | check]
+# check: change nothing; exit code 0 = an official build, 3 = not.
 # MIN_AGE_DAYS (3): skip younger releases, so that a bad one can be noticed first.
 # Exit code: 0 = updated or nothing to do, 1 = failed (the old mbx is still there), 2 = a build is running,
 # 3 = left alone because this mbx is not an official build.
@@ -187,6 +194,27 @@ sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else sh
 [ -x "$EXE" ] || { say "$EXE is gone: nothing to update."; finish 0; }
 have=$(version_of "$EXE"); [ -n "$have" ] || fail "$EXE does not report a version"
 tmp=$(mktemp -d "$HERE/tmp.XXXXXX") || fail "no temporary folder"   # not /tmp: programs may not start there
+archive=mbx-$TRIPLE.tar.gz
+official() {  # official VERSION FOLDER: download one official mbx, checked against its SHA256SUMS; sets $file
+  from=https://github.com/jdx/mr-boxington/releases/download/v$1
+  mkdir "$2" && curl -fsSL "$from/$archive" -o "$2/$archive" && curl -fsSL "$from/SHA256SUMS" -o "$2/SHA256SUMS" || fail "the download of mbx $1 did not work"
+  want=$(grep " \*\{0,1\}$archive\$" "$2/SHA256SUMS" | cut -d' ' -f1)
+  [ -n "$want" ] || fail "$archive is not listed in SHA256SUMS"
+  [ "$(sha256 "$2/$archive")" = "$want" ] || fail "checksum mismatch for $archive"
+  mkdir "$2/x" && tar -xzf "$2/$archive" -C "$2/x" || fail "$archive could not be unpacked"
+  file=$(find "$2/x" -type f -name mbx | head -n 1)
+  [ -n "$file" ] || fail "mbx not found in $archive"
+}
+# Only replace an official release: a build of your own can have the same version number.
+is_official() {
+  code=$(curl -sSLI -o /dev/null -w '%{http_code}' "https://github.com/jdx/mr-boxington/releases/download/v$have/$archive") || fail "GitHub could not be reached"
+  case $code in
+    200) official "$have" "$tmp/old"; cmp -s "$file" "$EXE" ;;
+    404) return 1 ;;   # there is no such release
+    *) fail "GitHub answered $code for mbx $have" ;;
+  esac
+}
+if [ "$MAJOR" = check ]; then if is_official; then finish 0; else finish 3; fi; fi
 secs=$(( $(date +%s) - AGE * 86400 ))
 limit=$(date -u -d "@$secs" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$secs" +%Y-%m-%dT%H:%M:%SZ) || fail "date did not work"
 api='https://api.github.com/repos/jdx/mr-boxington/releases?per_page=30'
@@ -209,26 +237,7 @@ big=${new#* } new=${new%% *}
 [ -z "$big" ] || say "mbx $big is a new major version: not installed automatically. Run the setup script again to take it."
 [ -n "$new" ] || { say "mbx $have is up to date."; finish 0; }
 
-archive=mbx-$TRIPLE.tar.gz
-official() {  # official VERSION FOLDER: download one official mbx, checked against its SHA256SUMS; sets $file
-  from=https://github.com/jdx/mr-boxington/releases/download/v$1
-  mkdir "$2" && curl -fsSL "$from/$archive" -o "$2/$archive" && curl -fsSL "$from/SHA256SUMS" -o "$2/SHA256SUMS" || fail "the download of mbx $1 did not work"
-  want=$(grep " \*\{0,1\}$archive\$" "$2/SHA256SUMS" | cut -d' ' -f1)
-  [ -n "$want" ] || fail "$archive is not listed in SHA256SUMS"
-  [ "$(sha256 "$2/$archive")" = "$want" ] || fail "checksum mismatch for $archive"
-  mkdir "$2/x" && tar -xzf "$2/$archive" -C "$2/x" || fail "$archive could not be unpacked"
-  file=$(find "$2/x" -type f -name mbx | head -n 1)
-  [ -n "$file" ] || fail "mbx not found in $archive"
-}
-# Only replace an official release: a build of your own can have the same version number.
-same=no
-code=$(curl -sSLI -o /dev/null -w '%{http_code}' "https://github.com/jdx/mr-boxington/releases/download/v$have/$archive") || fail "GitHub could not be reached"
-case $code in
-  200) official "$have" "$tmp/old"; ! cmp -s "$file" "$EXE" || same=yes ;;
-  404) ;;   # there is no such release
-  *) fail "GitHub answered $code for mbx $have" ;;
-esac
-[ "$same" = yes ] || { say "mbx $new is out, but this mbx $have is not the official build of that version (your own build?): left alone."; finish 3; }
+is_official || { say "mbx $new is out, but this mbx $have is not the official build of that version (your own build?): left alone."; finish 3; }
 official "$new" "$tmp/new"; fresh=$file
 chmod 755 "$fresh"
 [ "$(version_of "$fresh")" = "$new" ] || fail "the downloaded mbx is not version $new"
@@ -275,7 +284,7 @@ if [ -n "$MBX" ]; then
   if [ "$ORIGIN" = cargo ]; then
     real=$CARGO_BIN/cargo; [ -x "$real" ] || real=cargo
     entry=$("$real" install --list 2>/dev/null </dev/null | grep '^mbx v' || true)
-    # a325ec11: the commit that --with-fixes used until 23 Dec 2026
+    # a325ec11: the commit that this script built until 23 Dec 2026
     for c in a325ec11 $(cat "$EARLY_FILE" 2>/dev/null || true); do case $entry in *"#$c"*) EARLY=1 ;; esac; done
   fi
   case $ORIGIN in script) from="installed by this script" ;; cargo) from="from cargo install" ;; mise) from="from mise" ;; *) from="installed some other way" ;; esac
@@ -286,12 +295,33 @@ case $LATEST in */tag/v*) LATEST=${LATEST##*/tag/v} ;; *) LATEST= ;; esac
 note "Newest official release: ${LATEST:-could not be looked up}"
 if [ -f "$CONFIG" ]; then note "Settings file: $CONFIG"; else note "No mbx settings yet."; fi
 
+# mbx main or the release? Main until 2.6.0 is out, unless you asked for something else or have an mbx that is not ours to replace.
+MAIN=$WITH_FIXES OWN=0 HINT=
+if [ "$WITH_FIXES" = 0 ] && [ "$TAKE_RELEASE" = 0 ] && { [ -z "$LATEST" ] || newer 2.6.0 "$LATEST"; }; then
+  if [ -z "$MBX" ]; then MAIN=1
+  elif [ "$KEEP" = 1 ] || [ -z "$LATEST" ] || { [ -n "$HAVE" ] && newer "$HAVE" "$LATEST"; }; then :   # step 1 says why it stays
+  elif [ "$ORIGIN" = script ]; then
+    if [ -n "$HAVE" ] && [ -n "$TRIPLE" ] && [ "$DRY" = 0 ]; then
+      write_updater
+      rc=0; sh "$UPDATER" "$MBX" "$TRIPLE" 0 0 check </dev/null || rc=$?
+      case $rc in 0) ;; 3) OWN=1; ORIGIN=other ;; *) echo "Could not check whether your mbx $HAVE is an official release (see the line above). Nothing was changed; run this again." >&2; exit 1 ;; esac
+    fi
+    [ "$DRY" = 0 ] || note "(If that mbx turns out to be your own build, it stays; a preview does not check that.)"
+    MAIN=$((1 - OWN))
+  elif [ "$ORIGIN" = cargo ]; then case $entry in "") ;; *"("*) MAIN=$EARLY ;; *) MAIN=1 ;; esac
+  else HINT="This mbx is $from, so it is not replaced by the newest mbx main. To get that: remove this one, then run this script again."; fi
+fi
+if [ "$MAIN" = 1 ] && [ ! -x "$CARGO_BIN/cargo" ] && ! command -v cargo >/dev/null 2>&1; then
+  no_rust="Rust was not found, and until mbx 2.6.0 is released this script builds mbx from source. Install Rust from https://rustup.rs, open a new terminal and run this again. Without Rust: add --release to take mbx ${LATEST:-(the newest release)}, which does not have the newest fixes."
+  if [ "$DRY" = 1 ]; then note "WARNING: $no_rust"; else echo "$no_rust" >&2; exit 1; fi
+fi
+
 if [ "$AUTO" = yes ] && [ "$KEEP" = 1 ]; then echo "Use either --auto-update or --keep-version." >&2; exit 2; fi
 if [ "$AUTO" = ask ]; then
   if [ "$KEEP" = 1 ]; then AUTO=off
     [ ! -f "$JOB" ] || act "turn automatic updates off, because you want to keep this version" remove_job
   elif [ -f "$JOB" ]; then AUTO=yes
-  elif [ "$DRY" = 0 ] && [ "$WITH_FIXES" = 0 ] && [ -z "${CI:-}" ] && [ -n "$TRIPLE" ] && [ -t 1 ] && { [ -z "$MBX" ] || [ "$ORIGIN" = script ]; } && (: </dev/tty) 2>/dev/null; then
+  elif [ "$DRY" = 0 ] && [ "$MAIN" = 0 ] && [ -z "${CI:-}" ] && [ -n "$TRIPLE" ] && [ -t 1 ] && { [ -z "$MBX" ] || [ "$ORIGIN" = script ]; } && (: </dev/tty) 2>/dev/null; then
     printf '    Keep mbx up to date automatically? Once a day, official releases only, 3 days after they come out [Y/n] '
     read -r answer </dev/tty || answer=n
     case $answer in [Nn]*) AUTO=off ;; *) AUTO=yes ;; esac
@@ -318,7 +348,7 @@ install_release() {
   rm -rf "$tmp"
 }
 cargo_install() {
-  command -v cargo >/dev/null 2>&1 || { echo "cargo not found: install Rust from https://rustup.rs first." >&2; exit 1; }
+  [ -x "$CARGO_BIN/cargo" ] || command -v cargo >/dev/null 2>&1 || { echo "cargo not found: install Rust from https://rustup.rs first." >&2; exit 1; }
   # Not through the mbx shim when the real cargo is known.
   real=$CARGO_BIN/cargo; [ -x "$real" ] || real=cargo
   "$real" install "$@" mbx --locked
@@ -331,7 +361,7 @@ install_main() {
     had=1; cp -p "$new" "$new.previous"
     [ -n "$(cargo_entry)" ] || force=--force   # cargo does not replace a file it does not know
   fi
-  cargo_install --git "$SOURCE" --branch main $force || { echo "The build of mbx main failed. Nothing was replaced; without --with-fixes this script installs the release." >&2; exit 1; }
+  cargo_install --git "$SOURCE" --branch main $force || { echo "The build of mbx main failed. Nothing was replaced; with --release this script installs the newest release." >&2; exit 1; }
   if [ -z "$(version_of "$new")" ] || ! "$new" settings ls >/dev/null; then
     "$real" uninstall mbx >/dev/null 2>&1 || rm -f "$new"
     if [ "$had" = 1 ]; then mv "$new.previous" "$new"; back="Put the mbx from before back."; else back="Removed it again."; fi
@@ -341,7 +371,8 @@ install_main() {
   mkdir -p "$SETUP_DIR"; echo "$commit" > "$EARLY_FILE"
   note "Installed the official mbx main at commit $commit: $SOURCE/commit/$commit"
 }
-if [ "$WITH_FIXES" = 1 ]; then
+[ -z "$HINT" ] || note "NOTE: $HINT"
+if [ "$MAIN" = 1 ]; then
   note "The newest commit of the official mbx main branch: not a release yet, so it can have new problems."
   act "cargo install --git $SOURCE --branch main mbx --locked   (several minutes)" install_main
   if [ -e "$BIN_DIR/mbx" ] && [ "$BIN_DIR" != "$CARGO_BIN" ]; then
@@ -354,8 +385,9 @@ elif [ -n "$MBX" ]; then
     else echo "$MBX does not start. Reinstall or remove it, then run this again." >&2; exit 1; fi
   elif [ -z "$LATEST" ]; then note "Already installed; the newest release could not be looked up. Keeping mbx $HAVE."
   elif newer "$HAVE" "$LATEST"; then note "Keeping mbx $HAVE: it is newer than the newest release ($LATEST)."
-  elif [ "$EARLY" = 1 ] && newer 2.6.0 "$LATEST"; then note "Keeping your early-access build: no release has its fixes yet."
-  elif [ "$HAVE" = "$LATEST" ]; then note "mbx $HAVE is the newest release: nothing to install."
+  elif [ "$OWN" = 1 ]; then note "Keeping mbx $HAVE: it is not an official build (your own?). To use the newest mbx main instead: add --with-fixes."
+  elif [ "$EARLY" = 1 ] && [ "$KEEP" = 1 ]; then note "Keeping the mbx main build you have (--keep-version)."
+  elif [ "$HAVE" = "$LATEST" ] && ! { [ "$EARLY" = 1 ] && [ "$TAKE_RELEASE" = 1 ]; }; then note "mbx $HAVE is the newest release: nothing to install."
   elif [ "$KEEP" = 1 ]; then note "Keeping mbx $HAVE (--keep-version); $LATEST is out."
   elif [ "$ORIGIN" = script ] && [ -n "$TRIPLE" ]; then
     act "update mbx $HAVE to $LATEST (keeps the old one as mbx.previous)" update_release
@@ -395,10 +427,12 @@ case ${SHELL:-} in
 esac
 LINE="export PATH=\"$SHIM_DIR:$BIN_DIR:\$PATH\"  # mbx build cache"
 # No Rust yet: rustup will add its folder in front later, unless it is already on PATH. So name it now, after mbx.
-if [ ! -x "$CARGO_BIN/cargo" ] && ! command -v rustc >/dev/null 2>&1; then LINE="export PATH=\"$SHIM_DIR:$BIN_DIR:$CARGO_BIN:\$PATH\"  # mbx build cache"; fi
+# The same when mbx itself is in there and that folder is not on PATH.
+case ":$PATH:" in *":$CARGO_BIN:"*) on_path=1 ;; *) on_path=0 ;; esac
+if { [ ! -x "$CARGO_BIN/cargo" ] && ! command -v rustc >/dev/null 2>&1; } || { [ "$MAIN" = 1 ] && [ "$on_path" = 0 ]; }; then LINE="export PATH=\"$SHIM_DIR:$BIN_DIR:$CARGO_BIN:\$PATH\"  # mbx build cache"; fi
 if [ -n "${RC:-}" ]; then
   # The line has to come after rustup's own line, or plain cargo goes past mbx.
-  if [ -f "$RC" ] && awk '/# mbx build cache/ { ok = 1; if (index($0, "/.cargo/bin")) safe = 1 } /\.cargo\/env/ { if (!safe) ok = 0 } END { exit !ok }' "$RC"; then
+  if [ -f "$RC" ] && awk '/# mbx build cache/ { ok = 1; if (index($0, "/.cargo/bin")) safe = 1 } /\.cargo\/env/ { if (!safe) ok = 0 } END { exit !ok }' "$RC" && { [ "$MAIN$on_path" != 10 ] || grep -qF "$CARGO_BIN" "$RC"; }; then
     note "$RC already puts mbx first on PATH."
   else
     act "add to $RC: $LINE" sh -c 'printf "\n%s\n" "$1" >> "$2"' sh "$LINE" "$RC"
@@ -520,7 +554,7 @@ EOF
 }
 if [ "$AUTO" = off ]; then
   note "Off. Run this script again whenever you want to update, or add --auto-update."
-elif [ "$WITH_FIXES" = 1 ] || [ -z "$TRIPLE" ] || [ "$MBX" != "$BIN_DIR/mbx" ] || [ "$ORIGIN" = other ]; then
+elif [ "$MAIN" = 1 ] || [ -z "$TRIPLE" ] || [ "$MBX" != "$BIN_DIR/mbx" ] || [ "$ORIGIN" = other ]; then
   [ ! -f "$JOB" ] || act "turn automatic updates off: they would switch cargo back to another mbx" remove_job
   note "Automatic updates only work for the release that this script installs. Your mbx is $MBX: run this script again to update it, or update it where you got it."
 elif [ "$OS" = Linux ] && ! systemctl --user show-environment >/dev/null 2>&1; then

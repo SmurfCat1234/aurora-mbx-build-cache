@@ -16,13 +16,14 @@ what is there, updates or fills in what is missing, and changes a setting of you
 Aurora builds need it.
 
 What it does. Every step checks first and is skipped when it is already done:
-  1. mbx itself. Not installed: the official release from GitHub (SHA-256 checked against the
-     release's SHA256SUMS) goes into %LOCALAPPDATA%\Programs\mbx. Installed by this script, by
-     Scoop or by `cargo install`, and a newer release is out: it is updated the same way it was
-     installed (-KeepVersion skips that). A newer version than the release, your own build, or an
-     mbx from mise, WinGet or elsewhere is left alone. With -WithFixes it builds the newest
-     official mbx main with cargo instead (not a release; it says which commit), and keeps the
-     mbx you have when that build fails or does not start.
+  1. mbx itself. Until mbx 2.6.0 is released, it builds the newest commit of the official mbx main
+     branch with cargo (needs Rust, takes several minutes) and says which commit it installed,
+     because the newest release, 2.5.1, does not have the fixes that Aurora on Windows needs. An
+     mbx that this script or `cargo install` put there earlier is replaced; when the build fails or
+     the new mbx does not start, you keep the one you had. From 2.6.0 on, or with -Release now, it
+     takes the official release instead: a download checked against the release's SHA256SUMS, into
+     %LOCALAPPDATA%\Programs\mbx. Your own build, a newer mbx, or one from mise or WinGet is left
+     alone; one from Scoop is only updated through Scoop. -KeepVersion keeps the mbx you have.
   2. Turns on Developer Mode, so mbx can link each project's `target` folder to the Dev Drive.
   3. Creates a Dev Drive: a dynamically expanding VHDX (it takes space only as it fills),
      formatted ReFS, on the drive with the most free space, sized from that free space
@@ -32,8 +33,8 @@ What it does. Every step checks first and is skipped when it is already done:
      cannot be made (old Windows, too little space), it warns and carries on without one.
   4. Writes mbx settings with `mbx settings set`: cache on the Dev Drive, cache inside a
      project's own rustc wrapper (Aurora's build gate), a size budget (80 % of the Dev Drive),
-     and the Windows workaround for mbx #1306 (build scripts not cached; not needed with -WithFixes
-     or from 2.6.0 on; removed again when this script takes mbx to 2.6.0). Values you set
+     and, only for releases before 2.6.0, the Windows workaround for mbx #1306 (build scripts not
+     cached; removed again when this script moves you to mbx main or 2.6.0). Values you set
      yourself stay, except where Aurora would not be cached or files could get mixed up: those
      are set, and it says so. -UseOurSettings takes all of ours. config.toml is copied first, and
      -RestoreSettings puts that copy back.
@@ -54,7 +55,9 @@ delete mbx-devdrive.vhdx. If you already had a Dev Drive, keep it and delete onl
 #>
 [CmdletBinding()]
 param(
-    # Build official mbx main (a fixed commit with the unreleased Windows fixes) instead of using the release.
+    # Take the newest official release, even while it is older than 2.6.0 (no Rust needed).
+    [switch]$Release,
+    # Build the newest official mbx main, also when 2.6.0 or later is released.
     [switch]$WithFixes,
     # Only print what would be done.
     [switch]$DryRun,
@@ -146,7 +149,7 @@ function Get-MbxOrigin($exe) {
 $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE ".cargo" }
 $configFile = "$env:APPDATA\mbx\config.toml"
 $source = "https://github.com/jdx/mr-boxington"
-$release = "https://github.com/jdx/mr-boxington/releases/latest/download"
+$downloads = "https://github.com/jdx/mr-boxington/releases/latest/download"
 if ($AutoUpdate -and $NoAutoUpdate) { throw "Use either -AutoUpdate or -NoAutoUpdate." }
 $taskName = "Update mbx"
 $task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
@@ -156,6 +159,7 @@ function Remove-UpdateTask($text) {
         catch { throw "Windows did not allow it: $($_.Exception.Message) Run this once in PowerShell as administrator." }
     }
 }
+if ($Release -and $WithFixes) { throw "Use either -Release or -WithFixes." }
 if ($AutoUpdate -and $KeepVersion) { throw "Use either -AutoUpdate or -KeepVersion." }
 if ($NoAutoUpdate) {
     if ($task) { Remove-UpdateTask "Remove the scheduled task '$taskName'" }
@@ -185,7 +189,7 @@ if ($needAdmin -and -not $DryRun -and -not (Test-Admin)) {
 # The updater. Step 1 uses it to update an mbx that this script installed; the daily task of step 6 runs the same file.
 $setupDir = Join-Path $env:LOCALAPPDATA "mbx-setup"
 $updater = Join-Path $setupDir "update-mbx.ps1"
-$earlyFile = Join-Path $setupDir "early-access.txt"   # the commit that -WithFixes built last
+$earlyFile = Join-Path $setupDir "early-access.txt"   # the mbx main commit that this script built last
 $updaterText = @'
 # Updates one mbx.exe to a newer official release of https://github.com/jdx/mr-boxington
 # Written by https://github.com/SmurfCat1234/aurora-mbx-build-cache (install/windows.ps1).
@@ -195,7 +199,8 @@ param(
     [Parameter(Mandatory)][string]$Exe,
     [int]$MinAgeDays = 3,      # skip releases younger than this, so that a bad one can be noticed first
     [switch]$AllowMajor,       # also go from 2.x to 3.x
-    [int]$WaitMinutes = 0      # how long to wait for running builds to end
+    [int]$WaitMinutes = 0,     # how long to wait for running builds to end
+    [switch]$CheckOnly         # change nothing: exit code 0 = an official build, 3 = not
 )
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
@@ -236,6 +241,16 @@ try {
     if (-not (Test-Path $Exe) -and (Test-Path $previous)) { Copy-Item $previous $Exe; Log "$Exe was missing (an update was interrupted): put the previous one back." }
     if (-not (Test-Path $Exe)) { Log "$Exe is gone: nothing to update."; exit 0 }
     $have = VersionOf $Exe
+    # Only replace an official release: a build of your own can have the same version number.
+    function Test-Official {
+        $official = ""
+        try { $official = (Get-FileHash (Get-Official $have "$tmp\old")).Hash }
+        catch { if ("$([int]$_.Exception.Response.StatusCode)" -ne "404") { throw } }   # 404: there is no such release
+        (Get-FileHash $Exe).Hash -eq $official
+    }
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) ("mbx-update-" + [guid]::NewGuid())
+    New-Item -ItemType Directory $tmp | Out-Null
+    if ($CheckOnly) { if (Test-Official) { exit 0 } else { exit 3 } }
     $headers = @{ "User-Agent" = "mbx-updater" }
     if ($env:GITHUB_TOKEN) { $headers.Authorization = "Bearer $env:GITHUB_TOKEN" }
     $all = Invoke-RestMethod "https://api.github.com/repos/jdx/mr-boxington/releases?per_page=30" -Headers $headers -UseBasicParsing
@@ -249,13 +264,7 @@ try {
     }
     if (-not $new) { Log "mbx $have is up to date."; exit 0 }
 
-    $tmp = Join-Path ([IO.Path]::GetTempPath()) ("mbx-update-" + [guid]::NewGuid())
-    New-Item -ItemType Directory $tmp | Out-Null
-    # Only replace an official release: a build of your own can have the same version number.
-    $official = ""
-    try { $official = (Get-FileHash (Get-Official $have "$tmp\old")).Hash }
-    catch { if ("$([int]$_.Exception.Response.StatusCode)" -ne "404") { throw } }   # 404: there is no such release
-    if ((Get-FileHash $Exe).Hash -ne $official) { Log "mbx $new is out, but this mbx $have is not the official build of that version (your own build?): left alone."; exit 3 }
+    if (-not (Test-Official)) { Log "mbx $new is out, but this mbx $have is not the official build of that version (your own build?): left alone."; exit 3 }
     $fresh = Get-Official $new "$tmp\new"
     if ((VersionOf $fresh) -ne $new) { throw "the downloaded mbx is not version $new" }
     Copy-Item $fresh "$Exe.new"
@@ -324,7 +333,7 @@ if ($found) {
         $realCargo = Join-Path $cargoHome "bin\cargo.exe"
         if (-not (Test-Path $realCargo)) { $realCargo = (Get-Command cargo -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source }
         if ($realCargo) { $entry = Get-CargoEntry $realCargo }
-        # a325ec11: the commit that -WithFixes used until 23 Dec 2026
+        # a325ec11: the commit that this script built until 23 Dec 2026
         $early = [bool](@("a325ec11") + @(Get-Content $earlyFile -ErrorAction SilentlyContinue) | Where-Object { $_ -and $entry -match "#$_" })
     }
     $names = @{ script = "installed by this script"; scoop = "from Scoop"; cargo = "from cargo install"; mise = "from mise"; winget = "from WinGet"; other = "installed some other way" }
@@ -336,8 +345,30 @@ if ($config.Count) { Note "Settings file: $configFile ($($config.Count) values)"
 $env:MBX_CACHE_DIR, $env:MBX_WRAP_EXISTING_WRAPPER, $env:MBX_BUILD_SCRIPT_EXECUTION, $env:MBX_SHARE_WORKSPACE_ROOT | Where-Object { $_ } | Select-Object -First 1 |
     ForEach-Object { Write-Warning "MBX_... environment variables are set here. They win over the settings file that this script writes." }
 
+# mbx main or the release? Main until 2.6.0 is out, unless you asked for something else or have an mbx that is not ours to replace.
+$buildMain = [bool]$WithFixes; $hint = ""
+if (-not ($WithFixes -or $Release -or $NoSystemChanges) -and -not ($latest -and $latest -ge [version]"2.6.0")) {
+    if (-not $found) { $buildMain = $true }
+    elseif ($KeepVersion -or -not $latest -or ($have -and $have -gt $latest)) { }   # step 1 says why it stays
+    elseif ($origin -eq "script") {
+        if ($have -and -not $DryRun) {
+            Write-Updater
+            Run { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $updater -Exe $found[0] -CheckOnly }
+            if ($LASTEXITCODE -eq 3) { $ownBuild = $true }
+            elseif ($LASTEXITCODE -ne 0) { throw "Could not check whether your mbx $have is an official release (see the line above). Nothing was changed; run this again." }
+        }
+        if ($have -and $DryRun) { Note "(If that mbx turns out to be your own build, it stays; a preview does not check that.)" }
+        $buildMain = -not $ownBuild
+    } elseif ($origin -eq "cargo") { $buildMain = [bool]($entry -and ($early -or $entry -notmatch '\(')) }
+    else { $hint = "This mbx is $($names[$origin]), so it is not replaced by the newest mbx main, which has fixes that Aurora on Windows needs. To get that: remove this one$(if ($origin -eq 'scoop') { ' (scoop uninstall mr-boxington)' }), then run this script again." }
+}
+if ($buildMain -and -not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+    $why = "Rust was not found, and until mbx 2.6.0 is released this script builds mbx from source. Install Rust from https://rustup.rs (it also offers the Visual Studio C++ build tools, which are needed too), open a new terminal and run this again. Without Rust: add -Release to take mbx $latest, which does not have the newest fixes."
+    if ($DryRun) { Write-Warning $why } else { throw $why }
+}
+
 $wantUpdates = [bool]$AutoUpdate
-if (-not ($AutoUpdate -or $KeepVersion -or $task -or $WithFixes -or $DryRun -or $NoSystemChanges -or $env:CI) -and (-not $found -or $origin -eq "script")) {
+if (-not ($AutoUpdate -or $KeepVersion -or $task -or $buildMain -or $DryRun -or $NoSystemChanges -or $env:CI) -and (-not $found -or $origin -eq "script")) {
     try { $wantUpdates = (Read-Host "    Keep mbx up to date automatically? Once a day, official releases only, 3 days after they come out [Y/n]") -notmatch '^\s*n' }
     catch { Note "No answer possible here: automatic updates stay off (-AutoUpdate turns them on)." }
 }
@@ -345,9 +376,8 @@ if (-not ($AutoUpdate -or $KeepVersion -or $task -or $WithFixes -or $DryRun -or 
 # ---------------------------------------------------------------- 1. mbx itself
 Say "Step 1 of 6: mbx itself"
 $mbx = $null
-if ($WithFixes) {
+if ($buildMain) {
     $cargo = Get-Command cargo -ErrorAction SilentlyContinue
-    if (-not $cargo) { throw "-WithFixes builds mbx with cargo, and cargo was not found. Install Rust from https://rustup.rs first." }
     $mbx = Join-Path $cargoHome "bin\mbx.exe"
     # Not through the mbx shim: it would hold the mbx.exe that is being replaced.
     $realCargo = Join-Path $cargoHome "bin\cargo.exe"
@@ -369,7 +399,7 @@ if ($WithFixes) {
         }
         $env:MBX_REQUIRE_BUILD_SCRIPT_LAUNCHER = "1"   # stop if the Windows helper cannot be built in
         try { Run { & $realCargo install --git $source --branch main mbx --locked @more } } finally { Remove-Item Env:MBX_REQUIRE_BUILD_SCRIPT_LAUNCHER }
-        if ($LASTEXITCODE -ne 0) { throw "The build of mbx main failed (exit $LASTEXITCODE). Nothing was replaced: $(if ($found) { "you still have the mbx from before" } else { 'run this script without -WithFixes to get the release' })." }
+        if ($LASTEXITCODE -ne 0) { throw "The build of mbx main failed (exit $LASTEXITCODE). Nothing was replaced: $(if ($found) { "you still have the mbx from before" } else { 'run this script with -Release to get the newest release' })." }
         $works = [bool](Get-MbxVersion $mbx)
         if ($works) { Run { & $mbx settings ls } | Out-Null; $works = $LASTEXITCODE -eq 0 }
         if (-not $works) {
@@ -380,6 +410,10 @@ if ($WithFixes) {
         $commit = if ((Get-CargoEntry $realCargo) -match '#([0-9a-f]{7,40})\)') { $Matches[1] }
         New-Item -ItemType Directory $setupDir -Force | Out-Null
         Set-Content $earlyFile $commit -Encoding ASCII
+        if ($dirs -notcontains (Split-Path $mbx)) {   # a cargo that does not come from rustup
+            [Environment]::SetEnvironmentVariable("Path", ([Environment]::GetEnvironmentVariable("Path", "User").TrimEnd(";") + ";" + (Split-Path $mbx)), "User")
+            Update-SessionPath
+        }
         Note "Installed the official mbx main at commit ${commit}: $source/commit/$commit"
     }
     foreach ($other in $ahead | Where-Object { (Get-MbxOrigin $_) -eq "script" }) {
@@ -387,6 +421,7 @@ if ($WithFixes) {
     }
 } else {
     $install = -not $found
+    if ($hint) { Write-Warning $hint }
     if ($found) {
         $mbx = $found[0]
         if (-not $have) {
@@ -394,8 +429,9 @@ if ($WithFixes) {
             $install = $true
         } elseif (-not $latest) { Note "Keeping mbx ${have}: the newest release could not be looked up."
         } elseif ($have -gt $latest) { Note "Keeping mbx ${have}: it is newer than the newest release ($latest)."
-        } elseif ($early -and $latest -lt [version]"2.6.0") { Note "Keeping your early-access build: no release has its fixes yet."
-        } elseif ($have -eq $latest) { Note "mbx $have is the newest release: nothing to install."
+        } elseif ($ownBuild) { Note "Keeping mbx ${have}: it is not an official build (your own?). To use the newest mbx main instead: add -WithFixes."
+        } elseif ($early -and $KeepVersion) { Note "Keeping the mbx main build you have (-KeepVersion)."
+        } elseif ($have -eq $latest -and -not ($early -and $Release)) { Note "mbx $have is the newest release: nothing to install."
         } elseif ($KeepVersion) { Note "Keeping mbx $have (-KeepVersion); $latest is out."
         } elseif ($origin -eq "script") {
             Act "Update mbx $have to $latest (keeps the old one as mbx.exe.previous)" {
@@ -439,8 +475,8 @@ if ($WithFixes) {
             New-Item -ItemType Directory $tmp | Out-Null
             try {
                 if (Test-Path $mbx) { Move-Item $mbx "$mbx.previous" -Force }   # one that did not start
-                Invoke-WebRequest "$release/$archive" -OutFile "$tmp\$archive" -UseBasicParsing
-                Invoke-WebRequest "$release/SHA256SUMS" -OutFile "$tmp\SHA256SUMS" -UseBasicParsing
+                Invoke-WebRequest "$downloads/$archive" -OutFile "$tmp\$archive" -UseBasicParsing
+                Invoke-WebRequest "$downloads/SHA256SUMS" -OutFile "$tmp\SHA256SUMS" -UseBasicParsing
                 $line = Get-Content "$tmp\SHA256SUMS" | Where-Object { $_ -match ("\s\*?" + [regex]::Escape($archive) + "$") }
                 if (-not $line) { throw "$archive is not listed in SHA256SUMS" }
                 $expected = ($line -split "\s+")[0]
@@ -581,7 +617,7 @@ else {
 }
 $now = if ($mbx -and (Test-Path $mbx)) { Get-MbxVersion $mbx } else { $latest }
 if ($DryRun -and $planned) { $now = $planned }   # preview the version that would be there
-$fixed = $WithFixes -or $early -or ($now -and $now -ge [version]"2.6.0")   # has the fix for #1306
+$fixed = $buildMain -or $early -or ($now -and $now -ge [version]"2.6.0")   # has the fix for #1306
 $settings = [ordered]@{}
 if ($cacheDir) { $settings["cache_dir"] = $cacheDir }
 if ($now -and $now -lt [version]"2.4.0") { Write-Warning "mbx $now cannot cache Aurora builds: that needs 2.4.0 or later. Update mbx, then run this again." }
@@ -629,7 +665,7 @@ if (-not $UseOurSettings -and $size -match '^\s*([\d.]+)\s*([KMG]?)(i?B)?\s*$' -
     Write-Warning "gc.max_total_size = $size is small for Aurora: mbx may delete builds before you use them again. We suggest 20GiB or more."
 }
 if ($fixed -and $config["build_script_execution"] -eq "false") {
-    if ($UseOurSettings -or $WithFixes -or ($have -and $have -lt [version]"2.6.0")) { Set-Mbx "   (this mbx has the fix, the workaround is not needed)" @("unset", "build_script_execution") }
+    if ($UseOurSettings -or $buildMain -or ($have -and $have -lt [version]"2.6.0")) { Set-Mbx "   (this mbx has the fix, the workaround is not needed)" @("unset", "build_script_execution") }
     else { Note "build_script_execution = false was only needed before mbx 2.6.0. To cache build scripts again: mbx settings unset build_script_execution" }
 }
 if (-not $fixed -and $config["share_workspace_root"] -eq "true") {
@@ -677,7 +713,7 @@ Act "mbx doctor" { Run { & $mbx doctor } }
 
 # ---------------------------------------------------------------- 6. automatic updates
 Say "Step 6 of 6: automatic updates"
-$canUpdate = -not $WithFixes -and -not $ownBuild -and $mbx -and (Get-MbxOrigin $mbx) -eq "script"
+$canUpdate = -not $buildMain -and -not $ownBuild -and $mbx -and (Get-MbxOrigin $mbx) -eq "script"
 if ($NoSystemChanges) {
     Note "Test mode: skipped."
 } elseif ($KeepVersion) {
@@ -687,7 +723,7 @@ if ($NoSystemChanges) {
     Note "Off. Run this script again whenever you want to update, or add -AutoUpdate."
 } elseif (-not $canUpdate) {
     if ($task) { Remove-UpdateTask "Remove the scheduled task '$taskName': it would switch cargo back to another mbx" }
-    Write-Warning "Automatic updates only work for the release that this script installs. $(if ($WithFixes) { 'To update early access, run this script with -WithFixes again; when 2.6.0 is out, run the normal command.' } else { "Your mbx came from somewhere else ($mbx): update it there, or run this script again." })"
+    Write-Warning "Automatic updates only work for the release that this script installs. $(if ($buildMain) { 'You have a build of mbx main: run this script again to update it. Once mbx 2.6.0 is out, that takes you to the release, and automatic updates can be turned on.' } else { "Your mbx came from somewhere else ($mbx): update it there, or run this script again." })"
 } else {
     Act "$(if ($task) { 'Refresh' } else { 'Add' }) the scheduled task '$taskName': once a day, new official releases that are at least 3 days old" {
         Write-Updater

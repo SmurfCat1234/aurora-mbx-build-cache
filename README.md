@@ -302,8 +302,10 @@ The mbx maintainer (jdx) built all five within two days. He wrote the code himse
 | Switch the installer to 2.6.0, build-script caching back on | us | ➡️ when it is released |
 | Time Aurora with the official fixes | us | ✅ [38 to 43 s](#the-road-back-to-22-seconds) with our Aurora patch, 520 s without it; again with the released 2.6.0 |
 | Aurora build scripts without clone paths, the patch behind the 40 seconds | Aurora review | ⏳ open as [#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093) since 23 Dec, waits for a review slot |
-| Clones inside other clones (Aurora [#6988](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988)) | Aurora review | ⏳ open, waits for a review slot; no effect on build time |
-| WinGet package ([#510776](https://github.com/microsoft/winget-pkgs/pull/510776)) | WinGet moderators | ⏳ validation passed |
+| Clones inside other clones (Aurora [#6988](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988)) | us, then Aurora review | ⏳ open; conflicts with newer Aurora code and has to be updated, then waits for a review slot; no effect on build time |
+| WinGet package ([#510776](https://github.com/microsoft/winget-pkgs/pull/510776)) | WinGet moderators | ⏳ validation passed, waiting for a moderator |
+| Edits got slower with `shared_incremental` on, in a crate that mbx cannot cache | us, then mbx | 🔬 found while timing ripgrep (later edits 3.1 s instead of 1.6 s); a fix is written, some tests still have to run; not reported yet |
+| Store shared incremental state once, from the unedited build, instead of after every edit | us | 🔬 prototype: one test failed for a reason we do not know yet and passed when run alone; the other failures are not from the prototype; speed not measured |
 | Time a full Aurora build on macOS and Linux | us | ➡️ not measured yet |
 
 Every item with its cause and follow-up: [docs/timeline.md](docs/timeline.md).
@@ -317,6 +319,7 @@ Every item with its cause and follow-up: [docs/timeline.md](docs/timeline.md).
 - **If you stay on 2.5.1 on Windows, set `build_script_execution = false`** and leave `share_workspace_root` off. The script does this when you ask it for the release (`-Release`).
 - **Every bug we reported to mbx is fixed in its main branch.** The last one, [#1341](https://github.com/jdx/mr-boxington/pull/1341), was merged on 23 Dec. The fixes that change mbx itself are listed for mbx 2.6.0 in the [release pull request #1310](https://github.com/jdx/mr-boxington/pull/1310), which has no date yet.
 - **In testing:** with those fixes and a small patch to Aurora ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), open), a second clone takes [38 to 43 seconds](#the-road-back-to-22-seconds). With the fixes alone it took 520 seconds.
+- **We are working on two more things in mbx:** a slowdown we found while timing ripgrep, and a prototype that stores shared incremental state only once. Neither is finished or part of 2.6.0. [Chapter 6](#chapter-6-what-is-left) has the details.
 - **Next on our side:** get that patch through Aurora's review, and measure again with the released 2.6.0.
 
 ### 6.1 Merged, waiting for a release
@@ -784,7 +787,7 @@ Optional settings we use: `[gc] max_total_size = "200GiB"` (the cache, every clo
 
 ### 8.2 Reports and ideas
 
-| Item | What | Status, 23 Dec 05:25 UTC |
+| Item | What | Status, 24 Dec 03:40 UTC |
 |---|---|---|
 | [#1306](https://github.com/jdx/mr-boxington/issues/1306) → [#1320](https://github.com/jdx/mr-boxington/pull/1320) | Build-script output restored into other clones (Windows) | ✅ merged, not released |
 | Comments on [#1320](https://github.com/jdx/mr-boxington/pull/1320) → [#1333](https://github.com/jdx/mr-boxington/pull/1333) | The same through 8.3 short names (aws-lc-sys) | ✅ merged, not released |
@@ -797,7 +800,7 @@ Optional settings we use: `[gc] max_total_size = "200GiB"` (the cache, every clo
 | [#1299](https://github.com/jdx/mr-boxington/discussions/1299) → [#1312](https://github.com/jdx/mr-boxington/pull/1312), [#1300](https://github.com/jdx/mr-boxington/discussions/1300) → [#1314](https://github.com/jdx/mr-boxington/pull/1314) | Compiler memory on Windows, pause when memory is low | ✅ merged, not released ([test 1](https://github.com/jdx/mr-boxington/pull/1312#issuecomment-7937675535), [test 2](https://github.com/jdx/mr-boxington/discussions/1300#discussioncomment-20616080)) |
 | [#1339](https://github.com/jdx/mr-boxington/issues/1339) → [#1340](https://github.com/jdx/mr-boxington/pull/1340) | Several first-time release links are let in at once and use up the memory | ✅ merged 23 Dec; follow-up [#1341](https://github.com/jdx/mr-boxington/pull/1341) merged 23 Dec; not released, not tested on Windows by us yet |
 | [#1335](https://github.com/jdx/mr-boxington/issues/1335) → [#1336](https://github.com/jdx/mr-boxington/pull/1336) | mbx's Windows tests replaced the developer's Cargo shim | ✅ merged |
-| Aurora [#6988](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988) | Edge cases of the two folder lookups from fixes 6 and 8 | ⏳ open; no effect on build time |
+| Aurora [#6988](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988) | Edge cases of the two folder lookups from fixes 6 and 8 | ⏳ open, has a merge conflict; no effect on build time |
 | [cargo#17453](https://github.com/rust-lang/cargo/issues/17453) | Windows data for `-Zshared-object-storage`: −9 % disk, −16 % with trim-paths | prepared, not posted |
 | [winget-pkgs#510776](https://github.com/microsoft/winget-pkgs/pull/510776) | WinGet package for mbx | ⏳ checks passed, waiting for a moderator; still at 2.2.0 |
 

@@ -94,7 +94,7 @@
 <text x="613.0" y="497.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>Follow-up in Aurora</tspan></text>
 <text x="613.0" y="516.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988" target="_blank" rel="noopener"><tspan class="lk">#6988</tspan></a><tspan>: a clone inside another clone</tspan></text>
 <g transform="translate(620.0 544.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="632.0" y="548.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>waiting for a review slot</tspan></text>
+<text x="632.0" y="548.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>open, has a conflict</tspan></text>
 </g>
 <g transform="translate(31.0 594.0)"><circle r="7" fill="#6fdc93"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
 <text x="44.0" y="598.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">done</text>

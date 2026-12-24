@@ -16,7 +16,7 @@
 #   ... | sh -s -- --keep-version       stay on the installed mbx; also turns automatic updates off
 #   ... | sh -s -- --use-our-settings   also replace settings that are a matter of taste (default: keep yours)
 #   ... | sh -s -- --restore-settings   only put back the settings from before the last change by this script
-#   ... | sh -s -- --with-fixes         build official mbx main at a fixed commit, newer than the release (needs cargo)
+#   ... | sh -s -- --with-fixes         build the newest official mbx main instead of the release (needs cargo)
 #
 # What it does. It first looks at what is there; every step is skipped when it is already done:
 #   1. mbx itself. Not installed: the official prebuilt release (SHA-256 checked against SHA256SUMS)
@@ -40,7 +40,6 @@
 set -eu
 
 SOURCE=https://github.com/jdx/mr-boxington
-FIX_REV=a325ec1167e9d973e37fe70a087d1fe9eaf67237   # official main, 23 Dec 2026
 RELEASE=https://github.com/jdx/mr-boxington/releases/latest/download
 WITH_FIXES=0
 DRY=0
@@ -156,6 +155,7 @@ fi
 
 # The updater. Step 1 uses it to update an mbx that this script installed; the daily job of step 5 runs the same file.
 SETUP_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/mbx-setup
+EARLY_FILE=$SETUP_DIR/early-access.txt   # the commit that --with-fixes built last
 UPDATER=$SETUP_DIR/update-mbx.sh
 write_updater() {
   mkdir -p "$SETUP_DIR"
@@ -275,7 +275,8 @@ if [ -n "$MBX" ]; then
   if [ "$ORIGIN" = cargo ]; then
     real=$CARGO_BIN/cargo; [ -x "$real" ] || real=cargo
     entry=$("$real" install --list 2>/dev/null </dev/null | grep '^mbx v' || true)
-    case $entry in *a325ec11*) EARLY=1 ;; esac
+    # a325ec11: the commit that --with-fixes used until 23 Dec 2026
+    for c in a325ec11 $(cat "$EARLY_FILE" 2>/dev/null || true); do case $entry in *"#$c"*) EARLY=1 ;; esac; done
   fi
   case $ORIGIN in script) from="installed by this script" ;; cargo) from="from cargo install" ;; mise) from="from mise" ;; *) from="installed some other way" ;; esac
   note "mbx ${HAVE:-(does not start)}, $from: $MBX"
@@ -322,10 +323,30 @@ cargo_install() {
   real=$CARGO_BIN/cargo; [ -x "$real" ] || real=cargo
   "$real" install "$@" mbx --locked
 }
+cargo_entry() { "$real" install --list 2>/dev/null </dev/null | grep '^mbx v' || true; }
+install_main() {
+  new=$CARGO_BIN/mbx; had=0; force=
+  real=$CARGO_BIN/cargo; [ -x "$real" ] || real=cargo
+  if [ -x "$new" ]; then
+    had=1; cp -p "$new" "$new.previous"
+    [ -n "$(cargo_entry)" ] || force=--force   # cargo does not replace a file it does not know
+  fi
+  cargo_install --git "$SOURCE" --branch main $force || { echo "The build of mbx main failed. Nothing was replaced; without --with-fixes this script installs the release." >&2; exit 1; }
+  if [ -z "$(version_of "$new")" ] || ! "$new" settings ls >/dev/null; then
+    "$real" uninstall mbx >/dev/null 2>&1 || rm -f "$new"
+    if [ "$had" = 1 ]; then mv "$new.previous" "$new"; back="Put the mbx from before back."; else back="Removed it again."; fi
+    echo "The new mbx main does not start or cannot read your settings (see above). $back" >&2; exit 1
+  fi
+  commit=$(cargo_entry | sed -n 's/.*#\([0-9a-f]\{7,40\}\)).*/\1/p')
+  mkdir -p "$SETUP_DIR"; echo "$commit" > "$EARLY_FILE"
+  note "Installed the official mbx main at commit $commit: $SOURCE/commit/$commit"
+}
 if [ "$WITH_FIXES" = 1 ]; then
-  note "Official mbx main at a fixed commit: not a release yet. The fixes we waited for only matter on Windows."
-  act "cargo install --git $SOURCE --rev $FIX_REV mbx --locked   (several minutes)" cargo_install --git "$SOURCE" --rev "$FIX_REV"
-  if [ -x "$BIN_DIR/mbx" ]; then note "Another mbx is in $BIN_DIR and comes first on PATH: remove it (rm $BIN_DIR/mbx), or typing 'mbx' runs the old one."; fi
+  note "The newest commit of the official mbx main branch: not a release yet, so it can have new problems."
+  act "cargo install --git $SOURCE --branch main mbx --locked   (several minutes)" install_main
+  if [ -e "$BIN_DIR/mbx" ] && [ "$BIN_DIR" != "$CARGO_BIN" ]; then
+    act "set the other mbx aside, so that the new one is used ($BIN_DIR/mbx -> mbx.release)" mv "$BIN_DIR/mbx" "$BIN_DIR/mbx.release"
+  fi
   MBX=$CARGO_BIN/mbx
 elif [ -n "$MBX" ]; then
   if [ -z "$HAVE" ]; then
@@ -341,10 +362,8 @@ elif [ -n "$MBX" ]; then
   elif [ "$ORIGIN" = cargo ]; then
     case $entry in
       "") note "Keeping mbx $HAVE: cargo does not know where it came from. $LATEST is out." ;;
-      *"("*) case $entry in
-          *a325ec11*) act "update mbx $HAVE to $LATEST with cargo install   (several minutes)" cargo_install --version "$LATEST" --force ;;
-          *) note "Keeping mbx $HAVE: you built it yourself ($entry). $LATEST is out." ;;
-        esac ;;
+      *"("*) if [ "$EARLY" = 1 ]; then act "update mbx $HAVE to $LATEST with cargo install   (several minutes)" cargo_install --version "$LATEST" --force
+        else note "Keeping mbx $HAVE: you built it yourself ($entry). $LATEST is out."; fi ;;
       *) act "update mbx $HAVE to $LATEST with cargo install   (several minutes)" cargo_install --version "$LATEST" --force ;;
     esac
   else

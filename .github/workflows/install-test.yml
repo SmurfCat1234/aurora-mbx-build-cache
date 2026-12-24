@@ -201,7 +201,7 @@ jobs:
           if mbx --version | grep -qF 2.3.0; then echo "not updated"; exit 1; fi
           [ ! -e ~/.local/bin/mbx ]
 
-  # The early-access option: official mbx main at a fixed commit. Two checkouts of a crate that uses
+  # The early-access option: the newest official mbx main. Two checkouts of a crate that uses
   # aws-lc-sys, on C: (which keeps 8.3 short names), must each get their own build-script paths.
   windows-with-fixes:
     name: Windows (-WithFixes)
@@ -212,7 +212,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install
         shell: powershell
-        run: '& .\install\windows.ps1 -WithFixes -NoDevDrive'
+        run: |
+          & .\install\windows.ps1 -NoDevDrive   # the way most people get there: the release first
+          & .\install\windows.ps1 -WithFixes -NoDevDrive
+          $entry = "$(& "$HOME\.cargo\bin\cargo.exe" install --list)"; $entry
+          if ($entry -notmatch "mr-boxington\?branch=main#") { throw "not built from main" }
+          if ((Get-Command mbx).Source -ne "$HOME\.cargo\bin\mbx.exe") { throw "the release is still used: $((Get-Command mbx).Source)" }
+          if ("$(mbx settings get build_script_execution)" -ne "true") { throw "the workaround is still on" }
       - name: Two checkouts of an aws-lc-sys project
         shell: powershell
         run: |
@@ -246,18 +252,48 @@ jobs:
       - name: The normal command afterwards keeps the early-access build
         shell: powershell
         run: |
+          $before = "$(& "$HOME\.cargo\bin\cargo.exe" install --list)"
           & .\install\windows.ps1 -NoDevDrive
-          if ("$(& "$HOME\.cargo\bin\cargo.exe" install --list)" -notmatch "a325ec11") { throw "the early-access build was replaced" }
+          if ("$(& "$HOME\.cargo\bin\cargo.exe" install --list)" -ne $before) { throw "the early-access build was replaced" }
           if ("$(mbx settings get build_script_execution)" -ne "true") { throw "the workaround was switched on" }
+      - name: A build that fails, or an mbx that does not start, leaves the old mbx in place
+        shell: powershell
+        run: |
+          $fake = "C:\fake-cargo"; New-Item -ItemType Directory "$fake\bin" | Out-Null; Copy-Item "$HOME\.cargo\bin\mbx.exe" "$fake\bin"
+          Set-Content "$fake\bin\cargo.cmd" -Encoding ASCII -Value '@echo off', 'if "%2"=="--list" (echo mbx v2.5.1:& exit /b 0)', 'if "%1"=="uninstall" (del "%~dp0mbx.exe"& exit /b 0)', 'if defined FAKE_FAIL exit /b 101', 'type nul > "%~dp0mbx.exe"', 'exit /b 0'
+          $env:CARGO_HOME = $fake; $env:Path = "$fake\bin;$env:Path"
+          foreach ($fail in "1", "") {
+            $env:FAKE_FAIL = $fail; $stopped = ""
+            try { & .\install\windows.ps1 -WithFixes -NoDevDrive } catch { $stopped = "$_" }
+            "stopped: $stopped"
+            if ($stopped -notmatch $(if ($fail) { "build of mbx main failed" } else { "Put the mbx from before back" })) { throw "wrong or no message" }
+            if ("$(& "$fake\bin\mbx.exe" --version)" -notmatch "^mbx ") { throw "the old mbx is gone" }
+          }
 
   unix-with-fixes:
     name: Linux (--with-fixes)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sh install/unix.sh --with-fixes
+      - name: A release in ~/.local/bin and an older early-access build are both replaced
+        run: |
+          sh install/unix.sh
+          cargo install --git https://github.com/jdx/mr-boxington --rev a325ec1167e9d973e37fe70a087d1fe9eaf67237 mbx --locked
+          sh install/unix.sh --with-fixes
+          cargo install --list; cargo install --list | grep -F "mr-boxington?branch=main#$(git ls-remote https://github.com/jdx/mr-boxington refs/heads/main | cut -c1-8)"
+          [ ! -e ~/.local/bin/mbx ]; [ -e ~/.local/bin/mbx.release ]
+          before=$(cargo install --list); sh install/unix.sh; [ "$(cargo install --list)" = "$before" ]   # the normal command keeps it
         env:
           SHELL: /bin/bash
+      - name: A build that fails, or an mbx that does not start, leaves the old mbx in place
+        run: |
+          mkdir -p fake/bin; cp ~/.cargo/bin/mbx fake/bin/
+          { echo '#!/bin/sh'; echo 'b=$(dirname "$0")'; echo 'case "$1 $2" in "install --list") echo "mbx v2.5.1:"; exit 0 ;; uninstall*) rm "$b/mbx"; exit 0 ;; esac'
+            echo '[ -z "$FAKE_FAIL" ] || exit 101'; echo 'printf "#!/bin/sh\nexit 1\n" > "$b/mbx"'; } > fake/bin/cargo; chmod +x fake/bin/cargo
+          for fail in 1 ""; do
+            if FAKE_FAIL=$fail CARGO_HOME=$PWD/fake PATH=$PWD/fake/bin:$PATH sh install/unix.sh --with-fixes; then echo "did not stop"; exit 1; fi
+            fake/bin/mbx --version
+          done
       - run: |
           export PATH="$HOME/.local/share/mbx/bin:$HOME/.cargo/bin:$PATH"
           mbx --version

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 938" width="900" height="938" role="img" aria-label="How we got here, step by step" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 1054" width="900" height="1054" role="img" aria-label="How we got here, step by step" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>How we got here, step by step</title>
 <style>a{cursor:pointer}.lk{text-decoration:underline dotted #6b778e}a:hover .lk,.lk:hover{fill:#0c428c;text-decoration:underline solid #0c428c}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:stroke-width .15s}.node:hover .box{stroke-width:3}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
-<rect x="0.5" y="0.5" width="899" height="937" rx="6" fill="#e6ebf4" stroke="#bcc7d9"/>
+<rect x="0.5" y="0.5" width="899" height="1053" rx="6" fill="#e6ebf4" stroke="#bcc7d9"/>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b778e"/></marker></defs>
 <text x="24.0" y="36.0" font-size="17" fill="#141a26" font-weight="600" text-anchor="start">How we got here, step by step</text>
 <text x="24.0" y="58.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">The grey boxes are the steps, top to bottom. Left: what changed in mbx. Right: Aurora and our tests. Underlined words are links.</text>
@@ -13,6 +13,7 @@
 <path d="M450.0 536V550.0H450.0V561" fill="none" stroke="#6b778e" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M450.0 652V666.0H450.0V677" fill="none" stroke="#6b778e" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M450.0 768V782.0H450.0V793" fill="none" stroke="#6b778e" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M450.0 884V898.0H450.0V909" fill="none" stroke="#6b778e" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M585 260.0H627" fill="none" stroke="#6b778e" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M315 260.0H273" fill="none" stroke="#6b778e" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M315 376.0H273" fill="none" stroke="#6b778e" stroke-width="1.4" marker-end="url(#arr)"/>
@@ -25,6 +26,8 @@
 <path d="M585 724.0H627" fill="none" stroke="#6b778e" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M315 840.0H273" fill="none" stroke="#6b778e" stroke-width="1.4" marker-end="url(#arr)"/>
 <path d="M585 840.0H627" fill="none" stroke="#6b778e" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M315 956.0H273" fill="none" stroke="#6b778e" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M585 956.0H627" fill="none" stroke="#6b778e" stroke-width="1.4" marker-end="url(#arr)"/>
 <g class="node">
 <rect class="box" x="240" y="80" width="420" height="64" rx="10" fill="#fac1bd" stroke="#a9221a" stroke-width="1.5"/>
 <text x="253.0" y="103.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>Every new clone rebuilt Aurora from scratch</tspan></text>
@@ -67,10 +70,17 @@
 </g>
 <g class="node">
 <rect class="box" x="315" y="796" width="270" height="88" rx="10" fill="#fbfcfe" stroke="#556074" stroke-width="1.5"/>
-<text x="328.0" y="819.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>6 · What is left</tspan></text>
-<text x="328.0" y="838.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>one mbx release, one Aurora patch</tspan></text>
+<text x="328.0" y="819.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>6 · Five reports in one day</tspan></text>
+<text x="328.0" y="838.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>builds after a commit, first edits</tspan></text>
 
-<text x="328.0" y="872.0" font-size="12" fill="#556074" font-weight="600" text-anchor="start"><tspan>today</tspan></text>
+<text x="328.0" y="872.0" font-size="12" fill="#556074" font-weight="600" text-anchor="start"><tspan>24 Dec</tspan></text>
+</g>
+<g class="node">
+<rect class="box" x="315" y="912" width="270" height="88" rx="10" fill="#fbfcfe" stroke="#556074" stroke-width="1.5"/>
+<text x="328.0" y="935.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>7 · What is left</tspan></text>
+<text x="328.0" y="954.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>one mbx release, one Aurora patch</tspan></text>
+
+<text x="328.0" y="988.0" font-size="12" fill="#556074" font-weight="600" text-anchor="start"><tspan>today</tspan></text>
 </g>
 <g class="node">
 <rect class="box" x="630" y="216" width="246" height="88" rx="10" fill="#f3d6d3" stroke="#87403c" stroke-width="1.5" stroke-dasharray="5 4"/>
@@ -150,26 +160,42 @@
 </g>
 <g class="node">
 <rect class="box" x="24" y="796" width="246" height="88" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/>
-<text x="37.0" y="819.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>In mbx</tspan></text>
-<text x="37.0" y="838.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>release 2.6.0 (</tspan><a href="https://github.com/jdx/mr-boxington/pull/1310" xlink:href="https://github.com/jdx/mr-boxington/pull/1310" target="_blank" rel="noopener"><tspan class="lk">#1310</tspan></a><tspan>)</tspan></text>
-<text x="37.0" y="854.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>fixes for our reports to 23 Dec</tspan></text>
+<text x="37.0" y="819.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>Four fixed, one half fixed</tspan></text>
+<text x="37.0" y="838.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1346" xlink:href="https://github.com/jdx/mr-boxington/pull/1346" target="_blank" rel="noopener"><tspan class="lk">#1346</tspan></a><tspan>, </tspan><a href="https://github.com/jdx/mr-boxington/pull/1347" xlink:href="https://github.com/jdx/mr-boxington/pull/1347" target="_blank" rel="noopener"><tspan class="lk">#1347</tspan></a><tspan>, </tspan><a href="https://github.com/jdx/mr-boxington/pull/1350" xlink:href="https://github.com/jdx/mr-boxington/pull/1350" target="_blank" rel="noopener"><tspan class="lk">#1350</tspan></a><tspan>,</tspan></text>
+<text x="37.0" y="854.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1352" xlink:href="https://github.com/jdx/mr-boxington/pull/1352" target="_blank" rel="noopener"><tspan class="lk">#1352</tspan></a><tspan>, </tspan><a href="https://github.com/jdx/mr-boxington/pull/1353" xlink:href="https://github.com/jdx/mr-boxington/pull/1353" target="_blank" rel="noopener"><tspan class="lk">#1353</tspan></a><tspan>; open: </tspan><a href="https://github.com/jdx/mr-boxington/pull/1360" xlink:href="https://github.com/jdx/mr-boxington/pull/1360" target="_blank" rel="noopener"><tspan class="lk">#1360</tspan></a></text>
 <g transform="translate(44.0 868.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="56.0" y="872.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>waiting for the maintainer</tspan></text>
+<text x="56.0" y="872.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>merged, not released</tspan></text>
 </g>
 <g class="node">
 <rect class="box" x="630" y="796" width="246" height="88" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/>
-<text x="643.0" y="819.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>In Aurora</tspan></text>
-<text x="643.0" y="838.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>our patch </tspan><a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" target="_blank" rel="noopener"><tspan class="lk">#7093</tspan></a></text>
-<text x="643.0" y="854.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>then time the 2.6.0 release</tspan></text>
+<text x="643.0" y="819.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>Build after a commit</tspan></text>
+<text x="643.0" y="838.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>about 6 min instead of 41 s;</tspan></text>
+<text x="643.0" y="854.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>our test of </tspan><a href="https://github.com/jdx/mr-boxington/pull/1360" xlink:href="https://github.com/jdx/mr-boxington/pull/1360" target="_blank" rel="noopener"><tspan class="lk">#1360</tspan></a><tspan> worked</tspan></text>
 <g transform="translate(650.0 868.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="662.0" y="872.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>waiting for a review slot</tspan></text>
+<text x="662.0" y="872.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>waiting for that fix</tspan></text>
 </g>
-<g transform="translate(31.0 914.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
-<text x="44.0" y="918.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">done</text>
-<g transform="translate(100.6 914.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="113.6" y="918.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">in progress or waiting</text>
-<g transform="translate(276.4 914.0)"><circle r="7" fill="#174fae"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.3 0H3M.4 -2.8L3.2 0L.4 2.8"/></g></g>
-<text x="289.4" y="918.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">next on our side</text>
-<g transform="translate(416.8 914.0)"><circle r="7" fill="#87403c"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-2.5 -2.5L2.5 2.5M2.5 -2.5L-2.5 2.5"/></g></g>
-<text x="429.8" y="918.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">rejected or withdrawn</text>
+<g class="node">
+<rect class="box" x="24" y="912" width="246" height="88" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/>
+<text x="37.0" y="935.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>In mbx</tspan></text>
+<text x="37.0" y="954.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>release 2.6.0 (</tspan><a href="https://github.com/jdx/mr-boxington/pull/1310" xlink:href="https://github.com/jdx/mr-boxington/pull/1310" target="_blank" rel="noopener"><tspan class="lk">#1310</tspan></a><tspan>)</tspan></text>
+<text x="37.0" y="970.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>with the fixes for our reports</tspan></text>
+<g transform="translate(44.0 984.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
+<text x="56.0" y="988.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>waiting for the maintainer</tspan></text>
+</g>
+<g class="node">
+<rect class="box" x="630" y="912" width="246" height="88" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/>
+<text x="643.0" y="935.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>In Aurora</tspan></text>
+<text x="643.0" y="954.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>our patch </tspan><a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" target="_blank" rel="noopener"><tspan class="lk">#7093</tspan></a></text>
+<text x="643.0" y="970.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>then time the 2.6.0 release</tspan></text>
+<g transform="translate(650.0 984.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
+<text x="662.0" y="988.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>waiting for a review slot</tspan></text>
+</g>
+<g transform="translate(31.0 1030.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="44.0" y="1034.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">done</text>
+<g transform="translate(100.6 1030.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
+<text x="113.6" y="1034.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">in progress or waiting</text>
+<g transform="translate(276.4 1030.0)"><circle r="7" fill="#174fae"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.3 0H3M.4 -2.8L3.2 0L.4 2.8"/></g></g>
+<text x="289.4" y="1034.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">next on our side</text>
+<g transform="translate(416.8 1030.0)"><circle r="7" fill="#87403c"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-2.5 -2.5L2.5 2.5M2.5 -2.5L-2.5 2.5"/></g></g>
+<text x="429.8" y="1034.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">rejected or withdrawn</text>
 </svg>

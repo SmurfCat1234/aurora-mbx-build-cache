@@ -449,7 +449,8 @@ def journey_overview():
         ("3 \u00b7 Remove the misses between clones", ["10\u201344 steps rebuilt in a second clone"], "19\u201320 Dec"),
         ("4 \u00b7 Benchmark, then two Windows bugs", ["undoing an edit: 57 s \u2192 6 s"], "20\u201323 Dec"),
         ("5 \u00b7 Five ideas for mbx", ["memory, parallel builds, first edits"], "21\u201323 Dec"),
-        ("6 \u00b7 What is left", ["one mbx release, one Aurora patch"], "today")])]
+        ("6 \u00b7 Five reports in one day", ["builds after a commit, first edits"], "24 Dec"),
+        ("7 \u00b7 What is left", ["one mbx release, one Aurora patch"], "today")])]
     side = [(0, R, "off", "Other tools",
              [[L("sccache", TOOL["sccache"]), ", ", L("kache", TOOL["kache"]), ", ", L("Forge", TOOL["Forge"]), ","],
               [L("Relax", TOOL["Relax"]), ", ", L("Blaze", TOOL["Blaze"]), ", ", L("Flint", TOOL["Flint"])]], "did not fit"),
@@ -468,14 +469,17 @@ def journey_overview():
              [[L("#1312", mpr(1312)), ", ", L("#1314", mpr(1314)), ", ", L("#1316", mpr(1316)), ","], [L("#1319", mpr(1319)), ", ", L("#1321", mpr(1321))]],
              [L("merged, coming in 2.6.0", mpr(1310))]),
             (4, R, "done", "Four more reports followed", [[L("#1330", mis(1330)), ", ", L("#1334", mis(1334)), ","], [L("#1335", mis(1335)), ", ", L("#1339", mis(1339))]], "all four fixed"),
-            (5, Lx, "wait", "In mbx", [["release 2.6.0 (", L("#1310", mpr(1310)), ")"], "fixes for our reports to 23 Dec"], "waiting for the maintainer"),
-            (5, R, "wait", "In Aurora", [["our patch ", L("#7093", apr(7093))], "then time the 2.6.0 release"], "waiting for a review slot")]
+            (5, Lx, "wait", "Four fixed, one half fixed",
+             [[L("#1346", mpr(1346)), ", ", L("#1347", mpr(1347)), ", ", L("#1350", mpr(1350)), ","], [L("#1352", mpr(1352)), ", ", L("#1353", mpr(1353)), "; open: ", L("#1360", mpr(1360))]], "merged, not released"),
+            (5, R, "wait", "Build after a commit", ["about 6 min instead of 41 s;", ["our test of ", L("#1360", mpr(1360)), " worked"]], "waiting for that fix"),
+            (6, Lx, "wait", "In mbx", [["release 2.6.0 (", L("#1310", mpr(1310)), ")"], "with the fixes for our reports"], "waiting for the maintainer"),
+            (6, R, "wait", "In Aurora", [["our patch ", L("#7093", apr(7093))], "then time the 2.6.0 release"], "waiting for a review slot")]
     sides = [(trunk[k], N(x, y0 + k * step, sw, h, st, hd, ln, tg)) for k, x, st, hd, ln, tg in side]
     heads = [text(Lx, 196, "In mbx", 13, QUIET, 600), text(R, 196, "In Aurora, and our own tests", 13, QUIET, 600)]
     links = [(p, trunk[0])] + [(a, z) for a, z in zip(trunk, trunk[1:])] + sides
     flow("how-we-got-here.svg", "How we got here, step by step",
          "The grey boxes are the steps, top to bottom. Left: what changed in mbx. Right: Aurora and our tests. Underlined words are links.",
-         [p, *trunk, *[z for _, z in sides]], links, y0 + 6 * step + 26, legend=True, extra=heads)
+         [p, *trunk, *[z for _, z in sides]], links, y0 + 7 * step + 26, legend=True, extra=heads)
 
 
 def journey_tools():
@@ -589,12 +593,45 @@ def journey_fixes():
          items, links, y0 + 6 * step + 48, legend=["done", "wait"], foot="Dates are UTC.", extra=heads)
 
 
+def journey_day():
+    xs, w, h, y0, step = [24, 241, 458, 675], 201, 88, 112, 108
+    rows = [
+        [("done", "First builds", [[L("#1344", mis(1344)), ": PATH read 2,000"], "times per C file"], "reported 04:13"),
+         ("done", [L("#1347", mpr(1347))], ["looks up each folder", "only once"], "merged 14:13"),
+         ("done", "Tested: works", ["one C-heavy crate:", "40.5 \u2192 36.9 s"], "second PC")],
+        [("done", "Edits, optional setting", [[L("#1345", mis(1345)), ": lost state,"], "ripgrep 1.6 \u2192 3.1 s"], "reported 04:21"),
+         ("done", [L("#1346", mpr(1346))], ["keeps the clone's", "own state"], "merged 14:12")],
+        [("done", "Builds standing still", [[L("#1348", mis(1348)), ": waiting for mbx's"], "clean-up, once 10 minutes"], "reported 09:20"),
+         ("done", [L("#1350", mpr(1350))], ["the clean-up goes on", "in the background"], "merged 14:54")],
+        [("wait", "First build after a commit", [[L("#1349", mis(1349)), ": 6 minutes"], "instead of 41 s"], "reported 13:25"),
+         ("done", [L("#1352", mpr(1352))], ["keeps the state when only", "the version text changes"], "merged 16:09"),
+         ("problem", ["Tested: ", L("#1357", mis(1357))], ["no help for Aurora, which", "has inline assembly"], "reported 16:22"),
+         ("wait", [L("#1360", mpr(1360))], ["allows harmless assembly;", "worked in our first test"], "open")],
+        [("done", "First edit in a new clone", [[L("#1351", mdi(1351)), ": store the state"], "once, not on every edit"], "our idea"),
+         ("done", [L("#1353", mpr(1353))], ["optional setting; Linux", "test 32.3 \u2192 4.0 s"], "merged 15:02"),
+         ("todo", "Not timed on Aurora", ["next, on our", "second PC"], "to do")],
+    ]
+    items, links = [], []
+    for k, row in enumerate(rows):
+        prev = None
+        for c, (st, hd, ln, tg) in enumerate(row):
+            n = N(xs[c], y0 + k * step, w, h, st, hd, ln, tg)
+            items.append(n)
+            if prev:
+                links.append((prev, n))
+            prev = n
+    heads = [text(x, 98, t, 13, QUIET, 600) for x, t in zip(xs, ["What we reported", "What the maintainer built", "What our test showed", "Follow-up"])]
+    flow("chapter-6-reports.svg", "6 \u00b7 Five reports in one day (24 Dec)",
+         "One row per report, left to right. Nothing here is released yet. Underlined words are links.",
+         items, links, y0 + 5 * step + 48, legend=["done", "wait", "problem", "todo"], foot="Times are UTC, 24 Dec.", extra=heads)
+
+
 def journey_left():
     xs, w, h = [24, 316, 608], 268, 100
     ys = [122, 262, 402]
-    m = [N(xs[0], ys[0], w, h, "wait", "mbx 2.6.0", [["release pull request ", L("#1310", mpr(1310))], "with the merged fixes of chapters 4, 5"], "no date yet", mpr(1310)),
-         N(xs[0], ys[1], w, h, "done", [L("#1337", mpr(1337)), " \u00b7 faster first edits"], [["fixes ", L("#1334", mis(1334)), ", the last known bug"], "in sharing state (an optional setting)"], "merged 23 Dec, not released", mpr(1337)),
-         N(xs[0], ys[2], w, h, "done", [L("#1341", mpr(1341)), " \u00b7 memory of first links"], [["follow-up to ", L("#1340", mpr(1340)), ","], "several release builds at once"], "merged 23 Dec, not released", mpr(1341))]
+    m = [N(xs[0], ys[0], w, h, "wait", "mbx 2.6.0", [["release pull request ", L("#1310", mpr(1310))], "with the merged fixes of chapters 4 to 6"], "no date yet", mpr(1310)),
+         N(xs[0], ys[1], w, h, "wait", [L("#1360", mpr(1360)), " \u00b7 build after a commit"], [["for ", L("#1357", mis(1357)), ": keeps the state in"], "programs with harmless assembly"], "open, worked in our test", mpr(1360)),
+         N(xs[0], ys[2], w, h, "done", [L("#1353", mpr(1353)), " \u00b7 first edits"], ["the state is stored once, with", "the unedited build (optional)"], "merged 24 Dec, not released", mpr(1353))]
     o = [N(xs[1], ys[0], w, h, "todo", "The installer goes back", ["it builds mbx main for now and takes", "the release by itself again"], "when 2.6.0 is out"),
          N(xs[1], ys[1], w, h, "wait", "Time Aurora again", ["mbx main: second clone 38 to 43 s with", "our Aurora patch, 520 s without"], "again with 2.6.0"),
          N(xs[1], ys[2], w, h, "wait", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["the patch behind the 40 s: two build", "scripts stop writing the clone's folder"], "waiting for a review slot", apr(7093))]
@@ -602,7 +639,7 @@ def journey_left():
          N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "has a merge conflict", apr(6988)),
          N(xs[2], ys[2], w, h, "todo", "macOS and Linux", ["the installer is tested there;", "a full Aurora build is not"], "not measured")]
     heads = [text(x, 104, t, 13, QUIET, 600) for x, t in zip(xs, ["In mbx", "On our side", "Elsewhere"])]
-    flow("chapter-6-left.svg", "6 \u00b7 What is left (as of 23 Dec)", "Left: what we wait for in mbx. Middle: what we do with it. Underlined words are links.",
+    flow("chapter-7-left.svg", "7 \u00b7 What is left (as of 24 Dec)", "Left: what we wait for in mbx. Middle: what we do with it. Underlined words are links.",
          [*m, *o, *e], [(m[0], o[0]), (m[1], o[1]), (o[1], o[2])], 556, legend=["done", "wait", "todo"], extra=heads)
 
 
@@ -658,6 +695,7 @@ if __name__ == "__main__":
     journey_misses()
     journey_after()
     journey_fixes()
+    journey_day()
     journey_left()
     extra_disk_boxes()
     disk_history()

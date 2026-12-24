@@ -18,8 +18,14 @@
 #   ... | sh -s -- --restore-settings   only put back the settings from before the last change by this script
 #   ... | sh -s -- --release            take the newest official release, even while it is older than 2.6.0
 #   ... | sh -s -- --with-fixes         build the newest official mbx main, also when 2.6.0 or later is released
+#   ... | sh -s -- --old-builds=ask     only look for old build folders (step 5) and ask what to do with them
+#       --old-builds=move|delete|keep   only that step, without asking; keep just lists them
+#       --old-builds-in=DIR             only that step, and search DIR instead of your home folder
+#   ... | sh -s -- --switch-off-other-cache   switch sccache, kache and the like off for Rust without asking
 #
-# What it does. It first looks at what is there; every step is skipped when it is already done:
+# What it does. It first looks at what is there; every step is skipped when it is already done.
+# Another cache tool (sccache, kache, cachepot, ccache) set as Cargo's rustc wrapper does not work
+# together with mbx: it asks whether to switch that line of your Cargo config off (a copy is kept).
 #   1. mbx itself. Until mbx 2.6.0 is released, it builds the newest commit of the official mbx main
 #      branch with cargo (needs Rust, takes several minutes) and says which commit it installed. It is
 #      built and tried in a folder of its own first; only when it works does it replace an mbx that
@@ -34,13 +40,16 @@
 #      (half of it, 20 to 200 GiB). Values you set yourself stay, except
 #      the first one: Aurora is not cached at all without it. config.toml is copied first.
 #   4. Checks the filesystem (clone-capable or not) and runs `mbx doctor`.
-#   5. Automatic updates, only if you say yes: a daily systemd user timer (Linux) or LaunchAgent
+#   5. Old build folders: lists the `target` folders that plain Cargo left in your home folder and asks
+#      whether to move them into mbx, delete them or leave them.
+#   6. Automatic updates, only if you say yes: a daily systemd user timer (Linux) or LaunchAgent
 #      (macOS) that installs new official mbx releases once they are 3 days old. It runs a small
 #      script stored on this computer, never code from the report's repository. It does nothing
 #      while a build runs, checks the SHA-256, never jumps to a new major version, and goes back
 #      to the old mbx when the new one does not work.
-# It deletes nothing and touches nothing in your projects.
+# Without your answer (or --old-builds=move|delete) nothing in your projects is moved or deleted.
 set -eu
+unset CDPATH   # it would send a relative `cd` somewhere else
 
 SOURCE=https://github.com/jdx/mr-boxington
 RELEASE=https://github.com/jdx/mr-boxington/releases/latest/download
@@ -52,6 +61,10 @@ OURS=0
 AUTO=ask
 RESTORE=0
 REPLACED=
+OLD=ask
+OLD_IN=
+ONLY_OLD=0
+SWITCH_OFF=0
 for arg in "$@"; do
   case $arg in
     --with-fixes) WITH_FIXES=1 ;;
@@ -62,11 +75,16 @@ for arg in "$@"; do
     --restore-settings) RESTORE=1 ;;
     --auto-update) AUTO=yes ;;
     --no-auto-update) AUTO=no ;;
+    --old-builds=ask|--old-builds=move|--old-builds=delete|--old-builds=keep) OLD=${arg#*=}; ONLY_OLD=1 ;;
+    --old-builds-in=?*) OLD_IN=${arg#*=}; ONLY_OLD=1 ;;
+    --switch-off-other-cache) SWITCH_OFF=1 ;;
     -h|--help) sed -n '2,/^set -eu/p' "$0" 2>/dev/null || true; exit 0 ;;
     *) echo "unknown option: $arg (see the top of the script for the options)" >&2; exit 2 ;;
   esac
 done
 if [ "$WITH_FIXES" = 1 ] && [ "$TAKE_RELEASE" = 1 ]; then echo "Use either --release or --with-fixes." >&2; exit 2; fi
+if [ "$AUTO" = yes ] && [ "$KEEP" = 1 ]; then echo "Use either --auto-update or --keep-version." >&2; exit 2; fi
+case $OLD_IN in "~") OLD_IN=$HOME ;; "~/"*) OLD_IN=$HOME/${OLD_IN#??} ;; esac   # the shell leaves ~ after = as it is
 
 say() { printf '\033[36m==> %s\033[0m\n' "$*"; }
 note() { printf '    %s\n' "$*"; }
@@ -148,6 +166,190 @@ configured() {  # value that is really written in config.toml, for example: conf
 
 sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 
+can_ask() { [ "$DRY" = 0 ] && [ -z "${CI:-}" ] && [ -t 1 ] && (: </dev/tty) 2>/dev/null; }
+size_of() { du -sk -- "$1" 2>/dev/null | awk 'NR == 1 { print $1 }'; }   # in KiB
+human() { awk -v k="$1" 'BEGIN { if (k >= 1048576) printf "%.1f GiB", k / 1048576; else if (k >= 1024) printf "%.0f MiB", k / 1024; else printf "%d KiB", k }'; }
+mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null || echo 0; }
+physical() { ( cd -- "$1" 2>/dev/null && pwd -P ) || printf '%s\n' "$1"; }
+quoted() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
+git_clean() {  # git_clean PROJECT: git tracks no file in PROJECT/target
+  up=$1
+  while [ -n "$up" ] && [ ! -e "$up/.git" ]; do up=${up%/*}; done
+  [ -n "$up" ] || [ -e /.git ] || return 0
+  if ! command -v git >/dev/null 2>&1; then
+    [ -n "$NO_GIT" ] || note "git was not found, so build folders of projects inside git repositories are left out."
+    NO_GIT=1; return 1
+  fi
+  tracked=$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; git -C "$1" ls-files -- target 2>/dev/null </dev/null) || return 1   # git cannot tell: leave it
+  [ -z "$tracked" ]
+}
+NO_GIT=
+device() { stat -c %d "$1" 2>/dev/null || stat -f %d "$1" 2>/dev/null; }
+mounted() {  # is something mounted at $1 or below it? rm would empty that too. "yes" when the mounts cannot be read
+  if [ -r /proc/self/mountinfo ]; then
+    P=$1 awk '{ m = $5; gsub(/\\040/, " ", m); gsub(/\\011/, "\t", m); gsub(/\\134/, "\\", m); if (index(m "/", ENVIRON["P"] "/") == 1) found = 1 }
+      END { exit !found }' /proc/self/mountinfo
+  else
+    table=$(mount 2>/dev/null) || return 0
+    printf '%s\n' "$table" | P=$1 awk '{ p = ENVIRON["P"]; sub(" on /System/Volumes/Data/", " on /") }
+      index($0, " on " p " ") || index($0, " on " p "/") { found = 1 } END { exit !found }'
+  fi
+}
+is_old_build() {  # is_old_build /absolute/project/target: a real build folder of Cargo that may be moved or deleted
+  case $1 in /*/target) ;; *) return 1 ;; esac
+  [ -d "$1" ] && [ ! -L "$1" ] && [ -O "$1" ] && [ -f "${1%/target}/Cargo.toml" ] || return 1
+  grep -q '^Signature: 8a477f597d28d172789f06886806bc55' "$1/CACHEDIR.TAG" 2>/dev/null || return 1
+  [ -f "$1/.rustc_info.json" ] || [ -d "$1/debug" ] || [ -d "$1/release" ] || ls "$1"/*/.cargo-lock >/dev/null 2>&1 || return 1
+  # The path as found has no link in it. A different one now means that a folder above was swapped for a link.
+  [ "$(cd -- "$1" 2>/dev/null && pwd -P)" = "$1" ] || return 1
+  case $1/ in "$MBX_CACHE"/*|"$MBX_TARGETS"/*) return 1 ;; esac
+  if [ "$(device "$1")" != "$(device "${1%/target}")" ] || mounted "$1"; then
+    note "Left alone, something is mounted there (or that cannot be checked): $1"; return 1
+  fi
+  git_clean "${1%/target}"
+}
+building_now() {  # is a cargo, rustc or mbx of yours running? Also "yes" when that cannot be found out; BUSY says which
+  BUSY="Cannot tell whether a build is running (no usable ps)"
+  procs=$(ps -U "$(id -u)" -o comm= 2>/dev/null) || procs=$(ps -A -o comm= 2>/dev/null) || procs=$(ps -o comm= 2>/dev/null) || return 0
+  BUSY="A build (cargo, rustc or mbx) is running"
+  printf '%s\n' "$procs" | grep -Eq '(^|/)(cargo(-[A-Za-z0-9_-]+)?|rustc|mbx|clippy-driver|rustdoc)$'
+}
+runs_from() {  # runs_from FOLDER: is a program in it running? (`cargo run` leaves no cargo process behind)
+  args=$(ps -ww -U "$(id -u)" -o args= 2>/dev/null) || args=$(ps -A -o args= 2>/dev/null) || args=$(ps -o args= 2>/dev/null) || return 1
+  case $args in *"$1/"*) return 0 ;; esac
+  return 1
+}
+old_builds() {
+  root=${OLD_IN:-$HOME}
+  base=$(cd -- "$root" 2>/dev/null && pwd -P) || { echo "cannot open the folder $root" >&2; exit 2; }
+  case $base in *"
+"*) echo "cannot search a folder with a line break in its name" >&2; exit 2 ;; esac
+  base=${base%/}
+  MBX_CACHE=${MBX_CACHE_DIR:-$(configured cache_dir)}
+  if [ -z "$MBX_CACHE" ]; then
+    if [ "$OS" = Darwin ]; then MBX_CACHE=$HOME/Library/Caches/mbx; else MBX_CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/mbx; fi
+  fi
+  MBX_TARGETS=${MBX_TARGET_ROOT:-$(configured target.root)}
+  MBX_CACHE=$(physical "$MBX_CACHE"); MBX_TARGETS=$(physical "${MBX_TARGETS:-$MBX_CACHE/targets}")
+  later="curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --old-builds=ask"
+  [ -z "$OLD_IN" ] || later="$later --old-builds-in=$(quoted "${base:-/}")"
+
+  set --
+  if [ "$OS" = Darwin ] && [ -z "$OLD_IN" ]; then
+    set -- -o -path ./Library -o -path ./Pictures -o -path ./Movies -o -path ./Music -o -path ./Applications
+    note "macOS may ask once whether this terminal may read Documents, Desktop or Downloads: that is this search."
+  fi
+  note "Searching ${base:-/} for build folders of plain Cargo ..."
+  work=$(mktemp -d)
+  nl='
+'
+  ( cd -- "${base:-/}" && find . -xdev \( -name "*$nl*" -o -name '.?*' -o -name node_modules "$@" \) -prune -o -type d -name target -prune -print ) > "$work/found" 2>/dev/null || true
+  now_s=$(date +%s); count=0; total=0
+  while IFS= read -r rel <&3; do
+    d=$base/${rel#./}
+    is_old_build "$d" || continue
+    kb=$(size_of "$d"); kb=${kb:-0}; newest=0
+    for f in "$d/.rustc_info.json" "$d/debug" "$d/release"; do
+      [ ! -e "$f" ] || { t=$(mtime "$f"); [ "$t" -le "$newest" ] || newest=$t; }
+    done
+    [ "$newest" != 0 ] || newest=$(mtime "$d")
+    printf '%s %s %s\n' "$kb" $(( (now_s - newest) / 86400 )) "$d" >> "$work/list"
+    count=$((count + 1)); total=$((total + kb))
+  done 3< "$work/found"
+  if [ "$count" = 0 ]; then note "No old build folders found."; rm -rf "$work"; return 0; fi
+
+  LC_ALL=C sort -rn "$work/list" > "$work/sorted"
+  shown=0
+  while read -r kb days d <&3 && [ "$shown" -lt 15 ]; do
+    case $days in 0) when=today ;; 1) when="1 day ago" ;; *) when="$days days ago" ;; esac
+    note "$(human "$kb"), last build $when: $d"; shown=$((shown + 1))
+  done 3< "$work/sorted"
+  [ "$count" -le 15 ] || note "and $((count - 15)) more"
+  note "Total: $(human "$total") in $count folder(s)."
+  note "These come from plain Cargo, and mbx cannot reuse them."
+  note "Whatever you choose, a project compiles once more the next time."
+  note "A target folder can also hold programs you built and still use."
+
+  choice=$OLD
+  if [ "$choice" = ask ] && [ "$DRY" = 1 ]; then
+    note "[dry run] Here it asks: move them into mbx, delete them, or leave them."
+    choice=keep
+  elif [ "$choice" = ask ]; then
+    if ! can_ask; then
+      note "Nothing was moved or deleted. To decide later, run in a terminal:"
+      note "  $later"
+      note "(or put --old-builds=move or --old-builds=delete there, which does not ask)"
+      rm -rf "$work"; return 0
+    fi
+    age=${MBX_TARGET_MAX_AGE:-$(configured target.max_age)}; age=${age:-30d}
+    case $age in none) age="keeps them until its space is full" ;; *d) age="deletes what has no build for ${age%d} days, or sooner when its space is full" ;; *) age="deletes what has no build for $age, or sooner when its space is full" ;; esac
+    budget=${MBX_GC_MAX_TOTAL_SIZE:-$(configured gc.max_total_size)}
+    over=$(printf '%s\n' "$budget" | awk -v total="$total" '{ s = toupper($0) } s ~ /^[0-9.]+ *([KMGT]I?B?|B)?$/ { n = s + 0
+      if (s ~ /T/) n *= 1073741824; else if (s ~ /G/) n *= 1048576; else if (s ~ /M/) n *= 1024; else if (s !~ /K/) n /= 1024
+      if (total > n) print "yes" }')
+    default=3 up=$MBX_TARGETS
+    while [ -n "$up" ] && [ ! -d "$up" ]; do up=${up%/*}; done
+    if [ -n "$MBX" ] && [ "$(device "${base:-/}")" != "$(device "${up:-/}")" ]; then
+      note "  (They cannot be moved into mbx: $MBX_TARGETS is on another filesystem.)"
+    elif [ -n "$MBX" ]; then default=1
+      note "  1) Move them into mbx: nothing is lost now; mbx $age"
+      [ -z "$over" ] || note "     (they are bigger than its budget of $budget, so mbx will soon delete the oldest)"
+    fi
+    note "  2) Delete them now: frees about $(human "$total")"
+    note "  3) Leave them"
+    printf '    Your choice [%s] ' "$default"
+    if read -r answer </dev/tty; then answer=${answer:-$default}; else answer=3; fi
+    choice=keep
+    case $answer in
+      1) [ "$default" != 1 ] || choice=move ;;
+      2) printf '    Type delete to delete these %s folder(s) for good: ' "$count"
+         read -r answer </dev/tty || answer=
+         [ "$answer" != delete ] || choice=delete ;;
+    esac
+  fi
+
+  if [ "$choice" = move ] && [ "$DRY" = 0 ] && ! "$MBX" adopt --help >/dev/null 2>&1 </dev/null; then
+    note "This mbx has no 'mbx adopt' command: update mbx first. Nothing was moved."; choice=keep
+  fi
+  if [ "$choice" = keep ]; then note "Left as they are."
+  else
+    done_n=0; freed=0
+    while read -r kb days d <&3; do
+      if [ "$DRY" = 1 ]; then act "$choice $d" true; continue; fi
+      if building_now; then note "$BUSY, so this step stops here. Run it again when no build runs."; break; fi
+      is_old_build "$d" || { note "Skipped, it changed in the meantime: $d"; continue; }
+      if runs_from "$d"; then note "Skipped, a program in it is running: $d"; continue; fi
+      if [ "$choice" = move ]; then
+        ( cd "$HOME" && unset MISE_CONFIG_FILE && "$MBX" adopt "${d%/target}" ) </dev/null || note "Not moved: $d"
+        [ ! -L "$d" ] || { done_n=$((done_n + 1)); freed=$((freed + kb)); }
+      else
+        note "delete $d"
+        rm -rf -- "$d" </dev/null || true
+        if [ -e "$d" ]; then
+          left=$(size_of "$d"); left=${left:-0}; freed=$((freed + kb - left))
+          note "WARNING: not everything could be deleted, $(human "$left") is left in $d"
+        else done_n=$((done_n + 1)); freed=$((freed + kb)); fi
+      fi
+    done 3< "$work/sorted"
+    if [ "$DRY" = 1 ]; then :
+    elif [ "$choice" = move ]; then note "Moved $done_n of $count folder(s) ($(human "$freed")) into mbx. No disk space was freed."
+    else note "Deleted $done_n of $count folder(s): about $(human "$freed") freed."; fi
+  fi
+  note "Later, this runs the search again: $later"
+  [ -z "$MBX" ] || note "Projects you build again are taken in by mbx by itself, if they are on the same disk as mbx's cache."
+  rm -rf "$work"
+}
+if [ "$ONLY_OLD" = 1 ]; then
+  say "Old build folders (only this step: nothing is installed or set)"
+  MBX=$(command -v mbx 2>/dev/null || true)
+  [ -n "$MBX" ] || { [ ! -x "$BIN_DIR/mbx" ] || MBX=$BIN_DIR/mbx; }
+  if [ "$OLD" = move ] && [ -z "$MBX" ]; then
+    echo "--old-builds=move needs an installed mbx, and there is none. Run this script without --old-builds first." >&2; exit 1
+  fi
+  old_builds
+  exit 0
+fi
+
 # The daily job: a systemd user timer on Linux, a LaunchAgent on macOS.
 AGENT_ID=io.github.smurfcat1234.mbx-update
 AGENT=$HOME/Library/LaunchAgents/$AGENT_ID.plist
@@ -165,7 +367,7 @@ if [ "$AUTO" = no ]; then
   exit 0
 fi
 
-# The updater. Step 1 uses it to update an mbx that this script installed; the daily job of step 5 runs the same file.
+# The updater. Step 1 uses it to update an mbx that this script installed; the daily job of step 6 runs the same file.
 SETUP_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/mbx-setup
 MAIN_FILE=$SETUP_DIR/mbx-main.txt   # commit and SHA-256 of the mbx main that this script built last
 UPDATER=$SETUP_DIR/update-mbx.sh
@@ -279,6 +481,103 @@ update_release() {
   [ "$rc" = 0 ] || { echo "The update failed; mbx $HAVE is still installed. The reason is in the line above." >&2; exit 1; }
 }
 
+# Another cache tool as Cargo's rustc wrapper does the same job as mbx. Other wrappers (Aurora's build gate) are left alone.
+cache_tool() {  # cache_tool VALUE: prints the tool's name when VALUE is one of the known cache tools
+  t=${1##*/}; t=${t##*\\}; t=${t%.[eE][xX][eE]}
+  case $t in sccache|kache|cachepot|ccache) echo "$t" ;; esac
+}
+wrapper_lines() {  # wrapper_lines FILE: prints "LINE line|inline VALUE" for each rustc wrapper in a Cargo config file
+  awk '
+    function show(v, kind,   q) {
+      sub(/^[ \t]+/, "", v); sub(/^\042\042\042/, "\042", v); sub(/^\047\047\047/, "\047", v); q = substr(v, 1, 1)
+      if (q != "\042" && q != "\047") return
+      v = substr(v, 2); if (index(v, q)) print NR, kind, substr(v, 1, index(v, q) - 1)
+    }
+    { l = $0; sub(/\r$/, "", l); sub(/^[ \t]+/, "", l) }
+    l ~ /^#/ { next }
+    l ~ /^\[/ { s = l; sub(/#.*/, "", s); gsub(/[][ \t"\047]/, "", s); section = s "."; next }
+    index(l, "=") {
+      k = substr(l, 1, index(l, "=") - 1); gsub(/[ \t"\047]/, "", k); v = substr(l, index(l, "=") + 1); k = section k
+      if (k == "build") while (match(v, /rustc(-workspace)?-wrapper["\047]?[ \t]*=[ \t]*("[^"]*"|\047[^\047]*\047)/)) {
+        w = substr(v, RSTART, RLENGTH); v = substr(v, RSTART + RLENGTH); sub(/^[^=]*=/, "", w); show(w, "inline")
+      }
+      else if (k == "build.rustc-wrapper" || k == "build.rustc-workspace-wrapper") show(v, "line")
+    }' "$1"
+}
+OTHER=      # names of the tools found
+OTHER_ON=0  # 1: one of them stays on
+OFF=0       # 1: switch them off (switch_off does it once mbx is there)
+HITS=       # lines "LINE line|inline FILE": where a Cargo config file names one
+add_tool() { case /$OTHER/ in */"$1"/*) ;; *) OTHER=${OTHER:+$OTHER/}$1 ;; esac; }
+other_tools() {
+  cargo_home=${CARGO_HOME:-$HOME/.cargo}
+  vars=
+  for n in RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER CARGO_BUILD_RUSTC_WRAPPER CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER; do
+    eval "v=\${$n:-}"
+    t=$(cache_tool "$v"); [ -n "$t" ] || continue
+    add_tool "$t"; vars="$vars $n"; note "$t is set by the environment variable $n=$v"
+  done
+  for f in "$cargo_home/config.toml" "$cargo_home/config"; do
+    [ -f "$f" ] || continue
+    while read -r nr kind v <&3; do
+      t=$(cache_tool "$v"); [ -n "$t" ] || continue
+      add_tool "$t"; note "$t is Cargo's rustc wrapper in $f, line $nr"
+      HITS="$HITS$nr $kind $f
+"
+    done 3<<EOF
+$(wrapper_lines "$f")
+EOF
+  done
+  [ -n "$OTHER" ] || return 0
+  note "$OTHER and mbx do the same job, and together they do not work (mbx's own docs say so)."
+  OFF=$SWITCH_OFF
+  if [ "$OFF" = 0 ] && can_ask; then
+    printf '    Switch %s off for Rust, so that mbx can work? It stays installed. [Y/n] ' "$OTHER"
+    read -r answer </dev/tty || answer=n
+    case $answer in [Nn]*) ;; *) OFF=1 ;; esac
+  elif [ "$OFF" = 0 ] && [ "$DRY" = 1 ]; then note "[dry run] With a terminal it asks whether to switch it off; this preview goes on as if you said no."
+  fi
+  [ "$OFF" = 1 ] || OTHER_ON=1
+  for n in $vars; do
+    OTHER_ON=1   # it comes back in every new terminal until you remove it
+    where=
+    for f in "$HOME/.zshenv" "$HOME/.zprofile" "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile" "$HOME/.config/fish/config.fish" /etc/environment /etc/profile; do
+      [ -f "$f" ] || continue
+      for nr in $(grep -nE "^([^#]*[^A-Z_#])?$n([^A-Z_]|\$)" "$f" 2>/dev/null | cut -d: -f1); do where=1; note "Remove $n yourself: $f, line $nr"; done
+    done
+    [ -n "$where" ] || note "Remove the environment variable $n yourself, where it is set (not found in your shell's startup files)."
+    [ "$OFF" = 0 ] || { unset "$n"; note "($n is unset for the rest of this run; run this script again once you have removed it.)"; }
+  done
+  case /$OTHER/ in */sccache/*)
+    if [ "$OS" = Darwin ]; then c=${SCCACHE_DIR:-$HOME/Library/Caches/Mozilla.sccache}; else c=${SCCACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/sccache}; fi
+    [ ! -d "$c" ] || note "The cache of sccache is in $c ($(human "$(size_of "$c")")); you can delete it once sccache is no longer used." ;;
+  esac
+}
+# The Cargo config is changed only when mbx is installed, so that a stopped run does not leave you with neither.
+switch_off() {
+  stamp=$(date +%Y%m%d-%H%M%S); copied=
+  while read -r nr kind f <&3; do
+    [ -n "$nr" ] || continue
+    if [ "$OFF" = 0 ] || [ "$kind" = inline ]; then
+      OTHER_ON=1; note "To switch it off yourself: remove the rustc wrapper from line $nr of $f"; continue
+    fi
+    if [ "$copied" != "$f" ]; then
+      act "copy $f to $f.before-$stamp" cp -p "$f" "$f.before-$stamp" || { OTHER_ON=1; note "Could not copy $f, so it stays: remove line $nr yourself."; continue; }
+      copied=$f
+    fi
+    act "comment out line $nr of $f" comment_out "$f" "$nr" || { OTHER_ON=1; note "Could not change $f: remove line $nr yourself."; }
+  done 3<<EOF
+$HITS
+EOF
+}
+comment_out() {  # comment_out FILE LINE: writes through the file, which may be a link
+  new=$(mktemp) || return 1
+  rc=0
+  { awk -v n="$2" -v d="$(date +%Y-%m-%d)" 'NR == n { print "# switched off for mbx by its setup script on " d ": " $0; next } { print }' "$1" > "$new" &&
+    cat "$new" > "$1"; } || rc=1
+  rm -f "$new"; return $rc
+}
+
 # ---------------------------------------------------------------- look first
 say "What is on this computer already"
 MBX=$(command -v mbx 2>/dev/null || true)
@@ -309,6 +608,7 @@ LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$SOURCE/releases/latest
 case $LATEST in */tag/v*) LATEST=${LATEST##*/tag/v} ;; *) LATEST= ;; esac
 note "Newest official release: ${LATEST:-could not be looked up}"
 if [ -f "$CONFIG" ]; then note "Settings file: $CONFIG"; else note "No mbx settings yet."; fi
+other_tools
 
 # mbx main or the release? Main until 2.6.0 is out, unless you asked for something else or have an mbx that is not ours to replace.
 MAIN=$WITH_FIXES OWN=0 HINT=
@@ -333,7 +633,6 @@ if [ "$MAIN" = 1 ] && [ -z "$real" ]; then
   if [ "$DRY" = 1 ]; then note "WARNING: $no_rust"; else echo "$no_rust" >&2; exit 1; fi
 fi
 
-if [ "$AUTO" = yes ] && [ "$KEEP" = 1 ]; then echo "Use either --auto-update or --keep-version." >&2; exit 2; fi
 if [ "$AUTO" = ask ]; then
   if [ "$KEEP" = 1 ]; then AUTO=off
     [ ! -f "$JOB" ] || act "turn automatic updates off, because you want to keep this version" remove_job
@@ -346,7 +645,7 @@ if [ "$AUTO" = ask ]; then
 fi
 
 # ---------------------------------------------------------------- 1. mbx itself
-say "Step 1 of 5: mbx itself"
+say "Step 1 of 6: mbx itself"
 install_release() {
   tmp=$(mktemp -d)
   archive=mbx-$TRIPLE.tar.gz
@@ -441,7 +740,7 @@ else
 fi
 
 # ---------------------------------------------------------------- 2. hook into cargo
-say "Step 2 of 5: make plain 'cargo' use mbx"
+say "Step 2 of 6: make plain 'cargo' use mbx"
 act "mbx setup --yes   (installs the Cargo shim in $SHIM_DIR)" run_setup "$MBX"
 case ${SHELL:-} in
   */zsh) RC=$HOME/.zshenv ;;
@@ -467,7 +766,7 @@ fi
 PATH="$SHIM_DIR:$BIN_DIR:$PATH"
 
 # ---------------------------------------------------------------- 3. settings
-say "Step 3 of 5: mbx settings"
+say "Step 3 of 6: mbx settings"
 own=${MBX_CACHE_DIR:-$(configured cache_dir)}
 if [ -n "$own" ]; then CACHE_PARENT=$own; while [ ! -d "$CACHE_PARENT" ] && [ "$CACHE_PARENT" != / ] && [ "$CACHE_PARENT" != . ]; do CACHE_PARENT=$(dirname "$CACHE_PARENT"); done; note "mbx already uses the cache folder $own: keeping it."; fi
 [ "$DRY" = 1 ] || mkdir -p "$CACHE_PARENT"
@@ -496,7 +795,9 @@ setting() {  # setting key value "why": fill in what is missing, keep what you c
   else note "$1 = $yours is your own value: keeping it (ours would be $2)."; fi
 }
 now=$HAVE; [ "$DRY" = 1 ] || now=$(version_of "$MBX")
+switch_off
 if [ -n "$now" ] && newer 2.4.0 "$now"; then note "WARNING: mbx $now cannot cache Aurora builds: that needs 2.4.0 or later. Update mbx, then run this again."
+elif [ "$OTHER_ON" = 1 ]; then note "wrap_existing_wrapper is not changed while $OTHER is still on."
 else
   setting wrap_existing_wrapper true "cache inside Aurora's build gate"
   # An environment variable (MBX_...) wins over config.toml, so look at what mbx really uses.
@@ -514,7 +815,7 @@ fi
 setting target.max_age 14d "drop a clone's build output after 14 idle days"
 
 # ---------------------------------------------------------------- 4. filesystem check
-say "Step 4 of 5: check"
+say "Step 4 of 6: check"
 if [ "$OS" = Linux ]; then
   fs=$(stat -f -c %T "$CACHE_PARENT" 2>/dev/null || echo unknown)
   case $fs in
@@ -528,8 +829,12 @@ fi
 command -v rustc >/dev/null 2>&1 || note "Rust was not found: install it from https://rustup.rs (mbx caches Cargo builds, it does not install Rust)."
 act "mbx doctor" "$MBX" doctor || true
 
-# ---------------------------------------------------------------- 5. automatic updates
-say "Step 5 of 5: automatic updates"
+# ---------------------------------------------------------------- 5. old build folders
+say "Step 5 of 6: old build folders"
+old_builds
+
+# ---------------------------------------------------------------- 6. automatic updates
+say "Step 6 of 6: automatic updates"
 # The job does not read your shell's startup files, so give it the folders that mbx looks in.
 job_env() {  # prints NAME=value lines
   echo "PATH=$CARGO_BIN:/usr/local/bin:/usr/bin:/bin"
@@ -596,6 +901,11 @@ fi
 if [ -n "$REPLACED" ] && [ "$DRY" = 0 ]; then
   say "Settings of yours that were changed:$REPLACED"
   note "Your old settings file was copied first. To put it back: run this script with --restore-settings."
+fi
+if [ "$OTHER_ON" = 1 ]; then
+  if [ "$(configured wrap_existing_wrapper)" = true ]; then say "WARNING: $OTHER is still on, and wrap_existing_wrapper is true in your mbx settings: do not use the two together."
+  else say "mbx is installed, but it caches nothing yet."; fi
+  note "Switch $OTHER off, then run this script again (with --switch-off-other-cache it changes your Cargo config for you)."
 fi
 say "Done. Open a NEW terminal and build as usual (cargo build, or Aurora's scripts)."
 note "After a build: 'mbx stats' and 'mbx explain --last' show what came from the cache."

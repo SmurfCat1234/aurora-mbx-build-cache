@@ -40,13 +40,22 @@ What it does. Every step checks first and is skipped when it is already done:
      -RestoreSettings puts that copy back.
   5. Runs `mbx setup` and puts its Cargo shim first on your user PATH, so plain `cargo` goes
      through mbx, then `mbx doctor`.
-  6. Automatic updates, only if you say yes (it asks; -AutoUpdate says yes in advance,
+  6. Old build folders: searches your user profile and the local drives for `target` folders that
+     plain Cargo left, lists them with size and age, and asks whether to move them into mbx (only
+     on the same drive as mbx's cache), delete them or leave them.
+  7. Automatic updates, only if you say yes (it asks; -AutoUpdate says yes in advance,
      -NoAutoUpdate only turns them off): a daily task for your user that installs new official mbx releases once they are
      3 days old. It runs a small script stored on this PC, never code from the report's repository.
      It does nothing while a build runs, checks the SHA-256, never jumps to a new major version,
      and goes back to the old mbx when the new one does not work.
 
-It deletes nothing and touches nothing in your projects. Undo: if you
+sccache, kache, cachepot and ccache do the same job as mbx and do not work together with it. When
+one is set as Rust's compiler wrapper, the script asks whether to switch it off (it stays installed;
+-SwitchOffOtherCache says yes in advance).
+
+In your projects it touches only old `target` folders, and only as you answer in step 6. Run that
+step alone at any later time with -OldBuilds ask, move, delete or keep (keep only lists), and
+-OldBuildsIn <folder> to search one folder or disk. Undo: if you
 turned automatic updates on, run this script with -NoAutoUpdate (it then only turns them off); `mbx setup --uninstall`,
 remove %LOCALAPPDATA%\mbx\bin and the mbx folder from your user PATH, and delete
 %APPDATA%\mbx\config.toml. ONLY if this script created the Dev Drive: delete the task
@@ -78,6 +87,12 @@ param(
     [switch]$AutoUpdate,
     # Only turn automatic updates off, and do nothing else.
     [switch]$NoAutoUpdate,
+    # Only look for old build folders (step 6), nothing else: ask, move, delete (no further question) or keep.
+    [string]$OldBuilds = "",
+    # Only step 6, searching this folder or disk instead of your user profile and all local drives.
+    [string]$OldBuildsIn = "",
+    # Switch sccache (or kache, cachepot, ccache) off for Rust without asking.
+    [switch]$SwitchOffOtherCache,
     # Skip Developer Mode and the Dev Drive: the cache stays on C: (works, but every clone gets full copies).
     [switch]$NoDevDrive,
     # Where the release build of mbx goes.
@@ -176,6 +191,295 @@ function Get-MbxOrigin($exe) {
     else { "other" }
 }
 
+# $null when nobody can answer.
+function Test-Terminal { -not ($env:CI -or [Console]::IsInputRedirected) }
+function Ask($text) { if (Test-Terminal) { try { "$(Read-Host "    $text")" } catch { $null } } }
+
+# ---- other compiler caches
+function Get-Env($name, $scope) { [Environment]::GetEnvironmentVariable($name, $scope) }
+function Set-UserEnv($name, $value) { [Environment]::SetEnvironmentVariable($name, $value, "User") }
+# Where sccache and the like are set as Rust's compiler wrapper. Other wrappers are left alone.
+function Find-OtherCache {
+    $tools = '(^|[\\/])(sccache|kache|cachepot|ccache)(\.exe)?["'']?\s*$'
+    foreach ($name in "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER", "CARGO_BUILD_RUSTC_WRAPPER", "CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER") {
+        $user = Get-Env $name "User"; $machine = Get-Env $name "Machine"; $session = Get-Env $name "Process"
+        $places = @(@("machine", $machine), @("user", $user))
+        if ($session -ne $user -and $session -ne $machine) { $places += , @("session", $session) }
+        foreach ($p in $places) {
+            if ($p[1] -match $tools) { [pscustomobject]@{ Tool = $Matches[2].ToLower(); Kind = $p[0]; Name = $name; Value = $p[1]; Line = 0 } }
+        }
+    }
+    $file = Join-Path $cargoHome "config"   # cargo prefers this one when both exist
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { $file = "$file.toml" }
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return }
+    $table = ""; $n = 0
+    foreach ($line in [IO.File]::ReadAllLines($file)) {
+        $n++
+        if ($line -match '^\s*\[') { $table = if ($line -match '^\s*\[\s*([^\[\]]+?)\s*\]\s*(#.*)?$') { $Matches[1] -replace '["'']' } else { "?" }; continue }
+        $key = ""; $value = ""
+        if ($line -match '^\s*(["'']?build["'']?\s*\.\s*)?["'']?(rustc(-workspace)?-wrapper)["'']?\s*=\s*(?:"((?:\\.|[^"\\])*)"|''([^'']*)'')') {
+            $dotted = [bool]$Matches[1]; $key = $Matches[2]
+            $value = if ($Matches[5]) { $Matches[5] } else { "$($Matches[4])" -replace '\\(["\\])', '$1' }
+        }
+        if ($value) {
+            if ((($table -eq "build" -and -not $dotted) -or ($table -eq "" -and $dotted)) -and $value -match $tools) {
+                [pscustomobject]@{ Tool = $Matches[2].ToLower(); Kind = "config"; Name = $key; Value = $file; Line = $n }
+            }
+        } elseif (($line -replace '^\s*#.*') -match 'rustc(-workspace)?-wrapper.*?[\\/"''](sccache|kache|cachepot|ccache)(\.exe)?["'']') {
+            # inline table, triple quotes: valid, but too risky to edit. Only tell.
+            [pscustomobject]@{ Tool = $Matches[2].ToLower(); Kind = "tell"; Name = "rustc-wrapper"; Value = $file; Line = $n }
+        }
+    }
+}
+function Get-HowOff($c) {
+    switch ($c.Kind) {
+        "tell" { "take $($c.Tool) out of line $($c.Line) of $($c.Value)" }
+        "config" { "put # in front of line $($c.Line) ($($c.Name)) of $($c.Value)" }
+        "user" { "run: [Environment]::SetEnvironmentVariable('$($c.Name)', `$null, 'User')" }
+        "machine" { "remove the system environment variable $($c.Name) (System Properties > Environment Variables, as administrator)" }
+        "session" { "remove `$env:$($c.Name) from your PowerShell profile or whatever starts this terminal" }
+    }
+}
+# Not machine-wide variables (only an administrator should change those), and not lines of kind "tell".
+function Disable-OtherCache($found) {
+    foreach ($c in $found) {
+        if ($c.Kind -eq "config") {
+            $copy = "$($c.Value).before-$startStamp"
+            Act "Switch off line $($c.Line) of $($c.Value) ($($c.Name), $($c.Tool)); a copy stays in $copy" {
+                if (-not (Test-Path -LiteralPath $copy)) { Copy-Item -LiteralPath $c.Value $copy }
+                $bytes = [IO.File]::ReadAllBytes($c.Value)
+                $bom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
+                $lines = [IO.File]::ReadAllText($c.Value) -split '(?<=\n)'
+                $lines[$c.Line - 1] = "# switched off for mbx by its setup script: " + $lines[$c.Line - 1]
+                [IO.File]::WriteAllText($c.Value, ($lines -join ""), (New-Object Text.UTF8Encoding $bom))
+            }
+        } elseif ($c.Kind -eq "user") {
+            Act "Remove your user environment variable $($c.Name) (it was: $($c.Value))" {
+                Set-UserEnv $c.Name $null
+                if ((Get-Env $c.Name "Process") -eq $c.Value) { Remove-Item "Env:$($c.Name)" }
+                Note "To put it back: [Environment]::SetEnvironmentVariable('$($c.Name)', '$($c.Value -replace "'", "''")', 'User')"
+            }
+        } elseif ($c.Kind -eq "session") {
+            Act "Unset $($c.Name) for this run" { Remove-Item "Env:$($c.Name)" }
+            Note "To keep it off: $(Get-HowOff $c)."
+        }
+    }
+}
+
+# ---- old build folders. \\?\ paths, so that nothing fails at 260 characters.
+function Get-LongPath($path) { if ($path.StartsWith("\\?\")) { $path } elseif ($path.StartsWith("\\")) { "\\?\UNC\" + $path.Substring(2) } else { "\\?\$path" } }
+function Get-ShortPath($path) { $path -replace '^\\\\\?\\UNC\\', '\\' -replace '^\\\\\?\\', '' }
+function Get-FolderSize($dir) {
+    # Cargo hard-links its programs: the same name, size and time means the same file, counted once.
+    $sum = [long]0; $seen = @{}; $todo = New-Object Collections.Stack
+    $todo.Push([IO.DirectoryInfo]::new((Get-LongPath $dir)))
+    while ($todo.Count) {
+        try {
+            foreach ($e in $todo.Pop().EnumerateFileSystemInfos()) {
+                if ($e.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+                if ($e -is [IO.DirectoryInfo]) { $todo.Push($e); continue }
+                $id = "$($e.Name)/$($e.Length)/$($e.LastWriteTimeUtc.Ticks)"
+                if (-not $seen.ContainsKey($id)) { $seen[$id] = $true; $sum += $e.Length }
+            }
+        } catch { }
+    }
+    $sum
+}
+# "D:" alone means the current folder on D:, not its root.
+function Get-Folder($path) { if ($path -match '^[A-Za-z]:$') { "$path\" } else { $path } }
+# The path with junctions and symbolic links followed (GetFullPath also turns / into \).
+function Get-RealPath($path) {
+    $full = [IO.Path]::GetFullPath($path); $real = [IO.Path]::GetPathRoot($full)
+    foreach ($part in $full.Substring($real.Length).Split("\") | Where-Object { $_ }) {
+        $real = [IO.Path]::Combine($real, $part)
+        $item = Get-Item -LiteralPath $real -Force -ErrorAction SilentlyContinue
+        if ("Junction", "SymbolicLink" -contains $item.LinkType) { $real = [IO.Path]::GetFullPath([IO.Path]::Combine((Split-Path $real), @($item.Target)[0])) }
+    }
+    $real
+}
+# Is <project>\target a folder that Cargo made, and safe to move or delete? $keepOut: mbx's own folders.
+function Test-OldBuild($project, $keepOut) {
+    try {
+        $p = $project.TrimEnd("\"); $t = "$p\target"
+        if ($p -match '[. ](\\|$)') { return $false }   # git and mbx would look at another folder: Windows drops the dot
+        $dir = [IO.DirectoryInfo]::new((Get-LongPath $t))
+        if (-not $dir.Exists -or ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint)) { return $false }
+        if (-not [IO.File]::Exists((Get-LongPath "$p\Cargo.toml"))) { return $false }
+        if ([IO.File]::ReadAllText((Get-LongPath "$t\CACHEDIR.TAG")) -notmatch '^Signature: 8a477f597d28d172789f06886806bc55') { return $false }
+        if (-not ([IO.File]::Exists((Get-LongPath "$t\.rustc_info.json")) -or [IO.Directory]::Exists((Get-LongPath "$t\debug")) -or [IO.Directory]::Exists((Get-LongPath "$t\release")))) { return $false }
+        foreach ($k in $keepOut) {
+            if ("$t\".StartsWith("$k\", "OrdinalIgnoreCase") -or "$k\".StartsWith("$t\", "OrdinalIgnoreCase")) { return $false }
+        }
+        $git = Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        $up = Get-Folder $p
+        while ($up -and -not (Test-Path -LiteralPath "$up\.git")) { $up = [IO.Path]::GetDirectoryName($up) }
+        if ($up) {   # nothing that git tracks; when git cannot tell, leave the folder alone and say so
+            $tracked = $null; $code = 1
+            if ($git) {
+                # From the top and ignoring case, as Windows does: the index may spell the folders differently.
+                $spec = ":(icase,literal)" + $t.Substring($up.TrimEnd("\").Length + 1).Replace("\", "/")
+                $saved = @(Get-ChildItem Env: | Where-Object { $_.Name -match '^GIT_(DIR|WORK_TREE|INDEX_FILE|COMMON_DIR)$' })   # would point git elsewhere
+                $saved | ForEach-Object { Remove-Item "Env:$($_.Name)" }
+                try { $tracked = Run { & $git.Source -c core.fsmonitor=false -C $up ls-files -- $spec 2>$null }; $code = $LASTEXITCODE }
+                finally { $saved | ForEach-Object { Set-Item "Env:$($_.Name)" $_.Value } }
+            }
+            if ($code -ne 0) { $script:unsure["$p\target"] = $true }
+            if ($code -ne 0 -or $tracked) { return $false }
+        }
+        $true
+    } catch { $false }
+}
+# The projects with such a folder below the roots. Links are never followed.
+function Find-OldBuilds($roots, $keepOut, $skip) {
+    # Plain method calls and a hashtable: a whole disk has hundreds of thousands of folders.
+    $seen = @{}; $count = 0
+    $no = @{}; foreach ($k in $skip) { $no[$k] = $true }
+    $hidden = [int][IO.FileAttributes]"ReparsePoint, Hidden, System"
+    foreach ($root in $roots) {
+        Note "Searching $root ..."
+        $todo = New-Object Collections.Stack
+        $todo.Push([IO.DirectoryInfo]::new((Get-LongPath $root)))
+        while ($todo.Count) {
+            $dir = $todo.Pop()
+            $path = $dir.FullName
+            if ($path.StartsWith("\\?\")) { $path = Get-ShortPath $path }
+            $path = $path.TrimEnd("\")
+            if ($seen.ContainsKey($path)) { continue }
+            $seen[$path] = $true
+            if (++$count % 500 -eq 0) { Write-Progress -Activity "Searching for old build folders" -Status "$count folders: $path" }
+            try { $subs = $dir.GetDirectories() } catch { continue }
+            foreach ($s in $subs) {
+                if ([int]$s.Attributes -band $hidden) { continue }
+                $name = $s.Name
+                if ($name -eq "target") { if (Test-OldBuild $path $keepOut) { $path }; continue }
+                if ($name -eq "AppData" -or $name -eq "node_modules" -or $name -eq '$Recycle.Bin') { continue }
+                if ($path.Length -eq 2 -and $name -match '^(Windows|ProgramData|Program Files.*)$') { continue }
+                if ($no.ContainsKey("$path\$name")) { continue }
+                $todo.Push($s)
+            }
+        }
+    }
+    Write-Progress -Activity "Searching for old build folders" -Completed
+}
+function Format-Size($bytes) { if ($bytes -ge 1GB) { "{0:N1} GiB" -f ($bytes / 1GB) } else { "{0:N0} MiB" -f ($bytes / 1MB) } }
+function Building { [bool](Get-Process cargo, rustc, mbx, clippy-driver, rustdoc -ErrorAction SilentlyContinue) }
+function Format-Folders($n) { "$n folder$(if ($n -ne 1) { 's' })" }
+
+# $planned: settings that a preview has not written yet.
+function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
+    $config = Read-MbxConfig
+    function Get-Setting($key) {
+        $v = [Environment]::GetEnvironmentVariable("MBX_" + ($key -replace '\.', '_').ToUpper())
+        if (-not $v) { $v = $config[$key] }
+        if (-not $v -and $planned) { $v = $planned[$key] }
+        $v
+    }
+    $cache = Get-Setting "cache_dir"; if (-not $cache) { $cache = "$env:LOCALAPPDATA\mbx" }
+    $targets = Get-Setting "target.root"; if (-not $targets) { $targets = "targets" }
+    if (-not [IO.Path]::IsPathRooted($targets)) { $targets = "$($cache.TrimEnd('\'))\$targets" }
+    $keepOut = @(foreach ($d in $cache, $targets) { [IO.Path]::GetFullPath($d).TrimEnd("\"); (Get-RealPath $d).TrimEnd("\") }) | Select-Object -Unique
+    $targets = [IO.Path]::GetFullPath($targets)
+    $script:unsure = @{}
+
+    $again = "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -OldBuilds ask"
+    if ($in) {
+        $in = Get-Folder $in
+        if (-not (Test-Path -LiteralPath $in -PathType Container)) { throw "-OldBuildsIn: $in is not a folder." }
+        $in = Get-RealPath (Resolve-Path -LiteralPath $in).ProviderPath
+        $roots = @($in); $skip = $keepOut
+        $again += " -OldBuildsIn '$($in -replace "'", "''")'"
+    } else {
+        $roots = @($env:USERPROFILE) + @(Get-Volume | Where-Object { $_.DriveType -eq "Fixed" -and $_.DriveLetter } | Sort-Object DriveLetter | ForEach-Object { "$($_.DriveLetter):\" })
+        $skip = $keepOut + @(Split-Path $env:USERPROFILE)   # not the profiles of other users
+    }
+    $old = @(Find-OldBuilds $roots $keepOut $skip | ForEach-Object {
+        $project = $_
+        $times = foreach ($n in ".rustc_info.json", "debug", "release") {
+            $x = Get-LongPath "$project\target\$n"
+            if ([IO.File]::Exists($x) -or [IO.Directory]::Exists($x)) { [IO.File]::GetLastWriteTime($x) }
+        }
+        [pscustomobject]@{ Project = $project; Size = Get-FolderSize "$project\target"; Built = ($times | Sort-Object | Select-Object -Last 1)
+            Movable = [IO.Path]::GetPathRoot($project) -eq [IO.Path]::GetPathRoot($targets) }
+    } | Sort-Object Size -Descending)
+    $leftOut = "$(Format-Folders $script:unsure.Count) left out, because git could not say whether it tracks files there: $(@($script:unsure.Keys | Sort-Object | Select-Object -First 5) -join ', ')"
+    if (-not $old) { Note "No old build folders found."; if ($script:unsure.Count) { Note $leftOut }; return }
+    $total = [long]($old | Measure-Object Size -Sum).Sum
+    $movable = @($old | Where-Object { $_.Movable })
+    foreach ($o in $old | Select-Object -First 15) {
+        Note ("{0,10}  built {1,4} days ago  {2}\target" -f (Format-Size $o.Size), [int][math]::Floor(((Get-Date) - $o.Built).TotalDays), $o.Project)
+    }
+    if ($old.Count -gt 15) { Note "and $($old.Count - 15) more" }
+    Note "Total: $(Format-Size $total) in $(Format-Folders $old.Count)."
+    if ($script:unsure.Count) { Note $leftOut }
+    Note "These come from plain Cargo; mbx cannot reuse them."
+    Note "Each project compiles once more the next time, whatever you choose."
+    Note "A target folder can hold programs you built and still use."
+
+    $age = "$(Get-Setting 'target.max_age')"; if (-not $age) { $age = "30d" }
+    $age = $age -replace '^(\d+)d$', '$1 days'
+    $budget = "$(Get-Setting 'gc.max_total_size')" -replace '([\d.])\s*([KMGT]i?B)', '$1 $2'
+    if (-not $mode) { $mode = "ask" }
+    if ($mode -eq "ask" -and -not (Test-Terminal)) {
+        Note "Nobody to ask here: nothing was changed. To do it later: $again"
+        return
+    }
+    if ($mode -eq "ask") {
+        if ($haveMbx -and $movable) {
+            Note "  1) Move $($movable.Count) of them into mbx: nothing is lost now; mbx deletes what has no build for $age, or sooner when its space is full."
+            if ($budget -match '^\s*([\d.]+)\s*([KMGT])i?B\s*$' -and ($movable | Measure-Object Size -Sum).Sum -gt [double]$Matches[1] * @{ K = 1KB; M = 1MB; G = 1GB; T = 1TB }[$Matches[2]]) {
+                Note "     They are bigger than its budget of $budget, so it will soon delete the oldest ones."
+            }
+        } else { Note "  (Moving into mbx: not possible, $(if (-not $haveMbx) { 'mbx is not installed' } else { 'none is on the same drive as its cache' }).)" }
+        Note "  2) Delete them now: frees about $(Format-Size $total)"
+        Note "  3) Leave them [Enter]"
+        if ($DryRun) { Note "[dry run] would ask here; nothing is changed."; return }
+        $answer = "$(Ask 'Your choice')".Trim()
+        $mode = if ($answer -eq "1" -and $haveMbx -and $movable) { "move" } elseif ($answer -eq "2") { "delete" } else { "keep" }
+        if ($mode -eq "delete" -and "$(Ask "Type delete to delete $(Format-Folders $old.Count) for good")".Trim() -cne "delete") { $mode = "keep" }
+    }
+
+    if ($mode -eq "move" -and -not $haveMbx) { Write-Warning "-OldBuilds move needs an installed mbx, and there is none. Nothing was changed." }
+    elseif ($mode -eq "move" -and $old.Count -gt $movable.Count) { Note "$($old.Count - $movable.Count) are on another drive than mbx's cache and cannot be moved: they stay." }
+    $done = 0; $freed = [long]0
+    $list = @(); if ($mode -eq "delete") { $list = $old } elseif ($mode -eq "move" -and $haveMbx) { $list = $movable }
+    foreach ($o in $list) {
+        $project = $o.Project; $t = "$project\target"
+        if (-not $DryRun -and (Building)) { Write-Warning "A build (cargo, rustc or mbx) is running: stopped here, nothing more was changed. Run this again when it is done."; break }
+        if (-not (Test-OldBuild $project $keepOut)) { Note "Left alone, it changed since the search: $t"; continue }
+        # Deleting around a running program would leave it without its files.
+        $running = @(Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$t\", "OrdinalIgnoreCase") } | ForEach-Object { $_.ProcessName } | Sort-Object -Unique)
+        if ($running) { Write-Warning "Left alone, $($running -join ', ') is running from it: $t"; continue }
+        if ($mode -eq "move") {
+            Act "mbx adopt $project" { Run { & $mbx adopt (Get-Folder $project) } | Out-Host }
+        } else {
+            Act "Delete $t" {
+                # rd does not follow junctions. The path goes in as a variable, so that cmd does not read %, & or ^ in it.
+                $env:MBX_OLD_TARGET = Get-LongPath $t
+                try { Run { cmd /d /v:on /c 'rd /s /q "!MBX_OLD_TARGET!"' } | Out-Host } finally { Remove-Item Env:MBX_OLD_TARGET }
+            }
+        }
+        if ($DryRun) { continue }
+        $now = [IO.DirectoryInfo]::new((Get-LongPath $t))
+        if (-not $now.Exists -or ($now.Attributes -band [IO.FileAttributes]::ReparsePoint)) { $done++; $freed += $o.Size }
+        elseif ($mode -eq "move") { Note "Not moved: $t" }
+        else {
+            $left = Get-FolderSize $t; $freed += [math]::Max(0, $o.Size - $left)
+            # rd may have removed what marks the folder as Cargo's: put it back, so that a later run finds the rest.
+            try {
+                [IO.File]::WriteAllText((Get-LongPath "$t\CACHEDIR.TAG"), "Signature: 8a477f597d28d172789f06886806bc55`n")
+                [void][IO.Directory]::CreateDirectory((Get-LongPath "$t\debug"))
+            } catch { }
+            Write-Warning "Not all of $t could be deleted ($(Format-Size $left) left; something may have it open). Close that and run this again."
+        }
+    }
+    if ($DryRun) { Note "[dry run] Nothing was changed." }
+    elseif ($mode -eq "delete") { Note "Deleted $(Format-Folders $done), $(Format-Size $freed) freed." }
+    elseif ($mode -eq "move" -and $haveMbx) { Note "Moved $(Format-Folders $done) ($(Format-Size $freed)) into mbx." }
+    else { Note "Nothing was moved or deleted." }
+    Note "To run this search again later: $again"
+    Note "Projects you build again on the same drive as mbx's cache are taken in by mbx by itself."
+}
+
 $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE ".cargo" }
 $configFile = "$env:APPDATA\mbx\config.toml"
 $source = "https://github.com/jdx/mr-boxington"
@@ -191,6 +495,18 @@ function Remove-UpdateTask($text) {
 }
 if ($Release -and $WithFixes) { throw "Use either -Release or -WithFixes." }
 if ($AutoUpdate -and $KeepVersion) { throw "Use either -AutoUpdate or -KeepVersion." }
+# Given but empty (an unset variable in somebody's script) must not widen what is done.
+foreach ($n in "OldBuilds", "OldBuildsIn") {
+    if ($PSBoundParameters.ContainsKey($n) -and -not "$($PSBoundParameters[$n])".Trim()) { throw "-$n was given without a value. Nothing was changed." }
+}
+if ($OldBuilds -or $OldBuildsIn) {
+    if ($OldBuilds -and "ask", "move", "delete", "keep" -notcontains $OldBuilds) { throw "-OldBuilds takes ask, move, delete or keep." }
+    $exe = (Get-Command mbx -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+    if (-not $exe) { $exe = Join-Path $InstallDir "mbx.exe" }
+    Say "Old build folders (nothing else is installed or changed)"
+    Invoke-OldBuilds $OldBuilds $OldBuildsIn $exe (Test-Path -LiteralPath $exe) $null
+    return
+}
 if ($NoAutoUpdate) {
     if ($task) { Remove-UpdateTask "Remove the scheduled task '$taskName'" }
     Say "Automatic updates are off. Nothing else was changed."
@@ -216,7 +532,7 @@ if ($needAdmin -and -not $DryRun -and -not (Test-Admin)) {
 }
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-# The updater. Step 1 uses it to update an mbx that this script installed; the daily task of step 6 runs the same file.
+# The updater. Step 1 uses it to update an mbx that this script installed; the daily task of step 7 runs the same file.
 $setupDir = Join-Path $env:LOCALAPPDATA "mbx-setup"
 $updater = Join-Path $setupDir "update-mbx.ps1"
 $mainFile = Join-Path $setupDir "mbx-main.txt"   # commit and SHA-256 of the mbx main that this script built last
@@ -381,6 +697,32 @@ if ($config.Count) { Note "Settings file: $configFile ($($config.Count) values)"
 $env:MBX_CACHE_DIR, $env:MBX_WRAP_EXISTING_WRAPPER, $env:MBX_BUILD_SCRIPT_EXECUTION, $env:MBX_SHARE_WORKSPACE_ROOT | Where-Object { $_ } | Select-Object -First 1 |
     ForEach-Object { Write-Warning "MBX_... environment variables are set here. They win over the settings file that this script writes." }
 
+$otherCaches = @(Find-OtherCache)
+$switchOff = $false; $stayOn = @()
+if ($otherCaches) {
+    $otherName = ($otherCaches | ForEach-Object { $_.Tool } | Sort-Object -Unique) -join " and "
+    Write-Warning "$otherName is set as Rust's compiler wrapper ($(($otherCaches | ForEach-Object { if ($_.Line) { $_.Value } else { "$($_.Kind) variable $($_.Name)" } }) -join ', '))."
+    Note "It does the same job as mbx, and together they do not work (mbx's own docs say so)."
+    if (($otherCaches | Where-Object { "machine", "tell" -notcontains $_.Kind }) -and -not ($NoSystemChanges -and -not $DryRun)) {
+        if ($SwitchOffOtherCache) { $switchOff = $true }
+        elseif ($DryRun) { $switchOff = Test-Terminal; if ($switchOff) { Note "[dry run] would ask whether to switch it off; shown here as if you say yes." } }
+        else {
+            $answer = Ask "Switch $otherName off for Rust, so that mbx can work? It stays installed. [Y/n]"
+            $switchOff = $null -ne $answer -and $answer -notmatch '^\s*n'
+        }
+    }
+    $stayOn = @($otherCaches | Where-Object { -not $switchOff -or "machine", "tell" -contains $_.Kind } | ForEach-Object {
+        if ($_.Kind -eq "machine") { "This script does not change system-wide variables. To switch it off: $(Get-HowOff $_)" }
+        elseif ($_.Kind -eq "tell" -or $SwitchOffOtherCache) { "To switch it off yourself: $(Get-HowOff $_)" }
+        else { "To switch it off yourself (or run this again with -SwitchOffOtherCache): $(Get-HowOff $_)" }
+    })
+    $stayOn | ForEach-Object { Note $_ }
+    foreach ($dir in $(if ($otherName -match '\bsccache') { if ($env:SCCACHE_DIR) { $env:SCCACHE_DIR } else { "$env:LOCALAPPDATA\Mozilla\sccache\cache" } }),
+                     $(if ($otherName -match '\bccache') { if ($env:CCACHE_DIR) { $env:CCACHE_DIR } else { "$env:LOCALAPPDATA\ccache" } })) {
+        if ($dir -and (Test-Path -LiteralPath $dir)) { Note "Its cache: $dir ($(Format-Size (Get-FolderSize (Resolve-Path -LiteralPath $dir).ProviderPath))). You can delete it once it is no longer used." }
+    }
+}
+
 # mbx main or the release? Main until 2.6.0 is out, unless you asked for something else or have an mbx that is not ours to replace.
 $buildMain = [bool]$WithFixes; $hint = ""
 if (-not ($WithFixes -or $Release -or $NoSystemChanges) -and -not ($latest -and $latest -ge [version]"2.6.0")) {
@@ -410,7 +752,7 @@ if (-not ($AutoUpdate -or $KeepVersion -or $task -or $WithFixes -or $DryRun -or 
 }
 
 # ---------------------------------------------------------------- 1. mbx itself
-Say "Step 1 of 6: mbx itself"
+Say "Step 1 of 7: mbx itself"
 $mbx = $null
 if ($buildMain) {
     $realCargo = Get-RealCargo
@@ -554,7 +896,7 @@ if ($buildMain) {
 }
 
 # ---------------------------------------------------------------- 2. Developer Mode
-Say "Step 2 of 6: Developer Mode"
+Say "Step 2 of 7: Developer Mode"
 if ($NoDevDrive -or $NoSystemChanges) {
     Note "Skipped (-NoDevDrive or test mode)."
 } else {
@@ -569,7 +911,7 @@ if ($NoDevDrive -or $NoSystemChanges) {
 }
 
 # ---------------------------------------------------------------- 3. Dev Drive
-Say "Step 3 of 6: Dev Drive"
+Say "Step 3 of 7: Dev Drive"
 $cacheDir = $null
 $devDriveGB = 0
 if ($NoDevDrive -or $NoSystemChanges) {
@@ -655,7 +997,7 @@ if ($NoDevDrive -or $NoSystemChanges) {
 }
 
 # ---------------------------------------------------------------- 4. settings
-Say "Step 4 of 6: mbx settings ($env:APPDATA\mbx\config.toml)"
+Say "Step 4 of 7: mbx settings ($env:APPDATA\mbx\config.toml)"
 $config = Read-MbxConfig   # again: step 1 may have changed it
 if ($devDriveGB -gt 0) { $budget = [math]::Max(20, [math]::Floor($devDriveGB * 0.8)) }
 else {
@@ -666,10 +1008,11 @@ else {
 $now = if ($mbx -and (Test-Path $mbx)) { Get-MbxVersion $mbx } else { $latest }
 if ($DryRun -and $planned) { $now = $planned }   # preview the version that would be there
 $fixed = $buildMain -or $early -or ($now -and $now -ge [version]"2.6.0")   # has the fix for #1306
+if ($switchOff) { Disable-OtherCache $otherCaches }
 $settings = [ordered]@{}
 if ($cacheDir) { $settings["cache_dir"] = $cacheDir }
 if ($now -and $now -lt [version]"2.4.0") { Write-Warning "mbx $now cannot cache Aurora builds: that needs 2.4.0 or later. Update mbx, then run this again." }
-else { $settings["wrap_existing_wrapper"] = "true" }                 # cache inside Aurora's build gate
+elseif (-not $stayOn) { $settings["wrap_existing_wrapper"] = "true" }   # cache inside Aurora's build gate
 # Releases before 2.6.0 can restore another clone's build-script output on Windows (#1306), so keep that off there.
 if (-not $fixed) { $settings["build_script_execution"] = "false" }
 if ($budget) { $settings["gc.max_total_size"] = "${budget}GiB" }     # cache + build output budget
@@ -731,7 +1074,7 @@ if (-not $DryRun -and (Test-Path "$mbx")) {
 if ($found) { Note "You used mbx before: run 'mbx clean' once in each existing clone, so no old build-script output stays behind." }
 
 # ---------------------------------------------------------------- 5. hook into cargo
-Say "Step 5 of 6: make plain 'cargo' use mbx"
+Say "Step 5 of 7: make plain 'cargo' use mbx"
 if ($NoSystemChanges) {
     Note "Test mode: not running 'mbx setup'."
 } else {
@@ -756,8 +1099,17 @@ if (-not $NoSystemChanges -and -not $DryRun) {
 if (-not (Get-Command rustc -ErrorAction SilentlyContinue)) { Note "Rust was not found: install it from https://rustup.rs (mbx caches Cargo builds, it does not install Rust)." }
 Act "mbx doctor" { Run { & $mbx doctor } }
 
-# ---------------------------------------------------------------- 6. automatic updates
-Say "Step 6 of 6: automatic updates"
+# ---------------------------------------------------------------- 6. old build folders
+Say "Step 6 of 7: old build folders"
+if ($NoSystemChanges) {
+    Note "Test mode: skipped."
+} else {
+    try { Invoke-OldBuilds "ask" "" $mbx ([bool]($DryRun -or (Test-Path "$mbx"))) $settings }
+    catch { Write-Warning "Old build folders: $($_.Exception.Message) The rest of the setup goes on." }
+}
+
+# ---------------------------------------------------------------- 7. automatic updates
+Say "Step 7 of 7: automatic updates"
 $canUpdate = -not $WithFixes -and -not $ownBuild -and $mbx -and (Get-MbxOrigin $mbx) -eq "script"
 if ($NoSystemChanges) {
     Note "Test mode: skipped."
@@ -786,6 +1138,10 @@ if ($NoSystemChanges) {
 if ($script:replaced -and -not $DryRun) {
     Say "Settings of yours that were changed: $($script:replaced -join '; ')"
     Note "Your old settings file was copied first. To put it back: run this script with -RestoreSettings."
+}
+if ($stayOn) {
+    Write-Warning "mbx is installed, but it caches nothing until $otherName is switched off:"
+    $stayOn | ForEach-Object { Note $_ }
 }
 Say "Done. Open a NEW terminal and build as usual (cargo build, or Aurora's scripts)."
 Note "After a build: 'mbx stats' and 'mbx explain --last' show what came from the cache."

@@ -152,6 +152,15 @@ function Read-MbxConfig {
     }
     $h
 }
+# What is wrong with config.toml for this mbx, or nothing. "settings ls" only warns about a setting it does not know,
+# but every build would stop there; "setup --status" reads the file the way a build does.
+function Get-ConfigError($exe) {
+    $out = Run { & $exe settings ls 2>&1 }
+    if ($LASTEXITCODE -ne 0) { return (@($out | ForEach-Object { "$_" }) -join "`n") }
+    Push-Location $env:USERPROFILE
+    try { $out = @(Run { & $exe setup --status 2>&1 } | ForEach-Object { "$_" }) -join "`n" } finally { Pop-Location }
+    if ($out -match 'mbx settings unset') { $out }
+}
 # The Cargo shim. From the home folder: inside a project, mbx setup could edit that project's mise.toml.
 function Invoke-MbxSetup($exe) {
     Push-Location $env:USERPROFILE
@@ -643,7 +652,7 @@ try {
     Move-Item $Exe $previous -Force
     try {
         Move-Item "$Exe.new" $Exe
-        Run { & $Exe settings ls } | Out-Null      # an unknown or renamed setting in config.toml is an error in mbx
+        Run { & $Exe settings ls } | Out-Null      # a file it cannot read at all; Setup below also stops at a setting that it does not know
         if ($LASTEXITCODE -ne 0) { throw "mbx $new cannot read your config.toml" }
         if (-not (Setup)) { throw "mbx $new setup failed" }      # refreshes the Cargo shim, which must match mbx
         # Releases before 2.6.0 needed build-script caching off on Windows (mbx #1306). Back to the default now.
@@ -767,6 +776,15 @@ if (-not ($AutoUpdate -or $KeepVersion -or $task -or $WithFixes -or $DryRun -or 
 # ---------------------------------------------------------------- 1. mbx itself
 Say "Step 1 of 7: mbx itself"
 $mbx = $null
+# Releases before 2.6.0 do not know this setting (-FastFirstEdit) and would stop at every build. Take it out first.
+if (-not $buildMain -and $latest -and $latest -lt [version]"2.6.0" -and $config["shared_incremental_any_path"] -and ((-not $early -and -not $ownBuild) -or ($Release -and -not $KeepVersion))) {
+    Act "Remove shared_incremental_any_path from ${configFile}: mbx $latest does not know it" {
+        $copy = "$configFile.before-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+        Copy-Item $configFile $copy
+        Note "(your settings file was copied to $copy first)"
+        [IO.File]::WriteAllText($configFile, ([IO.File]::ReadAllText($configFile) -replace '(?m)^[ \t]*shared_incremental_any_path[ \t]*=[^\n]*(\n|\z)', ''))
+    }
+}
 if ($buildMain) {
     $realCargo = Get-RealCargo
     $mbx = if ($origin -eq "script") { $found[0] } else { $ownExe }
@@ -789,8 +807,7 @@ if ($buildMain) {
         $kept = if ($found) { "Nothing was changed: you still have the mbx from before." } else { "Nothing was changed. With -Release this script installs the newest release instead." }
         if ($LASTEXITCODE -ne 0) { throw "The build of mbx main failed (exit $LASTEXITCODE; see above). $kept" }
         if (-not (Get-MbxVersion $fresh)) { throw "The new mbx main is missing or does not start. $blockedText. $kept" }
-        Run { & $fresh settings ls } | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "The new mbx main cannot read your settings file $configFile (see the message above). Fix or rename that file and run this again. $kept" }
+        if ($bad = Get-ConfigError $fresh) { throw "The new mbx main cannot read your settings file ${configFile}: $bad`nFix or rename that file and run this again. $kept" }
         $commit = if ("$(Run { & $realCargo install --root $root --list } | Where-Object { $_ -match '^mbx v' })" -match '#([0-9a-f]{7,40})\)') { $Matches[1] }
         $hash = (Get-FileHash $fresh).Hash
         if ((Test-Path $mbx) -and (Get-FileHash $mbx).Hash -eq $hash) { Note "You already have the newest commit, ${commit}." }
@@ -813,7 +830,13 @@ if ($buildMain) {
                 $what = $_.Exception.Message
                 if (Test-Path $mbx) { Move-Item $mbx "$mbx.failed-$([guid]::NewGuid())" -Force -ErrorAction SilentlyContinue }   # a running file can be renamed, not deleted
                 Remove-Item "$mbx.new" -Force -ErrorAction SilentlyContinue
-                if ($old) { Move-Item $old $mbx -Force }
+                if ($old) {
+                    try { Move-Item $old $mbx -Force }
+                    catch {   # the blocked file can be neither opened nor moved
+                        if (-not $NoSystemChanges) { Remove-Item (Join-Path $env:LOCALAPPDATA "mbx\bin\cargo.exe") -Force -ErrorAction SilentlyContinue }
+                        throw "The new mbx main could not be set up: $what. The old mbx could not be put back either; it is $old. Plain cargo works without mbx. Run this script with -Release."
+                    }
+                }
                 $before = @($found + @($mbx) | Where-Object { Test-Path $_ })
                 if ($before) { [void](Invoke-MbxSetup $before[0]) }
                 elseif (-not $NoSystemChanges) { Remove-Item (Join-Path $env:LOCALAPPDATA "mbx\bin\cargo.exe") -Force -ErrorAction SilentlyContinue }   # or plain cargo would stop working
@@ -1069,8 +1092,7 @@ function Set-Mbx($what, [string[]]$arguments) {
     }
 }
 if (Test-Path "$mbx") {
-    Run { & $mbx settings ls } | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "mbx cannot read $configFile (see the message above). Fix or rename that file, then run this again." }
+    if ($bad = Get-ConfigError $mbx) { throw "mbx cannot read ${configFile}: $bad`nFix or rename that file, then run this again." }
 }
 # Without these, Aurora builds are not cached at all, or a clone can get files that belong to another clone.
 $needed = @{

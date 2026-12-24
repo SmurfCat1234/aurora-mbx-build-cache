@@ -409,10 +409,16 @@ jobs:
             else { & $exe setup --status; if ($LASTEXITCODE) { throw "the shim does not belong to the old mbx" } }
           }
           exit 0
-      - name: Back to the release with -Release
+      - name: Back to the release with -Release, also with a setting that 2.5.1 does not know
         shell: powershell
         run: |
-          & .\install\windows.ps1 -NoDevDrive -Release
+          & .\install\windows.ps1 -NoDevDrive -FastFirstEdit
+          $file = "$env:APPDATA\mbx\config.toml"
+          if ((Get-Content -Raw $file) -notmatch "shared_incremental_any_path") { throw "-FastFirstEdit did not set it" }
+          $out = & .\install\windows.ps1 -NoDevDrive -Release *>&1 | Out-String -Width 4000; $out
+          if ("$(mbx --version)" -match " 2\.5\." -and (Get-Content -Raw $file) -match "shared_incremental_any_path") { throw "the unknown setting is still there" }
+          & "$env:LOCALAPPDATA\mbx\bin\cargo.exe" new --quiet --vcs none "$env:RUNNER_TEMP\after"; Push-Location "$env:RUNNER_TEMP\after"
+          & "$env:LOCALAPPDATA\mbx\bin\cargo.exe" build; if ($LASTEXITCODE) { throw "no build with the release" }; Pop-Location
           if (Test-Path "$env:LOCALAPPDATA\mbx-setup\mbx-main.txt") { throw "still mbx main" }
           $latest = (Invoke-RestMethod "https://api.github.com/repos/jdx/mr-boxington/releases/latest" -Headers @{ Authorization = "Bearer $env:GITHUB_TOKEN" }).tag_name
           if ("v$(("$(mbx --version)" -split " ")[1])" -ne $latest) { throw "not the release $latest" }
@@ -649,7 +655,12 @@ jobs:
       - name: Back to the release with --release
         shell: bash
         run: |
+          sh install/unix.sh --fast-first-edit; export PATH="$HOME/.local/bin:$PATH"
+          c=${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml; [ "$(uname -s)" != Darwin ] || c="$HOME/Library/Application Support/mbx/config.toml"
+          grep -q shared_incremental_any_path "$c"
           sh install/unix.sh --release; [ ! -e ~/.local/share/mbx-setup/mbx-main.txt ]
+          case $(mbx --version) in "mbx 2.5."*) if grep -q shared_incremental_any_path "$c"; then echo "the unknown setting is still there"; exit 1; fi ;; esac
+          (cd "$RUNNER_TEMP/one" && touch src/main.rs && PATH="$HOME/.local/share/mbx/bin:$HOME/Library/Application Support/mbx/bin:$PATH" cargo build)
           [ "v$(~/.local/bin/mbx --version | cut -d' ' -f2)" = "$(gh api repos/jdx/mr-boxington/releases/latest --jq .tag_name)" ]
 
   unix:

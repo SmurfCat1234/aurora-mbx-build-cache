@@ -484,7 +484,7 @@ After updating to that release, every build script runs once more. That is expec
 **On Windows, Microsoft Defender may block an mbx that you build yourself.** On 24 Dec it blocked two of our own builds on PC 1, one of them the unchanged official main at `476479e`, shortly after they were installed. It named them `Trojan:Win32/Bearfoos.A!ml`; the ending `!ml` means that a machine-learning model flagged it.
 
 - **The cause is not known.** The files are new and not signed. Two manual scans of the `476479e` build, made before it was installed, had found nothing. Not every self-built mbx is blocked: several other builds of ours were never flagged on the same PC, and one of the two blocked builds runs on PC 2 without an alert so far. None of this proves that the alert is wrong.
-- **If it happens to you:** leave the files blocked. Install the release 2.5.1 instead: run our command with `-Release` ([here](#one-command-does-all-the-steps)). If you installed mbx with `cargo install`, first run `cargo uninstall mbx`; otherwise the script builds 2.5.1 on your PC too.
+- **If it happens to you:** leave the files blocked. Install the release 2.5.1 instead: run our command with `-Release` ([here](#one-command-does-all-the-steps)). If the blocked mbx came from `cargo install`, first run `cargo uninstall mbx`, because the script does not replace a broken one there.
 - **The release 2.5.1** is a ready-made download. Defender never flagged it on PC 1, which is no guarantee. It has the known problems listed below, and the script turns one kind of caching off to keep clones apart.
 
 **mbx 2.5.1 can restore another clone's generated files on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)).**
@@ -538,7 +538,7 @@ irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/i
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -Release
 ```
 
-**Linux and macOS:** paste this into a terminal (no `sudo` needed):
+**Linux and macOS:** paste this into a terminal (no `sudo` needed). It builds mbx, so you need a C compiler too; if there is none, the script tells you how to get it:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh
@@ -551,7 +551,7 @@ Then open a **new** terminal and build as usual. **The same command installs, up
 | Your computer | What the command does |
 |---|---|
 | No mbx yet | Builds the newest official mbx main and sets everything up |
-| Installed by this script or by `cargo install` | Replaces it with the newest mbx main. If that does not build, does not start or is blocked by a virus scanner, you keep the one you had |
+| Installed by this script or by `cargo install` | Replaces it with the newest mbx main. If that does not build, does not start or is blocked by a virus scanner within the first 3 minutes (Windows), you keep the one you had |
 | From Scoop, mise, WinGet, Nix or elsewhere | Does not replace it, and tells you how to get mbx main. An older one from Scoop is updated to the newest release with Scoop |
 | A newer version, or one you built yourself | Leaves the program alone and only checks the setup |
 | mbx with your own settings | Copies your settings file first. **Changes only what Aurora cannot do without,** and tells you what it was. Everything else you set stays |
@@ -587,7 +587,7 @@ Then open a **new** terminal and build as usual. **The same command installs, up
 - **Look first:** a `target` folder can hold a program that you built and still use. Copy it out before you delete.
 - **Only this step, now or later:** `-OldBuilds ask` (Windows) or `--old-builds=ask` (Linux, macOS). Instead of `ask` you can write `move`, `delete` or `keep`. With `-OldBuildsIn D:\code` or `--old-builds-in=~/code` it searches just that folder.
 
-**Do you use sccache, kache, cachepot or ccache for Rust?** They do the same job, and mbx [cannot work together with them](https://github.com/jdx/mr-boxington/blob/main/docs/cookbook/migrate.md): in our test on Linux with sccache, only one of the two cached anything, and neither said so. The script finds them and asks whether to switch them off for Rust. It copies the Cargo settings file first and only turns that one line into a comment; the program and its cache stay. If you say no, mbx is installed but caches nothing until you switch the other one off. Without a question: `-SwitchOffOtherCache` or `--switch-off-other-cache`.
+**Do you use sccache, kache, cachepot or ccache for Rust?** They do the same job, and mbx [cannot work together with them](https://github.com/jdx/mr-boxington/blob/main/docs/cookbook/migrate.md): in our test on Linux with sccache, only one of the two cached anything, and neither said so. The script finds them and asks whether to switch them off for Rust. It copies the Cargo settings file first and turns that one line into a comment. On Windows it also removes your own `RUSTC_WRAPPER` variable if that is where the tool is set, and shows how to put it back; on Linux and macOS it tells you which variable to remove. The program and its cache stay. If you say no, mbx is installed but caches nothing until you switch the other one off. Without a question: `-SwitchOffOtherCache` or `--switch-off-other-cache`.
 
 #### Automatic updates
 
@@ -655,7 +655,7 @@ Click your system below to see what the script does, step by step.
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -DryRun
 ```
 
-**More options** (put them where `-DryRun` is): `-Release` (the released mbx 2.5.1 instead of main, [why](#which-mbx-you-get)) · `-SizeGB 150` (choose the Dev Drive size) · `-NoDevDrive` (skip steps 2 and 3) · `-KeepVersion`, `-UseOurSettings`, `-RestoreSettings`, `-AutoUpdate`, `-NoAutoUpdate` ([explained above](#which-case-are-you)) · `-OldBuilds`, `-OldBuildsIn`, `-SwitchOffOtherCache` ([old caches](#old-build-folders-and-other-caches)).
+**More options** (put them where `-DryRun` is): `-Release` (the released mbx 2.5.1 instead of main, [why](#which-mbx-you-get)) · `-SizeGB 150` (choose the Dev Drive size) · `-NoDevDrive` (skip steps 2 and 3) · `-KeepVersion`, `-UseOurSettings`, `-RestoreSettings`, `-AutoUpdate`, `-NoAutoUpdate` ([explained above](#which-case-are-you)) · `-FastFirstEdit` ([what it does](#fast-first-edits-in-new-clones)) · `-OldBuilds`, `-OldBuildsIn`, `-SwitchOffOtherCache` ([old caches](#old-build-folders-and-other-caches)).
 
 #### Step 1 · Install mbx
 
@@ -782,7 +782,7 @@ Adds the task `Update mbx` to Windows' Task Scheduler. It runs once a day as you
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --dry-run
 ```
 
-**More options:** `--keep-version`, `--use-our-settings`, `--restore-settings`, `--auto-update`, `--no-auto-update` ([explained above](#which-case-are-you)) · `--old-builds`, `--old-builds-in`, `--switch-off-other-cache` ([old caches](#old-build-folders-and-other-caches)) · `--release` (the released mbx 2.5.1 instead of main, [why](#which-mbx-you-get)).
+**More options:** `--keep-version`, `--use-our-settings`, `--restore-settings`, `--auto-update`, `--no-auto-update` ([explained above](#which-case-are-you)) · `--fast-first-edit` ([what it does](#fast-first-edits-in-new-clones)) · `--old-builds`, `--old-builds-in`, `--switch-off-other-cache` ([old caches](#old-build-folders-and-other-caches)) · `--release` (the released mbx 2.5.1 instead of main, [why](#which-mbx-you-get)).
 
 #### Step 1 · Install mbx
 
@@ -804,13 +804,14 @@ curl -fsSLO "$r/$a" && curl -fsSLO "$r/SHA256SUMS" && grep " $a\$" SHA256SUMS | 
 
 #### Step 2 · Hook it into Cargo
 
-Runs `mbx setup` and adds one line to your shell startup files (`~/.bashrc` and `~/.profile` for bash, `~/.zshenv` for zsh), so plain `cargo` goes through mbx.
+Runs `mbx setup` and adds one line to your shell startup files (for bash `~/.bashrc` and the login file it reads: `~/.bash_profile`, `~/.bash_login` or `~/.profile`; for zsh `~/.zshenv`), so plain `cargo` goes through mbx. If a new terminal already finds mbx first, it adds nothing.
 
 <details>
 <summary>Command for step 2, to run it yourself</summary>
 
 ```sh
-# 2. Make plain `cargo` go through mbx: install the Cargo shim, put it first on PATH (zsh: use ~/.zshenv only)
+# 2. Make plain `cargo` go through mbx: install the Cargo shim, put it first on PATH
+# (zsh: use ~/.zshenv only; if you have a ~/.bash_profile or ~/.bash_login, use that instead of ~/.profile)
 mbx setup --yes
 echo 'export PATH="$HOME/.local/share/mbx/bin:$HOME/.local/bin:$PATH"  # mbx build cache' | tee -a ~/.bashrc >> ~/.profile
 ```
@@ -819,7 +820,7 @@ echo 'export PATH="$HOME/.local/share/mbx/bin:$HOME/.local/bin:$PATH"  # mbx bui
 
 #### Step 3 · Settings
 
-Lets mbx cache inside Aurora's build gate and sets a size budget: half the free space where the cache lives (20–200 GiB).
+Lets mbx cache inside Aurora's build gate and sets a size budget: half the free space where the cache lives (20–200 GiB; at most 50 GiB in WSL, whose disk is a file on a Windows drive).
 
 <details>
 <summary>Command for step 3, to run it yourself</summary>
@@ -850,7 +851,7 @@ mbx doctor
 
 #### Step 5 · Old build folders
 
-Lists the `target` folders that plain Cargo left in your home folder and asks what to do with them: move them into mbx, delete them, or leave them ([how it decides](#old-build-folders-and-other-caches)). Enter moves them, which loses nothing at that moment.
+Lists the `target` folders that plain Cargo left in your home folder and asks what to do with them: move them into mbx, delete them, or leave them ([how it decides](#old-build-folders-and-other-caches)). Enter moves them, which loses nothing at that moment; if they are on another filesystem than the cache, Enter leaves them.
 
 <details>
 <summary>Command for step 5, to run it yourself</summary>
@@ -896,7 +897,7 @@ curl -fsSLO "$r/$a" && curl -fsSLO "$r/SHA256SUMS" && grep " $a\$" SHA256SUMS | 
 
 #### Step 2 · Hook it into Cargo
 
-Runs `mbx setup` and adds one line to `~/.zshenv` and `~/.zprofile`, so plain `cargo` goes through mbx.
+Runs `mbx setup` and adds one line to `~/.zshenv` and `~/.zprofile` (with bash: to its login file), so plain `cargo` goes through mbx. If a new terminal already finds mbx first, it adds nothing.
 
 <details>
 <summary>Command for step 2, to run it yourself</summary>
@@ -941,7 +942,7 @@ mbx doctor
 
 #### Step 5 · Old build folders
 
-Lists the `target` folders that plain Cargo left in your home folder and asks what to do with them: move them into mbx, delete them, or leave them ([how it decides](#old-build-folders-and-other-caches)). Enter moves them, which loses nothing at that moment.
+Lists the `target` folders that plain Cargo left in your home folder and asks what to do with them: move them into mbx, delete them, or leave them ([how it decides](#old-build-folders-and-other-caches)). Enter moves them, which loses nothing at that moment; if they are on another filesystem than the cache, Enter leaves them.
 
 <details>
 <summary>Command for step 5, to run it yourself</summary>

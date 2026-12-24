@@ -469,7 +469,7 @@ while building; do
   sleep 60; WAIT=$((WAIT - 1))
 done
 cp -p "$EXE" "$EXE.previous" && cp "$fresh" "$EXE.new" && chmod 755 "$EXE.new" && mv -f "$EXE.new" "$EXE" || fail "could not write $EXE"
-# An unknown or renamed setting in config.toml is an error in mbx; setup refreshes the Cargo shim, which must match mbx.
+# "settings ls" stops at a file it cannot read, setup also at a setting it does not know; setup refreshes the Cargo shim, which must match mbx.
 if "$EXE" settings ls >/dev/null && "$EXE" setup --yes >/dev/null; then
   [ "$main" = 0 ] || rm -f "$HERE/mbx-main.txt"
   say "Changed mbx $have to $new. The old one is kept as $EXE.previous."
@@ -488,6 +488,14 @@ update_release() {
   [ "$rc" != 3 ] || { ORIGIN=other; return 0; }
   [ "$rc" != 2 ] || { echo "A build (cargo, rustc or mbx) is running. Let it finish, or close 'mbx tui', and run this again." >&2; exit 1; }
   [ "$rc" = 0 ] || { echo "The update failed; mbx $HAVE is still installed. The reason is in the line above." >&2; exit 1; }
+}
+
+# What is wrong with config.toml for this mbx, or nothing. "settings ls" only warns about a setting it does not know,
+# but every build would stop there; "setup --status" reads the file the way a build does.
+config_error() {  # config_error MBX
+  if ! bad=$("$1" settings ls 2>&1 >/dev/null </dev/null); then printf '%s\n' "${bad:-mbx settings ls failed}"; return 0; fi
+  bad=$( cd "$HOME" && "$1" setup --status 2>&1 </dev/null ) || true
+  case $bad in *"mbx settings unset"*) printf '%s\n' "$bad" ;; esac
 }
 
 # Another cache tool as Cargo's rustc wrapper does the same job as mbx. Other wrappers (Aurora's build gate) are left alone.
@@ -682,6 +690,7 @@ need_cc() {  # call before a build from source: nothing has been changed yet
     cc_hint="Debian/Ubuntu: sudo apt install build-essential. Fedora: sudo dnf group install development-tools. Arch: sudo pacman -S base-devel."
   fi
   no_cc="No C compiler was found, and building mbx from source needs one. $cc_hint Then run this again."
+  [ "$MAIN" = 0 ] || [ -z "$TRIPLE" ] || no_cc="$no_cc Or add --release: that is a ready-made mbx, which needs no compiler."
   if [ "$DRY" = 1 ]; then note "WARNING: $no_cc"; else echo "$no_cc" >&2; exit 1; fi
 }
 cargo_install() {
@@ -700,7 +709,8 @@ build_mbx() {  # build_mbx "what" cargo arguments: build in a folder of its own,
   # $root/bin on PATH only here: else cargo asks you to add it, and mbx does not run from there.
   ( PATH=$PATH:$root/bin; export PATH; cargo_install --root "$root" "$@" ) || { echo "The build of $what failed (see above). $kept" >&2; exit 1; }
   [ -n "$(version_of "$new")" ] || { echo "The new $what does not start. $kept" >&2; exit 1; }
-  "$new" settings ls >/dev/null || { echo "The new $what cannot read your settings file $CONFIG (see the message above). Fix or rename that file and run this again. $kept" >&2; exit 1; }
+  bad=$(config_error "$new")
+  [ -z "$bad" ] || { printf '%s\n' "$bad" "The new $what cannot read your settings file $CONFIG (see the message above). Fix or rename that file and run this again. $kept" >&2; exit 1; }
   commit=$("$real" install --root "$root" --list 2>/dev/null </dev/null | sed -n 's/^mbx v.*#\([0-9a-f]\{7,40\}\)).*/\1/p')
   same=0
   if [ -x "$dest" ] && cmp -s "$new" "$dest"; then same=1
@@ -721,6 +731,16 @@ build_mbx() {  # build_mbx "what" cargo arguments: build in a folder of its own,
 }
 [ -z "$HINT" ] || note "NOTE: $HINT"
 will=$HAVE   # the version that will be there after this step, for a preview; empty: mbx main or not looked up
+COPIED=0     # 1: config.toml was copied in this run
+# Releases before 2.6.0 do not know this setting (--fast-first-edit) and would stop at every build. Take it out first.
+drop_key() {
+  copy=$CONFIG.before-$(date +%Y%m%d-%H%M%S); cp -p "$CONFIG" "$copy"; COPIED=1; note "(your settings file was copied to $copy first)"
+  rest=$(sed '/^[[:space:]]*shared_incremental_any_path[[:space:]]*=/d' "$CONFIG"); printf '%s\n' "$rest" > "$CONFIG"   # it may be a link: write through it
+}
+if [ "$MAIN" = 0 ] && [ -n "$LATEST" ] && newer 2.6.0 "$LATEST" && [ -n "$(configured shared_incremental_any_path)" ] &&
+  { { [ "$EARLY" = 0 ] && [ "$OWN" = 0 ]; } || { [ "$TAKE_RELEASE" = 1 ] && [ "$KEEP" = 0 ]; }; }; then
+  act "remove shared_incremental_any_path from $CONFIG: mbx $LATEST does not know it" drop_key
+fi
 swapped=0    # 1: this step puts a release in place of the mbx found
 if [ "$MAIN" = 1 ]; then
   note "The newest commit of the official mbx main branch: not a release yet, so it can have new problems."
@@ -779,13 +799,13 @@ fi
 
 # ---------------------------------------------------------------- 2. hook into cargo
 login_cargo() {  # login_cargo -lic|-lc: sets FOUND to the cargo such a new shell of yours runs (empty: none); fails when that cannot be told
-  FOUND=
+  FOUND= FOUND_MBX=
   case ${SHELL:-} in */sh|*/bash|*/zsh|*/dash|*/ksh|*/fish) ;; *) return 1 ;; esac
   [ -x "$SHELL" ] || return 1
   answer_file=$(mktemp) || return 1
   # A new terminal does not have the cargo folders from this one: its startup files have to add them.
   clean=$( IFS=:; set -f; p=; for d in $ORIG_PATH; do [ "$d" = "$SHIM_DIR" ] || [ "$d" = "$CARGO_BIN" ] || p=${p:+$p:}$d; done; printf '%s' "$p" )
-  set -- "$SHELL" "$1" 'echo; echo mbx-check; command -v cargo'
+  set -- "$SHELL" "$1" 'echo; echo mbx-check; command -v cargo; echo mbx-check-2; command -v mbx'
   # In a session of its own, so that an interactive shell cannot take the terminal away from the script.
   if command -v setsid >/dev/null 2>&1; then set -- setsid "$@"
   elif command -v perl >/dev/null 2>&1; then set -- perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV; exit 127' "$@"; fi
@@ -797,7 +817,8 @@ login_cargo() {  # login_cargo -lic|-lc: sets FOUND to the cargo such a new shel
   done
   wait "$pid" 2>/dev/null || true
   # Your startup files may print things too: the answer is the line after the mark.
-  FOUND=$(awk 'f && $0 != "" { print; exit } $0 == "mbx-check" { f = 1 }' "$answer_file")
+  FOUND=$(awk '$0 == "mbx-check-2" { exit } f && $0 != "" { print; exit } $0 == "mbx-check" { f = 1 }' "$answer_file")
+  FOUND_MBX=$(awk 'f && $0 != "" { print; exit } $0 == "mbx-check-2" { f = 1 }' "$answer_file")
   case $FOUND in /*|alias\ *|cargo) ;; *) FOUND= ;; esac
   told=0; grep -qx mbx-check "$answer_file" || told=1
   [ "$late" = 0 ] || [ -n "$FOUND" ] || told=1
@@ -805,7 +826,8 @@ login_cargo() {  # login_cargo -lic|-lc: sets FOUND to the cargo such a new shel
   return "$told"
 }
 shim_first() {  # both kinds of new login shell run mbx's cargo
-  login_cargo -lic && shim_found && login_cargo -lc && shim_found
+  # ... and find mbx itself, so that "mbx stats" works there too
+  login_cargo -lic && shim_found && [ -n "$FOUND_MBX" ] && login_cargo -lc && shim_found && [ -n "$FOUND_MBX" ]
 }
 shim_found() {  # is FOUND the cargo shim of mbx?
   case $FOUND in /*/cargo) [ "$(physical "${FOUND%/*}")" = "$(physical "$SHIM_DIR")" ] ;; *) return 1 ;; esac
@@ -815,7 +837,7 @@ add_line() {  # add_line FILE: put $LINE into that startup file, unless it is th
   if [ -f "$1" ] && awk '/# mbx build cache/ { ok = 1; if (index($0, "/.cargo/bin")) safe = 1 } /\.cargo\/env/ { if (!safe) ok = 0 } END { exit !ok }' "$1"; then
     note "$1 already puts mbx first on PATH."
   else
-    act "add to $1: $LINE" sh -c 'printf "\n%s\n" "$1" >> "$2"' sh "$LINE" "$1"
+    act "add to $1: $LINE" sh -c 'printf "\n%s\n" "$1" >> "$2"' sh "$LINE" "$1" || note "WARNING: $1 could not be changed. Add that line yourself."
   fi
 }
 say "Step 2 of 6: make plain 'cargo' use mbx"
@@ -868,15 +890,16 @@ if [ "$wsl" = 1 ]; then
     note "WSL: the Linux disk is a file on a Windows drive (normally C:) that grows and does not shrink by itself, so the budget is at most 50 GiB, whatever is shown as free."
   fi
 fi
-COPIED=0; [ -f "$CONFIG" ] || COPIED=1   # nothing of yours to copy
+[ -f "$CONFIG" ] || COPIED=1   # nothing of yours to copy
 set_mbx() {  # set_mbx key value "why"
   if [ "$DRY" = 0 ] && [ "$COPIED" = 0 ] && [ -f "$CONFIG" ]; then
     copy=$CONFIG.before-$(date +%Y%m%d-%H%M%S); cp -p "$CONFIG" "$copy"; COPIED=1; note "(your settings file was copied to $copy first)"
   fi
   act "mbx settings set $1 $2   ($3)" "$MBX" settings set "$1" "$2"
 }
-if [ -x "$MBX" ] && ! "$MBX" settings ls >/dev/null; then
-  echo "mbx cannot read $CONFIG (see the message above). Fix or rename that file, then run this again." >&2; exit 1
+bad=; [ ! -x "$MBX" ] || bad=$(config_error "$MBX")
+if [ -n "$bad" ]; then
+  printf '%s\n' "$bad" >&2; echo "mbx cannot read $CONFIG (see the message above). Fix or rename that file, then run this again." >&2; exit 1
 fi
 setting() {  # setting key value "why": fill in what is missing, keep what you chose
   yours=$(configured "$1")

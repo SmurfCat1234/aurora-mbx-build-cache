@@ -16,7 +16,11 @@ The steps below are what it does, for doing it by hand.
 
 ## Steps
 
-1. **Install mbx**:
+1. **Install mbx.** Build the newest official mbx main, because the release 2.5.1 does not have the newest fixes; the script does the same until 2.6.0 is released ([why](../README.md#which-mbx-you-get)). This needs Rust 1.91+ and takes several minutes:
+   ```sh
+   cargo install --git https://github.com/jdx/mr-boxington --branch main mbx --locked
+   ```
+   Or the release 2.5.1:
    - Apple Silicon, prebuilt:
      ```sh
      mkdir -p ~/.local/bin

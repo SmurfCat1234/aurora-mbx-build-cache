@@ -36,9 +36,9 @@
 </g>
 <g class="node">
 <rect class="box" x="316" y="122" width="268" height="100" rx="10" fill="#163f78" stroke="#8fc0ff" stroke-width="1.5"/>
-<text x="329.0" y="145.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>Update the installer</tspan></text>
-<text x="329.0" y="164.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>switch the build-script cache back on;</tspan></text>
-<text x="329.0" y="180.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>retire the early-access option</tspan></text>
+<text x="329.0" y="145.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>The installer goes back</tspan></text>
+<text x="329.0" y="164.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>it builds mbx main for now and takes</tspan></text>
+<text x="329.0" y="180.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>the release by itself again</tspan></text>
 <g transform="translate(336.0 206.0)"><circle r="7" fill="#8fc0ff"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.3 0H3M.4 -2.8L3.2 0L.4 2.8"/></g></g>
 <text x="348.0" y="210.0" font-size="12" fill="#8fc0ff" font-weight="600" text-anchor="start"><tspan>when 2.6.0 is out</tspan></text>
 </g>

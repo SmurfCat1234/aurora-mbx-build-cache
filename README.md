@@ -36,7 +36,7 @@
    - [What we are testing](#63-what-we-are-testing)
 7. [Install and use](#7-install-and-use)
    - [One command](#one-command-does-all-the-steps)
-   - [Release or early access](#release-or-early-access)
+   - [Which mbx you get](#which-mbx-you-get)
    - [Everyday commands](#everyday-commands)
 8. [Reference](#8-reference)
    - [The eight fixes](#81-the-eight-fixes)
@@ -71,7 +71,7 @@ mbx is the closest we have found. It is not all the way there for Aurora yet: th
 
 **Words used below.** *Build script:* a crate's `build.rs`, which can generate files. *Safe Windows setting:* `build_script_execution = false`, so build scripts run again in each clone instead of being reused. *`share_workspace_root`:* an mbx option, off by default, that also shares Aurora's own crates between clones in different folders. *Hit / miss:* a step taken from the cache / compiled again. *Build gate:* Aurora's own `rustc-wrapper`, which limits heavy compiles. *Dev Drive:* a Windows drive type where identical files can share disk space.
 
-**Why not 40 seconds today?** On Windows, 2.5.1 can hand one clone the generated files of another ([#1306](https://github.com/jdx/mr-boxington/issues/1306)), so build scripts have to run again in every clone. That is fixed in mbx, together with everything else we reported, and waits for the next release, expected to be 2.6.0. **That release alone is not expected to make a second clone much faster:** our own build with equivalent fixes took about 9 minutes. The other half is in Aurora: two of its build scripts write the clone's folder into their output, so three crates, including the app itself, still compile in every clone. Our patch, [#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), removes that; it is open and waits for a review slot.
+**Why not 40 seconds today?** On Windows, 2.5.1 can hand one clone the generated files of another ([#1306](https://github.com/jdx/mr-boxington/issues/1306)), so with that release build scripts have to run again in every clone. That is fixed in mbx's main branch, together with everything else we reported. Our install script builds that branch until the next release, expected to be 2.6.0, is out. **The fixes alone do not make a second clone much faster:** with them it took 520 s, about 9 minutes. The other half is in Aurora: two of its build scripts write the clone's folder into their output, so three crates, including the app itself, still compile in every clone. Our patch, [#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), removes that; it is open and waits for a review slot.
 
 <p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#2-summary-what-mbx-changes" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/at-a-glance.svg"><img src="images/at-a-glance.svg" alt="Speed and storage, mbx against plain Cargo. Second clone: 9 min 3 s to 11 min 27 s today, 38 to 43 s in testing, 12 min 26 s plain. New commit in a fresh clone, older one cached: 7 min 48 s to 9 min in testing, 11 min 30 s plain. Undo an edit: 6.4 s, 57 s plain. One-line edit: 62 s, 56 s plain. First build with an empty cache: 14 min 31 s, 11 min 30 s plain. Extra disk for a second clone: 0.1 to 0.3 GB in testing, 6.6 GB plain." width="900"></picture></a></p>
 
@@ -117,14 +117,14 @@ The upper rows come from our 18 Dec tool benchmark (older Aurora commit, busy PC
 | Setup | Second clone | Cached / rebuilt | Can you use it? |
 |---|---|---|---|
 | Plain Cargo | 746 s (12 min 26 s) | – | yes |
-| **mbx 2.5.1, safe Windows setting** (build scripts not cached) | 687 s | 120 / 270 | **yes, this is what we recommend** |
+| **mbx 2.5.1, safe Windows setting** (build scripts not cached) | 687 s | 120 / 270 | yes, with `-Release` |
 | The same setting, test build of mbx ([#1319](https://github.com/jdx/mr-boxington/pull/1319)) | 543, 570 and 573 s | 99 / 291 | test build |
 | mbx 2.5.1, default settings | 481 s | 56 / 6 | not on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)) |
 | mbx with our own versions of both Windows fixes ([our fork](https://github.com/SmurfCat1234/mr-boxington), now retired), Dev Drive | 538 s | 310 / 6 | no, the official fixes replace it |
 | The same, clone on a normal NTFS drive | 566 and 632 s | 293 / 23 | no, the same |
 | The same on a Dev Drive, plus a change to Aurora that is not published | 56 and 63 s; 115 and 121 s on a busy PC | 315 / 1 | not yet |
-| **mbx's main branch with all official fixes, Aurora unchanged**, Dev Drive | **520 s** (484 s with incremental state shared) | 56 / 6 | not yet, waits for mbx 2.6.0 |
-| The same, clone on a normal NTFS drive | 506 s with incremental state shared; no valid time without | 56 / 6 | not yet |
+| **mbx's main branch with all official fixes, Aurora unchanged**, Dev Drive | **520 s** (484 s with incremental state shared) | 56 / 6 | **yes, [our script](#7-install-and-use) installs mbx main** |
+| The same, clone on a normal NTFS drive | 506 s with incremental state shared; no valid time without | 56 / 6 | yes, the same |
 | **mbx's main branch with all official fixes, plus the same Aurora change**, Dev Drive | **38, 39, 40, 42, 43 and 43 s** | 61 / 1 | not yet, [in testing](#the-road-back-to-22-seconds) |
 | The same, clones on a normal NTFS drive | 45, 45 and 48 s; 131 s once | 61 / 1 | not yet |
 | ~~mbx 2.5.1 + `share_workspace_root`~~ | ~~21.6 s~~ | ~~60 / 1~~ | **withdrawn**, depended on the bug |
@@ -313,7 +313,8 @@ Every item with its cause and follow-up: [docs/timeline.md](docs/timeline.md).
 **Following along?** The [live tracker](https://smurfcat1234.github.io/aurora-mbx-build-cache/docs/tracker.html) on the website shows the open issues, pull requests and newest discussions of mbx, read from GitHub when you open it.
 
 - **Works today** with the official mbx 2.5.1: caching inside Aurora's build gate, most Rust dependencies reused in new clones (many C files are not, see [4.1](#41-second-clone)), undo in seconds, incremental builds.
-- **On Windows with 2.5.1, set `build_script_execution = false`** and leave `share_workspace_root` off. Our install script does this.
+- **Our install script builds mbx's main branch for now,** because 2.5.1 does not have the fixes below. Once 2.6.0 is released, the same command installs that release. [Which mbx you get](#which-mbx-you-get).
+- **If you stay on 2.5.1 on Windows, set `build_script_execution = false`** and leave `share_workspace_root` off. The script does this when you ask it for the release (`-Release`).
 - **Every bug we reported to mbx is fixed in its main branch.** The last one, [#1341](https://github.com/jdx/mr-boxington/pull/1341), was merged on 23 Dec. The fixes that change mbx itself are listed for mbx 2.6.0 in the [release pull request #1310](https://github.com/jdx/mr-boxington/pull/1310), which has no date yet.
 - **In testing:** with those fixes and a small patch to Aurora ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), open), a second clone takes [38 to 43 seconds](#the-road-back-to-22-seconds). With the fixes alone it took 520 seconds.
 - **Next on our side:** get that patch through Aurora's review, and measure again with the released 2.6.0.
@@ -339,7 +340,7 @@ After updating to that release, every build script runs once more. That is expec
 **mbx 2.5.1 can restore another clone's generated files on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)).**
 
 - **What happens:** Aurora's `aurora-i18n` build script writes file paths with doubled backslashes. mbx 2.5.1 only looks for the normal spelling, does not notice that the file belongs to one clone, and gives it to others. Those then compile the first clone's translation files: silently while it exists, with 17 errors once it is deleted. It can happen with `share_workspace_root` on or off.
-- **What to do until the next release:** `mbx settings set build_script_execution false`, leave `share_workspace_root` off, and run `mbx clean` once in every clone you built with mbx before. `mbx clean` removes that clone's build output and keeps the shared cache.
+- **What to do:** use mbx main, which has the fix; our [install script](#one-command-does-all-the-steps) does. Or, with 2.5.1: `mbx settings set build_script_execution false`, leave `share_workspace_root` off, and run `mbx clean` once in every clone you built with mbx before. `mbx clean` removes that clone's build output and keeps the shared cache.
 - **Linux and macOS** should not be affected, because their paths have no backslashes (by reasoning, not tested).
 
 **aws-lc-sys's 256 C files never hit the cache on Windows with 2.5.1 ([#1307](https://github.com/jdx/mr-boxington/issues/1307)).** This costs time but never gives a wrong result.
@@ -357,17 +358,19 @@ These are experiments with unreleased code, one to three runs each. They show wh
 
 ## 7. Install and use
 
-**In one sentence:** install mbx, run `mbx setup` once, open a new terminal, and keep building exactly as before. Nothing in Aurora has to change.
+**In one sentence:** run the command below once, open a new terminal, and keep building exactly as before. Nothing in Aurora has to change.
 
 | | Windows 11 | Linux | macOS |
 |---|---|---|---|
-| One-line install | `scoop install mr-boxington` | `cargo install mbx --locked` | `cargo install mbx --locked` |
+| Official installers (they give you the release, 2.5.1) | `scoop install mr-boxington` | `cargo install mbx --locked` | `cargo install mbx --locked` |
 | Prebuilt download | x86_64 + ARM64 `.zip` | x86_64 + ARM64, glibc or static musl | Apple Silicon only (Intel: use cargo) |
 | Disk saving | one-time setup: a [Dev Drive](https://learn.microsoft.com/en-us/windows/dev-drive/) (step 3 below) | built in on btrfs, XFS and ZFS; most of it on ext4 | built in (APFS) |
 | Settings Aurora needs | 2, plus where the cache goes | 1 | 1 |
 | Tested by us with Aurora | yes, every number in this report | one check (C++ part, in WSL) | not yet |
 
 ### One command does all the steps
+
+**You need [Rust](https://rustup.rs) first** (if you build Aurora, you have it). Until mbx 2.6.0 is released, the command builds the newest official mbx main on your PC, which takes several minutes the first time. [Why, and how to get the release instead](#which-mbx-you-get).
 
 **Windows 11:** open PowerShell **as Administrator** (Start › type `PowerShell` › right-click › *Run as administrator*), paste this line and press Enter:
 
@@ -387,21 +390,22 @@ Then open a **new** terminal and build as usual. **The same command installs, up
 
 | Your computer | What the command does |
 |---|---|
-| No mbx yet | Installs the newest official release and sets everything up |
-| Older mbx, installed by this script | Updates it. If the new version does not work with your setup, it puts the old one back |
-| Older mbx from Scoop or `cargo install` | Updates it with Scoop or Cargo, so there is never a second copy |
-| Older mbx from mise, WinGet, Nix or elsewhere | Leaves it alone and tells you a new version is out |
-| Newest mbx, a newer one, or one you built yourself | Leaves the program alone and only checks the setup |
+| No mbx yet | Builds the newest official mbx main and sets everything up |
+| Installed by this script or by `cargo install` | Replaces it with the newest mbx main. If that does not build or does not start, you keep the one you had |
+| From Scoop, mise, WinGet, Nix or elsewhere | Does not replace it, and tells you how to get mbx main. An older one from Scoop is updated to the newest release with Scoop |
+| A newer version, or one you built yourself | Leaves the program alone and only checks the setup |
 | mbx with your own settings | Copies your settings file first. **Changes only what Aurora cannot do without,** and tells you what it was. Everything else you set stays |
 
-- **What it always sets:** `wrap_existing_wrapper = true`, because without it Aurora builds are not cached at all. On Windows before mbx 2.6.0 also `build_script_execution = false` and `share_workspace_root` off, because otherwise a clone can get files that belong to another clone ([#1306](https://github.com/jdx/mr-boxington/issues/1306)).
+- **What it always sets:** `wrap_existing_wrapper = true`, because without it Aurora builds are not cached at all. On Windows, with a release before 2.6.0, also `build_script_execution = false` and `share_workspace_root` off, because otherwise a clone can get files that belong to another clone ([#1306](https://github.com/jdx/mr-boxington/issues/1306)).
 - **What it leaves as you set it:** the cache folder, the size budget, how long old builds are kept, and every other setting. It lists where yours differ, and warns if the budget is too small for Aurora.
 - **Want your old settings back?** Add `-RestoreSettings` (Windows) or `--restore-settings` (Linux, macOS). It puts back the copy from before the last change and does nothing else.
 - **Want all of our settings?** Add `-UseOurSettings` or `--use-our-settings`.
 - **Want to stay on your version?** Add `-KeepVersion` or `--keep-version`. That also turns automatic updates off.
-- **When the script takes mbx to 2.6.0,** it removes `build_script_execution = false` again, because the fix is in that release. If you already have 2.6.0, it only tells you how.
+- **When the script moves you from 2.5.1 to mbx main or 2.6.0,** it removes `build_script_execution = false` again, because the fix is in there.
 
 #### Automatic updates
+
+**You can say yes now, but they start with 2.6.0.** They only install releases, so they leave mbx main alone until 2.6.0 is out, and never bring 2.5.1 back. Until then, run the command again whenever you want the newest main; it is quick when nothing changed.
 
 mbx has no update function of its own, so the script offers one. It asks once, **"Keep mbx up to date automatically?"**, and does nothing if you say no.
 
@@ -428,7 +432,7 @@ Click your system below to see what the script does, step by step.
 #### Check it before you run it
 
 - **Read the script yourself:** [install/windows.ps1](https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/install/windows.ps1) · [install/unix.sh](https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/install/unix.sh). Plain text with a comment on every step.
-- **What it downloads:** only mbx, from its [official release page](https://github.com/jdx/mr-boxington/releases/latest), checked against the release's `SHA256SUMS` before use. Early access and Intel Macs are different: there Cargo downloads mbx's source and its dependencies and builds them.
+- **What it downloads:** only mbx. For now that is the source of the [official main branch](https://github.com/jdx/mr-boxington) and the crates it needs, fetched and built by Cargo. With `-Release`, and from 2.6.0 on, it is the build from the [official release page](https://github.com/jdx/mr-boxington/releases/latest), checked against the release's `SHA256SUMS` before use.
 - **What it leaves alone:** your files and your projects. It sends nothing anywhere; if you turn on automatic updates, it asks GitHub once a day for the list of mbx releases.
 - **What it changes on Windows:** it turns on Developer Mode, creates a Dev Drive file (it starts small and can grow to at most 400 GB), adds a startup task that attaches that drive, puts mbx first on your user `PATH`, and writes mbx's settings. From then on **every** Rust project on this PC builds through mbx, not only Aurora. `-NoDevDrive` skips the first three.
 - **How to undo that:** run the script with `-NoAutoUpdate` (this only turns automatic updates off), then `mbx setup --uninstall`, remove the two mbx folders from your user `PATH`, and delete `%APPDATA%\mbx\config.toml`. **Only if the script created the Dev Drive:** delete the task `Mount mbx Dev Drive`, detach the drive in Settings › System › Storage › Disks & volumes, and delete the file `mbx-devdrive.vhdx`. If you already had a Dev Drive, keep it and delete only its `mbx` folder. Developer Mode stays on until you turn it off in Settings.
@@ -436,17 +440,24 @@ Click your system below to see what the script does, step by step.
 - **Tested on fresh machines:** GitHub runs both scripts on clean Windows, Linux and macOS machines after every change and once a week, and builds a project through mbx: [latest results](https://github.com/SmurfCat1234/aurora-mbx-build-cache/actions/workflows/install-test.yml).
 - **These scripts are ours, not part of mbx.** If you prefer, install mbx the official way and run each step yourself; the commands are in the blocks below.
 
-#### Release or early access
+#### Which mbx you get
 
-**Take the release (the command above).** It installs the official mbx 2.5.1 and, on Windows, the setting that keeps clones apart.
+**Until 2.6.0 is released: the newest commit of the official mbx main branch,** built on your PC. The newest release, 2.5.1, is older than these fixes:
 
-**Early access** is for people who want the merged fixes before 2.6.0. The option `-WithFixes` (Windows) or `--with-fixes` (Linux, macOS) builds mbx from the **newest commit of the official main branch**, whatever that is when you run it, and turns build-script caching on:
+- **On Windows, clones no longer mix up generated files,** and more is cached ([#1320](https://github.com/jdx/mr-boxington/pull/1320), [#1327](https://github.com/jdx/mr-boxington/pull/1327), [#1333](https://github.com/jdx/mr-boxington/pull/1333)). So build scripts can come from the cache again.
+- **Several links at once no longer use up all memory** ([#1340](https://github.com/jdx/mr-boxington/pull/1340), [#1341](https://github.com/jdx/mr-boxington/pull/1341)).
+- **The first edit in a new clone can be faster,** if you turn on sharing of incremental state ([#1337](https://github.com/jdx/mr-boxington/pull/1337)).
 
-- **What you gain:** the Windows fixes ([#1320](https://github.com/jdx/mr-boxington/pull/1320), [#1327](https://github.com/jdx/mr-boxington/pull/1327), [#1333](https://github.com/jdx/mr-boxington/pull/1333)), incremental state that can be reused in another folder ([#1337](https://github.com/jdx/mr-boxington/pull/1337)), and links that no longer use up all memory ([#1340](https://github.com/jdx/mr-boxington/pull/1340), [#1341](https://github.com/jdx/mr-boxington/pull/1341)). With today's Aurora, do not expect much time from it: two build scripts and three crates, including the app, still run or compile in each clone.
-- **What to know:** it is not a release, and the newest commit may not have been tried by anyone yet. The script tells you which commit it installed. If the build fails or the new mbx does not start, you keep the mbx you had. It needs Rust and takes several minutes. Our [test machines](https://github.com/SmurfCat1234/aurora-mbx-build-cache/actions/workflows/install-test.yml) build main once a week, use it for a small aws-lc-sys project in two clones and check that each clone gets its own paths.
-- **Updating it:** run the command with the same option again. It is not updated automatically. When 2.6.0 is out, the normal command takes you to the release.
-- **What happened to our fork:** until 22 Dec this option was meant to use [our fork of mbx](https://github.com/SmurfCat1234/mr-boxington), because the fixes existed nowhere else. The official main branch has its own fixes now, so this page no longer uses the fork.
-- **Going back:** on Windows run `& "$HOME\.cargo\bin\cargo.exe" uninstall mbx` (not plain `cargo`: that goes through the mbx.exe being removed); on Linux and macOS `cargo uninstall mbx`. Then run the normal command again and `mbx clean` once in each clone.
+**What to know about it:**
+
+- **It is not a release,** and nobody may have tried the newest commit yet. The script tells you which commit it installed. If the build fails or the new mbx does not start, you keep the mbx you had.
+- **With today's Aurora, do not expect much time from it:** two of Aurora's build scripts and three crates, including the app, still run or compile in each clone ([second clone: 520 s](#41-second-clone)).
+- **We test it once a week and after every change to the script:** our [test machines](https://github.com/SmurfCat1234/aurora-mbx-build-cache/actions/workflows/install-test.yml) build main on Windows, Linux and macOS and build small projects with it.
+- **It always comes from the official repository.** Our own fork is no longer used.
+
+**From 2.6.0 on, the same command installs the official release**. Run it again then, or turn on [automatic updates](#automatic-updates), and you move from main to the release.
+
+**Want the release now, or have no Rust?** Add `-Release` (Windows) or `--release` (Linux, macOS). You get mbx 2.5.1 and, on Windows, the setting that keeps clones apart. It also takes you back from main; run `mbx clean` once in each clone after that. **Want main even after 2.6.0?** `-WithFixes` or `--with-fixes`.
 
 <details>
 <summary><b>Windows 11 (what we use): what the script does, in 6 steps</b> · click to expand</summary>
@@ -457,19 +468,21 @@ Click your system below to see what the script does, step by step.
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -DryRun
 ```
 
-**More options** (put them where `-DryRun` is): `-WithFixes` ([early access](#release-or-early-access); needs Rust, takes several minutes) · `-SizeGB 150` (choose the Dev Drive size) · `-NoDevDrive` (skip steps 2 and 3) · `-KeepVersion`, `-UseOurSettings`, `-RestoreSettings`, `-AutoUpdate`, `-NoAutoUpdate` ([explained above](#which-case-are-you)).
+**More options** (put them where `-DryRun` is): `-Release` (the released mbx 2.5.1 instead of main, [why](#which-mbx-you-get)) · `-SizeGB 150` (choose the Dev Drive size) · `-NoDevDrive` (skip steps 2 and 3) · `-KeepVersion`, `-UseOurSettings`, `-RestoreSettings`, `-AutoUpdate`, `-NoAutoUpdate` ([explained above](#which-case-are-you)).
 
 #### Step 1 · Install mbx
 
-Downloads the official build for your PC from the [mbx release page](https://github.com/jdx/mr-boxington/releases/latest), checks it against the release's `SHA256SUMS`, unpacks it to `%LOCALAPPDATA%\Programs\mbx` and adds that folder to your `PATH`. If mbx is already there, it is updated or left alone as in [the table above](#which-case-are-you).
+Builds the newest official mbx main with Cargo in a folder of its own, tries it, and then puts it in `%LOCALAPPDATA%\Programs\mbx`. With `-Release`, and from 2.6.0 on, it downloads the official build from the [mbx release page](https://github.com/jdx/mr-boxington/releases/latest) instead, checks it against the release's `SHA256SUMS` and puts it in the same place. If mbx is already there, see [the table above](#which-case-are-you).
 
 <details>
 <summary>Command for step 1, to run it yourself</summary>
 
 ```powershell
-# 1. Install mbx. Either with Scoop ...
+# 1. Install mbx. What the script does until 2.6.0: build the newest official main (needs Rust)
+cargo install --git https://github.com/jdx/mr-boxington --branch main mbx --locked
+# ... or the release 2.5.1 with Scoop
 scoop install mr-boxington
-# ... or the official release, checked against its SHA256SUMS, unpacked to %LOCALAPPDATA%\Programs\mbx
+# ... or the same release, checked against its SHA256SUMS, unpacked to %LOCALAPPDATA%\Programs\mbx
 $zip = "mbx-x86_64-pc-windows-msvc.zip"; $rel = "https://github.com/jdx/mr-boxington/releases/latest/download"
 Invoke-WebRequest "$rel/$zip" -OutFile $zip; Invoke-WebRequest "$rel/SHA256SUMS" -OutFile SHA256SUMS
 if ((Get-FileHash $zip).Hash -ne ((Select-String SHA256SUMS -Pattern $zip).Line -split '\s+')[0].ToUpper()) { throw "checksum mismatch" }
@@ -520,7 +533,7 @@ Register-ScheduledTask -TaskName "Mount mbx Dev Drive" -Force -Trigger (New-Sche
 
 #### Step 4 · Settings
 
-Puts the cache on the Dev Drive, lets mbx cache inside Aurora's build gate, sets a size budget (80 % of the Dev Drive), and turns build-script caching off, which 2.5.1 needs on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)). Your own values stay, except the ones [Aurora cannot do without](#which-case-are-you).
+Puts the cache on the Dev Drive, lets mbx cache inside Aurora's build gate, and sets a size budget (80 % of the Dev Drive). Only with the release 2.5.1 it also turns build-script caching off, which that version needs on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)). Your own values stay, except the ones [Aurora cannot do without](#which-case-are-you).
 
 <details>
 <summary>Command for step 4, to run it yourself</summary>
@@ -529,7 +542,7 @@ Puts the cache on the Dev Drive, lets mbx cache inside Aurora's build gate, sets
 # 4. Settings (written to %APPDATA%\mbx\config.toml). Open a NEW terminal first, so that mbx is found
 mbx settings set cache_dir R:\mbx                   # cache and build output on the Dev Drive
 mbx settings set wrap_existing_wrapper true         # cache inside Aurora's build gate (its rustc-wrapper)
-mbx settings set build_script_execution false       # Windows only, needed with mbx 2.5.1 (#1306)
+mbx settings set build_script_execution false       # ONLY with the release 2.5.1, not with mbx main (#1306)
 mbx settings set gc.max_total_size 160GiB           # budget for cache + build output, about 80 % of the Dev Drive
 mbx settings set target.max_age 14d                 # drop a clone's build output after 14 days without a build
 ```
@@ -567,21 +580,22 @@ Adds the task `Update mbx` to Windows' Task Scheduler. It runs once a day as you
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --dry-run
 ```
 
-**More options:** `--keep-version`, `--use-our-settings`, `--restore-settings`, `--auto-update`, `--no-auto-update` ([explained above](#which-case-are-you)) · `--with-fixes` ([early access](#release-or-early-access); not useful on Linux).
+**More options:** `--keep-version`, `--use-our-settings`, `--restore-settings`, `--auto-update`, `--no-auto-update` ([explained above](#which-case-are-you)) · `--release` (the released mbx 2.5.1 instead of main, [why](#which-mbx-you-get)).
 
 #### Step 1 · Install mbx
 
-Downloads the official build for your PC (x86_64 or ARM64) from the [mbx release page](https://github.com/jdx/mr-boxington/releases/latest), checks it and puts it in `~/.local/bin`. If mbx is already there, it is updated or left alone as in [the table above](#which-case-are-you).
+Builds the newest official mbx main with Cargo in a folder of its own, tries it, and then puts it in `~/.local/bin`. With `--release`, and from 2.6.0 on, it downloads the official build (x86_64 or ARM64) from the [mbx release page](https://github.com/jdx/mr-boxington/releases/latest) instead and checks it. If mbx is already there, see [the table above](#which-case-are-you).
 
 <details>
 <summary>Command for step 1, to run it yourself</summary>
 
 ```sh
-# 1. Install mbx: the official static build (use aarch64-unknown-linux-musl on ARM64), checked against SHA256SUMS
+# 1. Install mbx. What the script does until 2.6.0: build the newest official main (needs Rust 1.91+)
+cargo install --git https://github.com/jdx/mr-boxington --branch main mbx --locked
+#    or the release 2.5.1: the official static build (use aarch64-unknown-linux-musl on ARM64), checked against SHA256SUMS
 a=mbx-x86_64-unknown-linux-musl.tar.gz; r=https://github.com/jdx/mr-boxington/releases/latest/download
 curl -fsSLO "$r/$a" && curl -fsSLO "$r/SHA256SUMS" && grep " $a\$" SHA256SUMS | sha256sum -c - &&
   mkdir -p ~/.local/bin && tar -xzf "$a" -C ~/.local/bin
-#    or: cargo install mbx --locked   (Rust 1.91+)
 ```
 
 </details>
@@ -595,7 +609,7 @@ Runs `mbx setup` and adds one line to your shell startup file (`~/.bashrc`, `~/.
 
 ```sh
 # 2. Make plain `cargo` go through mbx: install the Cargo shim, put it first on PATH (zsh: use ~/.zshenv)
-~/.local/bin/mbx setup --yes
+mbx setup --yes
 echo 'export PATH="$HOME/.local/share/mbx/bin:$HOME/.local/bin:$PATH"  # mbx build cache' >> ~/.bashrc
 ```
 
@@ -647,13 +661,15 @@ Adds a systemd timer for your user, `mbx-update.timer` ([how it behaves](#automa
 
 #### Step 1 · Install mbx
 
-On Apple Silicon it downloads the official build and checks it; on Intel Macs (no official build) it builds mbx with `cargo install`.
+Builds the newest official mbx main with Cargo in a folder of its own, tries it, and then puts it in `~/.local/bin`. With `--release`, and from 2.6.0 on, it downloads and checks the official build on Apple Silicon; for Intel Macs there is none, so there Cargo builds the release.
 
 <details>
 <summary>Command for step 1, to run it yourself</summary>
 
 ```sh
-# 1. Install mbx: on Apple Silicon the official build, checked against SHA256SUMS (Intel Macs: cargo install mbx --locked)
+# 1. Install mbx. What the script does until 2.6.0: build the newest official main (needs Rust 1.91+)
+cargo install --git https://github.com/jdx/mr-boxington --branch main mbx --locked
+#    or the release 2.5.1: on Apple Silicon the official build, checked against SHA256SUMS (Intel Macs: cargo install mbx --locked)
 a=mbx-aarch64-apple-darwin.tar.gz; r=https://github.com/jdx/mr-boxington/releases/latest/download
 curl -fsSLO "$r/$a" && curl -fsSLO "$r/SHA256SUMS" && grep " $a\$" SHA256SUMS | shasum -a 256 -c - &&
   mkdir -p ~/.local/bin && tar -xzf "$a" -C ~/.local/bin
@@ -670,7 +686,7 @@ Runs `mbx setup` and adds one line to `~/.zshenv`, so plain `cargo` goes through
 
 ```sh
 # 2. Make plain `cargo` go through mbx: install the Cargo shim, put it first on PATH
-~/.local/bin/mbx setup --yes
+mbx setup --yes
 echo 'export PATH="$HOME/Library/Application Support/mbx/bin:$HOME/.local/bin:$PATH"  # mbx build cache' >> ~/.zshenv
 ```
 

@@ -186,11 +186,11 @@ def at_a_glance():
 def second_clone():
     rows = [  # name, sub, (low, high), colour, kind
         ("Plain Cargo", "no cache", (746.2, 746.2), GREY, ""),
-        ("mbx 2.5.1, safe Windows setting", "build scripts not cached; 3 of 4 runs: test build", (543.2, 686.6), ACC, "recommended today"),
+        ("mbx 2.5.1, safe Windows setting", "build scripts not cached; 3 of 4 runs: test build", (543.2, 686.6), ACC, "the released version"),
         ("mbx 2.5.1, default settings", ["not safe on Windows (", L("#1306", mis(1306)), ")"], (481.2, 481.2), ACC2, ""),
         ("mbx with both Windows fixes", "our fork build, Dev Drive", (538.2, 538.2), ACC2, "test build"),
         ("The same + a change to Aurora", "not published; the slow runs: busy PC", (55.9, 120.7), ACC2, "older experiment"),
-        ("mbx main, Aurora unchanged", "all official fixes, not released", (520.0, 520.0), ACC2, "in testing"),
+        ("mbx main, Aurora unchanged", "all official fixes, not released", (520.0, 520.0), ACC2, "what our script installs"),
         ("mbx main + the same Aurora change", "all official fixes, not released; six clones", (37.9, 43.1), GOLD, "in testing"),
         ("mbx 2.5.1 + share_workspace_root", ["depended on bug ", L("#1306", mis(1306))], (21.6, 21.6), QUIET, "withdrawn"),
     ]
@@ -595,7 +595,7 @@ def journey_left():
     m = [N(xs[0], ys[0], w, h, "wait", "mbx 2.6.0", [["release pull request ", L("#1310", mpr(1310))], "with the merged fixes of chapters 4, 5"], "no date yet", mpr(1310)),
          N(xs[0], ys[1], w, h, "done", [L("#1337", mpr(1337)), " \u00b7 faster first edits"], [["fixes ", L("#1334", mis(1334)), ", the last known cause"]], "merged 23 Dec, not released", mpr(1337)),
          N(xs[0], ys[2], w, h, "done", [L("#1341", mpr(1341)), " \u00b7 memory of first links"], [["follow-up to ", L("#1340", mpr(1340)), ","], "several release builds at once"], "merged 23 Dec, not released", mpr(1341))]
-    o = [N(xs[1], ys[0], w, h, "todo", "Update the installer", ["switch the build-script cache back on;", "retire the early-access option"], "when 2.6.0 is out"),
+    o = [N(xs[1], ys[0], w, h, "todo", "The installer goes back", ["it builds mbx main for now and takes", "the release by itself again"], "when 2.6.0 is out"),
          N(xs[1], ys[1], w, h, "wait", "Time Aurora again", ["mbx main: second clone 38 to 43 s with", "our Aurora patch, 520 s without"], "again with 2.6.0"),
          N(xs[1], ys[2], w, h, "wait", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["the patch behind the 40 s: two build", "scripts stop writing the clone's folder"], "waiting for a review slot", apr(7093))]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed, version 2.2.0"], "needs a moderator", WINGET),

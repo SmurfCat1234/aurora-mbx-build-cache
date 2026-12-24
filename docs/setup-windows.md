@@ -14,11 +14,15 @@ The steps below are what it does, for doing it by hand.
 
 ## Steps
 
-1. **Install mbx** (any one):
+1. **Install mbx.** Build the newest official mbx main, because the release 2.5.1 does not have the newest fixes; the script does the same until 2.6.0 is released ([why](../README.md#which-mbx-you-get)). This needs Rust and takes several minutes:
+   ```powershell
+   cargo install --git https://github.com/jdx/mr-boxington --branch main mbx --locked
+   ```
+   Or the release 2.5.1, with Scoop:
    ```powershell
    scoop install mr-boxington
    ```
-   or the verified release archive:
+   or as the verified release archive:
    ```powershell
    $ErrorActionPreference = "Stop"
    $archive = "mbx-x86_64-pc-windows-msvc.zip"
@@ -38,7 +42,7 @@ The steps below are what it does, for doing it by hand.
    ```toml
    cache_dir = 'R:\mbx'
    wrap_existing_wrapper = true
-   build_script_execution = false   # Windows workaround for #1306, remove once fixed
+   build_script_execution = false   # ONLY with the release 2.5.1 on Windows (#1306), not with mbx main
    [gc]
    max_total_size = "200GiB"
    [target]
@@ -80,7 +84,7 @@ The same settings can be set from the command line instead of editing the file:
 ```sh
 mbx settings set cache_dir "<path>"
 mbx settings set wrap_existing_wrapper true
-mbx settings set build_script_execution false   # Windows, needed with mbx 2.5.1 (#1306)
+mbx settings set build_script_execution false   # Windows, ONLY with the release 2.5.1, not with mbx main (#1306)
 mbx settings set gc.max_total_size 200GiB
 mbx settings set target.max_age 14d
 ```
@@ -94,7 +98,7 @@ mbx setup --status
 
 After the first build: `mbx stats` and `mbx explain --last` show hits and misses.
 
-Notes on three settings (on Windows with mbx 2.5.1 you do need the first one):
+Notes on three settings (on Windows with the release 2.5.1 you do need the first one, with mbx main you do not):
 
 | Setting | Why we have it | Who needs it |
 |---|---|---|

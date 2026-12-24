@@ -186,6 +186,13 @@ jobs:
           if ("$(mbx --version)" -match "2\.4\.0") { throw "not updated" }
           if (Test-Path "$env:LOCALAPPDATA\Programs\mbx\mbx.exe") { throw "a second mbx was installed" }
           if (Get-ScheduledTask "Update mbx" -ErrorAction SilentlyContinue) { throw "no daily task for a Scoop install" }
+          mbx setup --status; if ($LASTEXITCODE) { exit 1 }
+          "--- an older mbx from cargo install becomes mbx main, with no second copy"
+          scoop uninstall mr-boxington
+          & "$HOME\.cargo\bin\cargo.exe" install mbx --version 2.4.0 --locked; if ($LASTEXITCODE) { exit 1 }
+          & .\install\windows.ps1 -NoDevDrive
+          if ((Get-Command mbx).Source -ne "$env:LOCALAPPDATA\Programs\mbx\mbx.exe") { throw "wrong mbx: $((Get-Command mbx).Source)" }
+          if (Test-Path "$HOME\.cargo\bin\mbx.exe") { throw "the old copy is still there" }
           mbx setup --status; exit $LASTEXITCODE
 
   unix-cargo:
@@ -198,9 +205,9 @@ jobs:
       - run: |
           cargo install mbx --version 2.3.0 --locked --force
           sh install/unix.sh --keep-version && mbx --version | grep -F 2.3.0   # too old for one of our settings
-          sh install/unix.sh && mbx --version
+          sh install/unix.sh; export PATH="$HOME/.local/bin:$PATH"; mbx --version
           if mbx --version | grep -qF 2.3.0; then echo "not updated"; exit 1; fi
-          [ ! -e ~/.local/bin/mbx ]
+          [ -e ~/.local/bin/mbx ]; [ ! -e ~/.cargo/bin/mbx ]; mbx setup --status
 
   # The plain command: the newest official mbx main, until mbx 2.6.0 is released. Two checkouts of a crate that uses
   # aws-lc-sys, on C: (which keeps 8.3 short names), must each get their own build-script paths.
@@ -223,12 +230,17 @@ jobs:
           [IO.File]::WriteAllBytes($release, $good)
           & .\install\windows.ps1 -NoDevDrive -Release -AutoUpdate
           if (-not (Get-ScheduledTask "Update mbx")) { throw "no task the second time" }
-          & .\install\windows.ps1 -NoDevDrive -AutoUpdate
-          if (Get-ScheduledTask "Update mbx" -ErrorAction SilentlyContinue) { throw "the daily update could bring the release back" }
-          $entry = "$(& "$HOME\.cargo\bin\cargo.exe" install --list)"; $entry
-          if ($entry -notmatch "mr-boxington\?branch=main#") { throw "not built from main" }
-          if ((Get-Command mbx).Source -ne "$HOME\.cargo\bin\mbx.exe") { throw "the release is still used: $((Get-Command mbx).Source)" }
+          & .\install\windows.ps1 -NoDevDrive
+          $commit, $hash = Get-Content "$env:LOCALAPPDATA\mbx-setup\mbx-main.txt"
+          "commit $commit, main is $(git ls-remote https://github.com/jdx/mr-boxington refs/heads/main)"
+          if (-not $commit -or (Get-FileHash (Get-Command mbx).Source).Hash -ne $hash) { throw "not the mbx main that was built" }
+          if (-not (Test-Path "$release.previous")) { throw "the release was not kept as .previous" }
           if ("$(mbx settings get build_script_execution)" -ne "true") { throw "the workaround is still on" }
+          mbx setup --status; if ($LASTEXITCODE) { throw "the Cargo shim is out of date" }
+          if (-not (Get-ScheduledTask "Update mbx")) { throw "the daily check was removed" }
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\mbx-setup\update-mbx.ps1" -Exe $release -MinAgeDays 0
+          if ($LASTEXITCODE) { throw "the daily check failed" }
+          if ([version]("$(mbx --version)" -split " ")[1] -lt [version]"2.6.0" -and (Get-FileHash $release).Hash -ne $hash) { throw "the daily check brought an old release back" }
       - name: Two checkouts of an aws-lc-sys project
         shell: powershell
         run: |
@@ -262,29 +274,38 @@ jobs:
       - name: The same command again changes nothing in the mbx main build
         shell: powershell
         run: |
-          $before = "$(& "$HOME\.cargo\bin\cargo.exe" install --list)"
+          $exe = (Get-Command mbx).Source; $before = (Get-FileHash $exe).Hash; $t = Get-Date
           & .\install\windows.ps1 -NoDevDrive
-          if ("$(& "$HOME\.cargo\bin\cargo.exe" install --list)" -ne $before) { throw "the mbx main build was replaced" }
+          "took $([int]((Get-Date) - $t).TotalSeconds) s"
+          if ((Get-FileHash $exe).Hash -ne $before) { throw "mbx was replaced" }
           if ("$(mbx settings get build_script_execution)" -ne "true") { throw "the workaround was switched on" }
       - name: A build that fails, or an mbx that does not start, leaves the old mbx in place
         shell: powershell
         run: |
-          $fake = "C:\fake-cargo"; New-Item -ItemType Directory "$fake\bin" | Out-Null; Copy-Item "$HOME\.cargo\bin\mbx.exe" "$fake\bin"
-          Set-Content "$fake\bin\cargo.cmd" -Encoding ASCII -Value '@echo off', 'if "%2"=="--list" (echo mbx v2.5.1:& exit /b 0)', 'if "%1"=="uninstall" (del "%~dp0mbx.exe"& exit /b 0)', 'if defined FAKE_FAIL exit /b 101', 'type nul > "%~dp0mbx.exe"', 'exit /b 0'
-          $env:CARGO_HOME = $fake; $env:Path = "$fake\bin;$env:Path"
-          foreach ($fail in "1", "") {
-            $env:FAKE_FAIL = $fail; $stopped = ""
-            try { & .\install\windows.ps1 -NoDevDrive } catch { $stopped = "$_" }
-            "stopped: $stopped"
-            if ($stopped -notmatch $(if ($fail) { "build of mbx main failed" } else { "Put the mbx from before back" })) { throw "wrong or no message" }
-            if ("$(& "$fake\bin\mbx.exe" --version)" -notmatch "^mbx ") { throw "the old mbx is gone" }
+          $exe = (Get-Command mbx).Source; $before = (Get-FileHash $exe).Hash; $shim = "$env:LOCALAPPDATA\mbx\bin\cargo.exe"
+          Invoke-WebRequest "https://github.com/jdx/mr-boxington/releases/download/v2.4.0/mbx-x86_64-pc-windows-msvc.zip" -OutFile old.zip -UseBasicParsing
+          Expand-Archive old.zip old; $env:FAKE_MBX = (Get-ChildItem old -Recurse -Filter mbx.exe | Select-Object -First 1).FullName
+          # a cargo that fails, builds an mbx that does not start, or builds one that works (2.4.0) but cannot be set up
+          $env:CARGO_HOME = "C:\fake-cargo"; New-Item -ItemType Directory "$env:CARGO_HOME\bin" | Out-Null
+          Set-Content "$env:CARGO_HOME\bin\cargo.cmd" -Encoding ASCII -Value '@echo off', 'if "%4"=="--list" exit /b 0', 'if "%FAKE%"=="fail" exit /b 101', 'if not exist "%~3\bin" mkdir "%~3\bin"', 'if "%FAKE%"=="broken" (type nul > "%~3\bin\mbx.exe") else (copy /y "%FAKE_MBX%" "%~3\bin\mbx.exe" >nul)', 'exit /b 0'
+          $env:Path = "$env:CARGO_HOME\bin;$env:Path"
+          $says = [ordered]@{ fail = "build of mbx main failed"; broken = "does not start"; locked = "Went back to the mbx from before" }
+          foreach ($case in $says.Keys) {
+            $env:FAKE = $case; $stopped = ""; $lock = $null
+            if ($case -eq "locked") { $lock = [IO.File]::Open($shim, "Open", "Read", "None") }
+            try { & .\install\windows.ps1 -NoDevDrive } catch { $stopped = "$_" } finally { if ($lock) { $lock.Dispose() } }
+            "${case}: $stopped"
+            if ($stopped -notmatch $says[$case]) { throw "wrong or no message" }
+            if ((Get-FileHash $exe).Hash -ne $before) { throw "the old mbx is gone" }
           }
+          & $exe setup --yes; exit $LASTEXITCODE
       - name: Back to the release with -Release
         shell: powershell
         run: |
           & .\install\windows.ps1 -NoDevDrive -Release
-          $entry = "$(& "$HOME\.cargo\bin\cargo.exe" install --list)"; $entry
-          if ($entry -match "mr-boxington") { throw "still mbx main" }
+          if (Test-Path "$env:LOCALAPPDATA\mbx-setup\mbx-main.txt") { throw "still mbx main" }
+          $latest = (Invoke-RestMethod "https://api.github.com/repos/jdx/mr-boxington/releases/latest" -Headers @{ Authorization = "Bearer $env:GITHUB_TOKEN" }).tag_name
+          if ("v$(("$(mbx --version)" -split " ")[1])" -ne $latest) { throw "not the release $latest" }
           if ([version]("$(mbx --version)" -split " ")[1] -lt [version]"2.6.0" -and "$(mbx settings get build_script_execution)" -ne "false") { throw "the release needs the workaround" }
 
   windows-main-fresh:
@@ -306,8 +327,8 @@ jobs:
         shell: powershell
         run: |
           $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + $env:Path
-          (Get-Command cargo).Source; (Get-Command mbx).Source; cargo install --list; mbx settings ls
-          if ("$(cargo install --list)" -notmatch "mr-boxington\?branch=main#") { throw "not built from main" }
+          (Get-Command cargo).Source; (Get-Command mbx).Source; mbx settings ls
+          if ((Get-Content "$env:LOCALAPPDATA\mbx-setup\mbx-main.txt")[1] -ne (Get-FileHash (Get-Command mbx).Source).Hash) { throw "not mbx main" }
           foreach ($d in "one", "two") {
             cargo new --quiet --vcs none "$env:RUNNER_TEMP\$d"; Add-Content "$env:RUNNER_TEMP\$d\Cargo.toml" 'itoa = "1"'
             Push-Location "$env:RUNNER_TEMP\$d"; cargo build; if ($LASTEXITCODE) { exit 1 }; Pop-Location
@@ -339,38 +360,55 @@ jobs:
           sh install/unix.sh --release --auto-update; [ -f "$job" ]
           m=$HOME/.local/bin/mbx; cp "$m" good
           if [ "$(uname -s)" = Darwin ]; then codesign -s - -f -i my-own-build "$m"; else printf 'my own build' >> "$m"; fi
-          sh install/unix.sh; [ -x "$m" ]; [ ! -e ~/.cargo/bin/mbx ]; [ ! -e "$job" ]
+          own=$(cksum < "$m"); sh install/unix.sh; [ "$(cksum < "$m")" = "$own" ]; [ ! -e "$job" ]
           cp good "$m"; sh install/unix.sh --release --auto-update; [ -f "$job" ]
           sh < install/unix.sh
-          [ ! -e "$job" ]; [ ! -e "$m" ]; [ -e "$m.release" ]
-          cargo install --list; cargo install --list | grep -F "mr-boxington?branch=main#"
+          cat ~/.local/share/mbx-setup/mbx-main.txt; git ls-remote https://github.com/jdx/mr-boxington refs/heads/main
+          if cmp good "$m"; then echo "still the release"; exit 1; fi
+          cmp good "$m.previous"; [ -f "$job" ]; "$m" setup --status
+          # the daily check must not bring an old release back
+          new=$(cksum < "$m"); if [ "$(uname -s)" = Darwin ]; then t=aarch64-apple-darwin; else t=x86_64-unknown-linux-musl; fi
+          sh ~/.local/share/mbx-setup/update-mbx.sh "$m" $t 0
+          case $("$m" --version) in "mbx 2.5."*) [ "$(cksum < "$m")" = "$new" ] ;; esac
       - name: The commit that this script used before is updated to the newest one, and then stays
         shell: bash
         run: |
           cargo install --git https://github.com/jdx/mr-boxington --rev a325ec1167e9d973e37fe70a087d1fe9eaf67237 mbx --locked
           sh install/unix.sh
-          cargo install --list | grep -F "mr-boxington?branch=main#$(git ls-remote https://github.com/jdx/mr-boxington refs/heads/main | cut -c1-8)"
-          before=$(cargo install --list); sh install/unix.sh; [ "$(cargo install --list)" = "$before" ]
-      - name: A build that fails, or an mbx that does not start, leaves the old mbx in place
+          m=$HOME/.local/bin/mbx; [ ! -e ~/.cargo/bin/mbx ]; cat ~/.local/share/mbx-setup/mbx-main.txt
+          before=$(cksum < "$m"); sh install/unix.sh | tee out.txt; [ "$(cksum < "$m")" = "$before" ]; grep "already have the newest commit" out.txt
+      - name: A build that fails, or an mbx that does not start or cannot be set up, leaves the old mbx in place
         shell: bash
         run: |
-          mkdir -p fake/bin; cp ~/.cargo/bin/mbx fake/bin/
-          { echo '#!/bin/sh'; echo 'b=$(dirname "$0")'; echo 'case "$1 $2" in "install --list") echo "mbx v2.5.1:"; exit 0 ;; uninstall*) rm "$b/mbx"; exit 0 ;; esac'
-            echo '[ -z "$FAKE_FAIL" ] || exit 101'; echo 'printf "#!/bin/sh\nexit 1\n" > "$b/mbx"'; } > fake/bin/cargo; chmod +x fake/bin/cargo
-          for fail in 1 ""; do
-            if FAKE_FAIL=$fail CARGO_HOME=$PWD/fake PATH=$PWD/fake/bin:$PATH sh install/unix.sh; then echo "did not stop"; exit 1; fi
-            fake/bin/mbx --version
+          case "$(uname -s)" in Linux) t=x86_64-unknown-linux-musl; shims=$HOME/.local/share/mbx/bin ;; *) t=aarch64-apple-darwin; shims="$HOME/Library/Application Support/mbx/bin" ;; esac
+          mkdir -p old fake/bin; curl -fsSL "https://github.com/jdx/mr-boxington/releases/download/v2.4.0/mbx-$t.tar.gz" | tar -xz -C old
+          export FAKE_MBX; FAKE_MBX=$(find "$PWD/old" -type f -name mbx | head -n 1)
+          cat > fake/bin/cargo <<'EOF'
+          #!/bin/sh
+          [ "$4" != --list ] || exit 0
+          [ "$FAKE" != fail ] || exit 101
+          mkdir -p "$3/bin"
+          if [ "$FAKE" = broken ]; then printf '#!/bin/sh\nexit 1\n' > "$3/bin/mbx"; chmod 755 "$3/bin/mbx"; else rm -f "$3/bin/mbx"; cp "$FAKE_MBX" "$3/bin/mbx"; fi
+          EOF
+          chmod +x fake/bin/cargo; m=$HOME/.local/bin/mbx; before=$(cksum < "$m")
+          for case in "fail:build of mbx main failed" "broken:does not start" "locked:Went back to the mbx from before"; do
+            [ "${case%%:*}" != locked ] || chmod 555 "$shims"
+            if FAKE=${case%%:*} CARGO_HOME=$PWD/fake sh install/unix.sh 2> err.txt; then echo "did not stop"; exit 1; fi
+            chmod 755 "$shims"; cat err.txt; grep -q "${case#*:}" err.txt; [ "$(cksum < "$m")" = "$before" ]
           done
+          "$m" setup --yes
       - name: Build a project twice through mbx
         shell: bash
         run: |
-          export PATH="$HOME/.local/share/mbx/bin:$HOME/Library/Application Support/mbx/bin:$HOME/.cargo/bin:$PATH"
+          export PATH="$HOME/.local/share/mbx/bin:$HOME/Library/Application Support/mbx/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
           command -v cargo mbx; mbx --version; mbx settings ls
           for d in one two; do cargo new --quiet --vcs none "$RUNNER_TEMP/$d"; echo 'itoa = "1"' >> "$RUNNER_TEMP/$d/Cargo.toml"; (cd "$RUNNER_TEMP/$d" && cargo build); done
           mbx stats
       - name: Back to the release with --release
         shell: bash
-        run: sh install/unix.sh --release; cargo install --list; if cargo install --list | grep -F mr-boxington; then echo "still mbx main"; exit 1; fi
+        run: |
+          sh install/unix.sh --release; [ ! -e ~/.local/share/mbx-setup/mbx-main.txt ]
+          [ "v$(~/.local/bin/mbx --version | cut -d' ' -f2)" = "$(gh api repos/jdx/mr-boxington/releases/latest --jq .tag_name)" ]
 
   unix:
     name: Release (${{ matrix.os }})

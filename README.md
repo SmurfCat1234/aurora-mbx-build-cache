@@ -791,7 +791,7 @@ Optional settings we use: `[gc] max_total_size = "200GiB"` (the cache, every clo
 
 ### 8.2 Reports and ideas
 
-| Item | What | Status, 24 Dec 06:00 UTC |
+| Item | What | Status, 24 Dec 04:22 UTC |
 |---|---|---|
 | [#1306](https://github.com/jdx/mr-boxington/issues/1306) → [#1320](https://github.com/jdx/mr-boxington/pull/1320) | Build-script output restored into other clones (Windows) | ✅ merged, not released |
 | Comments on [#1320](https://github.com/jdx/mr-boxington/pull/1320) → [#1333](https://github.com/jdx/mr-boxington/pull/1333) | The same through 8.3 short names (aws-lc-sys) | ✅ merged, not released |

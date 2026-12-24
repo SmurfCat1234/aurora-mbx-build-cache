@@ -705,7 +705,8 @@ build_mbx() {  # build_mbx "what" cargo arguments: build in a folder of its own,
   what=$1; shift
   root=$SETUP_DIR/main; new=$root/bin/mbx; dest=$BIN_DIR/mbx
   kept="Nothing was changed."; [ -z "$MBX" ] || kept="Nothing was changed: you still have the mbx from before."
-  if [ -e "$root" ] && [ -z "$(version_of "$new")" ]; then rm -rf "$root"; fi   # damaged: cargo would call it up to date
+  # Damaged (cargo would call it up to date), or a file that cargo has no record of (it would not replace that one).
+  if [ -e "$root" ] && { [ -z "$(version_of "$new")" ] || ! grep -q '^"mbx ' "$root/.crates.toml" 2>/dev/null; }; then rm -rf "$root"; fi
   # $root/bin on PATH only here: else cargo asks you to add it, and mbx does not run from there.
   ( PATH=$PATH:$root/bin; export PATH; cargo_install --root "$root" "$@" ) || { echo "The build of $what failed (see above). $kept" >&2; exit 1; }
   [ -n "$(version_of "$new")" ] || { echo "The new $what does not start. $kept" >&2; exit 1; }

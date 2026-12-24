@@ -801,7 +801,9 @@ if ($buildMain) {
     $root = Join-Path $setupDir "main"   # cargo builds into this folder; nothing of yours is touched until it works
     Act "Build it: cargo install --git $source --branch main mbx --locked   (several minutes the first time)" {
         $fresh = Join-Path $root "bin\mbx.exe"
-        if ((Test-Path $root) -and -not (Get-MbxVersion $fresh)) { Remove-Item $root -Recurse -Force }   # damaged: cargo would call it up to date
+        # Damaged (cargo would call it up to date), or a file that cargo has no record of (it would not replace that one).
+        $recorded = @(Get-Content "$root\.crates.toml" -ErrorAction SilentlyContinue) -match '^"mbx '
+        if ((Test-Path $root) -and (-not (Get-MbxVersion $fresh) -or -not $recorded)) { Remove-Item $root -Recurse -Force }
         $env:MBX_REQUIRE_BUILD_SCRIPT_LAUNCHER = "1"   # stop if the Windows helper cannot be built in
         try { Run { & $realCargo install --root $root --git $source --branch main mbx --locked } } finally { Remove-Item Env:MBX_REQUIRE_BUILD_SCRIPT_LAUNCHER }
         $kept = if ($found) { "Nothing was changed: you still have the mbx from before." } else { "Nothing was changed. With -Release this script installs the newest release instead." }

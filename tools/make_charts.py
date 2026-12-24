@@ -469,9 +469,9 @@ def journey_overview():
              [[L("#1312", mpr(1312)), ", ", L("#1314", mpr(1314)), ", ", L("#1316", mpr(1316)), ","], [L("#1319", mpr(1319)), ", ", L("#1321", mpr(1321))]],
              [L("merged, coming in 2.6.0", mpr(1310))]),
             (4, R, "done", "Four more reports followed", [[L("#1330", mis(1330)), ", ", L("#1334", mis(1334)), ","], [L("#1335", mis(1335)), ", ", L("#1339", mis(1339))]], "all four fixed"),
-            (5, Lx, "wait", "Four fixed, one half fixed",
-             [[L("#1346", mpr(1346)), ", ", L("#1347", mpr(1347)), ", ", L("#1350", mpr(1350)), ","], [L("#1352", mpr(1352)), ", ", L("#1353", mpr(1353)), "; open: ", L("#1360", mpr(1360))]], "merged, not released"),
-            (5, R, "wait", "Build after a commit", ["about 6 min instead of 41 s;", ["our test of ", L("#1360", mpr(1360)), " worked"]], "waiting for that fix"),
+            (5, Lx, "done", "All five fixed in mbx main",
+             [[L("#1346", mpr(1346)), ", ", L("#1347", mpr(1347)), ", ", L("#1350", mpr(1350)), ","], [L("#1352", mpr(1352)), ", ", L("#1353", mpr(1353)), ", ", L("#1360", mpr(1360))]], "merged, not released"),
+            (5, R, "wait", "Build after a commit", ["about 6 min instead of 41 s;", ["an early ", L("#1360", mpr(1360)), " worked"]], "final version to be timed"),
             (6, Lx, "wait", "In mbx", [["release 2.6.0 (", L("#1310", mpr(1310)), ")"], "with the fixes for our reports"], "waiting for the maintainer"),
             (6, R, "wait", "In Aurora", [["our patch ", L("#7093", apr(7093))], "then time the 2.6.0 release"], "waiting for a review slot")]
     sides = [(trunk[k], N(x, y0 + k * step, sw, h, st, hd, ln, tg)) for k, x, st, hd, ln, tg in side]
@@ -603,10 +603,10 @@ def journey_day():
          ("done", [L("#1346", mpr(1346))], ["keeps the clone's", "own state"], "merged 14:12")],
         [("done", "Builds standing still", [[L("#1348", mis(1348)), ": waiting for mbx's"], "clean-up, once 10 minutes"], "reported 09:20"),
          ("done", [L("#1350", mpr(1350))], ["the clean-up goes on", "in the background"], "merged 14:54")],
-        [("wait", "First build after a commit", [[L("#1349", mis(1349)), ": 6 minutes"], "instead of 41 s"], "reported 13:25"),
+        [("done", "First build after a commit", [[L("#1349", mis(1349)), ": 6 minutes"], "instead of 41 s"], "reported 13:25"),
          ("done", [L("#1352", mpr(1352))], ["keeps the state when only", "the version text changes"], "merged 16:09"),
          ("problem", ["Tested: ", L("#1357", mis(1357))], ["no help for Aurora, which", "has inline assembly"], "reported 16:22"),
-         ("wait", [L("#1360", mpr(1360))], ["allows harmless assembly;", "worked in our first test"], "open")],
+         ("done", [L("#1360", mpr(1360))], ["allows harmless assembly;", "early version worked"], "merged 19:42")],
         [("done", "First edit in a new clone", [[L("#1351", mdi(1351)), ": store the state"], "once, not on every edit"], "our idea"),
          ("done", [L("#1353", mpr(1353))], ["optional setting; Linux", "test 32.3 \u2192 4.0 s"], "merged 15:02"),
          ("todo", "Not timed on Aurora", ["next, on our", "second PC"], "to do")],
@@ -623,14 +623,14 @@ def journey_day():
     heads = [text(x, 98, t, 13, QUIET, 600) for x, t in zip(xs, ["What we reported", "What the maintainer built", "What our test showed", "Follow-up"])]
     flow("chapter-6-reports.svg", "6 \u00b7 Five reports in one day (24 Dec)",
          "One row per report, left to right. Nothing here is released yet. Underlined words are links.",
-         items, links, y0 + 5 * step + 48, legend=["done", "wait", "problem", "todo"], foot="Times are UTC, 24 Dec.", extra=heads)
+         items, links, y0 + 5 * step + 48, legend=["done", "problem", "todo"], foot="Times are UTC, 24 Dec.", extra=heads)
 
 
 def journey_left():
     xs, w, h = [24, 316, 608], 268, 100
     ys = [122, 262, 402]
     m = [N(xs[0], ys[0], w, h, "wait", "mbx 2.6.0", [["release pull request ", L("#1310", mpr(1310))], "with the merged fixes of chapters 4 to 6"], "no date yet", mpr(1310)),
-         N(xs[0], ys[1], w, h, "wait", [L("#1360", mpr(1360)), " \u00b7 build after a commit"], [["for ", L("#1357", mis(1357)), ": keeps the state in"], "programs with harmless assembly"], "open, worked in our test", mpr(1360)),
+         N(xs[0], ys[1], w, h, "done", [L("#1360", mpr(1360)), " \u00b7 build after a commit"], [["for ", L("#1357", mis(1357)), ": keeps the state in"], "programs with harmless assembly"], "merged 24 Dec, not released", mpr(1360)),
          N(xs[0], ys[2], w, h, "done", [L("#1353", mpr(1353)), " \u00b7 first edits"], ["the state is stored once, with", "the unedited build (optional)"], "merged 24 Dec, not released", mpr(1353))]
     o = [N(xs[1], ys[0], w, h, "todo", "The installer goes back", ["it builds mbx main for now and takes", "the release by itself again"], "when 2.6.0 is out"),
          N(xs[1], ys[1], w, h, "wait", "Time Aurora again", ["mbx main: second clone 38 to 43 s with", "our Aurora patch, 520 s without"], "again with 2.6.0"),

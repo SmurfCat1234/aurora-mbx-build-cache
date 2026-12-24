@@ -75,12 +75,12 @@
 <text x="273.0" y="404.0" font-size="12" fill="#6fdc93" font-weight="600" text-anchor="start"><tspan>merged 14:54</tspan></text>
 </g>
 <g class="node">
-<rect class="box" x="24" y="436" width="201" height="88" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/>
+<rect class="box" x="24" y="436" width="201" height="88" rx="10" fill="#154a2c" stroke="#6fdc93" stroke-width="1.5"/>
 <text x="37.0" y="459.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>First build after a commit</tspan></text>
 <text x="37.0" y="478.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/issues/1349" xlink:href="https://github.com/jdx/mr-boxington/issues/1349" target="_blank" rel="noopener"><tspan class="lk">#1349</tspan></a><tspan>: 6 minutes</tspan></text>
 <text x="37.0" y="494.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>instead of 41 s</tspan></text>
-<g transform="translate(44.0 508.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="56.0" y="512.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>reported 13:25</tspan></text>
+<g transform="translate(44.0 508.0)"><circle r="7" fill="#6fdc93"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="56.0" y="512.0" font-size="12" fill="#6fdc93" font-weight="600" text-anchor="start"><tspan>reported 13:25</tspan></text>
 </g>
 <g class="node">
 <rect class="box" x="241" y="436" width="201" height="88" rx="10" fill="#154a2c" stroke="#6fdc93" stroke-width="1.5"/>
@@ -99,12 +99,12 @@
 <text x="490.0" y="512.0" font-size="12" fill="#ff938c" font-weight="600" text-anchor="start"><tspan>reported 16:22</tspan></text>
 </g>
 <g class="node">
-<rect class="box" x="675" y="436" width="201" height="88" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/>
+<rect class="box" x="675" y="436" width="201" height="88" rx="10" fill="#154a2c" stroke="#6fdc93" stroke-width="1.5"/>
 <text x="688.0" y="459.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1360" xlink:href="https://github.com/jdx/mr-boxington/pull/1360" target="_blank" rel="noopener"><tspan class="lk">#1360</tspan></a></text>
 <text x="688.0" y="478.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>allows harmless assembly;</tspan></text>
-<text x="688.0" y="494.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>worked in our first test</tspan></text>
-<g transform="translate(695.0 508.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="707.0" y="512.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>open</tspan></text>
+<text x="688.0" y="494.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>early version worked</tspan></text>
+<g transform="translate(695.0 508.0)"><circle r="7" fill="#6fdc93"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="707.0" y="512.0" font-size="12" fill="#6fdc93" font-weight="600" text-anchor="start"><tspan>merged 19:42</tspan></text>
 </g>
 <g class="node">
 <rect class="box" x="24" y="544" width="201" height="88" rx="10" fill="#154a2c" stroke="#6fdc93" stroke-width="1.5"/>
@@ -133,10 +133,8 @@
 <text x="24.0" y="680.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">Times are UTC, 24 Dec.</text>
 <g transform="translate(31.0 654.0)"><circle r="7" fill="#6fdc93"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
 <text x="44.0" y="658.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">done</text>
-<g transform="translate(100.6 654.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="113.6" y="658.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">in progress or waiting</text>
-<g transform="translate(276.4 654.0)"><circle r="7" fill="#ff938c"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.6V.8M0 3.2V3.4"/></g></g>
-<text x="289.4" y="658.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">the problem</text>
-<g transform="translate(387.3 654.0)"><circle r="7" fill="#8fc0ff"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.3 0H3M.4 -2.8L3.2 0L.4 2.8"/></g></g>
-<text x="400.3" y="658.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">next on our side</text>
+<g transform="translate(100.6 654.0)"><circle r="7" fill="#ff938c"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.6V.8M0 3.2V3.4"/></g></g>
+<text x="113.6" y="658.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">the problem</text>
+<g transform="translate(211.5 654.0)"><circle r="7" fill="#8fc0ff"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.3 0H3M.4 -2.8L3.2 0L.4 2.8"/></g></g>
+<text x="224.5" y="658.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">next on our side</text>
 </svg>

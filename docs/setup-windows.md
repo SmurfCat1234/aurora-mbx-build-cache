@@ -18,7 +18,7 @@ The steps below are what it does, for doing it by hand.
    ```powershell
    cargo install --git https://github.com/jdx/mr-boxington --branch main mbx --locked
    ```
-   Or the release 2.5.1, with Scoop:
+   **Microsoft Defender may block a self-built mbx** (seen on our own PC on 24 Dec, [details](../README.md#62-known-problems)). If you would rather not build it yourself, take the release 2.5.1, with Scoop:
    ```powershell
    scoop install mr-boxington
    ```

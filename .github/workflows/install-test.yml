@@ -290,6 +290,8 @@ jobs:
           $env:CARGO_HOME = "C:\fake-cargo"; New-Item -ItemType Directory "$env:CARGO_HOME\bin" | Out-Null
           Set-Content "$env:CARGO_HOME\bin\cargo.cmd" -Encoding ASCII -Value '@echo off', 'if "%4"=="--list" exit /b 0', 'if "%FAKE%"=="fail" exit /b 101', 'if not exist "%~3\bin" mkdir "%~3\bin"', 'if "%FAKE%"=="broken" (type nul > "%~3\bin\mbx.exe") else (copy /y "%FAKE_MBX%" "%~3\bin\mbx.exe" >nul)', 'exit /b 0'
           $env:Path = "$env:CARGO_HOME\bin;$env:Path"
+          # The shim is a hard link to mbx.exe, so locking one locks both. Make them two files.
+          Copy-Item $exe "$exe.copy"; Remove-Item $exe; Move-Item "$exe.copy" $exe
           $says = [ordered]@{ fail = "build of mbx main failed"; broken = "does not start"; locked = "Went back to the mbx from before" }
           foreach ($case in $says.Keys) {
             $env:FAKE = $case; $stopped = ""; $lock = $null

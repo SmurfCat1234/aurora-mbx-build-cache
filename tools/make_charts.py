@@ -593,7 +593,7 @@ def journey_left():
     xs, w, h = [24, 316, 608], 268, 100
     ys = [122, 262, 402]
     m = [N(xs[0], ys[0], w, h, "wait", "mbx 2.6.0", [["release pull request ", L("#1310", mpr(1310))], "with the merged fixes of chapters 4, 5"], "no date yet", mpr(1310)),
-         N(xs[0], ys[1], w, h, "done", [L("#1337", mpr(1337)), " \u00b7 faster first edits"], [["fixes ", L("#1334", mis(1334)), ", the last known cause"]], "merged 23 Dec, not released", mpr(1337)),
+         N(xs[0], ys[1], w, h, "done", [L("#1337", mpr(1337)), " \u00b7 faster first edits"], [["fixes ", L("#1334", mis(1334)), ", the last known bug"], "in sharing state (an optional setting)"], "merged 23 Dec, not released", mpr(1337)),
          N(xs[0], ys[2], w, h, "done", [L("#1341", mpr(1341)), " \u00b7 memory of first links"], [["follow-up to ", L("#1340", mpr(1340)), ","], "several release builds at once"], "merged 23 Dec, not released", mpr(1341))]
     o = [N(xs[1], ys[0], w, h, "todo", "The installer goes back", ["it builds mbx main for now and takes", "the release by itself again"], "when 2.6.0 is out"),
          N(xs[1], ys[1], w, h, "wait", "Time Aurora again", ["mbx main: second clone 38 to 43 s with", "our Aurora patch, 520 s without"], "again with 2.6.0"),

@@ -297,7 +297,8 @@ The mbx maintainer (jdx) built all five within two days. He wrote the code himse
 | What | Who | State |
 |---|---|---|
 | Release mbx 2.6.0 ([#1310](https://github.com/jdx/mr-boxington/pull/1310)) | mbx maintainer | ⏳ no date yet |
-| Fast first edit in a fresh clone ([#1337](https://github.com/jdx/mr-boxington/pull/1337)) | mbx maintainer | ✅ merged 23 Dec, not released |
+| Faster first edit in a fresh clone, with `shared_incremental` turned on ([#1337](https://github.com/jdx/mr-boxington/pull/1337)) | mbx maintainer | ✅ merged 23 Dec, not released |
+| Fast first edit in a fresh clone with mbx's default settings | open | ⏳ still slow: the app comes from the cache without its incremental state |
 | Memory of first-time release builds ([#1340](https://github.com/jdx/mr-boxington/pull/1340), for [#1339](https://github.com/jdx/mr-boxington/issues/1339)) | mbx maintainer | ✅ merged 23 Dec; follow-up [#1341](https://github.com/jdx/mr-boxington/pull/1341) ✅ merged 23 Dec, neither released |
 | Switch the installer to 2.6.0, build-script caching back on | us | ➡️ when it is released |
 | Time Aurora with the official fixes | us | ✅ [38 to 43 s](#the-road-back-to-22-seconds) with our Aurora patch, 520 s without it; again with the released 2.6.0 |

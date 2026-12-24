@@ -481,6 +481,12 @@ After updating to that release, every build script runs once more. That is expec
 
 ### 6.2 Known problems
 
+**On Windows, Microsoft Defender may block an mbx that you build yourself.** On 24 Dec it blocked two of our own builds on PC 1, one of them the unchanged official main at `476479e`, shortly after they were installed. It named them `Trojan:Win32/Bearfoos.A!ml`; the ending `!ml` means that a machine-learning model flagged it.
+
+- **The cause is not known.** The files are new and not signed. Two manual scans of the `476479e` build, made before it was installed, had found nothing. That does not prove that the alert is wrong.
+- **If it happens to you:** leave the files blocked. Install the release 2.5.1 instead: run our command with `-Release` ([here](#one-command-does-all-the-steps)). If you installed mbx with `cargo install`, first run `cargo uninstall mbx`; otherwise the script builds 2.5.1 on your PC too.
+- **The release 2.5.1** is a ready-made download. Defender never flagged it on PC 1, which is no guarantee. It has the known problems listed below, and the script turns one kind of caching off to keep clones apart.
+
 **mbx 2.5.1 can restore another clone's generated files on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)).**
 
 - **What happens:** Aurora's `aurora-i18n` build script writes file paths with doubled backslashes. mbx 2.5.1 only looks for the normal spelling, does not notice that the file belongs to one clone, and gives it to others. Those then compile the first clone's translation files: silently while it exists, with 17 errors once it is deleted. It can happen with `share_workspace_root` on or off.
@@ -524,6 +530,12 @@ These are experiments with unreleased code, one to three runs each. They show wh
 
 ```powershell
 irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1 | iex
+```
+
+⚠️ **Microsoft Defender may block this self-built mbx** (seen on our own PC on 24 Dec, [details](#62-known-problems)). If you would rather not build it yourself, take the released mbx 2.5.1. Defender has not flagged that one on our PC, which is no guarantee:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -Release
 ```
 
 **Linux and macOS:** paste this into a terminal (no `sudo` needed):
@@ -602,6 +614,7 @@ Click your system below to see what the script does, step by step.
 - **With today's Aurora, do not expect much time from it:** two of Aurora's build scripts and three crates, including the app, still run or compile in each clone ([second clone: 520 s](#41-second-clone)).
 - **We test it once a week and after every change to the script:** our [test machines](https://github.com/SmurfCat1234/aurora-mbx-build-cache/actions/workflows/install-test.yml) build main on Windows, Linux and macOS and build small projects with it.
 - **It always comes from the official repository.** Our own fork is no longer used.
+- **On Windows, Microsoft Defender may block it:** it did on our own PC on 24 Dec ([what we know](#62-known-problems)). If you would rather not build it yourself, take the release.
 
 **From 2.6.0 on, the same command installs the official release**. Run it again then, or turn on [automatic updates](#automatic-updates), and you move from main to the release.
 

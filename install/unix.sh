@@ -222,7 +222,7 @@ is_official() {
   esac
 }
 # A build of mbx main that the setup script made waits for the release with its fixes, 2.6.0.
-main=0; [ "$(sed -n 2p "$HERE/mbx-main.txt" 2>/dev/null)" != "$(sha256 "$EXE")" ] || main=1
+main=0; if [ "$(sed -n 2p "$HERE/mbx-main.txt" 2>/dev/null)" = "$(sha256 "$EXE")" ] || cmp -s "$HERE/main/bin/mbx" "$EXE"; then main=1; fi
 if [ "$MAJOR" = check ]; then if [ "$main" = 1 ] || is_official; then finish 0; else finish 3; fi; fi
 secs=$(( $(date +%s) - AGE * 86400 ))
 limit=$(date -u -d "@$secs" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$secs" +%Y-%m-%dT%H:%M:%SZ) || fail "date did not work"
@@ -294,12 +294,16 @@ if [ -n "$MBX" ]; then
   esac
   if [ "$ORIGIN" = cargo ]; then
     entry=$("$real" install --list 2>/dev/null </dev/null | grep '^mbx v' || true)
-    case $entry in *"#a325ec11"*) EARLY=1 ;; esac   # what this script installed with cargo until 23 Dec 2026
+    # official main from cargo install: by hand, or by this script until 23 Dec 2026
+    case $entry in *"jdx/mr-boxington?branch=main#"*|*"jdx/mr-boxington#"*|*"#a325ec11"*) EARLY=1 ;; esac
   fi
-  # Did this script build it from mbx main?
-  if [ "$ORIGIN" = script ] && [ "$(sed -n 2p "$MAIN_FILE" 2>/dev/null)" = "$(sha256 "$MBX")" ]; then EARLY=1; fi
+  # Did this script build it? The build folder counts too: a run can be interrupted before it is noted down.
+  name="mbx main"
+  if [ "$ORIGIN" = script ] && { [ "$(sed -n 2p "$MAIN_FILE" 2>/dev/null)" = "$(sha256 "$MBX")" ] || cmp -s "$SETUP_DIR/main/bin/mbx" "$MBX"; }; then
+    EARLY=1; case $(sed -n 1p "$MAIN_FILE" 2>/dev/null) in release*) name=mbx ;; esac   # built from a release, where there is no prebuilt one
+  fi
   case $ORIGIN in script) from="installed by this script" ;; cargo) from="from cargo install" ;; mise) from="from mise" ;; *) from="installed some other way" ;; esac
-  if [ "$EARLY" = 1 ]; then note "mbx main ($HAVE), $from: $MBX"; else note "mbx ${HAVE:-(does not start)}, $from: $MBX"; fi
+  if [ "$EARLY" = 1 ]; then note "$name ($HAVE), $from: $MBX"; else note "mbx ${HAVE:-(does not start)}, $from: $MBX"; fi
 else note "mbx is not installed yet."; fi
 LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$SOURCE/releases/latest" 2>/dev/null) || LATEST=
 case $LATEST in */tag/v*) LATEST=${LATEST##*/tag/v} ;; *) LATEST= ;; esac
@@ -318,6 +322,8 @@ if [ "$WITH_FIXES" = 0 ] && [ "$TAKE_RELEASE" = 0 ] && { [ -z "$LATEST" ] || new
       case $rc in 0) ;; 3) OWN=1; ORIGIN=other ;; *) echo "Could not check whether your mbx $HAVE is an official release (see the line above). Nothing was changed; run this again." >&2; exit 1 ;; esac
     fi
     [ "$DRY" = 0 ] || [ "$EARLY" = 1 ] || note "(If that mbx turns out to be your own build, it stays; a preview does not check that.)"
+    # Without a prebuilt release to compare with, anything that this script did not build is yours.
+    if [ -n "$HAVE" ] && [ "$EARLY" = 0 ] && [ -z "$TRIPLE" ]; then OWN=1; ORIGIN=other; fi
     MAIN=$((1 - OWN))
   elif [ "$ORIGIN" = cargo ]; then case $entry in "") ;; *"("*) MAIN=$EARLY ;; *) MAIN=1 ;; esac
   else HINT="This mbx is $from, so it is not replaced by the newest mbx main. To get that: remove this one, then run this script again."; fi
@@ -372,7 +378,7 @@ build_mbx() {  # build_mbx "what" cargo arguments: build in a folder of its own,
   [ -n "$(version_of "$new")" ] || { echo "The new $what does not start. $kept" >&2; exit 1; }
   "$new" settings ls >/dev/null || { echo "The new $what cannot read your settings file $CONFIG (see the message above). Fix or rename that file and run this again. $kept" >&2; exit 1; }
   commit=$("$real" install --root "$root" --list 2>/dev/null </dev/null | sed -n 's/^mbx v.*#\([0-9a-f]\{7,40\}\)).*/\1/p')
-  if [ -x "$dest" ] && cmp -s "$new" "$dest"; then note "You already have the newest commit, $commit."
+  if [ -x "$dest" ] && cmp -s "$new" "$dest"; then note "You already have the newest one${commit:+, commit $commit}."
   else
     mkdir -p "$BIN_DIR"; had=0
     if [ "$ORIGIN" = script ]; then keep=$dest.previous; else keep=$dest.before-$(date +%Y%m%d-%H%M%S); fi   # not used until now: may be yours
@@ -384,10 +390,8 @@ build_mbx() {  # build_mbx "what" cargo arguments: build in a folder of its own,
       echo "The new $what could not be set up (see above). $kept" >&2; exit 1
     fi
   fi
-  if [ -n "$commit" ]; then
-    { echo "$commit"; sha256 "$dest"; } > "$MAIN_FILE"
-    note "Installed: official $what at commit $commit, $SOURCE/commit/$commit"
-  else rm -f "$MAIN_FILE"; fi
+  { echo "${commit:-release}"; sha256 "$dest"; } > "$MAIN_FILE"
+  note "Installed: official $what${commit:+ at commit $commit, $SOURCE/commit/$commit}"
 }
 [ -z "$HINT" ] || note "NOTE: $HINT"
 if [ "$MAIN" = 1 ]; then
@@ -396,7 +400,7 @@ if [ "$MAIN" = 1 ]; then
   # An older one from cargo install would be a second copy.
   case $ORIGIN:$entry in
     cargo:) note "Another mbx is in $CARGO_BIN and cargo does not know it. The new one, $BIN_DIR/mbx, has to come before it on PATH." ;;
-    cargo:*"#a325ec11"*) act "remove the older mbx from cargo install: cargo uninstall mbx" "$real" uninstall mbx ;;
+    cargo:*"jdx/mr-boxington?branch=main#"*|cargo:*"jdx/mr-boxington#"*|cargo:*"#a325ec11"*) act "remove the older mbx from cargo install: cargo uninstall mbx" "$real" uninstall mbx ;;
     cargo:*"("*) note "Your own build in $CARGO_BIN stays. The new one is $BIN_DIR/mbx." ;;
     cargo:*) act "remove the older mbx from cargo install: cargo uninstall mbx" "$real" uninstall mbx ;;
   esac
@@ -406,10 +410,10 @@ elif [ -n "$MBX" ]; then
     if [ "$ORIGIN" = script ] && [ -n "$TRIPLE" ]; then act "$MBX does not start: install the newest release again" install_release
     else echo "$MBX does not start. Reinstall or remove it, then run this again." >&2; exit 1; fi
   elif [ -z "$LATEST" ]; then note "Already installed; the newest release could not be looked up. Keeping mbx $HAVE."
-  elif [ "$EARLY" = 1 ] && [ "$KEEP" = 1 ]; then note "Keeping the mbx main build you have (--keep-version)."
-  elif [ "$EARLY" = 1 ] && [ "$ORIGIN" = script ]; then
+  elif [ "$EARLY" = 1 ] && [ "$KEEP" = 1 ]; then note "Keeping $name $HAVE (--keep-version)."
+  elif [ "$EARLY" = 1 ] && [ "$ORIGIN" = script ] && { [ "$TAKE_RELEASE" = 1 ] || ! newer "$HAVE" "$LATEST"; }; then
     if [ -n "$TRIPLE" ]; then act "change mbx main to the release $LATEST (keeps the old one as mbx.previous)" update_release any-release
-    else act "change mbx main to the release $LATEST: cargo install mbx --locked   (several minutes)" build_mbx "mbx $LATEST" --version "$LATEST"; fi
+    else act "build the release $LATEST: cargo install mbx --locked   (several minutes)" build_mbx "mbx $LATEST" --version "$LATEST"; fi
   elif newer "$HAVE" "$LATEST"; then note "Keeping mbx $HAVE: it is newer than the newest release ($LATEST)."
   elif [ "$OWN" = 1 ]; then note "Keeping mbx $HAVE: it is not an official build (your own?). To use the newest mbx main instead: add --with-fixes."
   elif [ "$HAVE" = "$LATEST" ] && ! { [ "$EARLY" = 1 ] && [ "$TAKE_RELEASE" = 1 ]; }; then note "mbx $HAVE is the newest release: nothing to install."
@@ -432,8 +436,8 @@ elif [ -n "$TRIPLE" ]; then
   MBX=$BIN_DIR/mbx
 else
   note "No prebuilt mbx for $OS $ARCH: building it with cargo."
-  act "cargo install mbx --locked" cargo_install
-  MBX=$CARGO_BIN/mbx
+  act "build it: cargo install mbx --locked   (several minutes)" build_mbx "mbx $LATEST" ${LATEST:+--version "$LATEST"}
+  MBX=$BIN_DIR/mbx
 fi
 
 # ---------------------------------------------------------------- 2. hook into cargo

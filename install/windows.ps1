@@ -89,6 +89,7 @@ param(
 
 $script:oldPreference = $ErrorActionPreference
 $script:notOfficial = $false
+$script:builtHere = ""
 $startStamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $ErrorActionPreference = "Stop"
 try {
@@ -156,12 +157,18 @@ function Get-RealCargo {
     Get-Command cargo -CommandType Application -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source } |
         Where-Object { (Split-Path $_) -ne (Join-Path $env:LOCALAPPDATA "mbx\bin") } | Select-Object -First 1
 }
+# Did this script build that mbx.exe from mbx main? The build folder counts too: a run can be interrupted before it is noted down.
+function Test-MbxMain($exe) {
+    $known = @(Get-Content $mainFile -ErrorAction SilentlyContinue)[1], (Get-FileHash (Join-Path $setupDir "main\bin\mbx.exe") -ErrorAction SilentlyContinue).Hash
+    $known -contains (Get-FileHash $exe).Hash
+}
+$cargoMain = "jdx/mr-boxington(\?branch=main)?#|#a325ec11"   # official main from cargo install: by hand, or by this script until 23 Dec 2026
 # What cargo knows about an installed mbx: "mbx v2.5.1:" or "mbx v2.5.1 (https://...?branch=main#a23f49f3):", or nothing.
 function Get-CargoEntry($cargoExe) { "$(Run { & $cargoExe install --list } | Where-Object { $_ -match '^mbx v' })" }
 # Where an mbx.exe came from, by its folder.
 function Get-MbxOrigin($exe) {
     $dir = Split-Path $exe
-    if ($dir -eq $InstallDir -or ($task -and "$($task.Actions[0].Arguments)" -like "*-Exe `"$exe`"*")) { "script" }   # the daily task names a folder chosen with -InstallDir
+    if ($dir -eq $InstallDir -or $exe -eq $script:builtHere -or ($task -and "$($task.Actions[0].Arguments)" -like "*-Exe `"$exe`"*")) { "script" }   # the daily task names a folder chosen with -InstallDir
     elseif ($exe -match '\\scoop\\') { "scoop" }
     elseif ($dir -eq (Join-Path $cargoHome "bin")) { "cargo" }
     elseif ($exe -match '\\mise\\') { "mise" }
@@ -276,7 +283,8 @@ try {
     New-Item -ItemType Directory $tmp | Out-Null
     # A build of mbx main that the setup script made waits for the release with its fixes, 2.6.0.
     $mainFile = Join-Path $PSScriptRoot "mbx-main.txt"
-    $isMain = @(Get-Content $mainFile -ErrorAction SilentlyContinue)[1] -eq (Get-FileHash $Exe).Hash
+    $known = @(Get-Content $mainFile -ErrorAction SilentlyContinue)[1], (Get-FileHash (Join-Path $PSScriptRoot "main\bin\mbx.exe") -ErrorAction SilentlyContinue).Hash
+    $isMain = $known -contains (Get-FileHash $Exe).Hash
     if ($CheckOnly) { if ($isMain -or (Test-Official)) { exit 0 } else { exit 3 } }
     $headers = @{ "User-Agent" = "mbx-updater" }
     if ($env:GITHUB_TOKEN) { $headers.Authorization = "Bearer $env:GITHUB_TOKEN" }
@@ -356,15 +364,14 @@ if (-not $found -and (Test-Path $ownExe)) { $found = @($ownExe) }   # installed,
 if ($NoSystemChanges) { $found = @() }
 $origin = $null; $have = $null; $entry = ""; $early = $false; $ownBuild = $false; $planned = $null
 if ($found) {
+    if (Test-MbxMain $found[0]) { $early = $true; $script:builtHere = $found[0] }
     $origin = Get-MbxOrigin $found[0]
     $have = Get-MbxVersion $found[0]
     if ($found | Where-Object { (Get-MbxOrigin $_) -eq "cargo" }) {
         $realCargo = Get-RealCargo
         if ($realCargo) { $entry = Get-CargoEntry $realCargo }
     }
-    # Did this script build it from mbx main? (a325ec11: what it installed with cargo until 23 Dec 2026)
-    if ($origin -eq "script") { $early = @(Get-Content $mainFile -ErrorAction SilentlyContinue)[1] -eq (Get-FileHash $found[0]).Hash }
-    elseif ($origin -eq "cargo") { $early = $entry -match "#a325ec11" }
+    if ($origin -eq "cargo" -and $entry -match $cargoMain) { $early = $true }
     $names = @{ script = "installed by this script"; scoop = "from Scoop"; cargo = "from cargo install"; mise = "from mise"; winget = "from WinGet"; other = "installed some other way" }
     Note "mbx $(if ($early) { "main ($have)" } elseif ($have) { $have } else { '(does not start)' }), $($names[$origin]): $($found[0])"
     if ($found.Count -gt 1) { Write-Warning "There is more than one mbx on your PATH. The first one is used; the others are: $($found[1..($found.Count - 1)] -join ', ')" }
@@ -412,7 +419,7 @@ if ($buildMain) {
     $dirs = @($env:Path -split ";" | ForEach-Object { $_.TrimEnd("\").ToLower() })
     $place = $dirs.IndexOf((Split-Path $mbx).ToLower())
     $ahead = @($found | Where-Object { $_ -ne $mbx -and ($place -lt 0 -or $dirs.IndexOf((Split-Path $_).ToLower()) -lt $place) })
-    $fromCargo = @($ahead | Where-Object { (Get-MbxOrigin $_) -eq "cargo" -and $entry -and ($entry -notmatch '\(' -or $entry -match "#a325ec11") })
+    $fromCargo = @($ahead | Where-Object { (Get-MbxOrigin $_) -eq "cargo" -and $entry -and ($entry -notmatch '\(' -or $entry -match $cargoMain) })
     foreach ($other in $ahead | Where-Object { $fromCargo -notcontains $_ }) {
         $why = "Another mbx comes first on your PATH: $other. Cargo would use that one, without the fixes. Remove it (for example: scoop uninstall mr-boxington) or put $(Split-Path $mbx) before it, then run this again."
         if ($DryRun) { Write-Warning $why } else { throw $why }
@@ -445,13 +452,13 @@ if ($buildMain) {
                 $what = $_.Exception.Message
                 if (Test-Path $mbx) { Move-Item $mbx "$mbx.failed-$([guid]::NewGuid())" -Force }   # a running file can be renamed, not deleted
                 if ($old) { Move-Item $old $mbx -Force }
-                $before = @(@($mbx) + $found | Where-Object { Test-Path $_ })
+                $before = @($found + @($mbx) | Where-Object { Test-Path $_ })
                 if ($before) { [void](Invoke-MbxSetup $before[0]) }
                 Remove-Item "$mbx.failed-*" -Force -ErrorAction SilentlyContinue
                 throw "The new mbx main could not be set up: $what (see above; a running build can be the reason). $(if ($found) { 'Went back to the mbx from before.' })"
             }
         }
-        Set-Content $mainFile $commit, $hash -Encoding ASCII
+        Set-Content $mainFile "$commit", $hash -Encoding ASCII
         Note "Installed: official mbx main at commit $commit, $source/commit/$commit"
     }
     if ($fromCargo) {
@@ -471,7 +478,7 @@ if ($buildMain) {
             $install = $true
         } elseif (-not $latest) { Note "Keeping mbx ${have}: the newest release could not be looked up."
         } elseif ($early -and $KeepVersion) { Note "Keeping the mbx main build you have (-KeepVersion)."
-        } elseif ($early -and $origin -eq "script") {
+        } elseif ($early -and $origin -eq "script" -and ($Release -or $have -le $latest)) {
             $planned = $latest; $early = $false
             Act "Change mbx main to the release $latest (keeps the old one as mbx.exe.previous)" {
                 Write-Updater
@@ -706,7 +713,7 @@ if (-not $UseOurSettings -and $size -match '^\s*([\d.]+)\s*([KMG]?)(i?B)?\s*$' -
     Write-Warning "gc.max_total_size = $size is small for Aurora: mbx may delete builds before you use them again. We suggest 20GiB or more."
 }
 if ($fixed -and $config["build_script_execution"] -eq "false") {
-    if ($UseOurSettings -or $buildMain -or ($have -and $have -lt [version]"2.6.0")) { Set-Mbx "   (this mbx has the fix, the workaround is not needed)" @("unset", "build_script_execution") }
+    if ($UseOurSettings -or ($buildMain -and -not $early) -or ($have -and $have -lt [version]"2.6.0")) { Set-Mbx "   (this mbx has the fix, the workaround is not needed)" @("unset", "build_script_execution") }
     else { Note "build_script_execution = false was only needed before mbx 2.6.0. To cache build scripts again: mbx settings unset build_script_execution" }
 }
 if (-not $fixed -and $config["share_workspace_root"] -eq "true") {

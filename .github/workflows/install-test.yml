@@ -376,7 +376,7 @@ jobs:
           cargo install --git https://github.com/jdx/mr-boxington --rev a325ec1167e9d973e37fe70a087d1fe9eaf67237 mbx --locked
           sh install/unix.sh
           m=$HOME/.local/bin/mbx; [ ! -e ~/.cargo/bin/mbx ]; cat ~/.local/share/mbx-setup/mbx-main.txt
-          before=$(cksum < "$m"); sh install/unix.sh | tee out.txt; [ "$(cksum < "$m")" = "$before" ]; grep "already have the newest commit" out.txt
+          before=$(cksum < "$m"); sh install/unix.sh | tee out.txt; [ "$(cksum < "$m")" = "$before" ]; grep "already have the newest" out.txt
       - name: A build that fails, or an mbx that does not start or cannot be set up, leaves the old mbx in place
         shell: bash
         run: |
@@ -503,8 +503,9 @@ jobs:
           old; update; [ "$rc" = 0 ]; [ "$(ver)" = "$aged" ]
           old; update 36500; [ "$rc" = 0 ]; [ "$(ver)" = 2.4.0 ]
 
-          # the job itself, started the way the system starts it
+          # the job itself, started the way the system starts it (with the token: test machines share the limit for lookups without one)
           old
+          if [ "$(uname -s)" = Darwin ]; then launchctl setenv GITHUB_TOKEN "$GITHUB_TOKEN"; else systemctl --user import-environment GITHUB_TOKEN; fi
           if [ "$(uname -s)" = Darwin ]; then launchctl kickstart "gui/$(id -u)/io.github.smurfcat1234.mbx-update"; for i in $(seq 30); do [ "$(ver)" = "$aged" ] && break; sleep 2; done
           else systemctl --user start mbx-update.service; fi
           tail -n 3 "$(dirname "$up")/update.log"; [ "$(ver)" = "$aged" ]

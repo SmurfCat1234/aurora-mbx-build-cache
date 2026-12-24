@@ -152,7 +152,7 @@
 <rect class="box" x="24" y="796" width="246" height="88" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/>
 <text x="37.0" y="819.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>In mbx</tspan></text>
 <text x="37.0" y="838.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>release 2.6.0 (</tspan><a href="https://github.com/jdx/mr-boxington/pull/1310" xlink:href="https://github.com/jdx/mr-boxington/pull/1310" target="_blank" rel="noopener"><tspan class="lk">#1310</tspan></a><tspan>)</tspan></text>
-<text x="37.0" y="854.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>all our fixes are merged</tspan></text>
+<text x="37.0" y="854.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>fixes for our reports to 23 Dec</tspan></text>
 <g transform="translate(44.0 868.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
 <text x="56.0" y="872.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>waiting for the maintainer</tspan></text>
 </g>

@@ -573,7 +573,7 @@ Then open a **new** terminal and build as usual. **The same command installs, up
 
 #### Old build folders and other caches
 
-**Have you built with plain Cargo before?** Then there are `target` folders all over your disk, often several GB each. mbx never searches your disk for them. So the script offers to look for them. It searches all disks of the computer to the end, hidden folders and tool folders too, with several searches side by side. On our Windows PC with four drives that took 1 to 2 minutes; you can stop it at any time and the setup goes on. It shows the biggest ones with their size and age, and asks:
+**Have you built with plain Cargo before?** Then there are `target` folders all over your disk, often several GB each. mbx never searches your disk for them. So the script offers to look for them. It searches all disks of the computer to the end, hidden folders and tool folders too, and only reads names. On Windows, as administrator, it reads each NTFS drive's own list of files (the way the search program Everything does), which took 34 seconds for three big drives on our PC; without those rights, and on Linux and macOS, it looks through the folders with several searches side by side, which can take some minutes. You can stop it at any time and the setup goes on. It shows the biggest ones with their size and age, and asks:
 
 | Your answer | What happens | Choose it when |
 |---|---|---|

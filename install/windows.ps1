@@ -362,9 +362,109 @@ function Test-OldBuild($project, $keepOut) {
     } catch { $false }
 }
 # The search itself is C#: a disk can have a million folders, and PowerShell alone would take many minutes for them.
-# It only reads folder names. Each root gets two threads and goes from the upper folders down; links are never followed.
+# Both ways only read names, and change nothing. MbxSetupIndex: as administrator, a whole NTFS drive from its own list of
+# files, in one go (about half a minute). MbxSetupSearch: any other folder or drive, from the upper folders down with two
+# threads for each; links are never followed.
 $searchCode = @"
-using System; using System.Collections.Concurrent; using System.Collections.Generic; using System.IO; using System.Threading; using System.Threading.Tasks;
+using System; using System.Collections.Concurrent; using System.Collections.Generic; using System.IO; using System.Runtime.InteropServices; using System.Text; using System.Threading; using System.Threading.Tasks; using Microsoft.Win32.SafeHandles;
+public class MbxSetupIndex {
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern SafeFileHandle CreateFileW(string name, uint access, uint share, IntPtr security, uint how, uint flags, IntPtr template);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool DeviceIoControl(SafeFileHandle h, uint code, IntPtr input, int inputSize, byte[] output, int outputSize, out int got, IntPtr overlapped);
+    struct Dir { public long Parent; public string Name; }
+    public readonly char Drive; public readonly List<string> Found = new List<string>();
+    public volatile bool Stop, Done; public string Error = ""; public long Read, Size = 1; public int Lost;
+    readonly Dictionary<long, Dir> dirs = new Dictionary<long, Dir>(); readonly List<long> hits = new List<long>(); int recordSize;
+    public MbxSetupIndex(char drive) {
+        Drive = drive; Thread t = new Thread(Run); t.IsBackground = true; t.Priority = ThreadPriority.BelowNormal; t.Start();
+    }
+    void Run() { try { Error = Look() ?? ""; } catch (Exception e) { Error = e.Message; } finally { Done = true; } }
+    static bool Fill(FileStream f, byte[] b, int n) { int got = 0; while (got < n) { int r = f.Read(b, got, n - got); if (r <= 0) return false; got += r; } return true; }
+    // NTFS puts a check number at the end of each 512 bytes of a record; this checks it and puts the real bytes back.
+    bool Repair(byte[] b, int p) {
+        if (b[p] != 'F' || b[p + 1] != 'I' || b[p + 2] != 'L' || b[p + 3] != 'E') return false;
+        int list = p + BitConverter.ToUInt16(b, p + 4), n = BitConverter.ToUInt16(b, p + 6);
+        if (n < 2 || (n - 1) * 512 != recordSize || list + n * 2 > p + recordSize) return false;
+        for (int i = 1; i < n; i++) {
+            int end = p + i * 512 - 2;
+            if (b[end] != b[list] || b[end + 1] != b[list + 1]) return false;
+            b[end] = b[list + i * 2]; b[end + 1] = b[list + i * 2 + 1];
+        }
+        return true;
+    }
+    string Look() {
+        using (SafeFileHandle h = CreateFileW(@"\\.\" + Drive + ":", 0x80000000, 3, IntPtr.Zero, 3, 0x08000000, IntPtr.Zero)) {   // for reading only
+            if (h.IsInvalid) return "cannot be opened (error " + Marshal.GetLastWin32Error() + ")";
+            byte[] v = new byte[128]; int got;
+            if (!DeviceIoControl(h, 0x90064, IntPtr.Zero, 0, v, v.Length, out got, IntPtr.Zero)) return "not NTFS";
+            long cluster = BitConverter.ToInt32(v, 44), start = BitConverter.ToInt64(v, 64);
+            recordSize = BitConverter.ToInt32(v, 48); Size = Math.Max(1, BitConverter.ToInt64(v, 56));
+            using (FileStream f = new FileStream(h, FileAccess.Read, 1)) {
+                // The first record says where the pieces of the list are.
+                byte[] b = new byte[(int)Math.Max(cluster, recordSize)];
+                f.Position = start * cluster; if (!Fill(f, b, b.Length) || !Repair(b, 0)) return "its list of files cannot be read";
+                List<long[]> pieces = new List<long[]>(); long at = 0, total = 0;
+                for (int a = BitConverter.ToUInt16(b, 20); a + 8 <= recordSize && BitConverter.ToUInt32(b, a) != 0xFFFFFFFF; ) {
+                    int len = BitConverter.ToInt32(b, a + 4); if (len <= 0 || a + len > recordSize) break;
+                    if (BitConverter.ToUInt32(b, a) == 0x80 && b[a + 8] == 1 && b[a + 9] == 0) {
+                        for (int q = a + BitConverter.ToUInt16(b, a + 32); q < a + len && b[q] != 0; ) {
+                            int ln = b[q] & 15, on = b[q] >> 4; long count = 0, jump = 0;
+                            for (int i = 0; i < ln; i++) count |= (long)b[q + 1 + i] << (8 * i);
+                            for (int i = 0; i < on; i++) jump |= (long)b[q + 1 + ln + i] << (8 * i);
+                            if (on > 0 && on < 8 && (b[q + ln + on] & 0x80) != 0) jump |= -1L << (8 * on);
+                            at += jump; pieces.Add(new long[] { at, count }); total += count * cluster; q += 1 + ln + on;
+                        }
+                    }
+                    a += len;
+                }
+                if (total < Size) return "its list of files is in too many pieces";
+                byte[] one = new byte[8 << 20], two = new byte[8 << 20]; Task work = null;   // reads one part while it looks through the other
+                foreach (long[] piece in pieces) {
+                    long pos = piece[0] * cluster, left = Math.Min(piece[1] * cluster, Size - Read);
+                    while (left > 0) {
+                        if (Stop) return "stopped";
+                        int n = (int)Math.Min(left, one.Length); f.Position = pos; if (!Fill(f, one, n)) return "its list of files cannot be read to the end";
+                        if (work != null) work.Wait();
+                        byte[] now = one; one = two; two = now; long first = Read / recordSize;
+                        work = Task.Factory.StartNew(() => Parse(now, n, first));
+                        pos += n; left -= n; Read += n;
+                    }
+                }
+                if (work != null) work.Wait();
+            }
+        }
+        HashSet<long> seen = new HashSet<long>();
+        foreach (long hit in hits) {
+            if (!seen.Add(hit)) continue;
+            List<string> parts = new List<string>(); long id = hit; bool root = false; Dir d;
+            for (int k = 0; k < 500 && dirs.TryGetValue(id, out d); k++) { if (id == 5) { root = true; break; } parts.Add(d.Name); id = d.Parent; }   // 5 is the root folder
+            if (!root) { Lost++; continue; }
+            parts.Reverse(); Found.Add(Drive + ":\\" + string.Join("\\", parts.ToArray()));
+        }
+        return null;
+    }
+    void Parse(byte[] b, int n, long first) {
+        for (int p = 0; p + recordSize <= n; p += recordSize) {
+            if (b[p] != 'F' || (b[p + 22] & 1) == 0) continue;   // not in use
+            bool dir = (b[p + 22] & 2) != 0; long owner = BitConverter.ToInt64(b, p + 32) & 0xFFFFFFFFFFFF;
+            if (!dir && owner == 0) continue;   // a file
+            if (!Repair(b, p)) { Lost++; continue; }
+            int end = p + Math.Min(recordSize, BitConverter.ToInt32(b, p + 24));
+            for (int a = p + BitConverter.ToUInt16(b, p + 20); a + 8 <= end && BitConverter.ToUInt32(b, a) != 0xFFFFFFFF; ) {
+                int len = BitConverter.ToInt32(b, a + 4); if (len <= 0 || a + len > end) break;
+                if (BitConverter.ToUInt32(b, a) == 0x30 && b[a + 8] == 0) {   // a name
+                    int c = a + BitConverter.ToUInt16(b, a + 20), chars = b[c + 64];
+                    if (b[c + 65] != 2 && (dir || (BitConverter.ToUInt32(b, c + 56) & 0x10000000) != 0)) {   // not the short 8.3 name
+                        Dir d; d.Parent = BitConverter.ToInt64(b, c) & 0xFFFFFFFFFFFF; d.Name = Encoding.Unicode.GetString(b, c + 66, chars * 2);
+                        long id = owner == 0 ? first + (p / recordSize) : owner; dirs[id] = d;
+                        if (chars == 6 && d.Name.Equals("target", StringComparison.OrdinalIgnoreCase)) hits.Add(id);
+                        break;
+                    }
+                }
+                a += len;
+            }
+        }
+    }
+}
 public class MbxSetupSearch {
     public readonly ConcurrentQueue<string> Found = new ConcurrentQueue<string>();
     public readonly ConcurrentQueue<string> Unread = new ConcurrentQueue<string>();
@@ -437,10 +537,37 @@ function Test-FastSearch {
 # Sets $script:unread (folders that Windows did not let us read) and $script:stopped.
 function Test-Esc { try { while ([Console]::KeyAvailable) { if ([Console]::ReadKey($true).Key -eq "Escape") { return $true } } } catch { }; $false }
 function Find-Targets($roots, $skip) {
-    $script:unread = @(); $script:stopped = $false
+    $script:unread = @(); $script:stopped = $false; $script:lost = 0
     $clock = [Diagnostics.Stopwatch]::StartNew(); $esc = if (Test-Terminal) { "Esc stops the search. " }
     $show = { param($n, $where) Write-Progress -Activity "Searching for old build folders" -Status "$esc$n folders in $([int]$clock.Elapsed.TotalSeconds) s: $where" }
     if (Test-FastSearch) {
+        # Whole drives first from their list of files. What cannot be read that way is walked through, folder by folder.
+        $index = @($roots | Where-Object { $_ -match '^[A-Za-z]:\\$' } | ForEach-Object { New-Object MbxSetupIndex $_[0] })
+        try {
+            while ($index | Where-Object { -not $_.Done }) {
+                if ($esc -and (Test-Esc)) { $script:stopped = $true; return }
+                Write-Progress -Activity "Searching for old build folders" -Status "$esc$([int]$clock.Elapsed.TotalSeconds) s: list of files of $(($index | Where-Object { -not $_.Done } | ForEach-Object { "$($_.Drive): $([math]::Min(100, [int](100 * $_.Read / $_.Size))) %" }) -join ', ')"
+                Start-Sleep -Milliseconds 200
+            }
+        } finally { foreach ($i in $index) { $i.Stop = $true } }
+        $whole = @($index | Where-Object { -not $_.Error })
+        foreach ($i in $whole) {
+            if ($i.Lost) { $script:lost += $i.Lost }
+            foreach ($t in $i.Found) {
+                $p = Split-Path $t
+                if (-not [IO.File]::Exists((Get-LongPath "$t\CACHEDIR.TAG")) -or -not [IO.File]::Exists((Get-LongPath "$($p.TrimEnd('\'))\Cargo.toml"))) { continue }
+                if ($skip | Where-Object { "$t\".StartsWith("$($_.TrimEnd('\'))\", "OrdinalIgnoreCase") -and -not ("$t\".StartsWith("$env:USERPROFILE\", "OrdinalIgnoreCase") -and "$env:USERPROFILE\".StartsWith("$($_.TrimEnd('\'))\", "OrdinalIgnoreCase")) }) { continue }
+                # Inside another build folder: that one counts, with everything in it.
+                $up = $p; $inner = $false
+                while ($up -and -not $inner) { $inner = (Split-Path $up -Leaf) -eq "target" -and [IO.File]::Exists((Get-LongPath "$up\CACHEDIR.TAG")); $up = Split-Path $up }
+                if (-not $inner) { $p.TrimEnd("\") }
+            }
+        }
+        $drives = @($whole | ForEach-Object { "$($_.Drive):\" })
+        $roots = @($roots | Where-Object { $drives -notcontains [IO.Path]::GetPathRoot($_) })
+        if (-not $roots) { Write-Progress -Activity "Searching for old build folders" -Completed; return }
+        $slow = @($index | Where-Object { $_.Error -match "error 5\)" })
+        if ($slow) { Note "Without administrator rights every folder has to be looked at one by one, which takes a few minutes on big drives." }
         $search = New-Object MbxSetupSearch ([string[]]$roots), ([string[]]@($skip))
         try {
             while ($search.Busy()) {
@@ -523,6 +650,7 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
     }
     $unread = @($script:unread | Where-Object { $_ -notmatch '^.:\\(System Volume Information|\$Recycle\.Bin)' })
     if ($unread) { Note "$(Format-Folders $unread.Count) could not be read (mostly Windows' own), for example $($unread[0])" }
+    if ($script:lost) { Note "$($script:lost) entries of the drives' lists of files changed while they were read; a folder made or renamed just now can be missing." }
     $sizes = if ($projects) { Note "Measuring $(Format-Folders $projects.Count) ..."; Get-FolderSizes @($projects | ForEach-Object { "$_\target" }) }
     $i = 0
     $old = @($projects | ForEach-Object {
@@ -539,12 +667,15 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
     $total = [long]($old | Measure-Object Size -Sum).Sum
     $movable = @($old | Where-Object { $_.Movable })
     foreach ($o in $old | Select-Object -First 15) {
-        Note ("{0,10}  built {1,4} days ago  {2}\target" -f (Format-Size $o.Size), [int][math]::Floor(((Get-Date) - $o.Built).TotalDays), $o.Project)
+        $days = [int][math]::Floor(((Get-Date) - $o.Built).TotalDays)
+        Note ("{0,10}  {1}  {2}\target" -f (Format-Size $o.Size), $(if ($days -lt 7) { "built THIS WEEK    " } else { "built {0,4} days ago" -f $days }), $o.Project)
     }
     if ($old.Count -gt 15) { Note "and $($old.Count - 15) more" }
     Note "Total: $(Format-Size $total) in $(Format-Folders $old.Count)."
     if ($script:unsure.Count) { Note $leftOut }
     Note "Moved folders keep their contents, so the next build can go on from them; moving frees no space."
+    $fresh = @($old | Where-Object { ((Get-Date) - $_.Built).TotalDays -lt 7 }).Count
+    if ($fresh) { Note "$fresh of them were built this week, so they are probably still in use, by you or by another program." }
     Note "A target folder can hold programs you built and still use."
 
     $age = "$(Get-Setting 'target.max_age')"; if (-not $age) { $age = "30d" }

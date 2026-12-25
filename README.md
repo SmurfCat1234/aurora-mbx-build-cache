@@ -538,7 +538,7 @@ irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/i
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -Release
 ```
 
-**Linux and macOS:** paste this into a terminal (no `sudo` needed). It builds mbx, so you need a C compiler too; if there is none, the script tells you how to get it:
+**Linux and macOS:** paste this into a terminal (no `sudo` needed, unless you say yes to the [btrfs volume](#linux-on-ext4-a-btrfs-volume)). It builds mbx, so you need a C compiler too; if there is none, the script tells you how to get it:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh
@@ -570,6 +570,10 @@ Then open a **new** terminal and build as usual. **The same command installs, up
 - **Without the patch it brings nothing yet.** Today's Aurora compiles the app in each new clone, and the first edit after that took 50 s without this setting. So the script leaves it off unless you ask.
 - **What it costs:** more cache space for each commit you build (1.3 GB in our test), and a slightly slower first build. Some smaller projects got slower edits with an older form of this sharing.
 - **What it needs:** mbx main or 2.6.0, and Rust 1.100 or later. The script checks both.
+
+#### Linux on ext4: a btrfs volume
+
+On ext4 files cannot share blocks, so each clone takes nearly the full space. **`--btrfs-volume`** (or `--btrfs-volume=100G`) puts mbx's cache on a btrfs volume inside one file, the Linux counterpart of the Dev Drive. It needs your `sudo` password and `btrfs-progs`, adds one line to `/etc/fstab` and undoes its steps if one fails. On an ext4 computer without an mbx cache, the script asks by itself (Enter means no; `--no-btrfs-volume` never asks). [What it does and how to remove it](docs/setup-linux.md).
 
 #### Old build folders and other caches
 
@@ -782,7 +786,7 @@ Adds the task `Update mbx` to Windows' Task Scheduler. It runs once a day as you
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --dry-run
 ```
 
-**More options:** `--keep-version`, `--use-our-settings`, `--restore-settings`, `--auto-update`, `--no-auto-update` ([explained above](#which-case-are-you)) · `--fast-first-edit` ([what it does](#fast-first-edits-in-new-clones)) · `--old-builds`, `--old-builds-in`, `--switch-off-other-cache` ([old caches](#old-build-folders-and-other-caches)) · `--release` (the released mbx 2.5.1 instead of main, [why](#which-mbx-you-get)).
+**More options:** `--keep-version`, `--use-our-settings`, `--restore-settings`, `--auto-update`, `--no-auto-update` ([explained above](#which-case-are-you)) · `--fast-first-edit` ([what it does](#fast-first-edits-in-new-clones)) · `--btrfs-volume[=100G]`, `--no-btrfs-volume` (Linux, [btrfs volume](#linux-on-ext4-a-btrfs-volume)) · `--old-builds`, `--old-builds-in`, `--switch-off-other-cache` ([old caches](#old-build-folders-and-other-caches)) · `--release` (the released mbx 2.5.1 instead of main, [why](#which-mbx-you-get)).
 
 #### Step 1 · Install mbx
 
@@ -836,7 +840,7 @@ mbx settings set target.max_age 14d             # drop a clone's build output af
 
 #### Step 4 · Check
 
-Tells you whether your filesystem can share blocks: btrfs, XFS or ZFS can (best case); ext4 cannot, so there each clone still takes nearly the full space. A btrfs volume in a file solves that, much like the Dev Drive on Windows ([how](docs/setup-linux.md)). Then runs `mbx doctor`.
+Tells you whether your filesystem can share blocks: btrfs, XFS or ZFS can (best case); ext4 cannot, so there each clone still takes nearly the full space. A btrfs volume in a file solves that, much like the Dev Drive on Windows: on Linux, `--btrfs-volume` makes one before step 3, which then sets `cache_dir` and a budget of 80 % of its size ([what it does](#linux-on-ext4-a-btrfs-volume)). Then runs `mbx doctor`.
 
 <details>
 <summary>Command for step 4, to run it yourself</summary>

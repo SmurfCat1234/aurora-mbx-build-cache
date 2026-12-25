@@ -46,6 +46,22 @@ The steps below are what it does, for doing it by hand.
    - **btrfs, XFS (created with `reflink=1`, the default in recent xfsprogs), ZFS 2.2+ with block cloning, bcachefs**: nothing to do. The default `cache_dir` (`~/.cache/mbx`) is on the same filesystem as your managed targets.
    - **ext4**: mbx still works and still saves time, but **little space**. What it restores from the cache is partly hard linked, yet a new clone of a project you already built gets its dependencies from the other clone as real copies. In our small test (a project with tokio and serde in WSL, one run each), a second clone took 221 MiB on ext4 and 4 MiB on btrfs. If you keep several clones, use step 4. Another caveat: hard-linked outputs are read-only, so plain Cargo (without mbx) in that target can fail with `output file ... is not writeable`; set `restore_hardlink = false` if that bothers you (costs space).
 4. **Optional: a dedicated clone-capable volume on an ext4 machine.**
+
+   **The script can do the image-file variant for you:** add `--btrfs-volume` (or `--btrfs-volume=100G`):
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --btrfs-volume
+   ```
+   It needs `sudo` and `mkfs.btrfs` (package `btrfs-progs`; the script does not install it). It makes a sparse file `~/.local/share/mbx-setup/mbx-btrfs.img` that grows to at most the size you give (at least 10G; without one, half the free space, 20 to 200 GiB, in WSL at most 50), copies `/etc/fstab`, adds one line to it, mounts the file on `/mnt/mbx` (or `/mnt/mbx-cache` if that one is taken), sets `cache_dir` and a budget of 80 % of the size. It prints every `sudo` command and undoes its steps if one fails. Without the option it asks only on ext2/3/4, in a terminal, when you have no `cache_dir` of your own and mbx has no cache yet (Enter means no; `--no-btrfs-volume` never asks). An old cache is not deleted; the script says where it is.
+
+   To remove it again (run `mbx clean` in your clones first; use `/mnt/mbx-cache` if the script chose that; the path of the file differs if you set `XDG_DATA_HOME`):
+   ```sh
+   mbx settings unset cache_dir
+   sudo umount /mnt/mbx && sudo rmdir /mnt/mbx
+   sudo sed -i '/^# mbx build cache volume$/,+1d' /etc/fstab
+   rm ~/.local/share/mbx-setup/mbx-btrfs.img
+   ```
+
+   By hand:
    - A spare partition (**this erases it**; double-check the device name):
      ```sh
      sudo mkfs.btrfs -L rustdev /dev/<spare-partition>

@@ -652,6 +652,37 @@ jobs:
           if [ "$(printf '%s\n' 1.100.0 "$v" | sort -t. -k1,1n -k2,2n -k3,3n | head -n 1)" = 1.100.0 ]; then [ "$(both)" = "true true" ]
           else grep -q "needs Rust 1.100" out.txt; fi
           mbx settings unset share_workspace_root; mbx settings unset shared_incremental_any_path
+      - name: --btrfs-volume - mounted, one fstab line after two runs, clones share blocks, and it can be removed
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          SHELL: /bin/bash
+        run: |
+          export PATH="$HOME/.local/share/mbx/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+          command -v mkfs.btrfs || [ -x /usr/sbin/mkfs.btrfs ] || { sudo apt-get update; sudo apt-get install -y btrfs-progs; }
+          c=${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml; cp "$c" "$RUNNER_TEMP/config.before-volume"
+          img=$HOME/.local/share/mbx-setup/mbx-btrfs.img
+          sh install/unix.sh --keep-version --btrfs-volume=10G | tee out.txt
+          findmnt -no FSTYPE /mnt/mbx | grep -qx btrfs
+          [ "$(mbx settings get cache_dir)" = /mnt/mbx/mbx ]; [ "$(mbx settings get gc.max_total_size)" = 8GiB ]
+          sh install/unix.sh --keep-version --btrfs-volume=10G | tee out.txt
+          grep -q "already on the btrfs volume" out.txt
+          [ "$(grep -c '^# mbx build cache volume$' /etc/fstab)" -eq 1 ]; [ "$(grep -c mbx-btrfs.img /etc/fstab)" -eq 1 ]
+          mbx doctor
+          for d in vol-one vol-two; do
+            cargo new --quiet --vcs none "$RUNNER_TEMP/$d"; echo 'itoa = "1"' >> "$RUNNER_TEMP/$d/Cargo.toml"; (cd "$RUNNER_TEMP/$d" && cargo build)
+          done
+          [ -n "$(find /mnt/mbx/mbx -type f | head -n 1)" ]; mbx stats
+          head -c 1048576 /dev/urandom > /mnt/mbx/a; cp --reflink=always /mnt/mbx/a /mnt/mbx/b; rm /mnt/mbx/a /mnt/mbx/b
+          # the documented way back
+          for d in vol-one vol-two; do (cd "$RUNNER_TEMP/$d" && mbx clean); done
+          mbx settings unset cache_dir
+          for i in $(seq 30); do sudo umount /mnt/mbx && break; sleep 2; done; sudo rmdir /mnt/mbx
+          sudo sed -i '/^# mbx build cache volume$/,+1d' /etc/fstab
+          rm "$img"
+          if grep -q mbx-btrfs.img /etc/fstab; then exit 1; fi
+          [ ! -e /mnt/mbx ]; cp "$RUNNER_TEMP/config.before-volume" "$c"
+          if grep -q cache_dir "$c"; then exit 1; fi
       - name: Back to the release with --release
         shell: bash
         run: |

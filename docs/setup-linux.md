@@ -2,7 +2,7 @@
 
 *Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-24: newest release mbx v2.5.1; mbx 2.6.0 is not out yet.*
 
-**Not tested by us with Aurora.** These steps follow mbx's own documentation for v2.5.1. All our Aurora measurements are from Windows, except one: on 21 Dec, in WSL2 Ubuntu 24.04 with GCC 13.3, Aurora's C++ part (`aurora-assets`) hit the cache in every further clone with `share_workspace_root` (4 hits / 0 misses, 1–4 s).
+**The whole of Aurora is not tested on Linux yet.** The steps follow mbx's own documentation; we tried the script in WSL2 with small projects (24 Dec). Of Aurora itself we have one check: on 21 Dec, in WSL2 Ubuntu 24.04 with GCC 13.3, Aurora's C++ part (`aurora-assets`) hit the cache in every further clone with `share_workspace_root` (4 hits / 0 misses, 1–4 s).
 
 **One command does all of this** (in a terminal; it checks each step first, and you can read it first: [install/unix.sh](../install/unix.sh)):
 
@@ -94,6 +94,8 @@ max_total_size = "200GiB"
 max_age = "14d"
 ```
 
+Two more, which our desktop PC has had on since 24 Dec: `share_workspace_root = true` and `shared_incremental_any_path = true`. They pay off once Aurora has our patch, and the second one needs mbx main ([what they do](../README.md#fast-first-edits-in-new-clones)).
+
 The same settings can be set from the command line instead of editing the file:
 
 ```sh
@@ -112,10 +114,10 @@ mbx setup --status
 
 After the first build: `mbx stats` and `mbx explain --last` show hits and misses.
 
-Settings we use that **you probably do not need**:
+Settings that **you probably do not need**:
 
-| Setting | Why we have it | Who needs it |
+| Setting | What it is for | Who needs it |
 |---|---|---|
-| `build_script_execution = false` | Temporary workaround for [jdx/mr-boxington#1306](https://github.com/jdx/mr-boxington/issues/1306): on Windows a build script that writes its manifest dir with `{:?}` (escaped backslashes) could be restored into another clone. | Windows only, until the fixes ([#1320](https://github.com/jdx/mr-boxington/pull/1320) and [#1333](https://github.com/jdx/mr-boxington/pull/1333), merged 22 and 23 Dec (UTC)) are in a release. Not needed on Linux/macOS (paths there have no backslashes to escape). |
+| `build_script_execution = false` | Workaround for [jdx/mr-boxington#1306](https://github.com/jdx/mr-boxington/issues/1306), which we used until 24 Dec: on Windows with the release 2.5.1, a build script that writes its manifest dir with `{:?}` (escaped backslashes) could be restored into another clone. | Only Windows with the release 2.5.1. mbx main has the fixes ([#1320](https://github.com/jdx/mr-boxington/pull/1320) and [#1333](https://github.com/jdx/mr-boxington/pull/1333)). Not needed on Linux/macOS (paths there have no backslashes to escape). |
 | `CARGO_PROFILE_DEV_LTO=off` (env) | Lets mbx keep incremental state for Aurora's opt-level 1 dev profile. | Nobody on current Aurora main: [Aurora-Viewer#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879) (merged 2026-12-21) sets `lto = "off"` in the dev profile. |
 | Windows Developer Mode | Lets mbx create the `target` symlink. | Windows only; optional since mbx 2.5.0 ([#1295](https://github.com/jdx/mr-boxington/pull/1295)). |

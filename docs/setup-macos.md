@@ -1,6 +1,6 @@
 # mbx setup on macOS
 
-*Part of [Faster new clones of Aurora Viewer, less disk space](../README.md). As of 2026-12-24: newest release mbx v2.5.1; mbx 2.6.0 is not out yet.*
+*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-24: newest release mbx v2.5.1; mbx 2.6.0 is not out yet.*
 
 **Tested on one Mac** (M4, macOS 27, 24 Dec): the installer works, and with our Aurora patch a new clone of Aurora builds in 4 to 5 seconds instead of 5 to 7 minutes. The first edit in it is slower than with plain Cargo: [all numbers](../README.md#on-a-mac).
 

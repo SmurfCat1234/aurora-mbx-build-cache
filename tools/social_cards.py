@@ -12,11 +12,11 @@ import data
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CLONE, PLAIN = f'{max(data.runs("laptop-main.new-clone")):.0f} s', data.show('laptop-cargo.new-clone', 'm')
-DISK, PDISK = f'{data.span("patch.extra-disk")[1]:g} GB', data.show('plain.extra-disk', 'gb')
-PROMISE = f'In testing: a new clone builds in {CLONE}, not {PLAIN}; its extra disk (22 Dec, another PC) {DISK}, not {PDISK}.'
+NEWER, PNEWER = data.show('laptop-main.newer-clone', 'm'), data.show('laptop-cargo.newer-clone', 'm')
+PROMISE = f'In testing: a new clone builds in {CLONE}, not {PLAIN}; a clone 11 commits newer in {NEWER}, not {PNEWER}.'
 # page: (big text, small line on the picture, description under the title, scene, accent)
 CARDS = {
-    'index': ('Faster new clones,<br>less disk space', 'The mbx build cache, measured on Aurora Viewer',
+    'index': ('Faster new clones<br>of Aurora Viewer', 'The mbx build cache, measured on Aurora Viewer',
               'The mbx build cache against plain Cargo on Aurora Viewer: measured build times and disk space, what is still open, and a one-command setup.\n'
               + PROMISE + ' Edits and the very first build are somewhat slower.', 0, '#a78bfa'),
     'tracker': ('What is happening<br>in mbx right now', 'Issues, pull requests and discussions, live',
@@ -66,7 +66,7 @@ def page(name):
              '<path d="M0 437V350L200 300 420 365 640 305 860 372 1060 318 1200 350V437z" fill="#2c2358"/>'
              + ''.join(art.crate(x, 408, 78) for x in (1144,)) + art.mr(816, 126, 284) + '</svg>')
     nums = ('<div class="tag">In testing, not released yet</div><div class="g"><div class="c"><div class="k">Build a new clone</div><div class="n">' + CLONE + '</div><div class="t">plain Cargo ' + PLAIN + '</div></div>'
-            '<div class="c"><div class="k">Its extra disk</div><div class="n">' + DISK + '</div><div class="t">plain Cargo ' + PDISK + '</div></div></div>')
+            '<div class="c"><div class="k">11 commits newer</div><div class="n" style="font-size:52px;line-height:81px">' + NEWER + '</div><div class="t">plain Cargo ' + PNEWER + '</div></div></div>')
     return (f'<!DOCTYPE html><meta charset="utf-8"><style>{CSS}h1{{font-size:78px;margin-top:16px}}</style><div class="sky" style="background:linear-gradient(#171336,#2b2360 45%,#6a4690 78%,#b0688f)">'
             f'<canvas class="au"></canvas><canvas class="st"></canvas>{brand}{hills}{nums}</div><script>{(ROOT / "tools/sky.js").read_text(encoding="utf-8")}</script>')
 

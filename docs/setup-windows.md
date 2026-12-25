@@ -1,6 +1,6 @@
 # mbx setup on Windows 11 (tested)
 
-*Part of [Faster new clones of Aurora Viewer, less disk space](../README.md). As of 2026-12-24: newest release mbx v2.5.1; mbx 2.6.0 is not out yet.*
+*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-24: newest release mbx v2.5.1; mbx 2.6.0 is not out yet.*
 
 **One command does all of this** (in PowerShell as Administrator; it checks each step first, and you can read it first: [install/windows.ps1](../install/windows.ps1)):
 

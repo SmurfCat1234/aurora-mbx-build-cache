@@ -1,6 +1,6 @@
 # Live tracker: what is happening in mbx
 
-*Part of [Faster new clones of Aurora Viewer, less disk space](../README.md).*
+*Part of [Faster new clones of Aurora Viewer](../README.md).*
 
 The newest activity in [mbx's GitHub repository](https://github.com/jdx/mr-boxington), read live from GitHub. Click an item to see what it is about and who replied last.
 

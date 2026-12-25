@@ -1,6 +1,6 @@
 # Timeline of the mbx work
 
-*Part of [Faster new clones of Aurora Viewer, less disk space](../README.md). Status as of 2026-12-24 19:52 UTC, checked on GitHub.*
+*Part of [Faster new clones of Aurora Viewer](../README.md). Status as of 2026-12-24 19:52 UTC, checked on GitHub.*
 
 Status: ✅ released or merged · 🔬 our own test or workaround · ⏳ still open · ❗ problem. Words: **released vX** = in an official mbx release · **merged, not released** = in mbx's main branch, expected in the next release ([#1310](https://github.com/jdx/mr-boxington/pull/1310) prepares 2.6.0) · **local** = our own research, test or tool (not posted).
 

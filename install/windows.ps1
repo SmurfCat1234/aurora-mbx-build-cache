@@ -537,9 +537,12 @@ function Test-FastSearch {
 # Sets $script:unread (folders that Windows did not let us read) and $script:stopped.
 function Test-Esc { try { while ([Console]::KeyAvailable) { if ([Console]::ReadKey($true).Key -eq "Escape") { return $true } } } catch { }; $false }
 function Find-Targets($roots, $skip) {
-    $script:unread = @(); $script:stopped = $false; $script:lost = 0
+    $script:unread = @(); $script:stopped = $false; $script:lost = 0; $script:nextLine = 60; $script:waited = 0
     $clock = [Diagnostics.Stopwatch]::StartNew(); $esc = if (Test-Terminal) { "Esc stops the search. " }
-    $show = { param($n, $where) Write-Progress -Activity "Searching for old build folders" -Status "$esc$n folders in $([int]$clock.Elapsed.TotalSeconds) s: $where" }
+    $show = { param($n, $where) Write-Progress -Activity "Searching for old build folders" -Status "$esc$n folders in $([int]$clock.Elapsed.TotalSeconds) s: $where"
+        # Without a window there is no progress bar: a line a minute, so that a log does not look stuck.
+        if (-not $esc -and $clock.Elapsed.TotalSeconds -ge $script:nextLine) { $script:nextLine += 60; Note "Still searching: $n folders in $([int]$clock.Elapsed.TotalSeconds) s, now in $where" }
+    }
     if (Test-FastSearch) {
         # Whole drives first from their list of files. What cannot be read that way is walked through, folder by folder.
         $index = @($roots | Where-Object { $_ -match '^[A-Za-z]:\\$' } | ForEach-Object { New-Object MbxSetupIndex $_[0] })
@@ -567,7 +570,14 @@ function Find-Targets($roots, $skip) {
         $roots = @($roots | Where-Object { $drives -notcontains [IO.Path]::GetPathRoot($_) })
         if (-not $roots) { Write-Progress -Activity "Searching for old build folders" -Completed; return }
         $slow = @($index | Where-Object { $_.Error -match "error 5\)" })
-        if ($slow) { Note "Without administrator rights every folder has to be looked at one by one, which takes a few minutes on big drives." }
+        if ($slow) {
+            Write-Progress -Activity "Searching for old build folders" -Completed; $clock.Restart()
+            Note "Without administrator rights every folder has to be looked at one by one. That can take long: on our PC, with other builds running, 24 minutes instead of about 2."
+            Note "The quick way: close this search, right-click PowerShell > Run as administrator, and run there: $again"
+            $answer = Ask "Press Enter to search the slow way now, or type n and Enter to stop here"
+            if ("$answer".Trim() -match '^n') { $script:stopped = $true; return }
+            $script:waited = $clock.Elapsed.TotalSeconds; $clock.Restart()   # reading the question is not searching
+        }
         $search = New-Object MbxSetupSearch ([string[]]$roots), ([string[]]@($skip))
         try {
             while ($search.Busy()) {
@@ -643,7 +653,7 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $projects = @(Find-Targets $roots $skip | Sort-Object -Unique | Where-Object { Test-OldBuild $_ $keepOut })
     if ($script:stopped) { Note "Search stopped, nothing was changed. To search later: $again"; return }
-    Note "Searched in $([int]$clock.Elapsed.TotalSeconds) seconds."
+    Note "Searched in $([int]($clock.Elapsed.TotalSeconds - $script:waited)) seconds."
     if (-not $in) {
         Note "Left out on purpose: $env:SystemRoot, the Recycle Bin, the folders of other Windows users, the files of Docker containers, and mbx's own cache."
         if ($elsewhere) { Note "Not searched, because they are USB or network drives: $($elsewhere -join ', '). To search one: add -OldBuildsIn X:\" }

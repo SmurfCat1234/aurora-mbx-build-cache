@@ -1337,10 +1337,10 @@
    "| mbx 2.5.1, default settings | {r251.second-clone} | 56 / 6 | not on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)) |",
    "| mbx with our own versions of both Windows fixes ([our fork](https://github.com/SmurfCat1234/mr-boxington), now retired), Dev Drive | {fork.second-clone} | 310 / 6 | no, the official fixes replace it |",
    "| The same, clone on a normal NTFS drive | {fork.second-clone-ntfs|list} | 293 / 23 | no, the same |",
-   "| The same on a Dev Drive, plus a change to Aurora that is not published | {fork-patch.second-clone|list}; {fork-patch.second-clone-busy|list} on a busy PC | 315 / 1 | not yet |",
-   "| **mbx's main branch with all official fixes, Aurora unchanged**, Dev Drive | **{main.second-clone}** ({main-shared.second-clone} with incremental state shared) | 56 / 6 | **yes, [our script](#7-install-and-use) installs mbx main** |",
+   "| The same on a Dev Drive, plus the first version of our Aurora patch ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), open) | {fork-patch.second-clone|list}; {fork-patch.second-clone-busy|list} on a busy PC | 315 / 1 | not yet |",
+   "| **mbx's main branch of 22 Dec, Aurora unchanged**, Dev Drive, `share_workspace_root` on | **{main.second-clone}** ({main-shared.second-clone} with incremental state shared) | 56 / 6 | **nearly: [our script](#7-install-and-use) installs mbx main,** and turns that setting on with `-FastFirstEdit` |",
    "| The same, clone on a normal NTFS drive | {main-shared.second-clone-ntfs} with incremental state shared; no valid time without | 56 / 6 | yes, the same |",
-   "| **mbx's main branch with all official fixes, plus the same Aurora change**, Dev Drive | **{patch.second-clone|list}** | 61 / 1 | not yet, [in testing](#the-road-back-to-22-seconds) |",
+   "| **mbx's main branch of 22 Dec, plus our Aurora patch**, Dev Drive | **{patch.second-clone|list}** | 61 / 1 | not yet, [in testing](#the-road-back-to-22-seconds) |",
    "| The same, clones on a normal NTFS drive | {patch.second-clone-ntfs|list}; {patch.second-clone-ntfs-slow} once | 61 / 1 | not yet |",
    "| ~~mbx 2.5.1 + `share_workspace_root`~~ | ~~{withdrawn.second-clone}~~ | ~~60 / 1~~ | **withdrawn**, depended on the bug |"
   ],
@@ -1393,7 +1393,7 @@
    "| Switch to a version 11 commits newer | {laptop-before.pull} | {laptop-ourfix.pull|r} |"
   ],
   "commit-busy": [
-   "| Aurora, one clone (busy PC) | mbx with the merged fix | mbx with our fix |",
+   "| Aurora, one clone (PC 1, busy) | mbx with only the first merged fix | mbx with our fix |",
    "|---|---|---|",
    "| Edit | {fix1352.edit|d} | {ourfix.edit|d} |",
    "| **Commit, then edit** | **{fix1352.commit-edit|d}** | **{ourfix.commit-edit|d}** |"

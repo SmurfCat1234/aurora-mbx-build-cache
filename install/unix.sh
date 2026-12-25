@@ -842,6 +842,7 @@ add_line() {  # add_line FILE: put $LINE into that startup file, unless it is th
 }
 say "Step 2 of 6: make plain 'cargo' use mbx"
 act "mbx setup --yes   (installs the Cargo shim in $SHIM_DIR)" run_setup "$MBX"
+[ "$DRY" = 1 ] || note "If mbx says above that you should put the shim on your PATH: this script does that for you now."
 LOGIN_RC=   # a second startup file that needs the line
 case ${SHELL:-} in
   */zsh) RC=$HOME/.zshenv
@@ -859,7 +860,8 @@ LINE="export PATH=\"$SHIM_DIR:$BIN_DIR:\$PATH\"  # mbx build cache"
 if [ ! -x "$CARGO_BIN/cargo" ] && ! command -v rustc >/dev/null 2>&1; then LINE="export PATH=\"$SHIM_DIR:$BIN_DIR:$CARGO_BIN:\$PATH\"  # mbx build cache"; fi
 if [ -n "${RC:-}" ]; then
   # Without Rust yet the line is needed anyway: rustup would otherwise put its cargo in front later.
-  if [ "$DRY" = 0 ] && { [ -x "$CARGO_BIN/cargo" ] || command -v rustc >/dev/null 2>&1; } && shim_first; then
+  # A preview can tell only when the shim is there already.
+  if { [ "$DRY" = 0 ] || [ -x "$SHIM_DIR/cargo" ]; } && { [ -x "$CARGO_BIN/cargo" ] || command -v rustc >/dev/null 2>&1; } && shim_first; then
     note "A new login shell already finds mbx's cargo first: no PATH line added."
   else
     add_line "$RC"

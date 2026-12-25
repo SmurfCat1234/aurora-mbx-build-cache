@@ -481,7 +481,7 @@ After updating to that release, every build script runs once more. That is expec
 
 ### 6.2 Known problems
 
-**On Windows, Microsoft Defender may block an mbx that you build yourself.** On 24 Dec it blocked two of our own builds on PC 1, one of them the unchanged official main at `476479e`, shortly after they were installed. It named them `Trojan:Win32/Bearfoos.A!ml`; the ending `!ml` means that a machine-learning model flagged it.
+**On Windows, Microsoft Defender may block an mbx that you build yourself.** On 24 Dec it blocked two of our own builds on PC 1, one of them the unchanged official main at `476479e`, shortly after they were installed. It named them `Trojan:Win32/Bearfoos.A!ml`; the ending `!ml` means that a machine-learning model flagged it. Later that day the script built the same commit on the same PC, and no alert came in the first 9 minutes; so it does not always happen.
 
 - **The cause is not known.** The files are new and not signed. Two manual scans of the `476479e` build, made before it was installed, had found nothing. Not every self-built mbx is blocked: several other builds of ours were never flagged on the same PC, and one of the two blocked builds runs on PC 2 without an alert so far. None of this proves that the alert is wrong.
 - **If it happens to you:** leave the files blocked. Install the release 2.5.1 instead: run our command with `-Release` ([here](#one-command-does-all-the-steps)). If the blocked mbx came from `cargo install`, first run `cargo uninstall mbx`, because the script does not replace a broken one there.

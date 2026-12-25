@@ -130,7 +130,7 @@ if [ "$OS" = Darwin ] && [ -z "${XDG_CONFIG_HOME:-}" ]; then CONFIG="$HOME/Libra
 else CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml; fi
 
 if [ "$RESTORE" = 1 ]; then
-  copy=; for f in "$CONFIG".before-*; do [ ! -f "$f" ] || copy=$f; done   # the last one is the newest
+  copy=; for f in "$CONFIG".before-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]; do [ ! -f "$f" ] || copy=$f; done   # the last one is the newest
   if [ -z "$copy" ]; then say "There are no earlier settings to put back. Nothing was changed."; exit 0; fi
   put_back() {  # config.toml may be a link into a dotfiles folder: write through it
     if [ -f "$CONFIG" ]; then cp -p "$CONFIG" "$CONFIG.undone-$(date +%Y%m%d-%H%M%S)"; fi
@@ -638,7 +638,7 @@ if [ "$WITH_FIXES" = 0 ] && [ "$TAKE_RELEASE" = 0 ] && { [ -z "$LATEST" ] || new
       rc=0; sh "$UPDATER" "$MBX" "$TRIPLE" 0 0 check </dev/null || rc=$?
       case $rc in 0) ;; 3) OWN=1; ORIGIN=other ;; *) echo "Could not check whether your mbx $HAVE is an official release (see the line above). Nothing was changed; run this again." >&2; exit 1 ;; esac
     fi
-    [ "$DRY" = 0 ] || [ "$EARLY" = 1 ] || note "(If that mbx turns out to be your own build, it stays; a preview does not check that.)"
+    [ "$DRY" = 0 ] || [ "$EARLY" = 1 ] || note "WARNING: If that mbx is your own build, it stays as it is and nothing is built. This preview does not check that; the real run does."
     # Without a prebuilt release to compare with, anything that this script did not build is yours.
     if [ -n "$HAVE" ] && [ "$EARLY" = 0 ] && [ -z "$TRIPLE" ]; then OWN=1; ORIGIN=other; fi
     MAIN=$((1 - OWN))

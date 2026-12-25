@@ -534,7 +534,7 @@ if ($NoAutoUpdate) {
     return
 }
 if ($RestoreSettings) {
-    $copy = Get-ChildItem "$configFile.before-*" -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1
+    $copy = Get-ChildItem "$configFile.before-*" -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '\.before-\d{8}-\d{6}$' } | Sort-Object Name | Select-Object -Last 1
     if (-not $copy) { Say "There are no earlier settings to put back. Nothing was changed."; return }
     Act "Put back $($copy.Name)" {
         if (Test-Path $configFile) { Copy-Item $configFile "$configFile.undone-$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
@@ -756,7 +756,7 @@ if (-not ($WithFixes -or $Release -or $NoSystemChanges) -and -not ($latest -and 
             if ($LASTEXITCODE -eq 3) { $ownBuild = $true }
             elseif ($LASTEXITCODE -ne 0) { throw "Could not check whether your mbx $have is an official release (see the line above). Nothing was changed; run this again." }
         }
-        if ($have -and -not $early -and $DryRun) { Note "(If that mbx turns out to be your own build, it stays; a preview does not check that.)" }
+        if ($have -and -not $early -and $DryRun) { Write-Warning "If that mbx is your own build, it stays as it is and nothing is built. This preview does not check that; the real run does." }
         $buildMain = -not $ownBuild
     } elseif ($origin -eq "cargo") { $buildMain = [bool]($entry -and ($early -or $entry -notmatch '\(')) }
     else { $hint = "This mbx is $($names[$origin]), so it is not replaced by the newest mbx main, which has fixes that Aurora on Windows needs. To get that: remove this one$(if ($origin -eq 'scoop') { ' (scoop uninstall mr-boxington)' }), then run this script again." }
@@ -1067,7 +1067,10 @@ if ($cacheDir) { $settings["cache_dir"] = $cacheDir }
 if ($now -and $now -lt [version]"2.4.0") { Write-Warning "mbx $now cannot cache Aurora builds: that needs 2.4.0 or later. Update mbx, then run this again." }
 elseif (-not $stayOn) { $settings["wrap_existing_wrapper"] = "true" }   # cache inside Aurora's build gate
 # Releases before 2.6.0 can restore another clone's build-script output on Windows (#1306), so keep that off there.
-if (-not $fixed) { $settings["build_script_execution"] = "false" }
+# Your own build may have that fix whatever its version number says: only you know, so leave both settings alone there.
+$unsure = -not $fixed -and $ownBuild
+if ($unsure) { Write-Warning "Your own mbx build: it is safe on Windows only if it has the fix for #1306 (official main from 23 Dec 2026 on, or 2.6.0). If it does not, run this: mbx settings set build_script_execution false" }
+elseif (-not $fixed) { $settings["build_script_execution"] = "false" }
 if ($budget) { $settings["gc.max_total_size"] = "${budget}GiB" }     # cache + build output budget
 $settings["target.max_age"] = "14d"                                  # drop a clone's build output after 14 idle days
 
@@ -1080,7 +1083,7 @@ if ($FastFirstEdit) {
 }
 
 # One copy per run, of the settings from before it: none when there were none, or when step 1 already made it.
-$script:copied = -not (Test-Path $configFile) -or [bool](Get-ChildItem "$configFile.before-*" -ErrorAction SilentlyContinue | Where-Object { $_.Name -ge "config.toml.before-$startStamp" })
+$script:copied = -not (Test-Path $configFile) -or [bool](Get-ChildItem "$configFile.before-*" -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '\.before-\d{8}-\d{6}$' -and $_.Name -ge "config.toml.before-$startStamp" })
 function Set-Mbx($what, [string[]]$arguments) {
     Act "mbx settings $($arguments -join ' ')$what" {
         if (-not $script:copied -and (Test-Path $configFile)) {
@@ -1120,7 +1123,7 @@ if ($fixed -and $config["build_script_execution"] -eq "false") {
     if ($UseOurSettings -or ($buildMain -and -not $early) -or ($have -and $have -lt [version]"2.6.0")) { Set-Mbx "   (this mbx has the fix, the workaround is not needed)" @("unset", "build_script_execution") }
     else { Note "build_script_execution = false was only needed before mbx 2.6.0. To cache build scripts again: mbx settings unset build_script_execution" }
 }
-if (-not $fixed -and $config["share_workspace_root"] -eq "true") {
+if (-not $fixed -and -not $unsure -and $config["share_workspace_root"] -eq "true") {
     Set-Mbx "   (was true; $($needed['build_script_execution']))" @("unset", "share_workspace_root")
     $script:replaced += "share_workspace_root: true -> off"
 }

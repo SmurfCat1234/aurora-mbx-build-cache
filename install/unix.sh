@@ -309,7 +309,11 @@ EOF
   # The upper four levels first; each folder found on the fourth is one part.
   ( cd -- "$1" 2>/dev/null || exit 0; export LC_ALL=C
     eval "find . -maxdepth 4 -xdev $seek -print -prune -o -path './*/*/*/*' -type d -print" | tr '\n' '\0' |
-      xargs -0 -n 32 ${side:+-P "$side"} sh "$work/part.sh" "$(device .)" ) 2>> "$work/unread" </dev/null || true
+      xargs -0 -n 32 ${side:+-P "$side"} sh "$work/part.sh" "$(device .)" ) 2> "$work/errors" </dev/null || true
+  # With the whole path, and without what was only gone again before it was looked at.
+  S=$2 awk '/: No such file or directory$/ { next }
+    { sub(/^[^:]*: */, ""); if (substr($0, 1, 3) == "\047./") { $0 = substr($0, 2); sub(/\047: /, ": ") }
+      if (substr($0, 1, 2) == "./") $0 = ENVIRON["S"] substr($0, 2); print }' "$work/errors" >> "$work/unread"
   for part in "$work/hits"/*; do [ ! -f "$part" ] || S=$2 awk '{ print ENVIRON["S"] substr($0, 2) }' "$part"; done >> "$work/found"
   [ -s "$work/subs" ] || return 0
   LC_ALL=C sort -u "$work/subs" > "$work/subs.now"; rm -f "$work/subs"
@@ -392,7 +396,7 @@ old_builds() {
     [ -z "$more" ] || note "Not searched, because they are network, Windows or USB drives: $more. To search one: add --old-builds-in=FOLDER"
   fi
   unread=$(wc -l < "$work/unread" | tr -d ' ')
-  [ "$unread" = 0 ] || note "$unread folder(s) could not be read (mostly the system's or another user's), for example $(sed -n '1s/^[^:]*: *//p' "$work/unread")"
+  [ "$unread" = 0 ] || note "$unread folder(s) could not be read (mostly the system's or another user's), for example $(sed -n 1p "$work/unread")"
   if [ "$count" = 0 ]; then note "No old build folders found."; rm -rf "$work"; return 0; fi
 
   LC_ALL=C sort -n "$work/list" > "$work/sorted"   # all of them, the biggest last, next to the question

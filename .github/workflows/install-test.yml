@@ -642,8 +642,8 @@ jobs:
           home, tool, mode = sys.argv[1:]
           stub = f"{home}/stub/{tool}"
           real = subprocess.check_output(["sh", "-c", f"command -v {tool}"], text=True).strip()
-          match = "*" if tool == "du" else "*target/debug*|*target/release*"
-          open(stub, "w").write(f'#!/bin/sh\ncase "$*" in {match}) touch "{home}/busy"; sleep 20; exit 1 ;; esac\nexec {real} "$@"\n'); os.chmod(stub, 0o755)
+          match = "*target/debug*|*target/release*" if tool == "rm" else "*"
+          open(stub, "w").write(f'#!/bin/sh\ncase "$*" in {match}) [ -e "{home}/busy" ] || {{ touch "{home}/busy"; sleep 20; exit 1; }} ;; esac\nexec {real} "$@"\n'); os.chmod(stub, 0o755)
           env = dict(os.environ, PATH=f"{home}/stub:" + os.environ["PATH"], TMPDIR=f"{home}/tmp")
           p = subprocess.Popen(["sh", "install/unix.sh", f"--old-builds={mode}", f"--old-builds-in={home}/project"], env=env, start_new_session=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
           while not os.path.exists(f"{home}/busy"):
@@ -652,11 +652,14 @@ jobs:
           os.killpg(p.pid, signal.SIGINT); start = time.time(); out = p.communicate(timeout=60)[0]; print(out)
           os.remove(stub); os.remove(f"{home}/busy")
           assert p.returncode == 0 and time.time() - start < 15, p.returncode
-          assert ("Search stopped" if tool == "du" else "Stopped.") in out
+          assert ("Search stopped" if tool == "du" else "Stopped.") in out or tool not in ("du", "rm") and "Stopped with Ctrl+C" in out and "delete /" not in out
           assert not os.listdir(f"{home}/tmp"), os.listdir(f"{home}/tmp")
           assert os.path.exists(f"{home}/project/target/CACHEDIR.TAG")
+          assert tool == "rm" or os.path.exists(f"{home}/project/target/debug/x")
           PY
           python3 "$t/int/run.py" "$t/int" du keep
+          python3 "$t/int/run.py" "$t/int" ps delete   # while it checks whether a build runs
+          if [ "$(uname -s)" = Linux ]; then python3 "$t/int/run.py" "$t/int" readlink delete; else python3 "$t/int/run.py" "$t/int" lsof delete; fi
           python3 "$t/int/run.py" "$t/int" rm delete
           rm -rf "$HOME/.hidden" "$trash/gone"
 

@@ -345,7 +345,7 @@ def how_mbx_works():
           text(44, 422, "Why it also saves disk space", 13.5, INK, 600),
           text(44, 444, "On a Dev Drive (Windows), APFS (macOS), btrfs or XFS (Linux) a copied file shares the disk blocks of the original.", 12.5, LINE),
           text(44, 464, "In our test with mbx main and our Aurora patch, a second clone took 0.1 to 0.3 GB more, instead of 6.6 GB with plain Cargo.", 12.5, LINE),
-          text(44, 484, "On ext4 most files are hard-linked, which also saves space. On NTFS they are really copied, so no space is saved.", 12.5, LINE)]
+          text(44, 484, "On ext4 (Linux) and NTFS (Windows) files cannot share blocks: most are really copied, so little or no space is saved.", 12.5, LINE)]
     save("how-mbx-works.svg", svg(W, H, b, title))
 
 
@@ -636,7 +636,7 @@ def journey_left():
          N(xs[1], ys[1], w, h, "wait", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["behind the fast clone: two build", "scripts stop writing the clone's folder"], "waiting for a review slot", apr(7093))]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed, version 2.2.0"], "needs a moderator", WINGET),
          N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "has a merge conflict", apr(6988)),
-         N(xs[2], ys[2], w, h, "todo", "macOS and Linux", ["the installer is tested there;", "a full Aurora build is not"], "not measured")]
+         N(xs[2], ys[2], w, h, "todo", "macOS and Linux", ["Mac: first Aurora round done,", "being repeated; Linux: not yet"], "timings follow")]
     heads = [text(x, 104, t, 13, QUIET, 600) for x, t in zip(xs, ["In mbx", "On our side", "Elsewhere"])]
     flow("chapter-7-left.svg", "7 \u00b7 What is left (as of 24 Dec)", "Left: what we wait for in mbx. Middle: what we do with it. Underlined words are links.",
          [*m, *o, *e], [(m[0], o[0]), (m[2], o[1]), (o[2], o[1])], 556, legend=["done", "wait", "todo"], extra=heads)

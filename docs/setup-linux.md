@@ -2,7 +2,7 @@
 
 *Part of [Faster new clones of Aurora Viewer, less disk space](../README.md). As of 2026-12-24: newest release mbx v2.5.1; mbx 2.6.0 is not out yet.*
 
-**Not tested by us with Aurora.** These steps follow mbx's own documentation for v2.5.1. All our measurements are from Windows, except one: on 21 Dec, in WSL2 Ubuntu 24.04 with GCC 13.3, Aurora's C++ part (`aurora-assets`) hit the cache in every further clone with `share_workspace_root` (4 hits / 0 misses, 1–4 s).
+**Not tested by us with Aurora.** These steps follow mbx's own documentation for v2.5.1. All our Aurora measurements are from Windows, except one: on 21 Dec, in WSL2 Ubuntu 24.04 with GCC 13.3, Aurora's C++ part (`aurora-assets`) hit the cache in every further clone with `share_workspace_root` (4 hits / 0 misses, 1–4 s).
 
 **One command does all of this** (in a terminal; it checks each step first, and you can read it first: [install/unix.sh](../install/unix.sh)):
 
@@ -44,13 +44,13 @@ The steps below are what it does, for doing it by hand.
    mbx doctor              # says reflink, hard link or copy
    ```
    - **btrfs, XFS (created with `reflink=1`, the default in recent xfsprogs), ZFS 2.2+ with block cloning, bcachefs**: nothing to do. The default `cache_dir` (`~/.cache/mbx`) is on the same filesystem as your managed targets.
-   - **ext4**: mbx still works and still saves most of the space: libraries (`.rlib`/`.rmeta`), proc macros, build scripts and test binaries are **hard linked** from the cache; only final executables and `cdylib`s are copied. One caveat: hard-linked outputs are read-only, so plain Cargo (without mbx) in that target can fail with `output file ... is not writeable`; set `restore_hardlink = false` if that bothers you (costs space).
+   - **ext4**: mbx still works and still saves time, but **little space**. What it restores from the cache is partly hard linked, yet a new clone of a project you already built gets its dependencies from the other clone as real copies. In our small test (a project with tokio and serde in WSL, one run each), a second clone took 221 MiB on ext4 and 4 MiB on btrfs. If you keep several clones, use step 4. Another caveat: hard-linked outputs are read-only, so plain Cargo (without mbx) in that target can fail with `output file ... is not writeable`; set `restore_hardlink = false` if that bothers you (costs space).
 4. **Optional: a dedicated clone-capable volume on an ext4 machine.**
    - A spare partition (**this erases it**; double-check the device name):
      ```sh
      sudo mkfs.btrfs -L rustdev /dev/<spare-partition>
      sudo mkdir -p /mnt/rustdev
-     echo 'LABEL=rustdev /mnt/rustdev btrfs noatime 0 0' | sudo tee -a /etc/fstab
+     echo 'LABEL=rustdev /mnt/rustdev btrfs relatime,nofail 0 0' | sudo tee -a /etc/fstab
      sudo mount /mnt/rustdev && sudo chown "$USER": /mnt/rustdev
      ```
    - Or a sparse loopback image file on the existing disk (closest to the Windows Dev Drive VHDX):
@@ -58,14 +58,17 @@ The steps below are what it does, for doing it by hand.
      truncate -s 300G ~/rustdev.img          # sparse: takes space only as it fills
      mkfs.btrfs -L rustdev ~/rustdev.img
      sudo mkdir -p /mnt/rustdev
-     echo "$HOME/rustdev.img /mnt/rustdev btrfs loop,noatime 0 0" | sudo tee -a /etc/fstab
+     echo "$HOME/rustdev.img /mnt/rustdev btrfs loop,relatime,nosuid,nodev,nofail 0 0" | sudo tee -a /etc/fstab
      sudo mount /mnt/rustdev && sudo chown "$USER": /mnt/rustdev
      ```
      (XFS instead of btrfs: `mkfs.xfs -m reflink=1 ~/rustdev.img` and `xfs` in fstab.)
+     We tried this in WSL2 on 24 Dec: the steps work as written, and the volume is there again after a restart of WSL. `nofail` lets the computer start even if the file is missing (not tried).
      To give freed space back to the host disk: `sudo fstrim -v /mnt/rustdev`.
    - Then in `~/.config/mbx/config.toml`: `cache_dir = "/mnt/rustdev/mbx"`. Your checkouts can stay where they are; their `target` links point into the cache directory.
    - Test cloning first: `cd /mnt/rustdev && head -c 1M /dev/urandom > a && cp --reflink=always a b && echo clones-ok; rm -f a b`.
 5. Do not put `cache_dir` on NFS: mbx refuses to build there on Linux and macOS.
+6. **Old `target` folders** from plain Cargo: delete them, or move them into mbx with `mbx adopt -r ~/code` (add `--dry-run` to look first; works only on the same filesystem as the cache, and frees no space). The script lists them all and asks ([details](../README.md#old-build-folders-and-other-caches)).
+7. **Using sccache, kache or another compiler cache?** Remove it from `RUSTC_WRAPPER` and from `rustc-wrapper` in `~/.cargo/config.toml`; mbx cannot work together with it.
 
 ## Settings we use (all systems)
 

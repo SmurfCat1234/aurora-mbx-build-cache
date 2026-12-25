@@ -2,7 +2,7 @@
 
 *Part of [Faster new clones of Aurora Viewer, less disk space](../README.md). As of 2026-12-24: newest release mbx v2.5.1; mbx 2.6.0 is not out yet.*
 
-**Not tested by us with Aurora.** These steps follow mbx's own documentation for v2.5.1. All our measurements are from Windows.
+**Tested on one Mac** (M4, macOS 27, 24 Dec): the installer works, and Aurora builds through mbx. The measurements in this report are still from Windows; Mac timings are being repeated before we publish them.
 
 **One command does all of this** (in a terminal; it checks each step first, and you can read it first: [install/unix.sh](../install/unix.sh)):
 
@@ -34,7 +34,7 @@ The steps below are what it does, for doing it by hand.
      (make sure `~/.local/bin` is on `PATH`)
    - Intel Mac: no prebuilt binary; `cargo install mbx --locked` (Rust 1.91+). Aurora's macOS build itself targets Apple Silicon.
    - Or mise (2026.9.2+): `mise use --global --tool-option mr_boxington=true rust mr-boxington`.
-2. **Make plain `cargo` use mbx**: `mbx setup`, then add to `~/.zshenv`:
+2. **Make plain `cargo` use mbx**: `mbx setup`, then add to `~/.zshenv` **and** `~/.zprofile` (macOS puts its own folders in front between the two):
    ```sh
    export PATH="$HOME/Library/Application Support/mbx/bin:$PATH"
    ```
@@ -47,6 +47,8 @@ The steps below are what it does, for doing it by hand.
    ```
    Then `cache_dir = "/Volumes/RustDev/mbx"` in `~/Library/Application Support/mbx/config.toml`. Clones work only **within** a volume, so the cache and the targets must both be on it (they are, by default, when `cache_dir` is there).
 5. Config: put the settings from [Settings we use](#settings-we-use-all-systems) below into `~/Library/Application Support/mbx/config.toml` (only `cache_dir` if you moved it; `wrap_existing_wrapper`, `[gc]`, `[target]` as above). Do not set `build_script_execution = false` (Windows-only workaround).
+6. **Old `target` folders** from plain Cargo: delete them, or move them into mbx with `mbx adopt -r ~/code` (add `--dry-run` to look first; works only on the same volume as the cache). The script lists them all and asks ([details](../README.md#old-build-folders-and-other-caches)).
+7. **Using sccache, kache or another compiler cache?** Remove it from `RUSTC_WRAPPER` and from `rustc-wrapper` in `~/.cargo/config.toml`; mbx cannot work together with it.
 
 ## Settings we use (all systems)
 

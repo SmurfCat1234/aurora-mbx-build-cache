@@ -99,6 +99,16 @@ jobs:
           [IO.File]::WriteAllText($file, $good)
           if (-not $stopped) { throw "a broken settings file was not noticed" }
           & $exe settings ls | Out-Null; exit $LASTEXITCODE
+      - name: A setting that the installed release does not know is taken out, with a copy
+        shell: powershell
+        run: |
+          $file = "$env:APPDATA\mbx\config.toml"; $before = @(Get-ChildItem "$file.before-*").Count
+          if ("$(& "$env:LOCALAPPDATA\Programs\mbx\mbx.exe" --version)" -notmatch " 2\.5\.") { return }
+          [IO.File]::WriteAllText($file, "shared_incremental_any_path = true`n" + [IO.File]::ReadAllText($file))
+          & .\install\windows.ps1 -Release ${{ matrix.args }}
+          if ((Get-Content -Raw $file) -match "shared_incremental_any_path") { throw "still there" }
+          if (@(Get-ChildItem "$file.before-*").Count -ne $before + 1) { throw "not exactly one copy" }
+          Remove-Item "$file.before-*"
       - name: Automatic updates - wait, update, go back, turn off
         shell: powershell
         run: |
@@ -160,6 +170,77 @@ jobs:
             Push-Location "$env:RUNNER_TEMP\$d"; & $cargo build; if ($LASTEXITCODE) { exit 1 }; Pop-Location
           }
           & $mbx stats
+      - name: Old build folders - keep, move with the installed mbx, delete; linked and git-tracked targets stay
+        shell: powershell
+        run: |
+          $mbx = (Get-ChildItem "$env:LOCALAPPDATA\Programs\mbx" -Recurse -Filter mbx.exe | Select-Object -First 1).FullName
+          # "move" works only on the drive of mbx's cache.
+          $cache = "$(& $mbx settings get cache_dir)"
+          $base = if ($cache) { [IO.Path]::GetPathRoot($cache) + "old-builds-test" } else { "$env:LOCALAPPDATA\Temp\old-builds-test" }
+          function Project($name) {
+            New-Item -ItemType Directory "$base\$name\src", "$base\$name\target\debug" -Force | Out-Null
+            Set-Content "$base\$name\Cargo.toml" "[package]`nname = `"$name`"`nversion = `"0.1.0`"`nedition = `"2021`"`n[workspace]" -Encoding ASCII
+            Set-Content "$base\$name\src\lib.rs" "" -Encoding ASCII
+            Set-Content "$base\$name\target\CACHEDIR.TAG" "Signature: 8a477f597d28d172789f06886806bc55" -Encoding ASCII
+            Set-Content "$base\$name\target\debug\built.bin" ("x" * 1000) -Encoding ASCII
+          }
+          function Run-Step($mode, $in) { $out = & .\install\windows.ps1 -OldBuilds $mode -OldBuildsIn $in *>&1 | Out-String -Width 4000; Write-Host $out; $out }
+
+          Project "moved"
+          $out = Run-Step keep $base
+          if ($out -notmatch "Nothing was moved or deleted" -or -not (Test-Path "$base\moved\target\debug\built.bin")) { throw "keep changed something" }
+          # without a folder: all drives, hidden and tool folders too; it only lists
+          Project "node_modules\deep\in\here"; (Get-Item "$base\node_modules").Attributes = "Directory, Hidden"
+          Get-Volume | Where-Object { $_.DriveLetter -and $_.DriveType -eq "Fixed" } | Write-VolumeCache -ErrorAction SilentlyContinue   # new folders reach the drive's list of files some seconds later
+          $out = & .\install\windows.ps1 -OldBuilds keep *>&1 | Out-String -Width 4000; Write-Host $out
+          foreach ($p in "moved", "node_modules\deep\in\here") { if (-not $out.Contains("$base\$p\target")) { throw "not found on the whole PC: $p" } }
+          cmd /c "rd /s /q `"$base\node_modules`""
+          $out = Run-Step move $base
+          if ($out -notmatch "Moved 1 folder " -or (Get-Item "$base\moved\target").LinkType -notin "Junction", "SymbolicLink") { throw "not moved into mbx" }
+
+          Project "deleted"; Project "tracked"; Project "outside"; Project "linked"
+          Set-ItemProperty "$base\deleted\target\debug\built.bin" IsReadOnly $true
+          git -C "$base\tracked" init --quiet; git -C "$base\tracked" add --force target; if ($LASTEXITCODE) { throw "git add failed" }
+          Remove-Item "$base\linked\target" -Recurse -Force
+          New-Item -ItemType Junction "$base\linked\target" -Target "$base\outside\target" | Out-Null
+          Remove-Item "$base\outside\Cargo.toml"   # only reachable through the link now
+          $out = Run-Step delete $base
+          if ($out -notmatch "Deleted 1 folder," -or (Test-Path "$base\deleted\target")) { throw "not deleted" }
+          foreach ($stays in "tracked\target\debug\built.bin", "linked\target\debug\built.bin", "outside\target\debug\built.bin", "moved\target\debug\built.bin") {
+            if (-not (Test-Path "$base\$stays")) { throw "gone: $stays" }
+          }
+          $stopped = $false; try { & .\install\windows.ps1 -OldBuilds delete -OldBuildsIn "" } catch { $stopped = $true }
+          if (-not $stopped) { throw "an empty -OldBuildsIn was accepted" }
+          cmd /c "rd /s /q `"$base`""
+          exit 0
+      - name: sccache in a Cargo config file - left alone without an answer, switched off with -SwitchOffOtherCache
+        shell: powershell
+        run: |
+          $mbx = (Get-ChildItem "$env:LOCALAPPDATA\Programs\mbx" -Recurse -Filter mbx.exe | Select-Object -First 1).FullName
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { "$env:USERPROFILE\.cargo" }
+          $file = "$cargoHome\config"; if (-not (Test-Path $file)) { $file = "$file.toml" }
+          $settings = "$env:APPDATA\mbx\config.toml"
+          $mine = if (Test-Path $file) { [IO.File]::ReadAllBytes($file) }
+          $mbxMine = [IO.File]::ReadAllBytes($settings)
+          try {
+            & $mbx settings set wrap_existing_wrapper false
+            $text = "[build]`r`nrustc-wrapper = `"sccache`"`r`n"
+            [IO.File]::WriteAllText($file, $text)
+            $out = & .\install\windows.ps1 -Release ${{ matrix.args }} *>&1 | Out-String -Width 4000; $out
+            if ([IO.File]::ReadAllText($file) -ne $text) { throw "the Cargo config file was changed without an answer" }
+            if ($out -notmatch "caches nothing until sccache") { throw "no warning" }
+            if ("$(& $mbx settings get wrap_existing_wrapper)" -ne "false") { throw "wrap_existing_wrapper was set with sccache still on" }
+            $out = & .\install\windows.ps1 -Release -SwitchOffOtherCache ${{ matrix.args }} *>&1 | Out-String -Width 4000; $out
+            if ([IO.File]::ReadAllText($file) -notmatch '(?m)^# switched off .*rustc-wrapper = "sccache"') { throw "not switched off" }
+            $copy = @(Get-ChildItem "$file.before-*")
+            if ($copy.Count -ne 1 -or [IO.File]::ReadAllText($copy[0].FullName) -ne $text) { throw "no good copy of the Cargo config file" }
+            if ("$(& $mbx settings get wrap_existing_wrapper)" -ne "true") { throw "wrap_existing_wrapper not set" }
+          } finally {
+            if ($null -ne $mine) { [IO.File]::WriteAllBytes($file, $mine) } else { Remove-Item $file -ErrorAction SilentlyContinue }
+            Remove-Item "$file.before-*", "$settings.before-*" -ErrorAction SilentlyContinue
+            [IO.File]::WriteAllBytes($settings, $mbxMine)
+          }
+          exit 0
 
   # mbx is already there from another installer: update it the same way, and leave it alone with -KeepVersion.
   windows-scoop:
@@ -279,6 +360,16 @@ jobs:
           }
           & $mbx explain --last
           & $mbx stats
+      - name: Fast first edits only when asked for
+        shell: powershell
+        run: |
+          function Get-Both { "$(mbx settings get share_workspace_root) $(mbx settings get shared_incremental_any_path)" }
+          if ((Get-Both) -match "true") { throw "on without being asked: $(Get-Both)" }
+          rustup update stable; rustc --version
+          $out = & .\install\windows.ps1 -NoDevDrive -FastFirstEdit *>&1 | Out-String -Width 4000; $out
+          if ([version]("$(rustc --version)" -split " ")[1] -ge [version]"1.100.0") { if ((Get-Both) -ne "true true") { throw "not set: $(Get-Both)" } }
+          elseif ($out -notmatch "needs Rust 1.100") { throw "no word about Rust" }
+          mbx settings unset share_workspace_root; mbx settings unset shared_incremental_any_path; exit 0
       - name: The same command again changes nothing in the mbx main build
         shell: powershell
         run: |
@@ -334,10 +425,16 @@ jobs:
             else { & $exe setup --status; if ($LASTEXITCODE) { throw "the shim does not belong to the old mbx" } }
           }
           exit 0
-      - name: Back to the release with -Release
+      - name: Back to the release with -Release, also with a setting that 2.5.1 does not know
         shell: powershell
         run: |
-          & .\install\windows.ps1 -NoDevDrive -Release
+          & .\install\windows.ps1 -NoDevDrive -FastFirstEdit
+          $file = "$env:APPDATA\mbx\config.toml"
+          if ((Get-Content -Raw $file) -notmatch "shared_incremental_any_path") { throw "-FastFirstEdit did not set it" }
+          $out = & .\install\windows.ps1 -NoDevDrive -Release *>&1 | Out-String -Width 4000; $out
+          if ("$(mbx --version)" -match " 2\.5\." -and (Get-Content -Raw $file) -match "shared_incremental_any_path") { throw "the unknown setting is still there" }
+          & "$env:LOCALAPPDATA\mbx\bin\cargo.exe" new --quiet --vcs none "$env:RUNNER_TEMP\after"; Push-Location "$env:RUNNER_TEMP\after"
+          & "$env:LOCALAPPDATA\mbx\bin\cargo.exe" build; if ($LASTEXITCODE) { throw "no build with the release" }; Pop-Location
           if (Test-Path "$env:LOCALAPPDATA\mbx-setup\mbx-main.txt") { throw "still mbx main" }
           $latest = (Invoke-RestMethod "https://api.github.com/repos/jdx/mr-boxington/releases/latest" -Headers @{ Authorization = "Bearer $env:GITHUB_TOKEN" }).tag_name
           if ("v$(("$(mbx --version)" -split " ")[1])" -ne $latest) { throw "not the release $latest" }
@@ -387,6 +484,25 @@ jobs:
           if PATH=/usr/bin:/bin command -v cargo; then echo "this machine has a system cargo: skipped"; exit 0; fi
           if PATH=/usr/bin:/bin:/usr/sbin:/sbin CARGO_HOME=/no-cargo sh install/unix.sh 2> err.txt; then echo "did not stop"; exit 1; fi
           cat err.txt; grep -q "rustup.rs" err.txt; [ ! -e ~/.local/bin/mbx ]
+      - name: Without a C compiler it stops, says what to install and changes nothing
+        shell: bash
+        run: |
+          mkdir nocc
+          if [ "$(uname -s)" = Darwin ]; then
+            printf '#!/bin/sh\nexit 2\n' > nocc/xcode-select; chmod +x nocc/xcode-select
+            path=$PWD/nocc:$PATH; hint="xcode-select --install"
+          else
+            for f in /usr/bin/* /bin/*; do ln -sfn "$f" "nocc/${f##*/}"; done; rm nocc/cc
+            path=$PWD/nocc; hint="apt install build-essential"
+          fi
+          state() { for f in ~/.zshenv ~/.zprofile ~/.bashrc ~/.bash_profile ~/.profile; do [ ! -f "$f" ] || cksum "$f"; done
+            ls -d ~/.local/bin/mbx ~/.local/share/mbx-setup ~/.local/share/mbx ~/.config/mbx "$HOME/Library/Application Support/mbx" 2> /dev/null || true; }
+          before=$(state)
+          if PATH=$path sh install/unix.sh --with-fixes 2> err.txt; then echo "did not stop"; exit 1; fi
+          cat err.txt; grep -q "No C compiler" err.txt; grep -qF -- "$hint" err.txt
+          [ "$(state)" = "$before" ]
+          PATH=$path sh install/unix.sh --with-fixes --dry-run > out.txt; cat out.txt; grep -q "WARNING: No C compiler" out.txt
+          rm -rf nocc err.txt out.txt
       - name: From a release with daily updates to mbx main, but not from a build of your own
         shell: bash
         run: |
@@ -440,10 +556,145 @@ jobs:
           command -v cargo mbx; mbx --version; mbx settings ls
           for d in one two; do cargo new --quiet --vcs none "$RUNNER_TEMP/$d"; echo 'itoa = "1"' >> "$RUNNER_TEMP/$d/Cargo.toml"; (cd "$RUNNER_TEMP/$d" && cargo build); done
           mbx stats
+      - name: A new zsh login shell finds mbx's cargo first, and ~/.zprofile has the line once after two runs
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          SHELL: /bin/zsh
+        run: |
+          shim="$HOME/Library/Application Support/mbx/bin/cargo"
+          # path_helper puts /usr/local/bin before what ~/.zshenv added: have a cargo there, as on many Macs
+          made=0; if [ ! -e /usr/local/bin/cargo ]; then sudo mkdir -p /usr/local/bin; printf '#!/bin/sh\nexit 1\n' | sudo tee /usr/local/bin/cargo > /dev/null; sudo chmod 755 /usr/local/bin/cargo; made=1; fi
+          trap '[ "$made" = 0 ] || sudo rm /usr/local/bin/cargo' EXIT
+          sh install/unix.sh --keep-version | tee out.txt
+          if grep -q "WARNING: a new terminal" out.txt; then echo "the end check failed"; exit 1; fi
+          sh install/unix.sh --keep-version | tee out.txt
+          grep -q "already finds mbx's cargo first" out.txt
+          [ "$(grep -c '# mbx build cache' ~/.zprofile)" -eq 1 ]
+          found=$(env PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/zsh -lic 'command -v cargo' < /dev/null | tail -n 1)
+          echo "a new login shell runs $found"; [ "$found" = "$shim" ]
+      - name: A bash login shell that is not interactive (bash -lc) finds the shim; the login file has the line once
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          SHELL: /bin/bash
+        run: |
+          shim=${XDG_DATA_HOME:-$HOME/.local/share}/mbx/bin/cargo
+          login=$HOME/.profile; for f in .bash_profile .bash_login .profile; do if [ -f "$HOME/$f" ]; then login=$HOME/$f; break; fi; done
+          # start without this script's lines, as on a fresh Ubuntu
+          for f in ~/.bashrc "$login"; do [ ! -f "$f" ] || sed -i '/# mbx build cache/d' "$f"; done
+          sh install/unix.sh --keep-version | tee out.txt
+          if grep -q "WARNING: a new" out.txt; then echo "the end check failed"; exit 1; fi
+          sh install/unix.sh --keep-version | tee out.txt
+          grep -q "already finds mbx's cargo first" out.txt
+          [ "$(grep -c '# mbx build cache' "$login")" -eq 1 ]
+          for mode in -lc -lic; do
+            found=$(env PATH=/usr/local/bin:/usr/bin:/bin bash $mode 'command -v cargo' < /dev/null | tail -n 1)
+            echo "bash $mode runs $found"; [ "$found" = "$shim" ]
+          done
+      - name: Old build folders - keep, move with the installed mbx, delete; links, tracked files and mounts stay
+        shell: bash
+        env:
+          SHELL: /bin/bash
+        run: |
+          export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+          t=$(mktemp -d "$RUNNER_TEMP/old.XXXXXX"); t=$(cd "$t" && pwd -P); w="$t/search here"; mkdir "$w"
+          proj() {  # proj NAME: a small project with a build folder that looks like one of plain Cargo
+            cargo new --quiet --vcs none --name check "$w/$1"
+            mkdir -p "$w/$1/target/debug"; echo '{}' > "$w/$1/target/.rustc_info.json"; echo built > "$w/$1/target/debug/x"
+            echo 'Signature: 8a477f597d28d172789f06886806bc55' > "$w/$1/target/CACHEDIR.TAG"
+          }
+          old() { sh install/unix.sh "--old-builds=$1" "--old-builds-in=$w" | tee "$t/out.txt"; }
+          idle() { for i in $(seq 60); do pgrep -x 'cargo|rustc|mbx' > /dev/null || return 0; sleep 2; done; }
+          proj one; proj linked; proj tracked
+          mv "$w/linked/target" "$t/elsewhere"; ln -s "$t/elsewhere" "$w/linked/target"
+          (cd "$w/tracked" && git init -q && git add -f target/debug/x)
+          idle; old keep; [ -f "$w/one/target/debug/x" ]; [ ! -L "$w/one/target" ]; grep -q "in 1 folder" "$t/out.txt"
+
+          # without a folder: all disks, hidden and tool folders too, and a second disk on Linux; it only lists
+          full="$HOME/.hidden/node_modules/a [1]*b/c/d/e"; mkdir -p "$full"; cp -R "$w/one" "$full/deep"
+          trash="$HOME/.local/share/Trash/files"; [ "$(uname -s)" = Linux ] || trash="$HOME/.Trash"; mkdir -p "$trash"; cp -R "$w/one" "$trash/gone"
+          if [ "$(uname -s)" = Linux ]; then
+            truncate -s 20M "$t/disk.img"; mkfs.ext4 -q "$t/disk.img"; sudo mkdir /srv/second; sudo mount -o loop "$t/disk.img" /srv/second
+            sudo chown "$(id -u)" /srv/second; cp -R "$w/one" /srv/second/other
+          fi
+          sh install/unix.sh --old-builds=keep | tee "$t/all.txt"
+          grep -qF "$full/deep/target" "$t/all.txt"; grep -qF "$w/one/target" "$t/all.txt"; if grep -q "gone/target" "$t/all.txt"; then exit 1; fi
+          if [ "$(uname -s)" = Linux ]; then grep -qF /srv/second/other/target "$t/all.txt"; sudo umount /srv/second; sudo rmdir /srv/second; fi
+          rm -rf "$HOME/.hidden" "$trash/gone"
+
+          idle; old move
+          if mbx adopt --help > /dev/null 2>&1; then grep -q "Moved 1 of 1" "$t/out.txt"; [ -L "$w/one/target" ]; [ -f "$w/one/target/debug/x" ]
+          else grep -q "update mbx first" "$t/out.txt"; [ -f "$w/one/target/debug/x" ]; fi
+
+          proj two; idle; old delete; [ ! -e "$w/two/target" ]; [ -f "$w/two/Cargo.toml" ]
+          [ -L "$w/linked/target" ]; [ -f "$t/elsewhere/debug/x" ]; [ -f "$w/tracked/target/debug/x" ]
+
+          # a program that runs from a build folder, started with a relative path
+          proj five; echo 'fn main() { std::thread::sleep(std::time::Duration::from_secs(90)) }' > "$t/five.rs"
+          rustc -o "$w/five/target/debug/app" "$t/five.rs"; (cd "$w/five" && exec ./target/debug/app) & app=$!
+          sleep 1; idle; old delete; grep -q "a program in it is running" "$t/out.txt"; [ -f "$w/five/target/debug/app" ]
+          kill $app; rm -rf "$w/five"
+
+          # something mounted below a build folder, or as the build folder, is never emptied
+          proj three; proj four; mkdir "$w/three/target/mnt"
+          if [ "$(uname -s)" = Linux ]; then
+            mkdir "$t/keep"; echo mine > "$t/keep/file"; cp -a "$w/four/target" "$t/whole"
+            sudo mount --bind "$t/keep" "$w/three/target/mnt"; sudo mount --bind "$t/whole" "$w/four/target"
+            off() { sudo umount "$w/three/target/mnt" "$w/four/target"; }
+          else
+            hdiutil create -quiet -size 5m -fs HFS+ -volname a "$t/a.dmg"; hdiutil attach -quiet -nobrowse -mountpoint "$w/three/target/mnt" "$t/a.dmg"
+            echo mine > "$w/three/target/mnt/file"
+            off() { hdiutil detach -quiet "$w/three/target/mnt"; }
+          fi
+          trap off EXIT
+          idle; old delete; grep -q "something is mounted there" "$t/out.txt"
+          [ -f "$w/three/target/mnt/file" ]; [ -f "$w/three/target/debug/x" ]
+          if [ "$(uname -s)" = Linux ]; then [ -f "$w/four/target/debug/x" ]; else [ ! -e "$w/four/target" ]; fi
+
+      - name: sccache in the Cargo config - left alone without an answer, switched off with the option
+        shell: bash
+        env:
+          SHELL: /bin/bash
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          h=${CARGO_HOME:-$HOME/.cargo}; f=$h/config.toml; t=$(mktemp -d "$RUNNER_TEMP/wrap.XXXXXX")
+          [ ! -f "$f" ] || cp -p "$f" "$t/theirs"
+          back() { rm -f "$f" "$f".before-*; [ ! -f "$t/theirs" ] || cp -p "$t/theirs" "$f"; mbx settings set wrap_existing_wrapper true; }
+          trap back EXIT
+          printf '[build]\nrustc-wrapper = "sccache"\n' > "$f"; cp "$f" "$t/with"
+          mbx settings set wrap_existing_wrapper false
+
+          sh install/unix.sh --keep-version | tee "$t/out.txt"
+          cmp "$f" "$t/with"; [ "$(mbx settings get wrap_existing_wrapper)" = false ]
+          grep -q "caches nothing yet" "$t/out.txt"; grep -q -e "--switch-off-other-cache" "$t/out.txt"
+
+          sh install/unix.sh --keep-version --switch-off-other-cache | tee "$t/out.txt"
+          grep -q '^# switched off for mbx' "$f"; if grep -q '^rustc-wrapper' "$f"; then exit 1; fi
+          cmp "$t/with" "$f".before-*; [ "$(mbx settings get wrap_existing_wrapper)" = true ]
+      - name: --fast-first-edit is off unless asked for, and needs Rust 1.100
+        shell: bash
+        env:
+          SHELL: /bin/bash
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          both() { echo "$(mbx settings get share_workspace_root) $(mbx settings get shared_incremental_any_path)"; }
+          case "$(both)" in *true*) echo "on without being asked: $(both)"; exit 1 ;; esac
+          rustup update stable; rustc --version
+          sh install/unix.sh --fast-first-edit | tee out.txt
+          v=$(rustc --version | cut -d' ' -f2); v=${v%%-*}
+          if [ "$(printf '%s\n' 1.100.0 "$v" | sort -t. -k1,1n -k2,2n -k3,3n | head -n 1)" = 1.100.0 ]; then [ "$(both)" = "true true" ]
+          else grep -q "needs Rust 1.100" out.txt; fi
+          mbx settings unset share_workspace_root; mbx settings unset shared_incremental_any_path
       - name: Back to the release with --release
         shell: bash
         run: |
+          sh install/unix.sh --fast-first-edit; export PATH="$HOME/.local/bin:$PATH"
+          c=${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml; [ "$(uname -s)" != Darwin ] || c="$HOME/Library/Application Support/mbx/config.toml"
+          grep -q shared_incremental_any_path "$c"
           sh install/unix.sh --release; [ ! -e ~/.local/share/mbx-setup/mbx-main.txt ]
+          case $(mbx --version) in "mbx 2.5."*) if grep -q shared_incremental_any_path "$c"; then echo "the unknown setting is still there"; exit 1; fi ;; esac
+          (cd "$RUNNER_TEMP/one" && touch src/main.rs && PATH="$HOME/.local/share/mbx/bin:$HOME/Library/Application Support/mbx/bin:$PATH" cargo build)
           [ "v$(~/.local/bin/mbx --version | cut -d' ' -f2)" = "$(gh api repos/jdx/mr-boxington/releases/latest --jq .tag_name)" ]
 
   unix:
@@ -514,6 +765,16 @@ jobs:
           { echo 'gc = { max_total_size = "50GiB" }'; echo 'wrap_existing_wrapper = true'; } > "$f"
           sh install/unix.sh --release; [ "$(mbx settings get gc.max_total_size)" = 50GiB ]
           cp good.toml "$f"; mbx settings ls > /dev/null
+      - name: A setting that the installed release does not know is taken out, with a copy
+        shell: bash
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          f=${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml; [ "$(uname -s)" != Darwin ] || f="$HOME/Library/Application Support/mbx/config.toml"
+          case $(mbx --version) in "mbx 2.5."*) ;; *) exit 0 ;; esac
+          rm -f "$f".before-*; { echo "shared_incremental_any_path = true"; cat "$f"; } > new.toml; cp new.toml "$f"
+          sh install/unix.sh --release
+          if grep shared_incremental_any_path "$f"; then exit 1; fi
+          [ "$(ls "$f".before-* | wc -l)" -eq 1 ]; rm -f "$f".before-* new.toml
       - name: Automatic updates - wait, update, go back, turn off
         shell: bash
         env:

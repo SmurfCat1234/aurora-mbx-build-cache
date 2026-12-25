@@ -189,6 +189,12 @@ jobs:
           Project "moved"
           $out = Run-Step keep $base
           if ($out -notmatch "Nothing was moved or deleted" -or -not (Test-Path "$base\moved\target\debug\built.bin")) { throw "keep changed something" }
+          # without a folder: all drives, hidden and tool folders too; it only lists
+          Project "node_modules\deep\in\here"; (Get-Item "$base\node_modules").Attributes = "Directory, Hidden"
+          Get-Volume | Where-Object { $_.DriveLetter -and $_.DriveType -eq "Fixed" } | Write-VolumeCache -ErrorAction SilentlyContinue   # new folders reach the drive's list of files some seconds later
+          $out = & .\install\windows.ps1 -OldBuilds keep *>&1 | Out-String -Width 4000; Write-Host $out
+          foreach ($p in "moved", "node_modules\deep\in\here") { if (-not $out.Contains("$base\$p\target")) { throw "not found on the whole PC: $p" } }
+          cmd /c "rd /s /q `"$base\node_modules`""
           $out = Run-Step move $base
           if ($out -notmatch "Moved 1 folder " -or (Get-Item "$base\moved\target").LinkType -notin "Junction", "SymbolicLink") { throw "not moved into mbx" }
 
@@ -604,6 +610,27 @@ jobs:
           mv "$w/linked/target" "$t/elsewhere"; ln -s "$t/elsewhere" "$w/linked/target"
           (cd "$w/tracked" && git init -q && git add -f target/debug/x)
           idle; old keep; [ -f "$w/one/target/debug/x" ]; [ ! -L "$w/one/target" ]; grep -q "in 1 folder" "$t/out.txt"
+
+          # without a folder: all disks, hidden and tool folders too, and a second disk on Linux; it only lists
+          full="$HOME/.hidden/node_modules/a [1]*b/c/d/e"; mkdir -p "$full"; cp -R "$w/one" "$full/deep"
+          trash="$HOME/.local/share/Trash/files"; [ "$(uname -s)" = Linux ] || trash="$HOME/.Trash"; mkdir -p "$trash"; cp -R "$w/one" "$trash/gone"
+          if [ "$(uname -s)" = Linux ]; then
+            truncate -s 20M "$t/disk.img"; mkfs.ext4 -q "$t/disk.img"; sudo mkdir /srv/second; sudo mount -o loop "$t/disk.img" /srv/second
+            sudo chown "$(id -u)" /srv/second; cp -R "$w/one" /srv/second/other
+            command -v mkfs.btrfs > /dev/null || sudo apt-get install -y -q btrfs-progs > /dev/null
+            truncate -s 200M "$t/b.img"; mkfs.btrfs -q "$t/b.img"; sudo mkdir /srv/third; sudo mount -o loop "$t/b.img" /srv/third; sudo chown "$(id -u)" /srv/third
+            sudo btrfs subvolume create /srv/third/nested; sudo chown "$(id -u)" /srv/third/nested; cp -R "$w/one" /srv/third/nested/project
+            box="$HOME/.local/share/containers/storage/overlay/abc/diff"; mkdir -p "$box"; cp -R "$w/one" "$box/in-container"
+          fi
+          sh install/unix.sh --old-builds=keep | tee "$t/all.txt"
+          grep -qF "$full/deep/target" "$t/all.txt"; grep -qF "$w/one/target" "$t/all.txt"; if grep -qE "(gone|in-container)/target" "$t/all.txt"; then exit 1; fi
+          if [ "$(uname -s)" = Linux ]; then
+            grep -qF /srv/second/other/target "$t/all.txt"; [ "$(grep -cF /srv/third/nested/project/target "$t/all.txt")" = 1 ]
+            sh install/unix.sh --old-builds=delete --old-builds-in="$box" | grep "No old build folders"; [ -f "$box/in-container/target/debug/x" ]
+            sh install/unix.sh --old-builds=keep --old-builds-in=/srv | tee "$t/srv.txt"; grep -q "in 2 folder" "$t/srv.txt"
+            sudo umount /srv/second /srv/third; sudo rmdir /srv/second /srv/third; rm -rf "$HOME/.local/share/containers/storage/overlay/abc"
+          fi
+          rm -rf "$HOME/.hidden" "$trash/gone"
 
           idle; old move
           if mbx adopt --help > /dev/null 2>&1; then grep -q "Moved 1 of 1" "$t/out.txt"; [ -L "$w/one/target" ]; [ -f "$w/one/target/debug/x" ]

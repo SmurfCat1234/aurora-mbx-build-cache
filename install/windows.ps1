@@ -776,8 +776,9 @@ if (-not ($AutoUpdate -or $KeepVersion -or $task -or $WithFixes -or $DryRun -or 
 Say "Step 1 of 7: mbx itself"
 $mbx = $null
 # Releases before 2.6.0 do not know this setting (-FastFirstEdit) and would stop at every build. Take it out first.
-if (-not $buildMain -and $latest -and $latest -lt [version]"2.6.0" -and $config["shared_incremental_any_path"] -and ((-not $early -and -not $ownBuild) -or ($Release -and -not $KeepVersion))) {
-    Act "Remove shared_incremental_any_path from ${configFile}: mbx $latest does not know it" {
+if (-not $buildMain -and $latest -and $latest -lt [version]"2.6.0" -and $config["shared_incremental_any_path"] -and
+    (-not $have -or ($early -and $Release -and -not $KeepVersion) -or "$(Get-ConfigError $found[0])" -match "shared_incremental_any_path")) {   # an mbx that stays is asked whether it knows it
+    Act "Remove shared_incremental_any_path from ${configFile}: mbx $(if ($have) { $have } else { $latest }) does not know it" {
         $copy = "$configFile.before-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
         Copy-Item $configFile $copy
         Note "(your settings file was copied to $copy first)"

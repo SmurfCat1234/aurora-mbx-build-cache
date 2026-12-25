@@ -821,7 +821,7 @@ echo 'export PATH="$HOME/.local/share/mbx/bin:$HOME/.local/bin:$PATH"  # mbx bui
 
 #### Step 3 · Settings
 
-Lets mbx cache inside Aurora's build gate and sets a size budget: half the free space where the cache lives (20–200 GiB; at most 50 GiB in WSL, whose disk is a file on a Windows drive).
+Lets mbx cache inside Aurora's build gate and sets a size budget: half the free space where the cache lives (20–200 GiB; in WSL at most 50 GiB and at most half of what is free on C:, because its disk is a file on a Windows drive).
 
 <details>
 <summary>Command for step 3, to run it yourself</summary>

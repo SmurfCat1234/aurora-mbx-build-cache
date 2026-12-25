@@ -480,9 +480,9 @@ old_builds() {
       [ "$stopped" = 0 ] || break
       [ "$choice" != move ] || [ "$can" = 1 ] || continue
       if [ "$DRY" = 1 ]; then act "$choice $d" true; continue; fi
-      if building_now; then note "$BUSY, so this step stops here. Run it again when no build runs."; break; fi
-      is_old_build "$d" || { note "Skipped, it changed in the meantime: $d"; continue; }
-      if runs_from "$d"; then note "Skipped, a program in it is running: $d"; continue; fi
+      if building_now; then [ "$stopped" = 1 ] || note "$BUSY, so this step stops here. Run it again when no build runs."; break; fi
+      is_old_build "$d" || { [ "$stopped" = 1 ] || note "Skipped, it changed in the meantime: $d"; continue; }
+      if runs_from "$d"; then [ "$stopped" = 1 ] || note "Skipped, a program in it is running: $d"; continue; fi
       plain=$(plain_path "$d")
       # Ctrl+C can have cut a check above short: nothing is touched after it.
       [ "$stopped" = 0 ] || break

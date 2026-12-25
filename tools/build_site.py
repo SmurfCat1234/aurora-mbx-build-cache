@@ -344,7 +344,7 @@ def numbers():
     return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Speed</h2><p class="sub">Newest mbx main, in testing. Laptop, 24 Dec.</p>{speed}</div>'
             f'<div class="c"><h2>{DISKS}Storage</h2><p class="sub">Desktop PC, 20 to 22 Dec, with the mbx main of 22 Dec.</p>{space}'
             '<p class="sub end-sub">Free space on a Dev Drive, before any edit. The first edit in a clone adds about 4 GB. By plain file size mbx is not smaller; the clones share disk blocks.</p></div></div>'
-            '<p class="note"><b>In testing</b> means mbx\'s main branch (not released), two optional settings and a small patch to Aurora that is still in review. Most numbers are single runs, and plain Cargo ran in a quieter night. '
+            '<p class="note"><b>In testing</b> means mbx\'s main branch (not released), two optional settings and a small patch to Aurora that is still in review. Most numbers are single runs, so differences of a few seconds are not certain. '
             f'<b>With the released mbx 2.5.1 the gain is small:</b> on the desktop PC a second clone took {d.minutes(d.one("safe.second-clone"))} instead of {d.minutes(d.one("plain.second-clone"))}. '
             '<a href="#4-results">All results, with their limits</a>.</p>')
 

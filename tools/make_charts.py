@@ -177,7 +177,7 @@ def at_a_glance():
         b.append(text(W - 24, y + 16, change, 14, QUIET if near else STATUS["done"] if hi < plain else STATUS["wait"], 700, anchor="end"))
         y += bh + 38
     b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 16}" stroke="{AXIS}"/>')
-    b.append(text(24, y + 8, "One run per number unless it says two. Plain Cargo ran in a quieter night: differences of a few seconds are not certain.", 11.5, QUIET))
+    b.append(text(24, y + 8, "One run per number unless it says two, all on the same day: differences of a few seconds are not certain.", 11.5, QUIET))
     b.append(text(24, y + 26, "mbx with share_workspace_root and shared_incremental_any_path on; Aurora with our patch (#7093) on both sides.", 11.5, QUIET))
     save("at-a-glance.svg", svg(W, y + 44, b, "Newest mbx main against plain Cargo"))
 
@@ -639,7 +639,7 @@ def journey_day():
          ("done", [L("#1360", mpr(1360))], ["allows harmless assembly;", "Aurora: 371 \u2192 67 s"], "merged 19:42")],
         [("done", "First edit in a new clone", [[L("#1351", mdi(1351)), ": store the state"], "once, not on every edit"], "our idea"),
          ("done", [L("#1353", mpr(1353))], ["optional setting; Linux", "test 32.3 \u2192 4.0 s"], "merged 15:02"),
-         ("done", "Works on Aurora", ["first edit 347 \u2192 65 s,", "laptop"], "tested 24 Dec")],
+         ("done", "Works on Aurora", ["first edit 351 \u2192 69 s,", "laptop"], "tested 24 Dec")],
     ]
     items, links = [], []
     for k, row in enumerate(rows):
@@ -663,7 +663,7 @@ def journey_left():
          N(xs[0], ys[1], w, h, "done", [L("#1360", mpr(1360)), " \u00b7 build after a commit"], [["for ", L("#1357", mis(1357)), ": keeps the state in"], "programs with harmless assembly"], "merged 24 Dec, not released", mpr(1360)),
          N(xs[0], ys[2], w, h, "done", [L("#1353", mpr(1353)), " \u00b7 first edits"], ["the state is stored once, with", "the unedited build (optional)"], "merged 24 Dec, not released", mpr(1353))]
     o = [N(xs[1], ys[0], w, h, "todo", "The installer goes back", ["it builds mbx main for now and takes", "the release by itself again"], "when 2.6.0 is out"),
-         N(xs[1], ys[2], w, h, "wait", "Time Aurora again", ["newest main: a new clone in 14 to 16 s,", "plain Cargo 10 min 13 s (laptop)"], "more runs, then 2.6.0"),
+         N(xs[1], ys[2], w, h, "wait", "Time Aurora again", ["newest main: a new clone in 14 to 16 s,", "plain Cargo 10 min 20 s (laptop)"], "next: the 2.6.0 release"),
          N(xs[1], ys[1], w, h, "wait", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["behind the fast clone: two build", "scripts stop writing the clone's folder"], "waiting for a review slot", apr(7093))]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed, version 2.2.0"], "needs a moderator", WINGET),
          N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "has a merge conflict", apr(6988)),

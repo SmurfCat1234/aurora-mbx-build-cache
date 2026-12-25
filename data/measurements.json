@@ -7,15 +7,15 @@
  },
  "measurements": {
   "laptop-cargo.first-build": {
-   "runs": [628.78],
-   "what": "Cold build",
+   "runs": [620.82],
+   "what": "Very first build, empty cache",
    "machine": "laptop",
    "mbx": "none (plain Cargo 1.100.0)",
    "aurora": "fdc789d87 (#7093, our patch)",
    "date": "2026-12-24"
   },
   "laptop-cargo.new-clone": {
-   "runs": [613.3],
+   "runs": [619.82],
    "what": "New clone of the same commit: build",
    "machine": "laptop",
    "mbx": "none (plain Cargo 1.100.0)",
@@ -23,6 +23,254 @@
    "date": "2026-12-24"
   },
   "laptop-cargo.first-edit": {
+   "runs": [68.44],
+   "what": "First edit in the new clone",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.edit-1": {
+   "runs": [42.82],
+   "what": "Later edit, bars.rs",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.edit-2": {
+   "runs": [37.9],
+   "what": "Later edit, places.rs",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.edit-3": {
+   "runs": [43.45],
+   "what": "Later edit, people.rs",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.undo-last": {
+   "runs": [42.49],
+   "what": "Undo the last edit",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.commit-edit": {
+   "runs": [77.17],
+   "what": "Edit after a commit",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.newer-first-build": {
+   "runs": [656.25, 689.78],
+   "what": "Very first build of the older commit",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "cf2f706f9 + our patch",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.newer-clone": {
+   "runs": [659.86],
+   "what": "Build a clone 11 commits newer",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "ef19df2de + our patch, a new clone 11 commits newer",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.newer-edit-1": {
+   "runs": [38.16],
+   "what": "First edit there",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "ef19df2de + our patch, a new clone 11 commits newer",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.newer-edit-2": {
+   "runs": [46.36],
+   "what": "Second edit there",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "ef19df2de + our patch, a new clone 11 commits newer",
+   "date": "2026-12-24"
+  },
+  "laptop-default.first-build": {
+   "runs": [687.83],
+   "what": "Very first build, empty cache",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-default.new-clone": {
+   "runs": [14.08, 14.25],
+   "what": "New clone of the same commit: build",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-default.first-edit": {
+   "runs": [350.52],
+   "what": "First edit in the new clone",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-default.edit-1": {
+   "runs": [50.33],
+   "what": "Later edit, bars.rs",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-default.edit-2": {
+   "runs": [41.41],
+   "what": "Later edit, places.rs",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-default.edit-3": {
+   "runs": [41.34],
+   "what": "Later edit, people.rs",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-default.undo-last": {
+   "runs": [41.17, 41.03],
+   "what": "Undo the last edit",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-default.undo-all": {
+   "runs": [3.52],
+   "what": "Undo all edits",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-default.no-change": {
+   "runs": [1.46],
+   "what": "Nothing changed",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-default.commit-edit": {
+   "runs": [67.07],
+   "what": "Edit after a commit",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-default.two-clones-size": {
+   "runs": [15.06],
+   "what": "Two clones, sum of file sizes, GB",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-default.newer-first-build": {
+   "runs": [670.66],
+   "what": "Very first build of the older commit",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "cf2f706f9 + our patch",
+   "date": "2026-12-24"
+  },
+  "laptop-default.newer-clone": {
+   "runs": [393.57],
+   "what": "Build a clone 11 commits newer",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "ef19df2de + our patch, a new clone 11 commits newer",
+   "date": "2026-12-24"
+  },
+  "laptop-default.newer-edit-1": {
+   "runs": [41.64],
+   "what": "First edit there",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "ef19df2de + our patch, a new clone 11 commits newer",
+   "date": "2026-12-24"
+  },
+  "laptop-default.newer-edit-2": {
+   "runs": [49.25],
+   "what": "Second edit there",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "ef19df2de + our patch, a new clone 11 commits newer",
+   "date": "2026-12-24"
+  },
+  "laptop-main.newer-first-build": {
+   "runs": [686.59],
+   "what": "Very first build of the older commit",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "cf2f706f9 + our patch",
+   "date": "2026-12-24"
+  },
+  "laptop-main.newer-clone": {
+   "runs": [400.85],
+   "what": "Build a clone 11 commits newer",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "ef19df2de + our patch, a new clone 11 commits newer",
+   "date": "2026-12-24"
+  },
+  "laptop-main.newer-edit-1": {
+   "runs": [42.69],
+   "what": "First edit there",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "ef19df2de + our patch, a new clone 11 commits newer",
+   "date": "2026-12-24"
+  },
+  "laptop-main.newer-edit-2": {
+   "runs": [49.74],
+   "what": "Second edit there",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "ef19df2de + our patch, a new clone 11 commits newer",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo-night.first-build": {
+   "runs": [628.78],
+   "what": "Cold build",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo-night.new-clone": {
+   "runs": [613.3],
+   "what": "New clone of the same commit: build",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo-night.first-edit": {
    "runs": [68.25],
    "what": "New clone of the same commit: first edit",
    "machine": "laptop",
@@ -30,7 +278,7 @@
    "aurora": "fdc789d87 (#7093, our patch)",
    "date": "2026-12-24"
   },
-  "laptop-cargo.edit-1": {
+  "laptop-cargo-night.edit-1": {
    "runs": [42.76],
    "what": "Later edit: bars.rs",
    "machine": "laptop",
@@ -38,7 +286,7 @@
    "aurora": "fdc789d87 (#7093, our patch)",
    "date": "2026-12-24"
   },
-  "laptop-cargo.edit-2": {
+  "laptop-cargo-night.edit-2": {
    "runs": [37.83],
    "what": "Later edit: places.rs",
    "machine": "laptop",
@@ -46,7 +294,7 @@
    "aurora": "fdc789d87 (#7093, our patch)",
    "date": "2026-12-24"
   },
-  "laptop-cargo.edit-3": {
+  "laptop-cargo-night.edit-3": {
    "runs": [37.98],
    "what": "Later edit: people.rs",
    "machine": "laptop",
@@ -54,7 +302,7 @@
    "aurora": "fdc789d87 (#7093, our patch)",
    "date": "2026-12-24"
   },
-  "laptop-cargo.undo-last": {
+  "laptop-cargo-night.undo-last": {
    "runs": [37.78],
    "what": "Undo the last edit",
    "machine": "laptop",
@@ -1069,24 +1317,16 @@
  "own_disk": {"before": 1130, "after": 234, "separate": 160.5, "shared": 16.4},
  "tables": {
   "main-vs-cargo": [
-   "| Aurora Viewer, second PC | Plain Cargo | mbx main | |",
+   "| Aurora Viewer, second PC | Plain Cargo | mbx main | mbx main with `shared_incremental_any_path` |",
    "|---|---|---|---|",
-   "| **Build a new clone of a built commit** | {laptop-cargo.new-clone} ({laptop-cargo.new-clone|m}) | **{laptop-main.new-clone|r}** (2 runs) | **−97 %** |",
-   "| First edit in that clone | {laptop-cargo.first-edit} | {laptop-main.first-edit} | about the same |",
-   "| Later edits, three different files | {laptop-cargo.edit-1}, {laptop-cargo.edit-2}, {laptop-cargo.edit-3} | {laptop-main.edit-1}, {laptop-main.edit-2}, {laptop-main.edit-3} | +19 to +29 % |",
-   "| Undo the last of these edits | {laptop-cargo.undo-last} | {laptop-main.undo-last|r} (2 runs) | +11 to +19 % |",
-   "| Undo all edits | not measured | {laptop-main.undo-all|d} | |",
-   "| First edit after a commit | not measured | {laptop-main.commit-edit} | |",
-   "| Very first build, empty cache | {laptop-cargo.first-build} ({laptop-cargo.first-build|m}) | {laptop-main.first-build} ({laptop-main.first-build|m}) | +12 % |"
-  ],
-  "any-path": [
-   "| mbx main, just before [#1360](https://github.com/jdx/mr-boxington/pull/1360) was merged | Option off (default) | `shared_incremental_any_path` on |",
-   "|---|---|---|",
-   "| First edit in a new clone | {laptop-near-default.first-edit} | **{laptop-near-any.first-edit}** |",
-   "| Build a new clone (2 runs each) | {laptop-near-default.new-clone|r} | {laptop-near-any.new-clone|r} |",
-   "| Later edits, three files | {laptop-near-default.edit-1}, {laptop-near-default.edit-2}, {laptop-near-default.edit-3} | {laptop-near-any.edit-1}, {laptop-near-any.edit-2}, {laptop-near-any.edit-3} |",
-   "| First edit after a commit | {laptop-near-default.commit-edit} | {laptop-near-any.commit-edit} |",
-   "| Very first build | {laptop-near-default.first-build} | {laptop-near-any.first-build} |"
+   "| **Build a new clone of a built commit** | {laptop-cargo.new-clone} ({laptop-cargo.new-clone|m}) | **{laptop-default.new-clone|r}** (2 runs) | **{laptop-main.new-clone|r}** (2 runs) |",
+   "| First edit in that clone | {laptop-cargo.first-edit} | {laptop-default.first-edit} | **{laptop-main.first-edit}** |",
+   "| Later edits, three different files | {laptop-cargo.edit-1}, {laptop-cargo.edit-2}, {laptop-cargo.edit-3} | {laptop-default.edit-1}, {laptop-default.edit-2}, {laptop-default.edit-3} | {laptop-main.edit-1}, {laptop-main.edit-2}, {laptop-main.edit-3} |",
+   "| Undo the last of these edits | {laptop-cargo.undo-last} | {laptop-default.undo-last|r} (2 runs) | {laptop-main.undo-last|r} (2 runs) |",
+   "| Undo all edits | no valid time | {laptop-default.undo-all|d} | {laptop-main.undo-all|d} |",
+   "| First edit after a commit | {laptop-cargo.commit-edit} | {laptop-default.commit-edit} | **{laptop-main.commit-edit}** |",
+   "| **Build a new clone, 11 commits newer** | {laptop-cargo.newer-clone} ({laptop-cargo.newer-clone|m}) | **{laptop-default.newer-clone}** ({laptop-default.newer-clone|m}) | **{laptop-main.newer-clone}** ({laptop-main.newer-clone|m}) |",
+   "| Very first build, empty cache | {laptop-cargo.first-build} ({laptop-cargo.first-build|m}) | {laptop-default.first-build} ({laptop-default.first-build|m}) | {laptop-main.first-build} ({laptop-main.first-build|m}) |"
   ],
   "second-clone": [
    "| Setup | Second clone | Cached / rebuilt | Can you use it? |",

@@ -47,9 +47,9 @@
 <rect class="box" x="316" y="402" width="268" height="100" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/>
 <text x="329.0" y="425.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>Time Aurora again</tspan></text>
 <text x="329.0" y="444.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>newest main: a new clone in 14 to 16 s,</tspan></text>
-<text x="329.0" y="460.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>plain Cargo 10 min 13 s (laptop)</tspan></text>
+<text x="329.0" y="460.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>plain Cargo 10 min 20 s (laptop)</tspan></text>
 <g transform="translate(336.0 486.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="348.0" y="490.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>more runs, then 2.6.0</tspan></text>
+<text x="348.0" y="490.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>next: the 2.6.0 release</tspan></text>
 </g>
 <g class="node">
 <a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" target="_blank" rel="noopener"><title>https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093</title><rect class="box" x="316" y="262" width="268" height="100" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/></a>

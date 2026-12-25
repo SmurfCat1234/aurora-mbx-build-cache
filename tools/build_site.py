@@ -315,13 +315,14 @@ CLOCK = '''<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 DISKS = '''<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>'''
 
 
-def number_row(link, name, tag, base, lo, hi, fmt):
+def number_row(link, name, tag, base, lo, hi, fmt, say=None):
     """One comparison of the home page: mbx (lo to hi) against plain Cargo, with bars to scale."""
     k = max(base, hi)
     p = [round((v / base - 1) * 100) for v in (lo, hi)]
     sign = lambda v: f'&minus;{-v} %' if v < 0 else f'+{v} %'
     near = max(abs(v) for v in p) < 3
     change = 'same' if near else sign(p[1]) if hi < base and p[1] - p[0] < 3 or p[0] == p[1] else f'{sign(p[0])} to {sign(p[1])}'
+    change = say or change
     value = fmt(lo) if fmt(lo) == fmt(hi) else (fmt(lo).rsplit(' ', 1)[0] if fmt(lo)[-1] == fmt(hi)[-1] and 'min' not in fmt(hi) else fmt(lo)) + ' to ' + fmt(hi)
     return (f'<a class="row" href="#{link}"><span class="l"><b>{name}</b>' + (f'<span class="tag{" now" if tag == "released" else ""}">{tag}</span>' if tag else '')
             + f'<span class="pc{" eq" if near else " up" if hi > base else ""}">{change}</span></span><span class="v t"><i style="--w:{hi / k:.3f}"></i>{value}</span>'
@@ -337,7 +338,7 @@ def numbers():
     speed = (number_row(top, 'Build a new clone', '', d.one(c + 'new-clone'), *d.span(m + 'new-clone'), whole)
              + number_row(top, 'First edit in that clone', '', d.one(c + 'first-edit'), *d.span(m + 'first-edit'), whole)
              + number_row(top, 'Later edits, on average', '', mean(c), mean(m), mean(m), whole)
-             + number_row(top, 'Very first build', '', d.one(c + 'first-build'), *d.span(m + 'first-build'), whole))
+             + number_row(top, 'Very first build', '', d.one(c + 'first-build'), *d.span(m + 'first-build'), whole, 'a little slower'))
     space = (number_row('43-disk-space', 'Extra disk for a new clone', 'in testing', d.one('plain.extra-disk'), *d.span('patch.extra-disk'), gb)
              + number_row('43-disk-space', 'Two clones together', 'in testing', d.one('plain.two-clones-disk'), *[d.one('patch.two-clones-disk')] * 2, gb)
              + number_row('43-disk-space', 'Two clones, safe setting', 'test build', d.one('plain.two-clones-disk'), *d.span('safe.two-clones-disk'), gb))

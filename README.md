@@ -66,9 +66,9 @@ mbx is the closest we have found. It is not all the way there for Aurora yet: th
 [mbx (Mr Boxington)](https://github.com/jdx/mr-boxington) is a build cache that sits under Cargo: anything compiled once, in any clone, can be reused instead of compiled again. Measured on Aurora Viewer on Windows 11, against plain Cargo. "In testing" means mbx's main branch, which will become 2.6.0, the settings `share_workspace_root` and `shared_incremental_any_path`, and a small patch to Aurora ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), open).
 
 - **A new clone of a commit you have already built, in testing: 14 to 16 seconds instead of 10 min 20 s** (97 % less; two runs, one of plain Cargo). This is where mbx helps most. A clone 11 commits newer took 6 min 41 s instead of 11 minutes (39 % less).
-- **The first edit in that clone takes about as long as with plain Cargo** (69 and 68 s), but only with `shared_incremental_any_path`; without it that edit took almost 6 minutes. Clone and first edit together: about 1.5 minutes instead of more than 11.
+- **The first edit in that clone takes about as long as with plain Cargo** (69 and 68 s), but only with `shared_incremental_any_path`; without it that edit took almost 6 minutes, about 5 times as long. Clone and first edit together: about 1.5 minutes instead of more than 11.
 - **Later edits are slower: 45 to 55 s instead of 38 to 43 s** (4 to 29 % more, three different files, one run each). It would take about 80 such edits in one clone to use up what the fast clone saved.
-- **The very first build, with an empty cache, is slower:** 11 min 46 s instead of 10 min 21 s (14 % more), because everything is compiled and stored.
+- **The very first build, with an empty cache, is a little slower:** 11 min 46 s instead of 10 min 21 s in our main test, because everything is compiled and stored. How much slower is still open: on another commit mbx was as fast as plain Cargo.
 - **Undoing:** back to the state you started from takes about 4 s. Undoing only the last of several edits is a normal edit (42–45 s, plain Cargo 42 s).
 - **The first build after a commit is no longer slow:** 47 s with the settings above and 67 s without `shared_incremental_any_path`, where plain Cargo needs 77 s. Before the fixes it took 371 s. The maintainer merged two fixes on 24 Dec ([#1352](https://github.com/jdx/mr-boxington/pull/1352), [#1360](https://github.com/jdx/mr-boxington/pull/1360)). [Details](#the-first-build-after-a-commit).
 - **Storage, in testing (PC 1, mbx main of 22 Dec): a second clone took 0.1–0.3 GB more, instead of 6.6 GB,** before any edit. This needs a Dev Drive, where files share disk space. By plain file size mbx's cache is not smaller. [Disk space](#43-disk-space).
@@ -81,7 +81,7 @@ mbx is the closest we have found. It is not all the way there for Aurora yet: th
 
 **Why is that not what you get today?** On Windows, 2.5.1 can hand one clone the generated files of another ([#1306](https://github.com/jdx/mr-boxington/issues/1306)), so with that release build scripts have to run again in every clone. That is fixed in mbx's main branch, together with the other bugs we reported. Our install script builds that branch until the next release, expected to be 2.6.0, is out. **The fixes alone do not make a second clone much faster:** with them it took 520 s, about 9 minutes. The other half is in Aurora: two of its build scripts write the clone's folder into their output, so three crates, including the app itself, still compile in every clone. Our patch, [#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), removes that; it is open and waits for a review slot.
 
-<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#2-summary-what-mbx-changes" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/at-a-glance.svg"><img src="images/at-a-glance.svg" alt="Newest mbx main against plain Cargo on one laptop. Build a new clone: 14.1 to 15.7 s, plain 10 min 20 s. First edit in it: 1 min 9 s, plain 1 min 8 s. Later edits, average of three files: 48.5 s, plain 41.4 s. Undo the last edit: 42 to 44.9 s, plain 42.5 s. First build with an empty cache: 11 min 46 s, plain 10 min 21 s." width="900"></picture></a></p>
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#2-summary-what-mbx-changes" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/at-a-glance.svg"><img src="images/at-a-glance.svg" alt="Newest mbx main against plain Cargo on one laptop. Build a new clone: 14.1 to 15.7 s, plain 10 min 20 s. First edit in it: 1 min 9 s, plain 1 min 8 s. Later edits, average of three files: 48.5 s, plain 41.4 s. Undo the last edit: 42 to 44.9 s, plain 42.5 s. First build with an empty cache, a little slower: 11 min 46 s, plain 10 min 21 s." width="900"></picture></a></p>
 
 ## 3. Compared with other tools
 
@@ -152,13 +152,16 @@ Measured on 24 Dec on PC 2, a laptop (Intel i7-10870H, 40 GB RAM, ReFS Dev Drive
 <!-- /table -->
 
 - **The gain is in new clones.** Clone and first edit together took about 84 s with `shared_incremental_any_path`, 365 s without it and 688 s with plain Cargo.
-- **mbx is not faster everywhere.** The first build took 11 to 14 % longer, most later edits a few seconds more. In the newer clone, two edits took 42 to 50 s instead of 38 and 46 s.
+- **Where mbx is slower:** the first edit in a new clone without the extra setting (about 5 times), most later edits (a few seconds), and the very first build (a little).
+- **How much slower the very first build is, is still open.** In the table mbx took 67 and 85 s more. On another commit it took 671 and 687 s, and plain Cargo itself took 656 and 690 s in two runs.
+- **Later edits in the newer clone** were a few seconds slower too: two edits took 42 to 50 s instead of 38 and 46 s.
 - **One run per number** unless the table says two, all on the same day with the same script, so differences of a few seconds are not certain. Plain Cargo had also been measured the night before: 613 s for the clone, 629 s for the first build, 38 to 43 s for later edits. "No valid time" means another program was busy during that step.
 
 **Why the extra setting?** Without it the app comes from the cache without the state that makes small edits fast, so the first edit in a new clone compiles it from scratch. `shared_incremental_any_path` ([#1353](https://github.com/jdx/mr-boxington/pull/1353)) brings that state along: 69 s instead of 351 s.
 
 - **Turn it on together with `share_workspace_root`, once your Aurora has our patch.** Without the patch the app is compiled in every clone anyway, and the first edit is a normal one.
 - **It costs little:** the first build took 18 s more, later edits up to 5 s more, and the cache with two clones grew by 1.3 GB. One run each.
+- **Not tested yet:** what happens when a build is killed while mbx stores or restores that state. That test is still running.
 
 ### On a Mac
 
@@ -585,7 +588,7 @@ Then open a **new** terminal and build as usual. **The same command installs, up
 
 #### Fast first edits in new clones
 
-**Optional: `-FastFirstEdit` (Windows) or `--fast-first-edit` (Linux, macOS).** It turns on `share_workspace_root` and `shared_incremental_any_path`. With our [Aurora patch](#the-road-back-to-22-seconds), the first edit in a new clone then takes 69 s instead of 351 s on Windows ([numbers](#newest-mbx-main-against-plain-cargo)). On a Mac it helps less with that edit (108 to 118 s instead of 148 to 165 s; plain Cargo 16 to 22 s), but it makes the first edit after a commit as fast as with plain Cargo ([numbers](#on-a-mac)).
+**Optional: `-FastFirstEdit` (Windows) or `--fast-first-edit` (Linux, macOS).** It turns on `share_workspace_root` and `shared_incremental_any_path`. With our [Aurora patch](#the-road-back-to-22-seconds), the first edit in a new clone then takes 69 s instead of 351 s on Windows ([numbers](#newest-mbx-main-against-plain-cargo)). On a Mac it helps less with that edit (108 to 118 s instead of 148 to 165 s; plain Cargo 16 to 22 s), but it makes the first edit after a commit as fast as with plain Cargo ([numbers](#on-a-mac)). A test with builds killed midway is still running, so it stays optional.
 
 - **Without the patch it brings nothing yet.** Today's Aurora compiles the app in each new clone, and the first edit after that took 50 s without this setting. So the script leaves it off unless you ask.
 - **What it costs:** more cache space for each commit you build (1.3 GB in our test), and a slightly slower first build. Some smaller projects got slower edits with an older form of this sharing.

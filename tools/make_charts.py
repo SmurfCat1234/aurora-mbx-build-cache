@@ -174,6 +174,7 @@ def at_a_glance():
         b.append(text(left + plain * k + 8, y + bh + 14, show(plain), 12, QUIET))
         near = abs(hi / plain - 1) < .03
         change = "about the same" if near else pc(hi, plain) if pc(lo, plain) == pc(hi, plain) or hi < plain else f"{pc(lo, plain)} to {pc(hi, plain)}"
+        change = "a little slower" if name == "Very first build" else change  # one run; plain Cargo itself varied by 5 %
         b.append(text(W - 24, y + 16, change, 14, QUIET if near else STATUS["done"] if hi < plain else STATUS["wait"], 700, anchor="end"))
         y += bh + 38
     b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 16}" stroke="{AXIS}"/>')

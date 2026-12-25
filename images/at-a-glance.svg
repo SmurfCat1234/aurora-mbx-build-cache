@@ -43,7 +43,7 @@
 <text x="640.0" y="368.0" font-size="12.5" fill="#f6f8fc" font-weight="600" text-anchor="start">11 min 46 s</text>
 <rect class="vbar" x="262.0" y="378" width="325.5" height="12" rx="2" fill="#949fb6"><title>Plain Cargo: 10 min 21 s</title></rect>
 <text x="595.5" y="388.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">10 min 21 s</text>
-<text x="876.0" y="368.0" font-size="14" fill="#f7c851" font-weight="700" text-anchor="end">+14 %</text>
+<text x="876.0" y="368.0" font-size="14" fill="#f7c851" font-weight="700" text-anchor="end">a little slower</text>
 <line x1="262" x2="262" y1="104" y2="396" stroke="#a3aec4"/>
 <text x="24.0" y="420.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">One run per number unless it says two, all on the same day: differences of a few seconds are not certain.</text>
 <text x="24.0" y="438.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">mbx with share_workspace_root and shared_incremental_any_path on; Aurora with our patch (#7093) on both sides.</text>

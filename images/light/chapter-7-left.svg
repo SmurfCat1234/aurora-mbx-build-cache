@@ -75,12 +75,12 @@
 <text x="640.0" y="350.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>waiting for a review slot</tspan></text>
 </g>
 <g class="node">
-<rect class="box" x="608" y="402" width="268" height="100" rx="10" fill="#c3dbff" stroke="#174fae" stroke-width="1.5"/>
+<rect class="box" x="608" y="402" width="268" height="100" rx="10" fill="#bfe8ca" stroke="#1a6330" stroke-width="1.5"/>
 <text x="621.0" y="425.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>macOS and Linux</tspan></text>
 <text x="621.0" y="444.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>Mac: timed, a new clone in 4 s;</tspan></text>
-<text x="621.0" y="460.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>Linux: not timed yet</tspan></text>
-<g transform="translate(628.0 486.0)"><circle r="7" fill="#174fae"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.3 0H3M.4 -2.8L3.2 0L.4 2.8"/></g></g>
-<text x="640.0" y="490.0" font-size="12" fill="#174fae" font-weight="600" text-anchor="start"><tspan>Linux timings follow</tspan></text>
+<text x="621.0" y="460.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>Linux: not planned for now</tspan></text>
+<g transform="translate(628.0 486.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="640.0" y="490.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><tspan>Mac timed on 24 Dec</tspan></text>
 </g>
 <g transform="translate(31.0 532.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
 <text x="44.0" y="536.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">done</text>

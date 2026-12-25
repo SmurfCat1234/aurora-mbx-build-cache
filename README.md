@@ -345,6 +345,8 @@ One clean run on a quiet PC, every mbx variant starting from an empty cache, Aur
 
 - **The fix removes about a quarter to a third of the extra time in that crate.** About 12 s are left. Most of that is many small steps for each C file: with mbx's C cache switched off the build took 30.5 s instead of 36.9 s (two runs). Leave the C cache on, because it is what saves these files in later clones. We found no small change that helps. The whole Aurora build has not been timed with and without the fix.
 - **How to make the first build hurt less:** build Aurora's main branch once when you do not need the PC, for example overnight, so the slow build is out of the way. Keep the size limit large enough (we use 200 GB on our own PC), or old results are deleted and have to be compiled again.
+- **Switching the C cache off (`MBX_CC=0`) is not worth it** (PC 2, mbx main `476479e`, Aurora `fdc789d87`, two runs each): the first build took 676 and 677 s instead of 682 s, but a second clone took 427 and 453 s instead of 14 s.
+- **Where the rest of the time goes is only partly known.** In one traced pair of builds, Windows Defender used about 650 seconds of processor time with mbx and 350 without. That could explain a good part of it, but we have not proven it. Leave Defender on.
 - **We have not found a setting that makes the empty-cache build as fast as plain Cargo.** Sharing one filled cache between several PCs might avoid it, but we have not tested that.
 
 ### The first build after a commit
@@ -487,7 +489,7 @@ All of this happened on 24 Dec (UTC). The merged fixes are in mbx's main branch,
 
 ### Chapter 7: What is left
 
-<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#chapter-7-what-is-left" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/chapter-7-left.svg"><img src="images/chapter-7-left.svg" alt="In mbx: release 2.6.0 is waiting, 1360 and 1353 are merged. On our side: the installer builds mbx main until 2.6.0 is out, time Aurora again with 2.6.0, our patch that removes clone paths from two Aurora build scripts is open as 7093. Elsewhere: WinGet package, Aurora 6988; a Mac is timed, Linux is not timed yet" width="900"></picture></a></p>
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#chapter-7-what-is-left" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/chapter-7-left.svg"><img src="images/chapter-7-left.svg" alt="In mbx: release 2.6.0 is waiting, 1360 and 1353 are merged. On our side: the installer builds mbx main until 2.6.0 is out, time Aurora again with 2.6.0, our patch that removes clone paths from two Aurora build scripts is open as 7093. Elsewhere: WinGet package, Aurora 6988; a Mac is timed, Linux is not planned for now" width="900"></picture></a></p>
 
 | What | Who | State |
 |---|---|---|
@@ -505,7 +507,7 @@ All of this happened on 24 Dec (UTC). The merged fixes are in mbx's main branch,
 | Edits got slower with `shared_incremental` on, in a crate that mbx cannot cache ([#1345](https://github.com/jdx/mr-boxington/issues/1345)) | mbx maintainer | ✅ merged 24 Dec ([#1346](https://github.com/jdx/mr-boxington/pull/1346)), not released; ripgrep took 3.1 s instead of 1.6 s before it, not timed again yet |
 | Builds on Windows wait for mbx's automatic clean-up ([#1348](https://github.com/jdx/mr-boxington/issues/1348)) | mbx maintainer | ✅ merged 24 Dec ([#1350](https://github.com/jdx/mr-boxington/pull/1350)), not released |
 | First build after a commit compiles the app from scratch ([#1349](https://github.com/jdx/mr-boxington/issues/1349), [#1357](https://github.com/jdx/mr-boxington/issues/1357)) | mbx maintainer | ✅ merged 24 Dec ([#1352](https://github.com/jdx/mr-boxington/pull/1352), and [#1360](https://github.com/jdx/mr-boxington/pull/1360) for programs like Aurora's), not released; [works on Aurora](#the-first-build-after-a-commit): 67 s with the newest main and 47 s with `shared_incremental_any_path` as well, instead of 371 s (PC 2, `share_workspace_root` on) |
-| Time a full Aurora build on macOS and Linux | us | ➡️ macOS: ✅ [timed](#on-a-mac); Linux: not timed yet, only Aurora's C++ part was checked (in WSL2) |
+| Time a full Aurora build on macOS and Linux | us | macOS: ✅ [timed](#on-a-mac); Linux: not timed and not planned for now, only Aurora's C++ part was checked (in WSL2) |
 
 Every item with its cause and follow-up: [docs/timeline.md](docs/timeline.md).
 
@@ -519,7 +521,7 @@ Every item with its cause and follow-up: [docs/timeline.md](docs/timeline.md).
 - **Every bug we reported to mbx is fixed in its main branch.** The last of those fixes, [#1360](https://github.com/jdx/mr-boxington/pull/1360), was merged on 24 Dec: it is for slow first builds after a commit, and it works on Aurora ([numbers](#the-first-build-after-a-commit)). The fixes that change mbx itself are listed for mbx 2.6.0 in the [release pull request #1310](https://github.com/jdx/mr-boxington/pull/1310), which has no date yet.
 - **In testing:** with those fixes, two optional settings and a small patch to Aurora ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), open), a second clone takes [14 to 16 seconds instead of 10 min 20 s](#newest-mbx-main-against-plain-cargo). Without the patch it took 520 seconds with the main branch of 22 Dec, on another PC.
 - **New on 24 Dec:** we reported five more things, and the maintainer merged fixes for all of them the same day. [What they were](#chapter-6-five-reports-in-one-day).
-- **Next on our side:** get that patch through Aurora's review, test the likely cause of slow clones [after a killed first build](#when-a-build-is-killed-midway), measure what is still missing (repeat runs, Aurora on Linux), and measure again with the released 2.6.0.
+- **Next on our side:** get that patch through Aurora's review, test the likely cause of slow clones [after a killed first build](#when-a-build-is-killed-midway), repeat single runs, and measure again with the released 2.6.0.
 
 ### 6.1 Merged, waiting for a release
 
@@ -547,11 +549,12 @@ After you update from 2.5.1 to mbx main or to 2.6.0, every build script runs onc
 
 ### 6.2 Known problems
 
-**On Windows, Microsoft Defender may block an mbx that you build yourself.** On 24 Dec it blocked two of our own builds on PC 1, one of them the unchanged official main at `476479e`, shortly after they were installed. It named them `Trojan:Win32/Bearfoos.A!ml`; the ending `!ml` means that a machine-learning model flagged it. Two later builds of the same commit, installed on the same PC that afternoon, were not blocked; the last one has been in use for three hours, large builds included. So builds of one commit can be judged differently. We do not know why, a closer test is still to come, and an alert can still come later.
+**On Windows, Microsoft Defender may block mbx, a build of your own or a release.** On 24 Dec it blocked two of our own builds on PC 1, one of them the unchanged official main at `476479e`, shortly after they were installed. It named them `Trojan:Win32/Bearfoos.A!ml`; the ending `!ml` means that a machine-learning model flagged it. Two later builds of the same commit, installed on the same PC that afternoon, were not blocked; the last one had been installed for 18 hours without an alert when we looked on 25 Dec. So builds of one commit can be judged differently, and an alert can still come later.
 
-- **The cause is not known.** The files are new and not signed. Two manual scans of the `476479e` build, made before it was installed, had found nothing. Not every self-built mbx is blocked: several other builds of ours were never flagged on the same PC, and one of the two blocked builds runs on PC 2 without an alert so far. None of this proves that the alert is wrong.
+- **It is not new, and not only for self-built files.** In October another user got the same alert with release 1.27.0; 1.28.0 was quiet for them ([#850](https://github.com/jdx/mr-boxington/issues/850)). The maintainer saw it early in December with 3 of 18 unsigned builds of their own ([#1095](https://github.com/jdx/mr-boxington/pull/1095)).
+- **The cause is not known.** The files are new and not signed, releases included. Two manual scans of the `476479e` build, made before it was installed, had found nothing. Not every self-built mbx is blocked: several other builds of ours were never flagged on the same PC, and one of the two blocked builds ran on PC 2 for about 20 hours without an alert. None of this proves that the alert is wrong.
 - **If it happens to you:** leave the files blocked. Install the release 2.5.1 instead: run our command with `-Release` ([here](#one-command-does-all-the-steps)). If the blocked mbx came from `cargo install`, first run `cargo uninstall mbx`, because the script does not replace a broken one there.
-- **The release 2.5.1** is a ready-made download. Defender never flagged it on PC 1, which is no guarantee. It has the known problems listed below, and the script turns one kind of caching off to keep clones apart.
+- **The release 2.5.1** is a ready-made download. Defender never flagged it on PC 1. Taking the release probably lowers the risk, but does not remove it. It has the known problems listed below, and the script turns one kind of caching off to keep clones apart.
 
 **mbx 2.5.1 can restore another clone's generated files on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)).**
 
@@ -600,7 +603,7 @@ These are experiments with unreleased code, one to three runs each. They show wh
 irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1 | iex
 ```
 
-⚠️ **Microsoft Defender may block this self-built mbx** (seen on our own PC on 24 Dec, [details](#62-known-problems)). If you would rather not build it yourself, take the released mbx 2.5.1. Defender has not flagged that one on our PC, which is no guarantee:
+⚠️ **Microsoft Defender may block mbx** (seen on our own PC on 24 Dec with self-built files, and by another user with an older release, [details](#62-known-problems)). The released mbx 2.5.1 probably has a lower risk, not none; Defender has not flagged it on our PC:
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -Release
@@ -719,7 +722,7 @@ Click your system below to see what the script does, step by step.
 - **With today's Aurora, do not expect much time from it:** two of Aurora's build scripts and three crates, including the app, still run or compile in each clone ([second clone: 520 s](#41-second-clone)).
 - **We test it once a week and after every change to the script:** our [test machines](https://github.com/SmurfCat1234/aurora-mbx-build-cache/actions/workflows/install-test.yml) build main on Windows, Linux and macOS and build small projects with it.
 - **It always comes from the official repository.** Our own fork is no longer used.
-- **On Windows, Microsoft Defender may block it:** it did on our own PC on 24 Dec ([what we know](#62-known-problems)). If you would rather not build it yourself, take the release.
+- **On Windows, Microsoft Defender may block it:** it did on our own PC on 24 Dec ([what we know](#62-known-problems)). The release probably lowers that risk, but does not remove it.
 
 **From 2.6.0 on, the same command installs the official release**. Run it again then, or turn on [automatic updates](#automatic-updates), and you move from main to the release.
 

@@ -2,7 +2,8 @@
  "about": "The numbers in the result tables and bar charts of the report. runs: seconds (one value per run, or the median where the text says so), or GB where the text says so. Written into README.md by tools/data.py, drawn by tools/make_charts.py.",
  "machines": {
   "desktop": "Windows 11 PC, AMD Ryzen 5 5600X, 64 GB RAM, ReFS Dev Drive, Rust 1.100.0",
-  "laptop": "Windows 11 laptop, Intel Core i7-10870H, 40 GB RAM, ReFS Dev Drive, Rust 1.100.0"
+  "laptop": "Windows 11 laptop, Intel Core i7-10870H, 40 GB RAM, ReFS Dev Drive, Rust 1.100.0",
+  "mac": "Mac, Apple M4 (10 cores), 16 GB RAM, macOS 27.2.1, APFS, Rust 1.100.0"
  },
  "measurements": {
   "laptop-cargo.first-build": {
@@ -839,6 +840,222 @@
    "machine": "laptop",
    "mbx": "#1347 at 6c355e4",
    "date": "2026-12-24"
+  },
+  "mac-cargo.first-build": {
+   "runs": [273.45, 377.29],
+   "what": "Cold build",
+   "machine": "mac",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-cargo.new-clone": {
+   "runs": [284.05, 393.58],
+   "what": "New clone of the same commit: build",
+   "machine": "mac",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-cargo.first-edit": {
+   "runs": [16.01, 22.22],
+   "what": "New clone of the same commit: first edit",
+   "machine": "mac",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-cargo.edit-1": {
+   "runs": [18.99, 22.04],
+   "what": "Later edit: bars.rs",
+   "machine": "mac",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-cargo.edit-2": {
+   "runs": [15.48, 18.23],
+   "what": "Later edit: places.rs",
+   "machine": "mac",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-cargo.undo-last": {
+   "runs": [14.88, 19.4],
+   "what": "Undo the last edit",
+   "machine": "mac",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-cargo.commit-edit": {
+   "runs": [18.34, 21.59],
+   "what": "Commit, then edit another file",
+   "machine": "mac",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-cargo.extra-disk": {
+   "runs": [6.54, 6.77],
+   "what": "GB of free space taken by building the new clone",
+   "machine": "mac",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-mbx.first-build": {
+   "runs": [299.15, 361.74],
+   "what": "Cold build",
+   "machine": "mac",
+   "mbx": "main 476479e, the settings the installer makes",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-mbx.new-clone": {
+   "runs": [4.19, 4.23],
+   "what": "New clone of the same commit: build",
+   "machine": "mac",
+   "mbx": "main 476479e, the settings the installer makes",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-mbx.first-edit": {
+   "runs": [148.08, 164.59],
+   "what": "New clone of the same commit: first edit",
+   "machine": "mac",
+   "mbx": "main 476479e, the settings the installer makes",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-mbx.edit-1": {
+   "runs": [21.06, 24.9],
+   "what": "Later edit: bars.rs",
+   "machine": "mac",
+   "mbx": "main 476479e, the settings the installer makes",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-mbx.edit-2": {
+   "runs": [16.11, 21.98],
+   "what": "Later edit: places.rs",
+   "machine": "mac",
+   "mbx": "main 476479e, the settings the installer makes",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-mbx.undo-last": {
+   "runs": [16.02, 21.78],
+   "what": "Undo the last edit",
+   "machine": "mac",
+   "mbx": "main 476479e, the settings the installer makes",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-mbx.commit-edit": {
+   "runs": [84.77, 104.77],
+   "what": "Commit, then edit another file",
+   "machine": "mac",
+   "mbx": "main 476479e, the settings the installer makes",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-mbx.extra-disk": {
+   "runs": [0.04, 0.03],
+   "what": "GB of free space taken by building the new clone",
+   "machine": "mac",
+   "mbx": "main 476479e, the settings the installer makes",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-fast.first-build": {
+   "runs": [320.32, 327.18],
+   "what": "Cold build",
+   "machine": "mac",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-fast.new-clone": {
+   "runs": [4.24, 4.53],
+   "what": "New clone of the same commit: build",
+   "machine": "mac",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-fast.first-edit": {
+   "runs": [107.84, 117.67],
+   "what": "New clone of the same commit: first edit",
+   "machine": "mac",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-fast.edit-1": {
+   "runs": [22.4, 25.53],
+   "what": "Later edit: bars.rs",
+   "machine": "mac",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-fast.edit-2": {
+   "runs": [17.79, 19.22],
+   "what": "Later edit: places.rs",
+   "machine": "mac",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-fast.undo-last": {
+   "runs": [16.13, 18.19],
+   "what": "Undo the last edit",
+   "machine": "mac",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-fast.commit-edit": {
+   "runs": [18.65, 21.99],
+   "what": "Commit, then edit another file",
+   "machine": "mac",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
+  },
+  "mac-fast.extra-disk": {
+   "runs": [0.04, 0.04],
+   "what": "GB of free space taken by building the new clone",
+   "machine": "mac",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24",
+   "note": "round 1, round 2"
   }
  },
  "tool_test": [
@@ -947,6 +1164,18 @@
    "| Plain Cargo | {plain.extra-disk|gb} | |",
    "| Safe Windows setting (measured with a test build) | {safe.extra-disk|gb} | −27 to −35 % |",
    "| **mbx main + our Aurora patch (in testing)** | **{patch.extra-disk|gb}** | **−95 % or more** |"
+  ],
+  "mac": [
+   "| Aurora Viewer on a Mac (M4), two rounds | Plain Cargo | mbx, as the script sets it up | mbx with `--fast-first-edit` |",
+   "|---|---|---|---|",
+   "| **Build a new clone of a built commit** | {mac-cargo.new-clone|r} | **{mac-mbx.new-clone|r}** | **{mac-fast.new-clone|r}** |",
+   "| First edit in that clone | {mac-cargo.first-edit|r} | {mac-mbx.first-edit|r} | {mac-fast.first-edit|r} |",
+   "| Later edit, file A | {mac-cargo.edit-1|r} | {mac-mbx.edit-1|r} | {mac-fast.edit-1|r} |",
+   "| Later edit, file B | {mac-cargo.edit-2|r} | {mac-mbx.edit-2|r} | {mac-fast.edit-2|r} |",
+   "| Undo the last edit | {mac-cargo.undo-last|r} | {mac-mbx.undo-last|r} | {mac-fast.undo-last|r} |",
+   "| Commit, then edit | {mac-cargo.commit-edit|r} | {mac-mbx.commit-edit|r} | {mac-fast.commit-edit|r} |",
+   "| Very first build, empty cache | {mac-cargo.first-build|r} | {mac-mbx.first-build|r} | {mac-fast.first-build|r} |",
+   "| **Disk space the new clone takes** | {mac-cargo.extra-disk|gb} | **{mac-mbx.extra-disk|mb}** | **{mac-fast.extra-disk|mb}** |"
   ]
  }
 }

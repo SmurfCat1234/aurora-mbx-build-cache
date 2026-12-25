@@ -182,6 +182,37 @@ def at_a_glance():
     save("at-a-glance.svg", svg(W, y + 44, b, "Newest mbx main against plain Cargo"))
 
 
+# 0b. The same on a Mac: two rounds, three ways. Each bar ends at the slower round.
+def on_a_mac():
+    ways = [("mac-cargo.", "Plain Cargo", GREY), ("mac-mbx.", "mbx, as the script sets it up", GOLD), ("mac-fast.", "mbx with --fast-first-edit", ACC)]
+    rows = [("Build a new clone", "of a commit built before", "new-clone"), ("First edit in that clone", "one changed file", "first-edit"),
+            ("Later edit", "another file", "edit-1"), ("Commit, then edit", "with mbx, the setting matters here", "commit-edit"), ("Very first build", "empty cache", "first-build")]
+    W, left, maxw, y0, bh = 900, 262, 430, 112, 16
+    show = lambda lo, hi: (f"{lo:.1f} s" if round(lo, 1) == round(hi, 1) else f"{lo:.1f} to {hi:.1f} s") if hi < 10 else f"{lo:.0f} to {hi:.0f} s" if hi < 60 else f"{mins(lo)} to {mins(hi)}"
+    b = [text(24, 36, "The same on a Mac: a new clone in 4 to 5 seconds", 18, INK, 600),
+         text(24, 58, "Aurora Viewer on an Apple M4 with 16 GB, 24 Dec 2026, two rounds. Shorter is better; each group has its own scale.", 12.5, QUIET)]
+    x = 24
+    for _, name, col in ways:
+        b.append(f'<rect x="{x}" y="76" width="12" height="12" rx="2" fill="{col}"/>')
+        b.append(text(x + 18, 87, name, 12.5, INK)); x += 18 + len(name) * 7 + 28
+    y = y0
+    for name, sub, key in rows:
+        k = maxw / max(span(w + key)[1] for w, _, _ in ways)
+        b.append(text(24, y + 18, name, 14.5, INK, 600)); b.append(text(24, y + 36, sub, 12, QUIET))
+        for w, label, col in ways:
+            lo, hi = span(w + key)
+            b.append(hbar(left, y, max(3, lo * k), bh, col, f"{label}: {show(lo, hi)}"))
+            if (hi - lo) * k > 6:
+                b.append(hbar(left + lo * k, y, (hi - lo) * k, bh, col, f"slower round: {mins(hi)}", True))
+            b.append(text(left + max(3, hi * k) + 8, y + 13, show(lo, hi), 12.5, INK if w != "mac-cargo." else QUIET, 600 if w != "mac-cargo." else 400))
+            y += bh + 5
+        y += 19
+    b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 14}" stroke="{AXIS}"/>')
+    b.append(text(24, y + 8, "Dashed: from the faster to the slower round. In round 2 the owner's programs were open, so compare within a round (section 8.4).", 11.5, QUIET))
+    b.append(text(24, y + 26, "mbx main 476479e; Aurora with our patch (#7093) everywhere.", 11.5, QUIET))
+    save("on-a-mac.svg", svg(W, y + 44, b, "Aurora Viewer on a Mac: plain Cargo against mbx"))
+
+
 # 1. Second fresh clone. Sources: benchmark 20 Dec; safe-setting runs 21-22 Dec; fork build f6b2e83 on Aurora b23ec0e9, 22 Dec.
 def second_clone():
     rows = [  # name, sub, (low, high), colour, kind
@@ -636,7 +667,7 @@ def journey_left():
          N(xs[1], ys[1], w, h, "wait", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["behind the fast clone: two build", "scripts stop writing the clone's folder"], "waiting for a review slot", apr(7093))]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed, version 2.2.0"], "needs a moderator", WINGET),
          N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "has a merge conflict", apr(6988)),
-         N(xs[2], ys[2], w, h, "todo", "macOS and Linux", ["Mac: first Aurora round done,", "being repeated; Linux: not yet"], "timings follow")]
+         N(xs[2], ys[2], w, h, "todo", "macOS and Linux", ["Mac: timed, a new clone in 4 s;", "Linux: being tested"], "Linux timings follow")]
     heads = [text(x, 104, t, 13, QUIET, 600) for x, t in zip(xs, ["In mbx", "On our side", "Elsewhere"])]
     flow("chapter-7-left.svg", "7 \u00b7 What is left (as of 24 Dec)", "Left: what we wait for in mbx. Middle: what we do with it. Underlined words are links.",
          [*m, *o, *e], [(m[0], o[0]), (m[2], o[1]), (o[2], o[1])], 556, legend=["done", "wait", "todo"], extra=heads)
@@ -683,6 +714,7 @@ def disk_history():
 
 if __name__ == "__main__":
     at_a_glance()
+    on_a_mac()
     second_clone()
     final_benchmark()
     tools_compared()

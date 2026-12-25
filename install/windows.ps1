@@ -27,7 +27,7 @@ What it does. Every step checks first and is skipped when it is already done:
   2. Turns on Developer Mode, so mbx can link each project's `target` folder to the Dev Drive.
   3. Creates a Dev Drive: a dynamically expanding VHDX (it takes space only as it fills),
      formatted ReFS, on the drive with the most free space, sized from that free space
-     (half of it, 64 to 400 GB), plus a scheduled task that re-attaches it at every boot.
+     (half of it, 64 to 200 GB; it asks, and Enter takes that), plus a scheduled task that re-attaches it at every boot.
      An existing ReFS volume (Dev Drive) is used instead when there is one, and when mbx already
      has a cache folder set, that folder is kept and no drive is made. If a Dev Drive
      cannot be made (old Windows, too little space), it warns and carries on without one.
@@ -70,7 +70,7 @@ param(
     [switch]$WithFixes,
     # Only print what would be done.
     [switch]$DryRun,
-    # Maximum size of a new Dev Drive in GB. 0 = automatic (half the free space, 64 to 400 GB).
+    # Maximum size of a new Dev Drive in GB. 0 = automatic (half the free space, 64 to 200 GB; asks first).
     [int]$SizeGB = 0,
     # Folder for a new Dev Drive file. Default: <drive with the most free space>:\DevDrive
     [string]$VhdFolder = "",
@@ -352,33 +352,34 @@ function Test-OldBuild($project, $keepOut) {
     } catch { $false }
 }
 # The projects with such a folder below the roots. Links are never followed.
-function Find-OldBuilds($roots, $keepOut, $skip) {
+function Find-OldBuilds($roots, $keepOut, $skip, $stopAt) {
     # Plain method calls and a hashtable: a whole disk has hundreds of thousands of folders.
     $seen = @{}; $count = 0
     $no = @{}; foreach ($k in $skip) { $no[$k] = $true }
     $hidden = [int][IO.FileAttributes]"ReparsePoint, Hidden, System"
-    foreach ($root in $roots) {
-        Note "Searching $root ..."
-        $todo = New-Object Collections.Stack
-        $todo.Push([IO.DirectoryInfo]::new((Get-LongPath $root)))
-        while ($todo.Count) {
-            $dir = $todo.Pop()
-            $path = $dir.FullName
-            if ($path.StartsWith("\\?\")) { $path = Get-ShortPath $path }
-            $path = $path.TrimEnd("\")
-            if ($seen.ContainsKey($path)) { continue }
-            $seen[$path] = $true
-            if (++$count % 500 -eq 0) { Write-Progress -Activity "Searching for old build folders" -Status "$count folders: $path" }
-            try { $subs = $dir.GetDirectories() } catch { continue }
-            foreach ($s in $subs) {
-                if ([int]$s.Attributes -band $hidden) { continue }
-                $name = $s.Name
-                if ($name -eq "target") { if (Test-OldBuild $path $keepOut) { $path }; continue }
-                if ($name -eq "AppData" -or $name -eq "node_modules" -or $name -eq '$Recycle.Bin') { continue }
-                if ($path.Length -eq 2 -and $name -match '^(Windows|ProgramData|Program Files.*)$') { continue }
-                if ($no.ContainsKey("$path\$name")) { continue }
-                $todo.Push($s)
-            }
+    # All disks at once and the upper folders first: with a time limit, that is where projects are.
+    $todo = New-Object Collections.Queue
+    foreach ($root in $roots) { $todo.Enqueue([IO.DirectoryInfo]::new((Get-LongPath $root))) }
+    $clock = [Diagnostics.Stopwatch]::StartNew(); $shown = -1000
+    while ($todo.Count) {
+        if ($stopAt -and (Get-Date) -ge $stopAt) { $script:stopped = $true; break }
+        $dir = $todo.Dequeue()
+        $path = $dir.FullName
+        if ($path.StartsWith("\\?\")) { $path = Get-ShortPath $path }
+        $path = $path.TrimEnd("\")
+        if ($seen.ContainsKey($path)) { continue }
+        $seen[$path] = $true
+        $count++
+        if ($clock.ElapsedMilliseconds - $shown -ge 500) { $shown = $clock.ElapsedMilliseconds; Write-Progress -Activity "Searching for old build folders" -Status "$count folders in $([int]($shown / 1000)) s: $path" }
+        try { $subs = $dir.GetDirectories() } catch { continue }
+        foreach ($s in $subs) {
+            if ([int]$s.Attributes -band $hidden) { continue }
+            $name = $s.Name
+            if ($name -eq "target") { if (Test-OldBuild $path $keepOut) { $path }; continue }
+            if ("AppData", "node_modules", ".git", ".cargo", ".rustup", '$Recycle.Bin' -contains $name) { continue }
+            if ($path.Length -eq 2 -and $name -match '^(Windows|ProgramData|Program Files.*)$') { continue }
+            if ($no.ContainsKey("$path\$name")) { continue }
+            $todo.Enqueue($s)
         }
     }
     Write-Progress -Activity "Searching for old build folders" -Completed
@@ -388,7 +389,8 @@ function Building { [bool](Get-Process cargo, rustc, mbx, clippy-driver, rustdoc
 function Format-Folders($n) { "$n folder$(if ($n -ne 1) { 's' })" }
 
 # $planned: settings that a preview has not written yet.
-function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
+# $seconds: stop the search after that time (0: search everything).
+function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned, $seconds = 0) {
     $config = Read-MbxConfig
     function Get-Setting($key) {
         $v = [Environment]::GetEnvironmentVariable("MBX_" + ($key -replace '\.', '_').ToUpper())
@@ -414,7 +416,9 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
         $roots = @($env:USERPROFILE) + @(Get-Volume | Where-Object { $_.DriveType -eq "Fixed" -and $_.DriveLetter } | Sort-Object DriveLetter | ForEach-Object { "$($_.DriveLetter):\" })
         $skip = $keepOut + @(Split-Path $env:USERPROFILE)   # not the profiles of other users
     }
-    $old = @(Find-OldBuilds $roots $keepOut $skip | ForEach-Object {
+    $script:stopped = $false
+    Note "Searching $($roots -join ', ') ...$(if ($seconds) { " (at most about $([int]($seconds / 60)) minutes)" } else { ' (many minutes on big disks; Ctrl+C stops it, nothing is changed yet)' })"
+    $old = @(Find-OldBuilds $roots $keepOut $skip $(if ($seconds) { (Get-Date).AddSeconds($seconds) }) | ForEach-Object {
         $project = $_
         $times = foreach ($n in ".rustc_info.json", "debug", "release") {
             $x = Get-LongPath "$project\target\$n"
@@ -424,6 +428,7 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
             Movable = [IO.Path]::GetPathRoot($project) -eq [IO.Path]::GetPathRoot($targets) }
     } | Sort-Object Size -Descending)
     $leftOut = "$(Format-Folders $script:unsure.Count) left out, because git could not say whether it tracks files there: $(@($script:unsure.Keys | Sort-Object | Select-Object -First 5) -join ', ')"
+    if ($script:stopped) { Note "The time was up before everything was searched. To search the rest too: $again" }
     if (-not $old) { Note "No old build folders found."; if ($script:unsure.Count) { Note $leftOut }; return }
     $total = [long]($old | Measure-Object Size -Sum).Sum
     $movable = @($old | Where-Object { $_.Movable })
@@ -772,6 +777,54 @@ if (-not ($AutoUpdate -or $KeepVersion -or $task -or $WithFixes -or $DryRun -or 
     catch { Note "No answer possible here: automatic updates stay off (-AutoUpdate turns them on)." }
 }
 
+# The questions of the later steps come now, before the long build.
+# Internal drives that can be written to, the one to prefer first: not a hard disk with moving parts, then most free space.
+function Get-GoodVolumes($fileSystem) {
+    $all = foreach ($v in Get-Volume | Where-Object { $_.FileSystem -eq $fileSystem -and $_.DriveLetter }) {
+        $ok = $v.DriveType -eq "Fixed"; $slow = $false
+        try {
+            $disk = Get-Partition -DriveLetter $v.DriveLetter -ErrorAction Stop | Get-Disk -ErrorAction Stop | Select-Object -First 1
+            if ($disk.IsReadOnly -or "USB", "SD", "MMC", "1394" -contains "$($disk.BusType)") { $ok = $false }
+            $slow = "$((Get-PhysicalDisk -ErrorAction Stop | Where-Object { $_.DeviceId -eq "$($disk.Number)" }).MediaType)" -eq "HDD"
+        } catch { }   # Windows does not say: go by the drive type
+        [pscustomobject]@{ Volume = $v; Ok = $ok; Slow = $slow; FreeGB = [math]::Floor($v.SizeRemaining / 1GB) }
+    }
+    $all | Sort-Object Slow, @{ Expression = "FreeGB"; Descending = $true }
+}
+$refs = $null; $hostVol = $null; $why = $null; $notRefs = @()
+if (-not ($NoDevDrive -or $NoSystemChanges -or $env:MBX_CACHE_DIR -or ($config["cache_dir"] -and -not $UseOurSettings))) {
+    $all = @(Get-GoodVolumes "ReFS")
+    $good = @($all | Where-Object { $_.Ok -and ($_.FreeGB -ge 40 -or (Test-Path "$($_.Volume.DriveLetter):\mbx")) })
+    $notRefs = @($all | Where-Object { $good -notcontains $_ } | ForEach-Object { "$($_.Volume.DriveLetter):" })
+    if ($good) { $refs = $good[0].Volume }
+    else {
+        $disks = @(Get-GoodVolumes "NTFS" | Where-Object { $_.Ok })
+        $need = if ($SizeGB -gt 0) { $SizeGB + 20 } else { 84 }
+        $best = @($disks | Where-Object { $_.FreeGB -ge $need }) + $disks | Select-Object -First 1
+        $freeGB = if ($best) { $hostVol = $best.Volume; $best.FreeGB } else { 0 }
+        $asked = $SizeGB -gt 0
+        if (-not $asked) { $SizeGB = [math]::Max(64, [math]::Min(200, [math]::Floor($freeGB / 2 / 10) * 10)) }
+        if (-not (Get-Command Format-Volume).Parameters.ContainsKey("DevDrive")) {
+            $why = "this Windows cannot make Dev Drives (it needs Windows 11 22H2 or later)"
+        } elseif (-not $hostVol) {
+            $why = "no internal NTFS drive was found for the Dev Drive file"
+        } elseif ($SizeGB -gt $freeGB - 20) {
+            $why = "drive $($hostVol.DriveLetter): has only $freeGB GB free, and a $SizeGB GB Dev Drive needs $($SizeGB + 20) GB"
+        } elseif (-not $asked -and -not $DryRun) {
+            $max = $freeGB - 20
+            foreach ($try in 1..3) {
+                $answer = "$(Ask "Dev Drive for the cache: $($hostVol.DriveLetter): has $freeGB GB free, so a file there that can grow to $SizeGB GB. Enter = yes, or another size in GB (50 to $max)")".Trim() -replace '\s*GB?$', ''
+                if (-not $answer) { break }
+                $n = 0
+                if ([int]::TryParse($answer, [ref]$n) -and $n -ge 50 -and $n -le $max) { $SizeGB = $n; break }
+                Note "Please type a whole number from 50 to $max, or just Enter$(if ($try -eq 3) { ". Going on with $SizeGB GB" })."
+            }
+        }
+    }
+}
+$searchOld = -not $NoSystemChanges -and -not $DryRun -and (Test-Terminal) -and
+    "$(Ask "At the end, look for old build folders of plain Cargo on your disks (up to 2 minutes; nothing is changed without another question)? [Y/n]")" -notmatch '^\s*n'
+
 # ---------------------------------------------------------------- 1. mbx itself
 Say "Step 1 of 7: mbx itself"
 $mbx = $null
@@ -978,26 +1031,12 @@ if ($NoDevDrive -or $NoSystemChanges) {
     elseif ($vol.FileSystem -eq "ReFS") { $devDriveGB = [math]::Floor($vol.Size / 1GB); Note "mbx already uses $own, on a ReFS drive: keeping it." }
     else { Note "mbx already uses ${own}: keeping it. That drive is $($vol.FileSystem), so each clone gets full copies; -UseOurSettings sets up a Dev Drive instead." }
 } else {
-    $refs = Get-Volume | Where-Object { $_.FileSystem -eq "ReFS" -and $_.DriveLetter } | Sort-Object SizeRemaining -Descending | Select-Object -First 1
+    if ($notRefs) { Note "Not used: ReFS volume $($notRefs -join ', ') (removable, read-only, or less than 40 GB free)." }
     if ($refs) {
         $cacheDir = "$($refs.DriveLetter):\mbx"
-        $devDriveGB = [math]::Floor($refs.Size / 1GB)
-        Note "Using the existing ReFS volume $($refs.DriveLetter): ($devDriveGB GB, $([math]::Floor($refs.SizeRemaining / 1GB)) GB free)."
-    } else {
-        $hostVol = Get-Volume | Where-Object { $_.DriveType -eq "Fixed" -and $_.FileSystem -eq "NTFS" -and $_.DriveLetter } |
-            Sort-Object SizeRemaining -Descending | Select-Object -First 1
-        $freeGB = if ($hostVol) { [math]::Floor($hostVol.SizeRemaining / 1GB) } else { 0 }
-        if ($SizeGB -le 0) {
-            $SizeGB = [math]::Max(64, [math]::Min(400, [math]::Floor($freeGB / 2 / 10) * 10))
-        }
-        $why = $null
-        if (-not (Get-Command Format-Volume).Parameters.ContainsKey("DevDrive")) {
-            $why = "this Windows cannot make Dev Drives (it needs Windows 11 22H2 or later)"
-        } elseif (-not $hostVol) {
-            $why = "no fixed NTFS drive was found for the Dev Drive file"
-        } elseif ($SizeGB -gt $freeGB - 20) {
-            $why = "drive $($hostVol.DriveLetter): has only $freeGB GB free, and a $SizeGB GB Dev Drive needs $($SizeGB + 20) GB"
-        }
+        # Where mbx has been before, most of what is used is its own. Elsewhere it gets a share of what is free.
+        $devDriveGB = [math]::Floor($(if (Test-Path $cacheDir) { $refs.Size } else { $refs.SizeRemaining }) / 1GB)
+        Note "Using the existing ReFS volume $($refs.DriveLetter): ($([math]::Floor($refs.Size / 1GB)) GB, $([math]::Floor($refs.SizeRemaining / 1GB)) GB free)."
     }
     if (-not $refs -and $why) {
         Write-Warning "No Dev Drive: $why."
@@ -1006,7 +1045,9 @@ if ($NoDevDrive -or $NoSystemChanges) {
     } elseif (-not $refs) {
         if (-not $VhdFolder) { $VhdFolder = "$($hostVol.DriveLetter):\DevDrive" }
         if (-not $DriveLetter) {
-            $used = (Get-PSDrive -PSProvider FileSystem).Name
+            # Network drives count too, also those that are not connected right now.
+            $used = @((Get-PSDrive -PSProvider FileSystem).Name) + @([IO.DriveInfo]::GetDrives() | ForEach-Object { $_.Name.Substring(0, 1) }) +
+                @(Get-ChildItem HKCU:\Network -ErrorAction SilentlyContinue | ForEach-Object { $_.PSChildName })
             $DriveLetter = @("R", "M", "X", "Y", "Z", "Q", "P", "O") | Where-Object { $used -notcontains $_ } | Select-Object -First 1
             if (-not $DriveLetter) { throw "No free drive letter; pass -DriveLetter." }
         }
@@ -1014,7 +1055,7 @@ if ($NoDevDrive -or $NoSystemChanges) {
         $vhd = Join-Path $VhdFolder "mbx-devdrive.vhdx"
         $devDriveGB = $SizeGB
         $cacheDir = "${DriveLetter}:\mbx"
-        Note "Drive $($hostVol.DriveLetter): has the most free space ($freeGB GB): a $SizeGB GB Dev Drive file there, as ${DriveLetter}:."
+        Note "Drive $($hostVol.DriveLetter): has $freeGB GB free: a $SizeGB GB Dev Drive file there, as ${DriveLetter}:."
         Note "The file grows only as the cache fills; $SizeGB GB is its ceiling."
         try {
         Act "Create $vhd ($SizeGB GB, dynamically expanding), format it as a ReFS Dev Drive, mount it as ${DriveLetter}:" {
@@ -1168,8 +1209,10 @@ Act "mbx doctor" { Run { & $mbx doctor } }
 Say "Step 6 of 7: old build folders"
 if ($NoSystemChanges) {
     Note "Test mode: skipped."
+} elseif (-not $searchOld) {
+    Note "$(if ($DryRun) { '[dry run] The setup asks whether to search for them (up to 2 minutes).' } else { 'Not searched.' }) To do only this step, at any time: & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -OldBuilds ask"
 } else {
-    try { Invoke-OldBuilds "ask" "" $mbx ([bool]($DryRun -or (Test-Path "$mbx"))) $settings }
+    try { Invoke-OldBuilds "ask" "" $mbx ([bool](Test-Path "$mbx")) $settings 120 }
     catch { Write-Warning "Old build folders: $($_.Exception.Message) The rest of the setup goes on." }
 }
 

@@ -58,7 +58,7 @@ The steps below are what it does, for doing it by hand.
      truncate -s 300G ~/rustdev.img          # sparse: takes space only as it fills
      mkfs.btrfs -L rustdev ~/rustdev.img
      sudo mkdir -p /mnt/rustdev
-     echo "$HOME/rustdev.img /mnt/rustdev btrfs loop,noatime,nofail 0 0" | sudo tee -a /etc/fstab
+     echo "$HOME/rustdev.img /mnt/rustdev btrfs loop,noatime,nosuid,nodev,nofail 0 0" | sudo tee -a /etc/fstab
      sudo mount /mnt/rustdev && sudo chown "$USER": /mnt/rustdev
      ```
      (XFS instead of btrfs: `mkfs.xfs -m reflink=1 ~/rustdev.img` and `xfs` in fstab.)

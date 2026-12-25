@@ -210,7 +210,8 @@ mounted() {  # is something mounted at $1 or below it? rm would empty that too. 
 }
 is_old_build() {  # is_old_build /absolute/project/target: a real build folder of Cargo that may be moved or deleted
   case $1 in /*/target) ;; *) return 1 ;; esac
-  [ -d "$1" ] && [ ! -L "$1" ] && [ -O "$1" ] && [ -f "${1%/target}/Cargo.toml" ] || return 1
+  case $1 in */overlay*/*/diff/*|*/containers/storage/*) return 1 ;; esac   # inside a container's files
+  [ -d "$1" ] && [ ! -L "$1" ] && [ -O "$1" ] && [ -w "$1" ] && [ -f "${1%/target}/Cargo.toml" ] || return 1
   grep -q '^Signature: 8a477f597d28d172789f06886806bc55' "$1/CACHEDIR.TAG" 2>/dev/null || return 1
   [ -f "$1/.rustc_info.json" ] || [ -d "$1/debug" ] || [ -d "$1/release" ] || ls "$1"/*/.cargo-lock >/dev/null 2>&1 || return 1
   # The path as found has no link in it. A different one now means that a folder above was swapped for a link.
@@ -266,22 +267,31 @@ other_mounts() {  # network, Windows and USB drives: not searched, but named
       $5 !~ /^\/(boot|efi|run|sys|proc|dev|init|usr|mnt\/wslg)(\/|$)/) { gsub(/\\040/, " ", $5); print $5 } }' /proc/self/mountinfo
   fi
 }
+is_mount() {  # is_mount PATH: is a disk mounted exactly there?
+  P=$1 awk '{ m = $5; gsub(/\\040/, " ", m); gsub(/\\011/, "\t", m); gsub(/\\134/, "\\", m); if (m == ENVIRON["P"]) found = 1 } END { exit !found }' /proc/self/mountinfo 2>/dev/null
+}
 leave_out() { printf ' -o -path %s' "$(quoted "$1")"; }
 plain_path() { printf '%s' "$1" | sed 's/[][*?\\]/\\&/g'; }   # for find -path, where * and [ mean something
 walk() {  # walk FOLDER SHOWN: adds SHOWN/... of every `target` folder that has Cargo's mark to $work/found
+  rm -rf "$work/hits"; mkdir "$work/hits"
   # Your own places that hold no projects you work on, or that macOS guards with a question for each app.
   out=
   for keep in "$MBX_CACHE" "$MBX_TARGETS"; do case $keep in "$2"/?*) out="$out$(leave_out "./$(plain_path "${keep#"$2"/}")")" ;; esac; done
   if [ -z "$OLD_IN" ]; then
     out="$out$(leave_out '*/.local/share/Trash')$(leave_out '*/.Trash')$(leave_out '*/.Trash-[0-9]*')$(leave_out '*/.Trashes')"
+    # The files of containers look like projects, but belong to a container; snapshots are copies of what is found anyway.
+    for keep in containers/storage .local/share/docker var/lib/docker var/lib/containers var/lib/containerd var/lib/lxc var/lib/lxd var/lib/incus var/lib/machines var/snap/lxd \
+      .snapshots .zfs/snapshot timeshift/snapshots timeshift-btrfs; do out="$out$(leave_out "*/$keep")"; done
     if [ "$OS" = Darwin ]; then
       for keep in Calendars Reminders Containers 'Group Containers' 'Mobile Documents' CloudStorage 'Application Support/AddressBook'; do out="$out$(leave_out "*/Library/$keep")"; done
       out="$out$(leave_out '*.photoslibrary')$(leave_out '*.musiclibrary')$(leave_out '*.tvlibrary')"
       [ "$1" != /System/Volumes/Data ] || out="$out$(leave_out './Volumes')"
     fi
   fi
+  # A btrfs subvolume counts as another disk, so `find` stops there: note it (its number is always 256) for a walk of its own. (`! -type d` after it: go on.)
+  sub=; [ "$OS" = Darwin ] || sub="-type d -inum 256 ! -path . -exec sh -c 'printf \"%s\\n\" \"\$1\" >> \"\$2/subs\"' sh '{}' $(quoted "$work") \\; ! -type d -o"
   # Only a `target` with the mark is not looked into: below any other folder of that name there can be projects.
-  seek="\\( -type d -name $(quoted "*$nl*") -exec sh -c 'echo \"find: ./(a folder with a line break in its name): not searched\" >&2' \\; -prune \\) -o \\( -name $(quoted "*$nl*")$out \\) -prune -o -type d -name target -exec test -f '{}/CACHEDIR.TAG' \\;"
+  seek="\\( -type d -name $(quoted "*$nl*") -exec sh -c 'echo \"find: ./(a folder with a line break in its name): not searched\" >&2' \\; -prune \\) -o \\( -name $(quoted "*$nl*")$out \\) -prune -o $sub -type d -name target -exec test -f '{}/CACHEDIR.TAG' \\;"
   if stat -c %d / >/dev/null 2>&1; then st="stat -c '%d %n'"; else st="stat -f '%d %N'"; fi
   cat > "$work/part.sh" <<EOF
 disk=\$1; shift
@@ -291,19 +301,27 @@ while IFS= read -r one; do case \$one in "\$disk "*) set -- "\$@" "\${one#* }" ;
 \$found
 END
 [ "\$#" -gt 0 ] || exit 0
-find "\$@" -xdev $seek -print -prune
+# Each part has a file of its own: several writing into one could cut a line in two.
+find "\$@" -xdev $seek -print -prune >> "$work/hits/\$\$"
 exit 0
 EOF
   side=4; printf x | xargs -P 4 echo >/dev/null 2>&1 || side=
   # The upper four levels first; each folder found on the fourth is one part.
   ( cd -- "$1" 2>/dev/null || exit 0; export LC_ALL=C
     eval "find . -maxdepth 4 -xdev $seek -print -prune -o -path './*/*/*/*' -type d -print" | tr '\n' '\0' |
-      xargs -0 -n 32 ${side:+-P "$side"} sh "$work/part.sh" "$(device .)" ) 2>> "$work/unread" </dev/null | sed "s/^\\.//" | S=$2 awk '{ print ENVIRON["S"] $0 }' >> "$work/found" || true
+      xargs -0 -n 32 ${side:+-P "$side"} sh "$work/part.sh" "$(device .)" ) 2>> "$work/unread" </dev/null || true
+  for part in "$work/hits"/*; do [ ! -f "$part" ] || S=$2 awk '{ print ENVIRON["S"] substr($0, 2) }' "$part"; done >> "$work/found"
+  [ -s "$work/subs" ] || return 0
+  LC_ALL=C sort -u "$work/subs" > "$work/subs.now"; rm -f "$work/subs"
+  while IFS= read -r part <&4; do
+    part=$2${part#.}
+    [ "$stopped" = 1 ] || [ "$(device "$part")" = "$(device "$1")" ] || is_mount "$part" || printf '%s\n' "$part" >> "$work/disks"   # the loop over the disks comes to it
+  done 4< "$work/subs.now"
 }
 ticker() {  # shows that something happens; ends with the search or with this script
   t0=$(date +%s)
   while [ -e "$work/busy" ] && kill -0 $$ 2>/dev/null; do
-    printf '\r    %s s, %s Cargo build folders so far (Ctrl+C stops only the search) ' "$(( $(date +%s) - t0 ))" "$(wc -l < "$work/found" | tr -d ' ')" > /dev/tty; sleep 1
+    printf '\r    %s s, %s Cargo build folders so far (Ctrl+C stops only the search) ' "$(( $(date +%s) - t0 ))" "$(cat "$work/found" "$work/hits"/* 2>/dev/null | wc -l | tr -d ' ')" > /dev/tty; sleep 1
   done
   printf '\r%79s\r' '' > /dev/tty
 }
@@ -324,11 +342,13 @@ old_builds() {
   [ -z "$OLD_IN" ] || later="$later --old-builds-in=$(quoted "${base:-/}")"
 
   work=$(mktemp -d); : > "$work/found"; : > "$work/unread"; : > "$work/list"
-  if [ -n "$OLD_IN" ]; then printf '%s\n' "$base" > "$work/disks"
+  if [ -n "$OLD_IN" ]; then
+    printf '%s\n' "$base" > "$work/disks"
+    disks | while IFS= read -r m; do case $m in "$base"/?*) printf '%s\n' "$m" ;; esac; done >> "$work/disks" || true   # disks mounted below it
   else
     disks > "$work/disks" || : > "$work/disks"
     # Your home folder can be on something that is not in that list: a network drive, an encrypted folder.
-    home_disk=$(device "$base"); known=0
+    home_disk=$(device "${base:-/}"); known=0
     while IFS= read -r m <&3; do [ "$(device "$m")" != "$home_disk" ] || known=1; done 3< "$work/disks"
     [ "$known" = 1 ] || printf '%s\n' "$base" >> "$work/disks"
     [ "$OS" != Darwin ] || note "macOS may ask whether this terminal may read Documents, Desktop, Downloads or another disk: that is this search."
@@ -342,14 +362,15 @@ old_builds() {
     [ "$stopped" = 0 ] || break
     case $m in /System/Volumes/Data) walk "$m" "" ;; *) walk "${m:-/}" "${m%/}" ;; esac
   done 3< "$work/disks"
-  trap - INT
-  rm -f "$work/busy"; [ -z "$tick" ] || wait "$tick" 2>/dev/null || true
-  if [ "$stopped" = 1 ]; then note "Search stopped, nothing was changed. To search later: $later"; rm -rf "$work"; return 0; fi
   up=$MBX_TARGETS; while [ -n "$up" ] && [ ! -d "$up" ]; do up=${up%/*}; done
   mbx_disk=$(device "${up:-/}")
-  LC_ALL=C sort -u "$work/found" > "$work/each"
+  LC_ALL=C sort -u "$work/found" > "$work/each"; : > "$work/seen"
   while IFS= read -r d <&3; do
+    [ "$stopped" = 0 ] || break
     is_old_build "$d" || continue
+    same=$(stat -c '%d:%i' "$d" 2>/dev/null || stat -f '%d:%i' "$d" 2>/dev/null) || same=$d   # one folder, reachable by two paths
+    if grep -Fqx -- "$same" "$work/seen"; then continue; fi
+    printf '%s\n' "$same" >> "$work/seen"
     kb=$(size_of "$d"); kb=${kb:-0}; newest=0; can=0
     for f in "$d/.rustc_info.json" "$d/debug" "$d/release"; do
       [ ! -e "$f" ] || { t=$(mtime "$f"); [ "$t" -le "$newest" ] || newest=$t; }
@@ -359,9 +380,12 @@ old_builds() {
     printf '%s %s %s %s\n' "$kb" $(( (now_s - newest) / 86400 )) "$can" "$d" >> "$work/list"
     count=$((count + 1)); total=$((total + kb))
   done 3< "$work/each"
+  trap - INT
+  rm -f "$work/busy"; [ -z "$tick" ] || wait "$tick" 2>/dev/null || true
+  if [ "$stopped" = 1 ]; then note "Search stopped, nothing was changed. To search later: $later"; rm -rf "$work"; return 0; fi
   note "Searched in $(( $(date +%s) - now_s )) seconds, sizes included."
   if [ -z "$OLD_IN" ]; then
-    left="the Trash, and mbx's own cache"
+    left="the files of containers (Docker, Podman, LXC and the like), system snapshots, the Trash, and mbx's own cache"
     [ "$OS" != Darwin ] || left="the private data of macOS apps (Contacts, Calendars, Photos, app containers), iCloud and other cloud folders, Time Machine disks, $left"
     note "Left out on purpose: $left."
     more=$(other_mounts | LC_ALL=C sort -u | awk '{ printf "%s%s", (NR > 1 ? ", " : ""), $0 }') || more=
@@ -371,13 +395,11 @@ old_builds() {
   [ "$unread" = 0 ] || note "$unread folder(s) could not be read (mostly the system's or another user's), for example $(sed -n '1s/^[^:]*: *//p' "$work/unread")"
   if [ "$count" = 0 ]; then note "No old build folders found."; rm -rf "$work"; return 0; fi
 
-  LC_ALL=C sort -rn "$work/list" > "$work/sorted"
-  shown=0
-  while read -r kb days can d <&3 && [ "$shown" -lt 15 ]; do
+  LC_ALL=C sort -n "$work/list" > "$work/sorted"   # all of them, the biggest last, next to the question
+  while read -r kb days can d <&3; do
     case $days in 0) when=today ;; 1) when="1 day ago" ;; *) when="$days days ago" ;; esac
-    note "$(human "$kb"), last build $when: $d"; shown=$((shown + 1))
+    note "$(human "$kb"), last build $when: $d"
   done 3< "$work/sorted"
-  [ "$count" -le 15 ] || note "and $((count - 15)) more"
   note "Total: $(human "$total") in $count folder(s)."
   note "Moved folders keep their contents, so the next build can go on from them; moving frees no space."
   note "A target folder can also hold programs you built and still use."
@@ -437,7 +459,9 @@ old_builds() {
         [ ! -L "$d" ] || { done_n=$((done_n + 1)); freed=$((freed + kb)); }
       else
         note "delete $d"
-        rm -rf -- "$d" </dev/null || true
+        # Cargo's marks go last: without them, a delete that was cut short would leave a folder that no search finds.
+        find "$d" ! -path "$(plain_path "$d")" -prune ! -name CACHEDIR.TAG ! -name .rustc_info.json -exec rm -rf -- {} + </dev/null || true
+        [ -n "$(ls -A "$d" 2>/dev/null | grep -Ev '^(CACHEDIR.TAG|.rustc_info.json)$')" ] || rm -rf -- "$d" </dev/null || true
         if [ -e "$d" ]; then
           left=$(size_of "$d"); left=${left:-0}; freed=$((freed + kb - left))
           note "WARNING: not everything could be deleted, $(human "$left") is left in $d"

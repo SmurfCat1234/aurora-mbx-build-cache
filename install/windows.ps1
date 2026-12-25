@@ -636,7 +636,7 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
     } else {
         $volumes = @(Get-Volume | Where-Object { $_.DriveLetter -and $_.Size } | Sort-Object DriveLetter)
         $roots = @($env:USERPROFILE) + @($volumes | Where-Object { $_.DriveType -eq "Fixed" } | ForEach-Object { "$($_.DriveLetter):\" })
-        $skip = $keepOut + @($env:SystemRoot, (Split-Path $env:USERPROFILE)) + @($roots | ForEach-Object { "$($_)`$Recycle.Bin"; "$($_)System Volume Information" })
+        $skip = $keepOut + @($env:SystemRoot, (Split-Path $env:USERPROFILE), "$env:ProgramData\Docker", "$env:ProgramData\containerd") + @($roots | ForEach-Object { "$($_)`$Recycle.Bin"; "$($_)System Volume Information" })
         $elsewhere = @($volumes | Where-Object { $_.DriveType -ne "Fixed" } | ForEach-Object { "$($_.DriveLetter):" }) + @([IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq "Network" } | ForEach-Object { $_.Name.TrimEnd("\") })
     }
     Note "Searching everything in $($roots -join ', ') ... (no time limit; $(if (Test-Terminal) { 'Esc stops only the search, ' })nothing is changed yet)"
@@ -645,7 +645,7 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
     if ($script:stopped) { Note "Search stopped, nothing was changed. To search later: $again"; return }
     Note "Searched in $([int]$clock.Elapsed.TotalSeconds) seconds."
     if (-not $in) {
-        Note "Left out on purpose: $env:SystemRoot, the Recycle Bin, the folders of other Windows users, and mbx's own cache."
+        Note "Left out on purpose: $env:SystemRoot, the Recycle Bin, the folders of other Windows users, the files of Docker containers, and mbx's own cache."
         if ($elsewhere) { Note "Not searched, because they are USB or network drives: $($elsewhere -join ', '). To search one: add -OldBuildsIn X:\" }
     }
     $unread = @($script:unread | Where-Object { $_ -notmatch '^.:\\(System Volume Information|\$Recycle\.Bin)' })
@@ -666,11 +666,10 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
     if (-not $old) { Note "No old build folders found."; if ($script:unsure.Count) { Note $leftOut }; return }
     $total = [long]($old | Measure-Object Size -Sum).Sum
     $movable = @($old | Where-Object { $_.Movable })
-    foreach ($o in $old | Select-Object -First 15) {
+    foreach ($o in $old | Sort-Object Size) {   # all of them, the biggest last, next to the question
         $days = [int][math]::Floor(((Get-Date) - $o.Built).TotalDays)
         Note ("{0,10}  {1}  {2}\target" -f (Format-Size $o.Size), $(if ($days -lt 7) { "built THIS WEEK    " } else { "built {0,4} days ago" -f $days }), $o.Project)
     }
-    if ($old.Count -gt 15) { Note "and $($old.Count - 15) more" }
     Note "Total: $(Format-Size $total) in $(Format-Folders $old.Count)."
     if ($script:unsure.Count) { Note $leftOut }
     Note "Moved folders keep their contents, so the next build can go on from them; moving frees no space."
@@ -716,9 +715,13 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
             Act "mbx adopt $project" { Run { & $mbx adopt (Get-Folder $project) } | Out-Host }
         } else {
             Act "Delete $t" {
+                # Cargo's marks go last: without them, a delete that was cut short would leave a folder that no search finds.
                 # rd does not follow junctions. The path goes in as a variable, so that cmd does not read %, & or ^ in it.
-                $env:MBX_OLD_TARGET = Get-LongPath $t
-                try { Run { cmd /d /v:on /c 'rd /s /q "!MBX_OLD_TARGET!"' } | Out-Host } finally { Remove-Item Env:MBX_OLD_TARGET }
+                $parts = @([IO.Directory]::GetDirectories((Get-LongPath $t)))
+                try {
+                    foreach ($x in $parts) { $env:MBX_OLD_TARGET = $x; Run { cmd /d /v:on /c 'rd /s /q "!MBX_OLD_TARGET!"' } | Out-Host }
+                    if (-not [IO.Directory]::GetDirectories((Get-LongPath $t))) { $env:MBX_OLD_TARGET = Get-LongPath $t; Run { cmd /d /v:on /c 'rd /s /q "!MBX_OLD_TARGET!"' } | Out-Host }
+                } finally { Remove-Item Env:MBX_OLD_TARGET -ErrorAction SilentlyContinue }
             }
         }
         if ($DryRun) { continue }

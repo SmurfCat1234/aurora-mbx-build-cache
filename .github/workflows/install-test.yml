@@ -617,10 +617,19 @@ jobs:
           if [ "$(uname -s)" = Linux ]; then
             truncate -s 20M "$t/disk.img"; mkfs.ext4 -q "$t/disk.img"; sudo mkdir /srv/second; sudo mount -o loop "$t/disk.img" /srv/second
             sudo chown "$(id -u)" /srv/second; cp -R "$w/one" /srv/second/other
+            command -v mkfs.btrfs > /dev/null || sudo apt-get install -y -q btrfs-progs > /dev/null
+            truncate -s 200M "$t/b.img"; mkfs.btrfs -q "$t/b.img"; sudo mkdir /srv/third; sudo mount -o loop "$t/b.img" /srv/third; sudo chown "$(id -u)" /srv/third
+            sudo btrfs subvolume create /srv/third/nested; sudo chown "$(id -u)" /srv/third/nested; cp -R "$w/one" /srv/third/nested/project
+            box="$HOME/.local/share/containers/storage/overlay/abc/diff"; mkdir -p "$box"; cp -R "$w/one" "$box/in-container"
           fi
           sh install/unix.sh --old-builds=keep | tee "$t/all.txt"
-          grep -qF "$full/deep/target" "$t/all.txt"; grep -qF "$w/one/target" "$t/all.txt"; if grep -q "gone/target" "$t/all.txt"; then exit 1; fi
-          if [ "$(uname -s)" = Linux ]; then grep -qF /srv/second/other/target "$t/all.txt"; sudo umount /srv/second; sudo rmdir /srv/second; fi
+          grep -qF "$full/deep/target" "$t/all.txt"; grep -qF "$w/one/target" "$t/all.txt"; if grep -qE "(gone|in-container)/target" "$t/all.txt"; then exit 1; fi
+          if [ "$(uname -s)" = Linux ]; then
+            grep -qF /srv/second/other/target "$t/all.txt"; [ "$(grep -cF /srv/third/nested/project/target "$t/all.txt")" = 1 ]
+            sh install/unix.sh --old-builds=delete --old-builds-in="$box" | grep "No old build folders"; [ -f "$box/in-container/target/debug/x" ]
+            sh install/unix.sh --old-builds=keep --old-builds-in=/srv | tee "$t/srv.txt"; grep -q "in 2 folder" "$t/srv.txt"
+            sudo umount /srv/second /srv/third; sudo rmdir /srv/second /srv/third; rm -rf "$HOME/.local/share/containers/storage/overlay/abc"
+          fi
           rm -rf "$HOME/.hidden" "$trash/gone"
 
           idle; old move

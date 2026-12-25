@@ -232,16 +232,19 @@ mounted() {  # is something mounted at $1 or below it? rm would empty that too. 
   if [ -r /proc/self/mountinfo ]; then
     P=$1 awk '{ m = $5; gsub(/\\040/, " ", m); gsub(/\\011/, "\t", m); gsub(/\\134/, "\\", m); if (index(m "/", ENVIRON["P"] "/") == 1) found = 1 }
       END { exit !found }' /proc/self/mountinfo
+    [ $? != 1 ]
   else
     table=$(mount 2>/dev/null) || return 0
     printf '%s\n' "$table" | P=$1 awk '{ p = ENVIRON["P"]; sub(" on /System/Volumes/Data/", " on /") }
       index($0, " on " p " ") || index($0, " on " p "/") { found = 1 } END { exit !found }'
+    [ $? != 1 ]
   fi
 }
 # Files of containers look like projects, but belong to a container; snapshots are copies. Always the whole path is looked at,
 # because each of these folders, or one above it, can be a disk of its own.
-FOREIGN='/containers/storage/|/\.local/share/(docker|containerd|nerdctl|buildkit)/|/var/lib/(docker|containers|containerd|nerdctl|buildkit|rancher|kubelet|lxc|lxd|incus|machines)/|/var/snap/(docker|lxd|microk8s)/|/io\.containerd\.[^/]*/|/(overlay|overlay2|fuse-overlayfs)/[^/]+/(diff|merged)/|/\.snapshots/|/\.zfs/snapshot/|/timeshift/snapshots/|/timeshift-btrfs/|/run/timeshift/'
-foreign() { printf '%s/\n' "$1" | grep -Eq "$FOREIGN"; }   # foreign PATH: is it one of these, or inside one?
+# In all checks here, only a clear "no" (status 1 of grep and awk) counts as no: one that failed or was killed by Ctrl+C means "keep off".
+FOREIGN='/containers/storage/|/\.local/share/(docker|containerd|nerdctl|buildkit)/|/var/lib/(docker|containers|containerd|nerdctl|buildkit|rancher|kubelet|lxc|lxd|incus|machines)/|/\.local/share/(lxc|incus)/|/volumes/[^/]+/_data/|/var/snap/(docker|lxd|microk8s)/|/io\.containerd\.[^/]*/|/(overlay|overlay2|fuse-overlayfs)/[^/]+/(diff|merged)/|/\.snapshots/|/\.zfs/snapshot/|/timeshift/snapshots/|/timeshift-btrfs/|/run/timeshift/'
+foreign() { printf '%s/\n' "$1" | grep -Eq "$FOREIGN"; [ $? != 1 ]; }   # foreign PATH: is it one of these, or inside one?
 is_old_build() {  # is_old_build /absolute/project/target: a real build folder of Cargo that may be moved or deleted
   case $1 in /*/target) ;; *) return 1 ;; esac
   ! foreign "$1" || return 1
@@ -261,13 +264,14 @@ building_now() {  # is a cargo, rustc or mbx of yours running? Also "yes" when t
   procs=$(ps -U "$(id -u)" -o comm= 2>/dev/null) || procs=$(ps -A -o comm= 2>/dev/null) || procs=$(ps -o comm= 2>/dev/null) || return 0
   BUSY="A build (cargo, rustc or mbx) is running"
   printf '%s\n' "$procs" | grep -Eq '(^|/)(cargo(-[A-Za-z0-9_-]+)?|rustc|mbx|clippy-driver|rustdoc)$'
+  [ $? != 1 ]
 }
 runs_from() {  # runs_from FOLDER: is a program in it running? (`cargo run` leaves no cargo process behind)
-  args=$(ps -ww -A -o args= 2>/dev/null) || args=$(ps -A -o args= 2>/dev/null) || args=$(ps -o args= 2>/dev/null) || return 1
+  args=$(ps -ww -A -o args= 2>/dev/null) || args=$(ps -A -o args= 2>/dev/null) || args=$(ps -o args= 2>/dev/null) || return 0
   case $args in *"$1/"*) return 0 ;; esac
   # ps shows what was typed, which can be a relative path (`cargo run` does that): look at the program files too.
   exes=$(if [ -d /proc/self ]; then for p in /proc/[0-9]*/exe; do readlink "$p" 2>/dev/null || true; done
-    else lsof -w -a -u "$(id -u)" -d txt -Fn 2>/dev/null | sed -n 's/^n//p' || true; fi)
+    else lsof -w -a -u "$(id -u)" -d txt -Fn 2>/dev/null | sed -n 's/^n//p' || true; fi) || return 0
   case $exes in *"$1/"*|*"$(physical "$1")/"*) return 0 ;; esac
   return 1
 }
@@ -281,10 +285,11 @@ disks() {  # disks [FOLDER]: the file systems on disks of this computer (only th
     done
   elif [ -r /proc/self/mountinfo ]; then
     # A folder of a disk can be mounted a second time somewhere else: search it once. btrfs subvolumes are apart.
-    BELOW=${1-} ALL=${1+no} awk '{ for (i = 7; i <= NF && $i != "-"; i++); kind = $(i + 1); m = $5
+    FOREIGN=$FOREIGN BELOW=${1-} ALL=${1+no} awk '{ for (i = 7; i <= NF && $i != "-"; i++); kind = $(i + 1); m = $5
         if (kind !~ /^(ext[234]|btrfs|xfs|zfs|f2fs|bcachefs|jfs|reiserfs)$/ && !(kind == "overlay" && m == "/")) next
         if (m ~ /\\012/) next
         gsub(/\\040/, " ", m); gsub(/\\011/, "\t", m); gsub(/\\134/, "\\", m)
+        if ((m "/") ~ ENVIRON["FOREIGN"]) next   # before the comparison: the same disk can be mounted at a place of yours too
         if (ENVIRON["ALL"] == "no" && (m == "/" || index(m, ENVIRON["BELOW"] "/") != 1)) next
         n++; dev[n] = $3; top[n] = $4; kinds[n] = kind; at[n] = m }
       END { for (a = 1; a <= n; a++) { keep = 1
@@ -426,10 +431,15 @@ old_builds() {
     printf '%s %s %s %s\n' "$kb" $(( (now_s - newest) / 86400 )) "$can" "$d" >> "$work/list"
     count=$((count + 1)); total=$((total + kb))
   done 3< "$work/each"
-  rm -f "$work/busy"; [ -z "$tick" ] || wait "$tick" 2>/dev/null || true
+  [ -z "$tick" ] || { kill "$tick" 2>/dev/null; wait "$tick" 2>/dev/null; printf '\r%79s\r' '' > /dev/tty; }
+  rm -f "$work/end"; echo end 2>/dev/null > "$work/end"
   set -e; trap - INT
   if [ "$stopped" = 1 ]; then note "Search stopped, nothing was changed. To search later: $later"; rm -rf "$work"; return 0; fi
   trap 'rm -rf "$work"; exit 130' INT
+  if [ ! -s "$work/end" ] || [ ! -e "$work/each" ]; then
+    note "The search could not write to $work (is that disk full?), so it is not complete. Nothing was changed. To search again: $later"
+    rm -rf "$work"; trap - INT; return 0
+  fi
   note "Searched in $(( $(date +%s) - now_s )) seconds, sizes included."
   if [ -z "$OLD_IN" ]; then
     left="the files of containers (Docker, Podman, LXC and the like), system snapshots, the Trash, and mbx's own cache"
@@ -502,16 +512,20 @@ old_builds() {
       [ "$stopped" = 0 ] || break
       [ "$choice" != move ] || [ "$can" = 1 ] || continue
       if [ "$DRY" = 1 ]; then act "$choice $d" true; continue; fi
-      if building_now; then note "$BUSY, so this step stops here. Run it again when no build runs."; break; fi
-      is_old_build "$d" || { note "Skipped, it changed in the meantime: $d"; continue; }
-      if runs_from "$d"; then note "Skipped, a program in it is running: $d"; continue; fi
+      if building_now; then [ "$stopped" = 1 ] || note "$BUSY, so this step stops here. Run it again when no build runs."; break; fi
+      is_old_build "$d" || { [ "$stopped" = 1 ] || note "Skipped, it changed in the meantime: $d"; continue; }
+      if runs_from "$d"; then [ "$stopped" = 1 ] || note "Skipped, a program in it is running: $d"; continue; fi
+      plain=$(plain_path "$d")
+      # Ctrl+C can have cut a check above short: nothing is touched after it.
+      [ "$stopped" = 0 ] || break
+      [ -n "$plain" ] || continue
       if [ "$choice" = move ]; then
-        ( cd "$HOME" && unset MISE_CONFIG_FILE && "$MBX" adopt "${d%/target}" ) </dev/null || note "Not moved: $d"
+        ( cd "$HOME" && unset MISE_CONFIG_FILE && "$MBX" adopt "${d%/target}" ) </dev/null || { [ $? != 130 ] || stopped=1; note "Not moved: $d"; }
         [ ! -L "$d" ] || { done_n=$((done_n + 1)); freed=$((freed + kb)); }
       else
         note "delete $d"
         # Cargo's marks go last: without them, a delete that was cut short would leave a folder that no search finds.
-        find "$d" ! -path "$(plain_path "$d")" -prune ! -name CACHEDIR.TAG ! -name .rustc_info.json -exec rm -rf -- {} + </dev/null || true
+        find "$d" ! -path "$plain" -prune ! -name CACHEDIR.TAG ! -name .rustc_info.json -exec rm -rf -- {} + </dev/null || true
         [ -n "$(ls -A "$d" 2>/dev/null | grep -Ev '^(CACHEDIR.TAG|.rustc_info.json)$')" ] || rm -rf -- "$d" </dev/null || true
         if [ "$stopped" = 1 ] && [ -e "$d" ]; then note "Stopped. A part of it can be gone; the next search finds the rest: $d"; break
         elif [ -e "$d" ]; then
@@ -521,7 +535,7 @@ old_builds() {
       fi
     done 3< "$work/sorted"
     set -e; trap 'rm -rf "$work"; exit 130' INT
-    [ "$stopped" = 0 ] || note "Stopped with Ctrl+C: the folders after that stay as they are."
+    [ "$stopped" = 0 ] || note "Stopped with Ctrl+C: what was not moved or deleted yet stays as it is."
     if [ "$DRY" = 1 ]; then :
     elif [ "$choice" = move ]; then note "Moved $done_n of $count folder(s) ($(human "$freed")) into mbx. No disk space was freed."
     else note "Deleted $done_n of $count folder(s): about $(human "$freed") freed."; fi

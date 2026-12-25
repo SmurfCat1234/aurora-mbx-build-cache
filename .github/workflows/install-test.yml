@@ -617,10 +617,50 @@ jobs:
           if [ "$(uname -s)" = Linux ]; then
             truncate -s 20M "$t/disk.img"; mkfs.ext4 -q "$t/disk.img"; sudo mkdir /srv/second; sudo mount -o loop "$t/disk.img" /srv/second
             sudo chown "$(id -u)" /srv/second; cp -R "$w/one" /srv/second/other
+            command -v mkfs.btrfs > /dev/null || sudo apt-get install -y -q btrfs-progs > /dev/null
+            truncate -s 200M "$t/b.img"; mkfs.btrfs -q "$t/b.img"; sudo mkdir /srv/third; sudo mount -o loop "$t/b.img" /srv/third; sudo chown "$(id -u)" /srv/third
+            sudo btrfs subvolume create /srv/third/nested; sudo chown "$(id -u)" /srv/third/nested; cp -R "$w/one" /srv/third/nested/project
+            # a store of containers, and one of snapshots, that is a disk of its own
+            sudo btrfs subvolume create /srv/third/.snapshots; sudo chown "$(id -u)" /srv/third/.snapshots; cp -R "$w/one" /srv/third/.snapshots/project
+            truncate -s 100M "$t/m.img"; mkfs.ext4 -q "$t/m.img"; sudo mkdir -p /var/lib/machines; sudo mount -o loop "$t/m.img" /var/lib/machines
+            sudo chown "$(id -u)" /var/lib/machines; cp -R "$w/one" /var/lib/machines/in-machine
+            box="$HOME/.local/share/containers/storage/overlay/abc/diff"; mkdir -p "$box"; cp -R "$w/one" "$box/in-container"
           fi
           sh install/unix.sh --old-builds=keep | tee "$t/all.txt"
-          grep -qF "$full/deep/target" "$t/all.txt"; grep -qF "$w/one/target" "$t/all.txt"; if grep -q "gone/target" "$t/all.txt"; then exit 1; fi
-          if [ "$(uname -s)" = Linux ]; then grep -qF /srv/second/other/target "$t/all.txt"; sudo umount /srv/second; sudo rmdir /srv/second; fi
+          grep -qF "$full/deep/target" "$t/all.txt"; grep -qF "$w/one/target" "$t/all.txt"; if grep -qE "(gone|in-container|in-machine)/target|/\.snapshots/" "$t/all.txt"; then exit 1; fi
+          if [ "$(uname -s)" = Linux ]; then
+            grep -qF /srv/second/other/target "$t/all.txt"; [ "$(grep -cF /srv/third/nested/project/target "$t/all.txt")" = 1 ]
+            sh install/unix.sh --old-builds=delete --old-builds-in="$box" | grep "not searched"; [ -f "$box/in-container/target/debug/x" ]
+            sh install/unix.sh --old-builds=delete --old-builds-in=/var/lib | grep "No old build folders"; [ -f /var/lib/machines/in-machine/target/debug/x ]
+            sh install/unix.sh --old-builds=keep --old-builds-in=/srv | tee "$t/srv.txt"; grep -q "in 2 folder" "$t/srv.txt"
+            sudo umount /srv/second /srv/third /var/lib/machines; sudo rmdir /srv/second /srv/third; rm -rf "$HOME/.local/share/containers/storage/overlay/abc"
+          fi
+          # Ctrl+C while a size is measured and while a folder is deleted: only this step ends, nothing is left behind.
+          mkdir -p "$t/int/stub" "$t/int/tmp"; cp -R "$w/one" "$t/int/project"; mkdir -p "$t/int/project/target/release"; echo x > "$t/int/project/target/release/y"
+          cat > "$t/int/run.py" <<'PY'
+          import os, signal, subprocess, sys, time
+          home, tool, mode = sys.argv[1:]
+          stub = f"{home}/stub/{tool}"
+          real = subprocess.check_output(["sh", "-c", f"command -v {tool}"], text=True).strip()
+          match = "*target/debug*|*target/release*" if tool == "rm" else "*"
+          open(stub, "w").write(f'#!/bin/sh\ncase "$*" in {match}) [ -e "{home}/busy" ] || {{ touch "{home}/busy"; sleep 20; exit 1; }} ;; esac\nexec {real} "$@"\n'); os.chmod(stub, 0o755)
+          env = dict(os.environ, PATH=f"{home}/stub:" + os.environ["PATH"], TMPDIR=f"{home}/tmp")
+          p = subprocess.Popen(["sh", "install/unix.sh", f"--old-builds={mode}", f"--old-builds-in={home}/project"], env=env, start_new_session=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+          while not os.path.exists(f"{home}/busy"):
+              assert p.poll() is None, p.stdout.read()
+              time.sleep(.1)
+          os.killpg(p.pid, signal.SIGINT); start = time.time(); out = p.communicate(timeout=60)[0]; print(out)
+          os.remove(stub); os.remove(f"{home}/busy")
+          assert p.returncode == 0 and time.time() - start < 15, p.returncode
+          assert ("Search stopped" if tool == "du" else "Stopped.") in out or tool not in ("du", "rm") and "Stopped with Ctrl+C" in out and "delete /" not in out
+          assert not os.listdir(f"{home}/tmp"), os.listdir(f"{home}/tmp")
+          assert os.path.exists(f"{home}/project/target/CACHEDIR.TAG")
+          assert tool == "rm" or os.path.exists(f"{home}/project/target/debug/x")
+          PY
+          python3 "$t/int/run.py" "$t/int" du keep
+          python3 "$t/int/run.py" "$t/int" ps delete   # while it checks whether a build runs
+          if [ "$(uname -s)" = Linux ]; then python3 "$t/int/run.py" "$t/int" readlink delete; else python3 "$t/int/run.py" "$t/int" lsof delete; fi
+          python3 "$t/int/run.py" "$t/int" rm delete
           rm -rf "$HOME/.hidden" "$trash/gone"
 
           idle; old move

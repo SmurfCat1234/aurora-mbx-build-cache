@@ -99,6 +99,16 @@ jobs:
           [IO.File]::WriteAllText($file, $good)
           if (-not $stopped) { throw "a broken settings file was not noticed" }
           & $exe settings ls | Out-Null; exit $LASTEXITCODE
+      - name: A setting that the installed release does not know is taken out, with a copy
+        shell: powershell
+        run: |
+          $file = "$env:APPDATA\mbx\config.toml"; $before = @(Get-ChildItem "$file.before-*").Count
+          if ("$(& "$env:LOCALAPPDATA\Programs\mbx\mbx.exe" --version)" -notmatch " 2\.5\.") { return }
+          [IO.File]::WriteAllText($file, "shared_incremental_any_path = true`n" + [IO.File]::ReadAllText($file))
+          & .\install\windows.ps1 -Release ${{ matrix.args }}
+          if ((Get-Content -Raw $file) -match "shared_incremental_any_path") { throw "still there" }
+          if (@(Get-ChildItem "$file.before-*").Count -ne $before + 1) { throw "not exactly one copy" }
+          Remove-Item "$file.before-*"
       - name: Automatic updates - wait, update, go back, turn off
         shell: powershell
         run: |
@@ -602,6 +612,12 @@ jobs:
           proj two; idle; old delete; [ ! -e "$w/two/target" ]; [ -f "$w/two/Cargo.toml" ]
           [ -L "$w/linked/target" ]; [ -f "$t/elsewhere/debug/x" ]; [ -f "$w/tracked/target/debug/x" ]
 
+          # a program that runs from a build folder, started with a relative path
+          proj five; echo 'fn main() { std::thread::sleep(std::time::Duration::from_secs(90)) }' > "$t/five.rs"
+          rustc -o "$w/five/target/debug/app" "$t/five.rs"; (cd "$w/five" && exec ./target/debug/app) & app=$!
+          sleep 1; idle; old delete; grep -q "a program in it is running" "$t/out.txt"; [ -f "$w/five/target/debug/app" ]
+          kill $app; rm -rf "$w/five"
+
           # something mounted below a build folder, or as the build folder, is never emptied
           proj three; proj four; mkdir "$w/three/target/mnt"
           if [ "$(uname -s)" = Linux ]; then
@@ -784,6 +800,16 @@ jobs:
           { echo 'gc = { max_total_size = "50GiB" }'; echo 'wrap_existing_wrapper = true'; } > "$f"
           sh install/unix.sh --release; [ "$(mbx settings get gc.max_total_size)" = 50GiB ]
           cp good.toml "$f"; mbx settings ls > /dev/null
+      - name: A setting that the installed release does not know is taken out, with a copy
+        shell: bash
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          f=${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml; [ "$(uname -s)" != Darwin ] || f="$HOME/Library/Application Support/mbx/config.toml"
+          case $(mbx --version) in "mbx 2.5."*) ;; *) exit 0 ;; esac
+          rm -f "$f".before-*; { echo "shared_incremental_any_path = true"; cat "$f"; } > new.toml; cp new.toml "$f"
+          sh install/unix.sh --release
+          if grep shared_incremental_any_path "$f"; then exit 1; fi
+          [ "$(ls "$f".before-* | wc -l)" -eq 1 ]; rm -f "$f".before-* new.toml
       - name: Automatic updates - wait, update, go back, turn off
         shell: bash
         env:

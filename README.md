@@ -582,7 +582,7 @@ On ext4 files cannot share blocks, so each clone takes nearly the full space. **
 
 #### Old build folders and other caches
 
-**Have you built with plain Cargo before?** Then there are `target` folders all over your disk, often several GB each. mbx never searches your disk for them. So the script looks for them, shows the biggest ones with their size and age, and asks one question:
+**Have you built with plain Cargo before?** Then there are `target` folders all over your disk, often several GB each. mbx never searches your disk for them. So the script offers to look for them. During the setup it searches for a minute (Windows) or two (Linux, macOS) at most and says what it did not get to; the command below searches everything, which can take longer on big disks. It shows the biggest ones with their size and age, and asks:
 
 | Your answer | What happens | Choose it when |
 |---|---|---|
@@ -590,8 +590,8 @@ On ext4 files cannot share blocks, so each clone takes nearly the full space. **
 | **2 · Delete now** | Frees the space at once. You have to type `delete` first | You want the space back. The next build of each project starts from nothing |
 | **3 · Leave them** | Nothing happens. You can run the search again at any time | You want to look at them first |
 
-- **It never deletes without your answer.** Without anybody to ask, for example in a script, it only prints the total.
-- **What it counts as a build folder:** only a folder called `target` beside a `Cargo.toml`, with Cargo's own mark in it. It leaves out links, folders with files that Git tracks, folders in use, and mbx's own cache.
+- **It never deletes without your answer.** Without anybody to ask, for example in a script, the setup does not even search, and the command below only prints the list.
+- **What it counts as a build folder:** only a folder called `target` beside a `Cargo.toml`, with Cargo's own mark in it. It leaves out links, folders of tools that hold no projects (such as `node_modules` and Python environments), folders with files that Git tracks, folders in use, and mbx's own cache.
 - **Moving works only on the same drive** as mbx's cache. On Windows, with the cache on a Dev Drive, that is rarely the case; there, choose between deleting and leaving.
 - **Look first:** a `target` folder can hold a program that you built and still use. Copy it out before you delete.
 - **Only this step, now or later:** `-OldBuilds ask` (Windows) or `--old-builds=ask` (Linux, macOS). Instead of `ask` you can write `move`, `delete` or `keep`. With `-OldBuildsIn D:\code` or `--old-builds-in=~/code` it searches just that folder.
@@ -705,10 +705,10 @@ reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v Allow
 
 #### Step 3 · Create a Dev Drive <sub>(needs Administrator)</sub>
 
-A Dev Drive is a fast ReFS drive inside one file, where Windows can share identical blocks between files. The script picks the drive with the most free space, makes the file there, mounts it as a new drive letter (e.g. `R:`) and adds a task that re-attaches it after a restart.
+A Dev Drive is a fast ReFS drive inside one file, where Windows can share identical blocks between files. The script picks the internal drive with the most free space (an SSD before a hard disk), makes the file there, mounts it as a new drive letter (e.g. `R:`) and adds a task that re-attaches it after a restart.
 
-- **Size is automatic:** at most half of that drive's free space (64–400 GB). The file only grows as the cache fills.
-- **Already have a Dev Drive,** or a cache folder set in mbx? That is used instead.
+- **Size is suggested for you:** half of that drive's free space, 64 to 200 GB. Press Enter to take it, or type another size. The file only grows as the cache fills.
+- **Already have a Dev Drive** with at least 40 GB free, or a cache folder set in mbx? That is used instead.
 - **Can't make one** (older Windows, too little space)? The script says so and carries on; mbx still works, just without the disk saving.
 
 <details>
@@ -830,7 +830,7 @@ echo 'export PATH="$HOME/.local/share/mbx/bin:$HOME/.local/bin:$PATH"  # mbx bui
 
 #### Step 3 · Settings
 
-Lets mbx cache inside Aurora's build gate and sets a size budget: half the free space where the cache lives (20–200 GiB; at most 50 GiB in WSL, whose disk is a file on a Windows drive).
+Lets mbx cache inside Aurora's build gate and sets a size budget: half the free space where the cache lives (20–200 GiB; in WSL at most 50 GiB and at most half of what is free on C:, because its disk is a file on a Windows drive).
 
 <details>
 <summary>Command for step 3, to run it yourself</summary>

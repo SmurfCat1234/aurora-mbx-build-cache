@@ -116,7 +116,10 @@ for arg in "$@"; do
       VOL_WANT=no ;;
     --remove-btrfs-volume) REMOVE_VOL=ask ;;
     --remove-btrfs-volume=yes) REMOVE_VOL=yes ;;
-    -h|--help) sed -n '2,/^set -eu/p' "$0" 2>/dev/null || true; exit 0 ;;
+    -h|--help)
+      if [ -f "$0" ] && grep -q "^# Set up the mbx (Mr Boxington) Rust build cache" "$0"; then sed -n "2,/^set -eu/p" "$0"   # from a pipe, $0 is the shell
+      else echo "All options: https://github.com/SmurfCat1234/aurora-mbx-build-cache#7-install-and-use (or save this script to a file and run it with --help)"; fi
+      exit 0 ;;
     *) echo "unknown option: $arg (see the top of the script for the options)" >&2; exit 2 ;;
   esac
 done
@@ -254,10 +257,15 @@ building_now() {  # is a cargo, rustc or mbx of yours running? Also "yes" when t
   printf '%s\n' "$procs" | grep -Eq '(^|/)(cargo(-[A-Za-z0-9_-]+)?|rustc|mbx|clippy-driver|rustdoc)$'
 }
 runs_from() {  # runs_from FOLDER: is a program in it running? (`cargo run` leaves no cargo process behind)
-  args=$(ps -ww -U "$(id -u)" -o args= 2>/dev/null) || args=$(ps -A -o args= 2>/dev/null) || args=$(ps -o args= 2>/dev/null) || return 1
+  args=$(ps -ww -A -o args= 2>/dev/null) || args=$(ps -A -o args= 2>/dev/null) || args=$(ps -o args= 2>/dev/null) || return 1
   case $args in *"$1/"*) return 0 ;; esac
+  # ps shows what was typed, which can be a relative path (`cargo run` does that): look at the program files too.
+  exes=$(if [ -d /proc/self ]; then for p in /proc/[0-9]*/exe; do readlink "$p" 2>/dev/null || true; done
+    else lsof -w -a -u "$(id -u)" -d txt -Fn 2>/dev/null | sed -n 's/^n//p' || true; fi)
+  case $exes in *"$1/"*|*"$(physical "$1")/"*) return 0 ;; esac
   return 1
 }
+OLD_LIMIT=
 old_builds() {
   root=${OLD_IN:-$HOME}
   base=$(cd -- "$root" 2>/dev/null && pwd -P) || { echo "cannot open the folder $root" >&2; exit 2; }
@@ -282,9 +290,20 @@ old_builds() {
   work=$(mktemp -d)
   nl='
 '
-  ( cd -- "${base:-/}" && find . -xdev \( -name "*$nl*" -o -name '.?*' -o -name node_modules "$@" \) -prune -o -type d -name target -prune -print ) > "$work/found" 2>/dev/null || true
-  now_s=$(date +%s); count=0; total=0
+  # OLD_LIMIT: stop after so many seconds (empty: search everything). macOS has no `timeout`.
+  now_s=$(date +%s); count=0; total=0; stopped=0
+  ( cd -- "${base:-/}" && exec find . -xdev \( -name "*$nl*" -o -name '.?*' -o -name node_modules "$@" \) -prune -o -type d -name target -prune -print ) > "$work/found" 2>/dev/null </dev/null &
+  pid=$!
+  if [ -n "$OLD_LIMIT" ]; then
+    while kill -0 "$pid" 2>/dev/null; do
+      if [ $(( $(date +%s) - now_s )) -ge "$OLD_LIMIT" ]; then stopped=1; kill "$pid" 2>/dev/null || true; break; fi
+      sleep 1
+    done
+  fi
+  wait "$pid" 2>/dev/null || true
   while IFS= read -r rel <&3; do
+    # Measuring takes time as well: give it as long again.
+    if [ -n "$OLD_LIMIT" ] && [ $(( $(date +%s) - now_s )) -ge $((OLD_LIMIT * 2)) ]; then stopped=1; break; fi
     d=$base/${rel#./}
     is_old_build "$d" || continue
     kb=$(size_of "$d"); kb=${kb:-0}; newest=0
@@ -295,6 +314,7 @@ old_builds() {
     printf '%s %s %s\n' "$kb" $(( (now_s - newest) / 86400 )) "$d" >> "$work/list"
     count=$((count + 1)); total=$((total + kb))
   done 3< "$work/found"
+  [ "$stopped" = 0 ] || note "The time was up before everything was searched. To search the rest too, run in a terminal: $later"
   if [ "$count" = 0 ]; then note "No old build folders found."; rm -rf "$work"; return 0; fi
 
   LC_ALL=C sort -rn "$work/list" > "$work/sorted"
@@ -565,7 +585,10 @@ other_tools() {
     t=$(cache_tool "$v"); [ -n "$t" ] || continue
     add_tool "$t"; vars="$vars $n"; note "$t is set by the environment variable $n=$v"
   done
-  for f in "$cargo_home/config.toml" "$cargo_home/config"; do
+  # Cargo reads the one in your home folder too, for projects under it, when CARGO_HOME is somewhere else.
+  set -- "$cargo_home/config.toml" "$cargo_home/config"
+  [ "$(physical "$cargo_home")" = "$(physical "$HOME/.cargo")" ] || set -- "$@" "$HOME/.cargo/config.toml" "$HOME/.cargo/config"
+  for f in "$@"; do
     [ -f "$f" ] || continue
     while read -r nr kind v <&3; do
       t=$(cache_tool "$v"); [ -n "$t" ] || continue
@@ -641,11 +664,16 @@ VOL_GIB=0   # its largest size
 VOL_NEW=0   # 1: this run moved the cache there
 
 is_wsl() { [ "$OS" = Linux ] && grep -qi microsoft /proc/version 2>/dev/null; }
-half_gib() {  # half_gib FREE_GIB: half of it, 20 to 200; on WSL at most 50
+c_free() { df -Pk /mnt/c 2>/dev/null | awk 'NR==2 && $6 == "/mnt/c" { printf "%d", $4 / 1048576 }'; }   # GiB free on C:, seen from WSL
+half_gib() {  # half_gib FREE_GIB: half of it, 20 to 200; on WSL at most 50 and at most half of what C: has, but 10 or more
   half=$(($1 / 2))
   [ "$half" -ge 20 ] || half=20
   [ "$half" -le 200 ] || half=200
-  if is_wsl && [ "$half" -gt 50 ]; then half=50; fi
+  if is_wsl; then
+    [ "$half" -le 50 ] || half=50
+    c_gib=$(c_free) || c_gib=
+    if [ -n "$c_gib" ] && [ "$((c_gib / 2))" -lt "$half" ]; then half=$((c_gib / 2)); [ "$half" -ge 10 ] || half=10; fi
+  fi
   echo "$half"
 }
 existing_dir() {  # existing_dir PATH: PATH, or the nearest folder above it that is there
@@ -976,6 +1004,14 @@ if [ "$AUTO" = ask ]; then
   else AUTO=off; fi
 fi
 
+# This question comes now, before the long build.
+SEARCH_OLD=0
+if can_ask; then
+  printf '    At the end, look for old build folders of plain Cargo in your home folder (up to 2 minutes; nothing is changed without another question)? [Y/n] '
+  read -r answer </dev/tty || answer=n
+  case $answer in [Nn]*) ;; *) SEARCH_OLD=1 ;; esac
+fi
+
 # ---------------------------------------------------------------- 1. mbx itself
 say "Step 1 of 6: mbx itself"
 install_release() {
@@ -1052,9 +1088,12 @@ drop_key() {
   copy=$CONFIG.before-$(date +%Y%m%d-%H%M%S); cp -p "$CONFIG" "$copy"; COPIED=1; note "(your settings file was copied to $copy first)"
   rest=$(sed '/^[[:space:]]*shared_incremental_any_path[[:space:]]*=/d' "$CONFIG"); printf '%s\n' "$rest" > "$CONFIG"   # it may be a link: write through it
 }
-if [ "$MAIN" = 0 ] && [ -n "$LATEST" ] && newer 2.6.0 "$LATEST" && [ -n "$(configured shared_incremental_any_path)" ] &&
-  { { [ "$EARLY" = 0 ] && [ "$OWN" = 0 ]; } || { [ "$TAKE_RELEASE" = 1 ] && [ "$KEEP" = 0 ]; }; }; then
-  act "remove shared_incremental_any_path from $CONFIG: mbx $LATEST does not know it" drop_key
+# An mbx that stays (your own build, for example) is asked whether it knows the setting.
+if [ "$MAIN" = 0 ] && [ -n "$LATEST" ] && newer 2.6.0 "$LATEST" && [ -n "$(configured shared_incremental_any_path)" ]; then
+  drop=0
+  if [ -z "$HAVE" ] || { [ "$EARLY" = 1 ] && [ "$TAKE_RELEASE" = 1 ] && [ "$KEEP" = 0 ] && { [ "$ORIGIN" = script ] || ! newer "$HAVE" "$LATEST"; }; }; then drop=1
+  else case $(config_error "$MBX") in *shared_incremental_any_path*) drop=1 ;; esac; fi
+  [ "$drop" = 0 ] || act "remove shared_incremental_any_path from $CONFIG: mbx ${HAVE:-$LATEST} does not know it" drop_key
 fi
 swapped=0    # 1: this step puts a release in place of the mbx found
 if [ "$MAIN" = 1 ]; then
@@ -1216,9 +1255,11 @@ else
   budget=$(half_gib "$free_gib")
   note "$free_gib GiB free where the cache lives ($CACHE_PARENT): budget ${budget} GiB for cache + build output."
   if is_wsl; then
+    c_gib=$(c_free) || c_gib=
     yours=$(configured gc.max_total_size)
     if [ -z "$yours" ] || [ "$yours" = "${budget}GiB" ] || [ "$OURS" = 1 ]; then
-      note "WSL: the Linux disk is a file on a Windows drive (normally C:) that grows and does not shrink by itself, so the budget is at most 50 GiB, whatever is shown as free."
+      note "WSL: the Linux disk is a file on a Windows drive (normally C:) that grows and does not shrink by itself, so the budget is at most 50 GiB${c_gib:+, and at most half of what is free on C: ($c_gib GiB)}."
+      [ "${c_gib:-99}" -ge 20 ] || note "WARNING: C: has only $c_gib GiB free. Builds need several GiB: free some space there first."
     fi
   fi
 fi
@@ -1256,7 +1297,7 @@ if [ "$OURS" = 0 ]; then
     if (n < 18) print "yes" }')
   more="We suggest 20GiB or more."
   [ -z "$VOL" ] || more="The volume holds at most $VOL_GIB GiB; for more, remove it (--remove-btrfs-volume) and make a bigger one."
-  [ -z "$small" ] || note "WARNING: gc.max_total_size = $(configured gc.max_total_size) is small for Aurora: mbx may delete builds before you use them again. $more"
+  [ -z "$small" ] || [ "$(configured gc.max_total_size)" = "${budget:-0}GiB" ] || note "WARNING: gc.max_total_size = $(configured gc.max_total_size) is small for Aurora: mbx may delete builds before you use them again. $more"
 fi
 fi
 setting target.max_age 14d "drop a clone's build output after 14 idle days"
@@ -1302,7 +1343,11 @@ act "mbx doctor" "$MBX" doctor || true
 
 # ---------------------------------------------------------------- 5. old build folders
 say "Step 5 of 6: old build folders"
-old_builds
+if [ "$SEARCH_OLD" = 1 ]; then OLD_LIMIT=60; old_builds
+else
+  if [ "$DRY" = 1 ]; then note "[dry run] The setup asks whether to search your home folder for them (up to 2 minutes)."; else note "Not searched."; fi
+  note "To do only this step, at any time: curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --old-builds=ask"
+fi
 
 # ---------------------------------------------------------------- 6. automatic updates
 say "Step 6 of 6: automatic updates"

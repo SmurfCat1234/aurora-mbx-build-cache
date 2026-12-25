@@ -27,7 +27,7 @@ What it does. Every step checks first and is skipped when it is already done:
   2. Turns on Developer Mode, so mbx can link each project's `target` folder to the Dev Drive.
   3. Creates a Dev Drive: a dynamically expanding VHDX (it takes space only as it fills),
      formatted ReFS, on the drive with the most free space, sized from that free space
-     (half of it, 64 to 400 GB), plus a scheduled task that re-attaches it at every boot.
+     (half of it, 64 to 200 GB; it asks, and Enter takes that), plus a scheduled task that re-attaches it at every boot.
      An existing ReFS volume (Dev Drive) is used instead when there is one, and when mbx already
      has a cache folder set, that folder is kept and no drive is made. If a Dev Drive
      cannot be made (old Windows, too little space), it warns and carries on without one.
@@ -70,7 +70,7 @@ param(
     [switch]$WithFixes,
     # Only print what would be done.
     [switch]$DryRun,
-    # Maximum size of a new Dev Drive in GB. 0 = automatic (half the free space, 64 to 400 GB).
+    # Maximum size of a new Dev Drive in GB. 0 = automatic (half the free space, 64 to 200 GB; asks first).
     [int]$SizeGB = 0,
     # Folder for a new Dev Drive file. Default: <drive with the most free space>:\DevDrive
     [string]$VhdFolder = "",
@@ -114,6 +114,13 @@ try {
 
 # Run another program. When this script's output is recorded, Windows PowerShell turns every line that a program
 # prints as a warning into an error; with "Stop" that would end the script. The exit code is what counts.
+# Another program (a virus scanner, a backup) may be reading the file at that moment: wait up to 10 seconds.
+function Move-File($from, $to) {
+    foreach ($try in 1..20) {
+        try { Move-Item $from $to -Force -ErrorAction Stop; return }
+        catch { if ($try -eq 20 -or -not (Test-Path $from)) { throw }; Start-Sleep -Milliseconds 500 }
+    }
+}
 function Run([scriptblock]$command) { $ErrorActionPreference = "Continue"; & $command }
 function Say($text) { Write-Host "==> $text" -ForegroundColor Cyan }
 function Note($text) { Write-Host "    $text" }
@@ -214,7 +221,10 @@ function Get-MbxOrigin($exe) {
 }
 
 # $null when nobody can answer.
-function Test-Terminal { -not ($env:CI -or [Console]::IsInputRedirected) }
+function Test-Terminal {
+    $quiet = @([Environment]::GetCommandLineArgs() | Where-Object { $_ -match '^[-/]noni' })   # powershell -NonInteractive
+    -not ($env:CI -or $quiet -or [Console]::IsInputRedirected -or -not [Environment]::UserInteractive)
+}
 function Ask($text) { if (Test-Terminal) { try { "$(Read-Host "    $text")" } catch { $null } } }
 
 # ---- other compiler caches
@@ -351,44 +361,140 @@ function Test-OldBuild($project, $keepOut) {
         $true
     } catch { $false }
 }
-# The projects with such a folder below the roots. Links are never followed.
-function Find-OldBuilds($roots, $keepOut, $skip) {
-    # Plain method calls and a hashtable: a whole disk has hundreds of thousands of folders.
-    $seen = @{}; $count = 0
-    $no = @{}; foreach ($k in $skip) { $no[$k] = $true }
-    $hidden = [int][IO.FileAttributes]"ReparsePoint, Hidden, System"
-    foreach ($root in $roots) {
-        Note "Searching $root ..."
-        $todo = New-Object Collections.Stack
-        $todo.Push([IO.DirectoryInfo]::new((Get-LongPath $root)))
+# The search itself is C#: a disk can have a million folders, and PowerShell alone would take many minutes for them.
+# It only reads folder names. Each root gets two threads and goes from the upper folders down; links are never followed.
+$searchCode = @"
+using System; using System.Collections.Concurrent; using System.Collections.Generic; using System.IO; using System.Threading; using System.Threading.Tasks;
+public class MbxSetupSearch {
+    public readonly ConcurrentQueue<string> Found = new ConcurrentQueue<string>();
+    public volatile bool Stop; public volatile string Current = ""; public int Folders;
+    readonly List<Walk> walks = new List<Walk>(); readonly HashSet<string> names, paths;
+    class Walk { public string Root; public int Open; public readonly ConcurrentQueue<string> Todo = new ConcurrentQueue<string>(); }
+    static string Plain(string p) { return p.StartsWith(@"\\?\UNC\") ? @"\\" + p.Substring(8) : p.StartsWith(@"\\?\") ? p.Substring(4) : p; }
+    static string Long(string p) { return p.StartsWith(@"\\?\") ? p : p.StartsWith(@"\\") ? @"\\?\UNC\" + p.Substring(2) : @"\\?\" + p; }
+    public MbxSetupSearch(string[] roots, string[] skipNames, string[] skipPaths) {
+        names = new HashSet<string>(skipNames, StringComparer.OrdinalIgnoreCase);
+        paths = new HashSet<string>(skipPaths, StringComparer.OrdinalIgnoreCase);
+        foreach (string r in roots) {
+            string root = r.TrimEnd('\\'); paths.Add(root);   // a root inside another one is searched once
+            Walk w = new Walk { Root = r, Open = 1 }; w.Todo.Enqueue(Long(r)); walks.Add(w);
+        }
+        foreach (Walk one in walks) for (int i = 0; i < 2; i++) {
+            Walk w = one; Thread t = new Thread(() => Run(w)); t.IsBackground = true; t.Priority = ThreadPriority.BelowNormal; t.Start();
+        }
+    }
+    public string[] Unfinished() { List<string> l = new List<string>(); foreach (Walk w in walks) if (Volatile.Read(ref w.Open) > 0) l.Add(w.Root); return l.ToArray(); }
+    void Run(Walk w) {
+        while (!Stop && Volatile.Read(ref w.Open) > 0) {
+            string dir;
+            if (!w.Todo.TryDequeue(out dir)) { Thread.Sleep(2); continue; }
+            try { Look(w, dir); } catch (Exception) { } finally { Interlocked.Decrement(ref w.Open); }
+        }
+    }
+    void Look(Walk w, string dir) {
+        Interlocked.Increment(ref Folders);
+        string path = Plain(dir).TrimEnd('\\'); Current = path;
+        DirectoryInfo[] subs = new DirectoryInfo(dir).GetDirectories();
+        foreach (DirectoryInfo s in subs) if (s.Name.Equals("conda-meta", StringComparison.OrdinalIgnoreCase)) return;   // a Python environment
+        foreach (DirectoryInfo s in subs) {
+            if ((s.Attributes & (FileAttributes.ReparsePoint | FileAttributes.Hidden | FileAttributes.System)) != 0) continue;
+            string name = s.Name, full = path + "\\" + name;
+            if (name.Equals("target", StringComparison.OrdinalIgnoreCase)) {
+                if (File.Exists(Long(path + "\\Cargo.toml")) && File.Exists(Long(full + "\\CACHEDIR.TAG"))) Found.Enqueue(path);
+                continue;
+            }
+            if (names.Contains(name) || paths.Contains(full)) continue;
+            if ((name.Equals("venv", StringComparison.OrdinalIgnoreCase) || name.Equals("env", StringComparison.OrdinalIgnoreCase)) && File.Exists(Long(full + "\\pyvenv.cfg"))) continue;
+            if (path.Length == 2 && (name.Equals("Windows", StringComparison.OrdinalIgnoreCase) || name.Equals("ProgramData", StringComparison.OrdinalIgnoreCase)
+                || name.StartsWith("Program Files", StringComparison.OrdinalIgnoreCase))) continue;
+            Interlocked.Increment(ref w.Open); w.Todo.Enqueue(Long(full));
+        }
+    }
+    // The size of each folder; below zero: the time was up, and this much was counted so far.
+    // Cargo hard-links its programs: the same name, size and time means the same file, counted once.
+    public static long[] Sizes(string[] dirs, int seconds) {
+        long[] sizes = new long[dirs.Length]; DateTime end = seconds > 0 ? DateTime.UtcNow.AddSeconds(seconds) : DateTime.MaxValue;
+        Parallel.For(0, dirs.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i => {
+            long sum = 0; bool all = true; HashSet<string> seen = new HashSet<string>(); Stack<DirectoryInfo> todo = new Stack<DirectoryInfo>();
+            todo.Push(new DirectoryInfo(Long(dirs[i])));
+            while (todo.Count > 0) {
+                if (DateTime.UtcNow > end) { all = false; break; }
+                try {
+                    foreach (FileSystemInfo x in todo.Pop().EnumerateFileSystemInfos()) {
+                        if ((x.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+                        DirectoryInfo d = x as DirectoryInfo; if (d != null) { todo.Push(d); continue; }
+                        long n = ((FileInfo)x).Length;
+                        if (seen.Add(x.Name + "/" + n + "/" + x.LastWriteTimeUtc.Ticks)) sum += n;
+                    }
+                } catch (Exception) { }
+            }
+            sizes[i] = all ? sum : -sum - 1;
+        });
+        return sizes;
+    }
+}
+"@
+# Tools' own folders, which hold very many files and no projects of yours.
+$skipNames = "AppData", "node_modules", ".git", ".cargo", ".rustup", '$Recycle.Bin', "__pycache__", "site-packages", "dist-packages", ".venv", "steamapps"
+function Test-FastSearch {
+    if (-not ("MbxSetupSearch" -as [type])) { try { Add-Type -TypeDefinition $searchCode -ErrorAction Stop } catch { return $false } }   # some companies forbid it
+    [bool]("MbxSetupSearch" -as [type])
+}
+# Projects with a `target` folder below the roots. Sets $script:unfinished to the roots that were not searched to the end.
+function Find-Targets($roots, $skip, $seconds) {
+    $script:unfinished = @()
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    $show = { param($n, $where) Write-Progress -Activity "Searching for old build folders" -Status "$n folders in $([int]$clock.Elapsed.TotalSeconds) s: $where" }
+    if (Test-FastSearch) {
+        $search = New-Object MbxSetupSearch ([string[]]$roots), ([string[]]$skipNames), ([string[]]@($skip))
+        try {
+            while (($left = @($search.Unfinished())) -and (-not $seconds -or $clock.Elapsed.TotalSeconds -lt $seconds)) { & $show $search.Folders $search.Current; Start-Sleep -Milliseconds 200 }
+            $script:unfinished = $left
+        } finally { $search.Stop = $true }   # also after Ctrl+C
+        $search.Found.ToArray()
+    } else {
+        $seen = @{}; $count = 0; $shown = -1000
+        $no = @{}; foreach ($k in $skip) { $no[$k] = $true }
+        $hidden = [int][IO.FileAttributes]"ReparsePoint, Hidden, System"
+        $todo = New-Object Collections.Queue
+        foreach ($root in $roots) { $todo.Enqueue([IO.DirectoryInfo]::new((Get-LongPath $root))) }
         while ($todo.Count) {
-            $dir = $todo.Pop()
-            $path = $dir.FullName
-            if ($path.StartsWith("\\?\")) { $path = Get-ShortPath $path }
-            $path = $path.TrimEnd("\")
+            if ($seconds -and $clock.Elapsed.TotalSeconds -ge $seconds) {
+                $script:unfinished = @($todo | ForEach-Object { [IO.Path]::GetPathRoot((Get-ShortPath $_.FullName)) } | Sort-Object -Unique); break
+            }
+            $dir = $todo.Dequeue()
+            $path = (Get-ShortPath $dir.FullName).TrimEnd("\")
             if ($seen.ContainsKey($path)) { continue }
-            $seen[$path] = $true
-            if (++$count % 500 -eq 0) { Write-Progress -Activity "Searching for old build folders" -Status "$count folders: $path" }
+            $seen[$path] = $true; $count++
+            if ($clock.ElapsedMilliseconds - $shown -ge 500) { $shown = $clock.ElapsedMilliseconds; & $show $count $path }
             try { $subs = $dir.GetDirectories() } catch { continue }
+            if (@($subs | ForEach-Object { $_.Name }) -contains "conda-meta") { continue }
             foreach ($s in $subs) {
                 if ([int]$s.Attributes -band $hidden) { continue }
                 $name = $s.Name
-                if ($name -eq "target") { if (Test-OldBuild $path $keepOut) { $path }; continue }
-                if ($name -eq "AppData" -or $name -eq "node_modules" -or $name -eq '$Recycle.Bin') { continue }
+                if ($name -eq "target") { if ([IO.File]::Exists((Get-LongPath "$path\Cargo.toml")) -and [IO.File]::Exists((Get-LongPath "$path\target\CACHEDIR.TAG"))) { $path }; continue }
+                if ($skipNames -contains $name -or $no.ContainsKey("$path\$name")) { continue }
+                if ("venv", "env" -contains $name -and [IO.File]::Exists((Get-LongPath "$path\$name\pyvenv.cfg"))) { continue }
                 if ($path.Length -eq 2 -and $name -match '^(Windows|ProgramData|Program Files.*)$') { continue }
-                if ($no.ContainsKey("$path\$name")) { continue }
-                $todo.Push($s)
+                $todo.Enqueue($s)
             }
         }
     }
     Write-Progress -Activity "Searching for old build folders" -Completed
+}
+# Sizes of folders, in the same order; below zero: not counted to the end.
+function Get-FolderSizes($dirs, $seconds) {
+    if (Test-FastSearch) { return ,[MbxSetupSearch]::Sizes([string[]]$dirs, $seconds) }
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    ,@(foreach ($d in $dirs) { if ($seconds -and $clock.Elapsed.TotalSeconds -ge $seconds) { -1 } else { Get-FolderSize $d } })
 }
 function Format-Size($bytes) { if ($bytes -ge 1GB) { "{0:N1} GiB" -f ($bytes / 1GB) } else { "{0:N0} MiB" -f ($bytes / 1MB) } }
 function Building { [bool](Get-Process cargo, rustc, mbx, clippy-driver, rustdoc -ErrorAction SilentlyContinue) }
 function Format-Folders($n) { "$n folder$(if ($n -ne 1) { 's' })" }
 
 # $planned: settings that a preview has not written yet.
-function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
+# $seconds: stop the search after that time (0: search everything).
+function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned, $seconds = 0) {
     $config = Read-MbxConfig
     function Get-Setting($key) {
         $v = [Environment]::GetEnvironmentVariable("MBX_" + ($key -replace '\.', '_').ToUpper())
@@ -414,24 +520,32 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
         $roots = @($env:USERPROFILE) + @(Get-Volume | Where-Object { $_.DriveType -eq "Fixed" -and $_.DriveLetter } | Sort-Object DriveLetter | ForEach-Object { "$($_.DriveLetter):\" })
         $skip = $keepOut + @(Split-Path $env:USERPROFILE)   # not the profiles of other users
     }
-    $old = @(Find-OldBuilds $roots $keepOut $skip | ForEach-Object {
-        $project = $_
+    Note "Searching $($roots -join ', ') ...$(if ($seconds) { " (at most $seconds seconds)" } else { ' (minutes on big disks; Ctrl+C stops it, nothing is changed yet)' })"
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    $projects = @(Find-Targets $roots $skip $seconds | Sort-Object -Unique | Where-Object { Test-OldBuild $_ $keepOut })
+    $took = [int]$clock.Elapsed.TotalSeconds
+    $sizes = if ($projects) { Note "Measuring $(Format-Folders $projects.Count) ..."; Get-FolderSizes @($projects | ForEach-Object { "$_\target" }) $(if ($seconds) { 30 } else { 0 }) }
+    $i = 0
+    $old = @($projects | ForEach-Object {
+        $project = $_; $size = [long]@($sizes)[$i++]
         $times = foreach ($n in ".rustc_info.json", "debug", "release") {
             $x = Get-LongPath "$project\target\$n"
             if ([IO.File]::Exists($x) -or [IO.Directory]::Exists($x)) { [IO.File]::GetLastWriteTime($x) }
         }
-        [pscustomobject]@{ Project = $project; Size = Get-FolderSize "$project\target"; Built = ($times | Sort-Object | Select-Object -Last 1)
+        [pscustomobject]@{ Project = $project; Size = $(if ($size -lt 0) { -$size - 1 } else { $size }); Exact = $size -ge 0; Built = ($times | Sort-Object | Select-Object -Last 1)
             Movable = [IO.Path]::GetPathRoot($project) -eq [IO.Path]::GetPathRoot($targets) }
     } | Sort-Object Size -Descending)
+    $more = if ($old | Where-Object { -not $_.Exact }) { "more than " }
     $leftOut = "$(Format-Folders $script:unsure.Count) left out, because git could not say whether it tracks files there: $(@($script:unsure.Keys | Sort-Object | Select-Object -First 5) -join ', ')"
+    if ($script:unfinished) { Note "After $took seconds the time was up: not searched to the end: $($script:unfinished -join ', '). To search everything: $again" }
     if (-not $old) { Note "No old build folders found."; if ($script:unsure.Count) { Note $leftOut }; return }
     $total = [long]($old | Measure-Object Size -Sum).Sum
     $movable = @($old | Where-Object { $_.Movable })
     foreach ($o in $old | Select-Object -First 15) {
-        Note ("{0,10}  built {1,4} days ago  {2}\target" -f (Format-Size $o.Size), [int][math]::Floor(((Get-Date) - $o.Built).TotalDays), $o.Project)
+        Note ("{0,10}  built {1,4} days ago  {2}\target" -f "$(if (-not $o.Exact) { '>' })$(Format-Size $o.Size)", [int][math]::Floor(((Get-Date) - $o.Built).TotalDays), $o.Project)
     }
     if ($old.Count -gt 15) { Note "and $($old.Count - 15) more" }
-    Note "Total: $(Format-Size $total) in $(Format-Folders $old.Count)."
+    Note "Total: $more$(Format-Size $total) in $(Format-Folders $old.Count)."
     if ($script:unsure.Count) { Note $leftOut }
     Note "Moved folders keep their contents, so the next build can go on from them; moving frees no space."
     Note "A target folder can hold programs you built and still use."
@@ -451,7 +565,7 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
                 Note "     They are bigger than its budget of $budget, so it will soon delete the oldest ones."
             }
         } else { Note "  (Moving into mbx: not possible, $(if (-not $haveMbx) { 'mbx is not installed' } else { 'none is on the same drive as its cache' }).)" }
-        Note "  2) Delete them now: frees about $(Format-Size $total)"
+        Note "  2) Delete them now: frees $(if ($more) { $more } else { "about " })$(Format-Size $total)"
         Note "  3) Leave them [Enter]"
         if ($DryRun) { Note "[dry run] would ask here; nothing is changed."; return }
         $answer = "$(Ask 'Your choice')".Trim()
@@ -573,6 +687,13 @@ param(
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+# Another program (a virus scanner, a backup) may be reading the file at that moment: wait up to 10 seconds.
+function Move-File($from, $to) {
+    foreach ($try in 1..20) {
+        try { Move-Item $from $to -Force -ErrorAction Stop; return }
+        catch { if ($try -eq 20 -or -not (Test-Path $from)) { throw }; Start-Sleep -Milliseconds 500 }
+    }
+}
 function Run([scriptblock]$command) { $ErrorActionPreference = "Continue"; & $command }   # a warning on stderr is no error
 $log = Join-Path $PSScriptRoot "update.log"
 function Log($text) {
@@ -648,9 +769,9 @@ try {
         if ((Get-Date) -ge $end) { Log "mbx $new is ready, but a build is running: trying again next time."; exit 2 }
         Start-Sleep 30
     }
-    Move-Item $Exe $previous -Force
+    Move-File $Exe $previous
     try {
-        Move-Item "$Exe.new" $Exe
+        Move-File "$Exe.new" $Exe
         Run { & $Exe settings ls } | Out-Null      # a file it cannot read at all; Setup below also stops at a setting that it does not know
         if ($LASTEXITCODE -ne 0) { throw "mbx $new cannot read your config.toml" }
         if (-not (Setup)) { throw "mbx $new setup failed" }      # refreshes the Cargo shim, which must match mbx
@@ -665,8 +786,8 @@ try {
     } catch {
         $why = $_.Exception.Message
         # A running file cannot be deleted on Windows, but it can be renamed.
-        if (Test-Path $Exe) { Move-Item $Exe "$Exe.failed-$([guid]::NewGuid())" -Force }
-        Move-Item $previous $Exe -Force
+        if (Test-Path $Exe) { Move-File $Exe "$Exe.failed-$([guid]::NewGuid())" }
+        Move-File $previous $Exe
         try { [void](Setup) } catch { }
         Remove-Item "$Exe.failed-*" -Force -ErrorAction SilentlyContinue
         throw "$why. Went back to mbx $have."
@@ -768,16 +889,66 @@ if ($buildMain -and -not (Get-RealCargo)) {
 
 $wantUpdates = [bool]$AutoUpdate
 if (-not ($AutoUpdate -or $KeepVersion -or $task -or $WithFixes -or $DryRun -or $NoSystemChanges -or $env:CI) -and (-not $found -or ($origin -eq "script" -and -not $ownBuild) -or ($buildMain -and $origin -eq "cargo"))) {
-    try { $wantUpdates = (Read-Host "    Keep mbx up to date automatically? Once a day, official releases only (from 2.6.0 on), 3 days after they come out [Y/n]") -notmatch '^\s*n' }
-    catch { Note "No answer possible here: automatic updates stay off (-AutoUpdate turns them on)." }
+    $answer = Ask "Keep mbx up to date automatically? Once a day, official releases only (from 2.6.0 on), 3 days after they come out [Y/n]"
+    $wantUpdates = $null -ne $answer -and $answer -notmatch '^\s*n'
+    if ($null -eq $answer) { Note "No answer possible here: automatic updates stay off (-AutoUpdate turns them on)." }
 }
+
+# The questions of the later steps come now, before the long build.
+# Internal drives that can be written to, the one to prefer first: not a hard disk with moving parts, then most free space.
+function Get-GoodVolumes($fileSystem) {
+    $all = foreach ($v in Get-Volume | Where-Object { $_.FileSystem -eq $fileSystem -and $_.DriveLetter }) {
+        $ok = $v.DriveType -eq "Fixed"; $slow = $false
+        try {
+            $disk = Get-Partition -DriveLetter $v.DriveLetter -ErrorAction Stop | Get-Disk -ErrorAction Stop | Select-Object -First 1
+            if ($disk.IsReadOnly -or "USB", "SD", "MMC", "1394" -contains "$($disk.BusType)") { $ok = $false }
+            $slow = "$((Get-PhysicalDisk -ErrorAction Stop | Where-Object { $_.DeviceId -eq "$($disk.Number)" }).MediaType)" -eq "HDD"
+        } catch { }   # Windows does not say: go by the drive type
+        [pscustomobject]@{ Volume = $v; Ok = $ok; Slow = $slow; FreeGB = [math]::Floor($v.SizeRemaining / 1GB) }
+    }
+    $all | Sort-Object Slow, @{ Expression = "FreeGB"; Descending = $true }
+}
+$refs = $null; $hostVol = $null; $why = $null; $notRefs = @()
+if (-not ($NoDevDrive -or $NoSystemChanges -or $env:MBX_CACHE_DIR -or ($config["cache_dir"] -and -not $UseOurSettings))) {
+    $all = @(Get-GoodVolumes "ReFS")
+    $good = @($all | Where-Object { $_.Ok -and ($_.FreeGB -ge 40 -or (Test-Path "$($_.Volume.DriveLetter):\mbx")) })
+    $notRefs = @($all | Where-Object { $good -notcontains $_ } | ForEach-Object { "$($_.Volume.DriveLetter):" })
+    if ($good) { $refs = $good[0].Volume }
+    else {
+        $disks = @(Get-GoodVolumes "NTFS" | Where-Object { $_.Ok })
+        $need = if ($SizeGB -gt 0) { $SizeGB + 20 } else { 84 }
+        $best = @($disks | Where-Object { $_.FreeGB -ge $need }) + $disks | Select-Object -First 1
+        $freeGB = if ($best) { $hostVol = $best.Volume; $best.FreeGB } else { 0 }
+        $asked = $SizeGB -gt 0
+        if (-not $asked) { $SizeGB = [math]::Max(64, [math]::Min(200, [math]::Floor($freeGB / 2 / 10) * 10)) }
+        if (-not (Get-Command Format-Volume).Parameters.ContainsKey("DevDrive")) {
+            $why = "this Windows cannot make Dev Drives (it needs Windows 11 22H2 or later)"
+        } elseif (-not $hostVol) {
+            $why = "no internal NTFS drive was found for the Dev Drive file"
+        } elseif ($SizeGB -gt $freeGB - 20) {
+            $why = "drive $($hostVol.DriveLetter): has only $freeGB GB free, and a $SizeGB GB Dev Drive needs $($SizeGB + 20) GB"
+        } elseif (-not $asked -and -not $DryRun) {
+            $max = $freeGB - 20
+            foreach ($try in 1..3) {
+                $answer = "$(Ask "Dev Drive for the cache: $($hostVol.DriveLetter): has $freeGB GB free, so a file there that can grow to $SizeGB GB. Enter = yes, or another size in GB (50 to $max)")".Trim() -replace '\s*GB?$', ''
+                if (-not $answer) { break }
+                $n = 0
+                if ([int]::TryParse($answer, [ref]$n) -and $n -ge 50 -and $n -le $max) { $SizeGB = $n; break }
+                Note "Please type a whole number from 50 to $max, or just Enter$(if ($try -eq 3) { ". Going on with $SizeGB GB" })."
+            }
+        }
+    }
+}
+$answer = if (-not $NoSystemChanges -and -not $DryRun) { Ask "At the end, look for old build folders of plain Cargo on your disks (up to about a minute; nothing is changed without another question)? [Y/n]" }
+$searchOld = $null -ne $answer -and $answer -notmatch '^\s*n'
 
 # ---------------------------------------------------------------- 1. mbx itself
 Say "Step 1 of 7: mbx itself"
 $mbx = $null
 # Releases before 2.6.0 do not know this setting (-FastFirstEdit) and would stop at every build. Take it out first.
-if (-not $buildMain -and $latest -and $latest -lt [version]"2.6.0" -and $config["shared_incremental_any_path"] -and ((-not $early -and -not $ownBuild) -or ($Release -and -not $KeepVersion))) {
-    Act "Remove shared_incremental_any_path from ${configFile}: mbx $latest does not know it" {
+if (-not $buildMain -and $latest -and $latest -lt [version]"2.6.0" -and $config["shared_incremental_any_path"] -and
+    (-not $have -or ($early -and $Release -and -not $KeepVersion) -or "$(Get-ConfigError $found[0])" -match "shared_incremental_any_path")) {   # an mbx that stays is asked whether it knows it
+    Act "Remove shared_incremental_any_path from ${configFile}: mbx $(if ($have) { $have } else { $latest }) does not know it" {
         $copy = "$configFile.before-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
         Copy-Item $configFile $copy
         Note "(your settings file was copied to $copy first)"
@@ -817,22 +988,27 @@ if ($buildMain) {
             Remove-Item "$mbx.failed-*", "$mbx.new" -Force -ErrorAction SilentlyContinue
             Copy-Item $fresh "$mbx.new"
             $keep = if ($origin -eq "script") { "$mbx.previous" } else { "$mbx.before-$startStamp" }   # not used until now: may be yours
-            $old = if (Test-Path $mbx) { Move-Item $mbx $keep -Force; $keep }
+            $old = if (Test-Path $mbx) {
+                try { Move-File $mbx $keep } catch { throw "Another program is using $mbx, so it cannot be replaced: $($_.Exception.Message) $kept Run this again in a moment." }
+                $keep
+            }
             try {
-                Move-Item "$mbx.new" $mbx
+                Move-File "$mbx.new" $mbx
                 if (-not $NoSystemChanges -and -not (Invoke-MbxSetup $mbx)) { throw "mbx setup failed" }
                 # Microsoft Defender's answer can take more than two minutes; once it is there, the next look at the file sets it off.
                 Note "Watching for 3 minutes whether a virus scanner blocks the new mbx (if so, the old one comes back)..."
                 foreach ($i in 1..19) {
-                    if ($blocked = Get-BlockedFile $mbx) { throw "$blocked is gone or cannot be opened. $blockedText" }
+                    $blocked = Get-BlockedFile $mbx
+                    if ($blocked) { Start-Sleep -Seconds 2; $blocked = Get-BlockedFile $mbx }   # or was it only in use for a moment?
+                    if ($blocked) { throw "$blocked is gone or cannot be opened. $blockedText" }
                     if ($i -lt 19) { Start-Sleep -Seconds 10 }
                 }
             } catch {
                 $what = $_.Exception.Message
-                if (Test-Path $mbx) { Move-Item $mbx "$mbx.failed-$([guid]::NewGuid())" -Force -ErrorAction SilentlyContinue }   # a running file can be renamed, not deleted
+                if (Test-Path $mbx) { try { Move-File $mbx "$mbx.failed-$([guid]::NewGuid())" } catch { } }   # a running file can be renamed, not deleted
                 Remove-Item "$mbx.new" -Force -ErrorAction SilentlyContinue
                 if ($old) {
-                    try { Move-Item $old $mbx -Force }
+                    try { Move-File $old $mbx }
                     catch {   # the blocked file can be neither opened nor moved
                         if (-not $NoSystemChanges) { Remove-Item (Join-Path $env:LOCALAPPDATA "mbx\bin\cargo.exe") -Force -ErrorAction SilentlyContinue }
                         throw "The new mbx main could not be set up: $what. The old mbx could not be put back either; it is $old. Plain cargo works without mbx. Run this script with -Release."
@@ -977,26 +1153,12 @@ if ($NoDevDrive -or $NoSystemChanges) {
     elseif ($vol.FileSystem -eq "ReFS") { $devDriveGB = [math]::Floor($vol.Size / 1GB); Note "mbx already uses $own, on a ReFS drive: keeping it." }
     else { Note "mbx already uses ${own}: keeping it. That drive is $($vol.FileSystem), so each clone gets full copies; -UseOurSettings sets up a Dev Drive instead." }
 } else {
-    $refs = Get-Volume | Where-Object { $_.FileSystem -eq "ReFS" -and $_.DriveLetter } | Sort-Object SizeRemaining -Descending | Select-Object -First 1
+    if ($notRefs) { Note "Not used: ReFS volume $($notRefs -join ', ') (removable, read-only, or less than 40 GB free)." }
     if ($refs) {
         $cacheDir = "$($refs.DriveLetter):\mbx"
-        $devDriveGB = [math]::Floor($refs.Size / 1GB)
-        Note "Using the existing ReFS volume $($refs.DriveLetter): ($devDriveGB GB, $([math]::Floor($refs.SizeRemaining / 1GB)) GB free)."
-    } else {
-        $hostVol = Get-Volume | Where-Object { $_.DriveType -eq "Fixed" -and $_.FileSystem -eq "NTFS" -and $_.DriveLetter } |
-            Sort-Object SizeRemaining -Descending | Select-Object -First 1
-        $freeGB = if ($hostVol) { [math]::Floor($hostVol.SizeRemaining / 1GB) } else { 0 }
-        if ($SizeGB -le 0) {
-            $SizeGB = [math]::Max(64, [math]::Min(400, [math]::Floor($freeGB / 2 / 10) * 10))
-        }
-        $why = $null
-        if (-not (Get-Command Format-Volume).Parameters.ContainsKey("DevDrive")) {
-            $why = "this Windows cannot make Dev Drives (it needs Windows 11 22H2 or later)"
-        } elseif (-not $hostVol) {
-            $why = "no fixed NTFS drive was found for the Dev Drive file"
-        } elseif ($SizeGB -gt $freeGB - 20) {
-            $why = "drive $($hostVol.DriveLetter): has only $freeGB GB free, and a $SizeGB GB Dev Drive needs $($SizeGB + 20) GB"
-        }
+        # Where mbx has been before, most of what is used is its own. Elsewhere it gets a share of what is free.
+        $devDriveGB = [math]::Floor($(if (Test-Path $cacheDir) { $refs.Size } else { $refs.SizeRemaining }) / 1GB)
+        Note "Using the existing ReFS volume $($refs.DriveLetter): ($([math]::Floor($refs.Size / 1GB)) GB, $([math]::Floor($refs.SizeRemaining / 1GB)) GB free)."
     }
     if (-not $refs -and $why) {
         Write-Warning "No Dev Drive: $why."
@@ -1005,7 +1167,9 @@ if ($NoDevDrive -or $NoSystemChanges) {
     } elseif (-not $refs) {
         if (-not $VhdFolder) { $VhdFolder = "$($hostVol.DriveLetter):\DevDrive" }
         if (-not $DriveLetter) {
-            $used = (Get-PSDrive -PSProvider FileSystem).Name
+            # Network drives count too, also those that are not connected right now.
+            $used = @((Get-PSDrive -PSProvider FileSystem).Name) + @([IO.DriveInfo]::GetDrives() | ForEach-Object { $_.Name.Substring(0, 1) }) +
+                @(Get-ChildItem HKCU:\Network -ErrorAction SilentlyContinue | ForEach-Object { $_.PSChildName })
             $DriveLetter = @("R", "M", "X", "Y", "Z", "Q", "P", "O") | Where-Object { $used -notcontains $_ } | Select-Object -First 1
             if (-not $DriveLetter) { throw "No free drive letter; pass -DriveLetter." }
         }
@@ -1013,7 +1177,7 @@ if ($NoDevDrive -or $NoSystemChanges) {
         $vhd = Join-Path $VhdFolder "mbx-devdrive.vhdx"
         $devDriveGB = $SizeGB
         $cacheDir = "${DriveLetter}:\mbx"
-        Note "Drive $($hostVol.DriveLetter): has the most free space ($freeGB GB): a $SizeGB GB Dev Drive file there, as ${DriveLetter}:."
+        Note "Drive $($hostVol.DriveLetter): has $freeGB GB free: a $SizeGB GB Dev Drive file there, as ${DriveLetter}:."
         Note "The file grows only as the cache fills; $SizeGB GB is its ceiling."
         try {
         Act "Create $vhd ($SizeGB GB, dynamically expanding), format it as a ReFS Dev Drive, mount it as ${DriveLetter}:" {
@@ -1167,8 +1331,10 @@ Act "mbx doctor" { Run { & $mbx doctor } }
 Say "Step 6 of 7: old build folders"
 if ($NoSystemChanges) {
     Note "Test mode: skipped."
+} elseif (-not $searchOld) {
+    Note "$(if ($DryRun) { '[dry run] The setup asks whether to search for them (up to about a minute).' } else { 'Not searched.' }) To do only this step, at any time: & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -OldBuilds ask"
 } else {
-    try { Invoke-OldBuilds "ask" "" $mbx ([bool]($DryRun -or (Test-Path "$mbx"))) $settings }
+    try { Invoke-OldBuilds "ask" "" $mbx ([bool](Test-Path "$mbx")) $settings 60 }
     catch { Write-Warning "Old build folders: $($_.Exception.Message) The rest of the setup goes on." }
 }
 

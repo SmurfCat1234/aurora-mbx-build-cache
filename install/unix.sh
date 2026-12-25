@@ -3,7 +3,8 @@
 # "Faster Rust builds for Aurora Viewer with mbx":
 # https://smurfcat1234.github.io/aurora-mbx-build-cache/#7-install-and-use
 #
-# Run it in a terminal (no sudo needed; it only writes inside your home folder):
+# Run it in a terminal (no sudo needed, it only writes inside your home folder; the one exception is the
+# btrfs volume on Linux, which you have to ask for or say yes to):
 #
 #   curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh
 #
@@ -25,6 +26,11 @@
 #   ... | sh -s -- --fast-first-edit    also make the first edit in a new clone fast (needs mbx main or 2.6.0, and
 #       Rust 1.100). Only helps when the clone gets the app from the cache, which Aurora does not do yet without our
 #       patch. Costs about 1 GB per commit you build.
+#   ... | sh -s -- --btrfs-volume       Linux with systemd: put mbx's cache on a btrfs volume in a file (needs sudo and
+#       --btrfs-volume=100G             btrfs-progs), so that clones can share file blocks on an ext4 computer. Without a
+#                                       size: half the free space (needs 40 GiB), 20 to 200, on WSL at most 50. At least 10G.
+#   ... | sh -s -- --no-btrfs-volume    do not ask about that volume
+#   ... | sh -s -- --remove-btrfs-volume      only remove that volume (asks first; =yes does not ask)
 #
 # What it does. It first looks at what is there; every step is skipped when it is already done.
 # Another cache tool (sccache, kache, cachepot, ccache) set as Cargo's rustc wrapper does not work
@@ -45,6 +51,13 @@
 #      (Aurora's build gate), and a size budget from the free space where the cache lives
 #      (half of it, 20 to 200 GiB; on WSL at most 50). Values you set yourself stay, except
 #      the first one: Aurora is not cached at all without it. config.toml is copied first.
+#      Linux with systemd, only with --btrfs-volume or a yes: first puts the cache on a btrfs volume. It is one
+#      sparse file, ~/.local/share/mbx-setup/mbx-btrfs.img, mounted on /var/lib/mbxcache by a unit of its own,
+#      /etc/systemd/system/var-lib-mbxcache.mount (/etc/fstab is not touched); the budget is then 80 % of its size.
+#      Builds start from an empty cache there. Every sudo command is printed, and a failed step is undone. It
+#      asks only on ext2/3/4 with 40 GiB free, without a cache_dir of yours and before mbx has a cache. Without
+#      the option and without your yes, sudo is not used. The file reserves no space: a full disk makes builds
+#      fail. It is a cache: leave it out of backups.
 #   4. Checks the filesystem (clone-capable or not) and runs `mbx doctor`.
 #   5. Old build folders: if you say yes at the start, searches all disks of this computer for `target`
 #      folders that plain Cargo left there (no time limit, hidden folders too), lists them and asks whether
@@ -74,6 +87,9 @@ OLD_IN=
 ONLY_OLD=0
 SWITCH_OFF=0
 FAST=0
+VOL_WANT=ask
+VOL_SIZE=
+REMOVE_VOL=
 for arg in "$@"; do
   case $arg in
     --with-fixes) WITH_FIXES=1 ;;
@@ -88,6 +104,19 @@ for arg in "$@"; do
     --old-builds-in=?*) OLD_IN=${arg#*=}; ONLY_OLD=1 ;;
     --switch-off-other-cache) SWITCH_OFF=1 ;;
     --fast-first-edit) FAST=1 ;;
+    --btrfs-volume|--btrfs-volume=*)
+      [ "$VOL_WANT" != no ] || { echo "Use either --btrfs-volume or --no-btrfs-volume." >&2; exit 2; }
+      VOL_WANT=yes
+      case $arg in *=*)
+        VOL_SIZE=${arg#*=}; VOL_SIZE=${VOL_SIZE%iB}; VOL_SIZE=${VOL_SIZE%[Gg]}
+        case $VOL_SIZE in ''|0*|*[!0-9]*|???????*) echo "--btrfs-volume takes a size in GiB, for example --btrfs-volume=100G." >&2; exit 2 ;; esac
+        [ "$VOL_SIZE" -ge 10 ] || { echo "The btrfs volume needs at least 10G." >&2; exit 2; } ;;
+      esac ;;
+    --no-btrfs-volume)
+      [ "$VOL_WANT" != yes ] || { echo "Use either --btrfs-volume or --no-btrfs-volume." >&2; exit 2; }
+      VOL_WANT=no ;;
+    --remove-btrfs-volume) REMOVE_VOL=ask ;;
+    --remove-btrfs-volume=yes) REMOVE_VOL=yes ;;
     -h|--help)
       if [ -f "$0" ] && grep -q "^# Set up the mbx (Mr Boxington) Rust build cache" "$0"; then sed -n "2,/^set -eu/p" "$0"   # from a pipe, $0 is the shell
       else echo "All options: https://github.com/SmurfCat1234/aurora-mbx-build-cache#7-install-and-use (or save this script to a file and run it with --help)"; fi
@@ -97,6 +126,7 @@ for arg in "$@"; do
 done
 if [ "$WITH_FIXES" = 1 ] && [ "$TAKE_RELEASE" = 1 ]; then echo "Use either --release or --with-fixes." >&2; exit 2; fi
 if [ "$AUTO" = yes ] && [ "$KEEP" = 1 ]; then echo "Use either --auto-update or --keep-version." >&2; exit 2; fi
+if [ -n "$REMOVE_VOL" ] && { [ "$VOL_WANT" != ask ] || [ "$RESTORE" = 1 ] || [ "$ONLY_OLD" = 1 ] || [ "$AUTO" = no ]; }; then echo "--remove-btrfs-volume goes alone." >&2; exit 2; fi
 case $OLD_IN in "~") OLD_IN=$HOME ;; "~/"*) OLD_IN=$HOME/${OLD_IN#??} ;; esac   # the shell leaves ~ after = as it is
 
 say() { printf '\033[36m==> %s\033[0m\n' "$*"; }
@@ -397,7 +427,7 @@ old_builds() {
       [ ! -e "$f" ] || { t=$(mtime "$f"); t=${t:-0}; [ "$t" -le "$newest" ] || newest=$t; }
     done
     [ "$newest" != 0 ] || { newest=$(mtime "$d"); newest=${newest:-0}; }
-    [ "$(device "$d")" != "$mbx_disk" ] || { can=1; movable=$((movable + 1)); mtotal=$((mtotal + kb)); }
+    [ "${VOL_DOWN:-0}" = 1 ] || [ "$(device "$d")" != "$mbx_disk" ] || { can=1; movable=$((movable + 1)); mtotal=$((mtotal + kb)); }
     printf '%s %s %s %s\n' "$kb" $(( (now_s - newest) / 86400 )) "$can" "$d" >> "$work/list"
     count=$((count + 1)); total=$((total + kb))
   done 3< "$work/each"
@@ -449,6 +479,7 @@ old_builds() {
       if (s ~ /T/) n *= 1073741824; else if (s ~ /G/) n *= 1048576; else if (s ~ /M/) n *= 1024; else if (s !~ /K/) n /= 1024
       if (total > n) print "yes" }')
     if [ -z "$MBX" ]; then :
+    elif [ "${VOL_DOWN:-0}" = 1 ]; then note "  (They cannot be moved into mbx now: its btrfs volume is not mounted.)"
     elif [ "$movable" = 0 ]; then note "  (They cannot be moved into mbx: its folder $MBX_TARGETS is on another disk.)"
     else
       if [ "$movable" = "$count" ]; then what="them"; else what="$movable of them ($(human "$mtotal"); the others are on another disk than mbx's cache)"; fi
@@ -474,7 +505,8 @@ old_builds() {
   if [ "$choice" = keep ]; then note "Left as they are."
   else
     done_n=0; freed=0
-    [ "$choice" != move ] || [ "$movable" = "$count" ] || note "$((count - movable)) of them are on another disk than mbx's cache and cannot be moved: they stay."
+    if [ "$choice" = move ] && [ "${VOL_DOWN:-0}" = 1 ]; then note "mbx's btrfs volume is not mounted, so nothing can be moved now: they stay."
+    elif [ "$choice" = move ] && [ "$movable" != "$count" ]; then note "$((count - movable)) of them are on another disk than mbx's cache and cannot be moved: they stay."; fi
     trap 'stopped=1' INT; set +e   # Ctrl+C ends the moving or deleting, not the setup
     while read -r kb days can d <&3; do
       [ "$stopped" = 0 ] || break
@@ -512,6 +544,23 @@ old_builds() {
   [ -z "$MBX" ] || note "Projects you build again are taken in by mbx by itself, if they are on the same disk as mbx's cache."
   rm -rf "$work"; trap - INT
 }
+# ---------------------------------------------------------------- where the btrfs volume is (also for --old-builds)
+UNIT=var-lib-mbxcache.mount                       # the name systemd wants for VOL_DIR (not under /mnt: many VMs mount a disk there)
+UNIT_FILE=/etc/systemd/system/var-lib-mbxcache.mount   # these three are set here, never taken from the environment
+VOL_DIR=/var/lib/mbxcache
+SYSTEMD_RUN=/run/systemd/system
+VOL_MARK='# mbx build cache volume:'              # first line of the unit: whose it is, and its file
+VOL_BUDGET='# size budget set for it:'            # second line: what removing it takes back
+VOL_DOWN=0  # 1: mbx's cache is on it, and it is not mounted
+SETUP_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/mbx-setup
+vol_mounted() {  # only a plain "no" (status 1) counts as no: a check that failed or that a signal ended leaves it as in use
+  rc=0
+  if command -v findmnt >/dev/null 2>&1; then findmnt -rn --mountpoint "$1" >/dev/null 2>&1 || rc=$?; else mounted "$1" || rc=$?; fi
+  [ "$rc" != 1 ]
+}
+vol_down() {  # vol_down CACHE_DIR: is the cache on this script's volume, and that not mounted?
+  [ "$OS" = Linux ] && [ "$1" = "$VOL_DIR/mbx" ] && ! vol_mounted "$VOL_DIR" && { [ -e "$UNIT_FILE" ] || [ -e "$SETUP_DIR/mbx-btrfs.img" ]; }
+}
 if [ "$ONLY_OLD" = 1 ]; then
   say "Old build folders (only this step: nothing is installed or set)"
   MBX=$(command -v mbx 2>/dev/null || true)
@@ -519,6 +568,7 @@ if [ "$ONLY_OLD" = 1 ]; then
   if [ "$OLD" = move ] && [ -z "$MBX" ]; then
     echo "--old-builds=move needs an installed mbx, and there is none. Run this script without --old-builds first." >&2; exit 1
   fi
+  ! vol_down "${MBX_CACHE_DIR:-$(configured cache_dir)}" || VOL_DOWN=1
   old_builds
   exit 0
 fi
@@ -541,7 +591,6 @@ if [ "$AUTO" = no ]; then
 fi
 
 # The updater. Step 1 uses it to update an mbx that this script installed; the daily job of step 6 runs the same file.
-SETUP_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/mbx-setup
 MAIN_FILE=$SETUP_DIR/mbx-main.txt   # commit and SHA-256 of the mbx main that this script built last
 UPDATER=$SETUP_DIR/update-mbx.sh
 write_updater() {
@@ -762,6 +811,388 @@ comment_out() {  # comment_out FILE LINE: writes through the file, which may be 
   rm -f "$new"; return $rc
 }
 
+# ---------------------------------------------------------------- the btrfs volume (--btrfs-volume, Linux only)
+# On ext4 files cannot share blocks. This puts mbx's cache on a btrfs volume inside one sparse file, mounted
+# by a systemd unit of its own. /etc/fstab is never touched.
+VOL=        # its mount point, when the cache is on it
+VOL_GIB=0   # its largest size
+VOL_NEW=0   # 1: this run moved the cache there
+VOL_SET=0   # 1: and set the size budget to what fits on it
+
+is_wsl() { [ "$OS" = Linux ] && grep -qi microsoft /proc/version 2>/dev/null; }
+c_free() { df -Pk /mnt/c 2>/dev/null | awk 'NR==2 && $6 == "/mnt/c" { printf "%d", $4 / 1048576 }'; }   # GiB free on C:, seen from WSL
+half_gib() {  # half_gib FREE_GIB: half of it, 20 to 200; on WSL at most 50 and at most half of what C: has, but 10 or more
+  half=$(($1 / 2))
+  [ "$half" -ge 20 ] || half=20
+  [ "$half" -le 200 ] || half=200
+  if is_wsl; then
+    [ "$half" -le 50 ] || half=50
+    c_gib=$(c_free) || c_gib=
+    if [ -n "$c_gib" ] && [ "$((c_gib / 2))" -lt "$half" ]; then half=$((c_gib / 2)); [ "$half" -ge 10 ] || half=10; fi
+  fi
+  echo "$half"
+}
+existing_dir() {  # existing_dir PATH: PATH, or the nearest folder above it that is there
+  p=$1; while [ ! -d "$p" ] && [ "$p" != / ] && [ "$p" != . ]; do p=$(dirname "$p"); done; echo "$p"
+}
+has_files() { [ -n "$(find "$1/" -type f 2>/dev/null | head -n 1)" ]; }
+is_root() { [ "$(id -u)" = 0 ]; }
+as_root() {  # as_root command args...: print it, then run it as root (sudo asks for the password on the terminal)
+  if is_root; then shown=; else shown=sudo; fi
+  for a in "$@"; do
+    case $a in ''|*[!A-Za-z0-9_./=:-]*) a=$(quoted "$a") ;; esac
+    shown="$shown${shown:+ }$a"
+  done
+  note "$shown"
+  if is_root; then "$@" </dev/null; else sudo "$@" </dev/null; fi
+}
+find_mkfs() { command -v mkfs.btrfs || { for f in /usr/sbin/mkfs.btrfs /sbin/mkfs.btrfs; do [ ! -x "$f" ] || { echo "$f"; return 0; }; done; return 1; }; }
+ask_no() {  # ask_no "question": true only for a yes
+  printf '    %s [y/N] ' "$1"
+  read -r answer </dev/tty || answer=n
+  case $answer in [Yy]|[Yy][Ee][Ss]) return 0 ;; *) return 1 ;; esac
+}
+skip() { [ "$VOL_WANT" != yes ] || note "No btrfs volume: $*"; }   # said only when you asked for one
+unit_state() {  # unit: none, ours (vimg is its file) or other (another user's, or not made by this script)
+  unit=none vimg=
+  [ -e "$UNIT_FILE" ] || [ -L "$UNIT_FILE" ] || return 0
+  unit=other
+  line=$(grep "^$VOL_MARK user=" "$UNIT_FILE" 2>/dev/null | head -n 1) || true
+  case $line in "$VOL_MARK user=$(id -un) image="*) unit=ours; vimg=${line#* image=} ;; esac
+}
+unit_text() {  # nofail keeps the unit out of local-fs.target, so a slow or missing disk cannot hold up the boot.
+  # What= is taken as it is, only % is special; RequiresMountsFor= also splits at spaces
+  printf '%s\n' "$VOL_MARK user=$(id -un) image=$img" "$VOL_BUDGET $((VOL_GIB * 80 / 100))GiB" '[Unit]' 'Description=mbx build cache volume' \
+    "RequiresMountsFor=\"$(dirname "$img" | sed 's/%/%%/g')\"" '' '[Mount]' "What=$(printf '%s' "$img" | sed 's/%/%%/g')" \
+    "Where=$VOL_DIR" 'Type=btrfs' \
+    '# nofail must stay: without it the system waits for this disk before it goes on with the boot.' 'Options=loop,relatime,nosuid,nodev,nofail' '' '[Install]' 'WantedBy=multi-user.target'
+}
+login_home() {  # is the folder of the file only readable after you log in?
+  [ ! -e "$HOME/.identity" ] || return 0   # systemd-homed
+  d=$(existing_dir "$SETUP_DIR")
+  case $(findmnt -no FSTYPE --target "$d" 2>/dev/null) in ecryptfs|fuse.gocryptfs|fuse.encfs|fuse.cryfs) return 0 ;; esac
+  case $(lsattr -d "$d" 2>/dev/null | awk '{ print $1 }') in *E*) return 0 ;; esac   # fscrypt
+  return 1
+}
+can_share() {  # can_share DIR FSTYPE: can files there share blocks already?
+  case $2 in btrfs|zfs|bcachefs) return 0 ;; xfs) [ "$DRY" = 0 ] || return 0 ;; esac
+  [ "$DRY" = 0 ] || return 1
+  t=$(mktemp -d "$1/.mbx-probe.XXXXXX" 2>/dev/null) || return 1
+  rc=1; echo x > "$t/a"; cp --reflink=always "$t/a" "$t/b" 2>/dev/null && rc=0
+  rm -rf "$t"; return $rc
+}
+vol_mount_how() {  # what to do when the volume is not mounted; runs in a $( )
+  unit_state; [ -n "$vimg" ] || vimg=$img
+  if [ "$unit" = ours ] && [ ! -e "$vimg" ]; then
+    echo "Its file $vimg is missing. Put it back and run sudo systemctl start $UNIT, or run this script with --remove-btrfs-volume; mbx then starts with an empty cache."
+  elif [ -e "$UNIT_FILE" ]; then echo "To mount it: sudo systemctl start $UNIT"
+  else echo "To mount it: run this script with --btrfs-volume"; fi
+}
+img_path() {  # img: the file, by its physical path (a symlinked /home) once its folder is there
+  img=$SETUP_DIR/mbx-btrfs.img
+  case $SETUP_DIR in /*) d=$(CDPATH= cd -P -- "$SETUP_DIR" 2>/dev/null && pwd -P) && img=$d/mbx-btrfs.img || true ;; esac
+}
+img_ok() {  # can this path go into a systemd unit?
+  case $img in *[\"\'\\]*|*[[:cntrl:]]*) return 1 ;; esac
+}
+bad_img() { echo "the path $img has a quote, a backslash or a control character, which cannot safely go into a systemd unit."; }
+vol_blocker() {  # something that rules a volume out; says what when you asked for one
+  case ${MBX_CACHE_DIR:-} in ''|"$VOL_DIR/mbx") ;; *) skip "the environment variable MBX_CACHE_DIR sets the cache folder, and it wins over the settings file. Remove it first."; return 1 ;; esac
+  t=${MBX_TARGET_ROOT:-$(configured target.root)}
+  case $t in "$VOL_DIR"/*) ;; /*|"~"*) skip "your target.root (or MBX_TARGET_ROOT) puts the build folders in $t, outside the volume, where they cannot share blocks with the cache."; return 1 ;; esac
+  is_root || command -v sudo >/dev/null 2>&1 || { skip "it needs sudo, which is not here."; return 1; }
+  img_ok || { skip "$(bad_img)"; return 1; }
+  ! login_home || { skip "your home folder is only readable after you log in (encrypted), so the system could not mount the file at its start."; return 1; }
+}
+dir_free() {  # VOL_DIR is not there yet, or an empty folder of root that nothing uses
+  [ ! -L "$VOL_DIR" ] || return 1
+  [ -e "$VOL_DIR" ] || return 0
+  [ -d "$VOL_DIR" ] && [ "$(stat -c %u "$VOL_DIR")" = 0 ] && inside=$(ls -A "$VOL_DIR" 2>/dev/null) && [ -z "$inside" ] && ! vol_mounted "$VOL_DIR"   # unreadable: in use
+}
+too_big() {  # too_big SIZE GIB: is this gc.max_total_size more than GIB?
+  printf '%s\n' "$1" | awk -v max="$2" '{ s = toupper($0) }
+    s ~ /^[0-9.]+ *([KMGT]I?B?|B)?$/ { n = s + 0; if (s ~ /T/) n *= 1024; else if (s ~ /M/) n /= 1024; else if (s ~ /K/) n /= 1048576; else if (s !~ /G/) n /= 1073741824
+      if (n > max) big = 1 } END { exit !big }'
+}
+vol_budget() {  # a budget that is missing, or bigger than the volume, becomes one that fits
+  budget_was=$(configured gc.max_total_size); fits=$((VOL_GIB * 80 / 100))
+  if [ -z "$budget_was" ]; then
+    VOL_SET=1; set_mbx gc.max_total_size "${fits}GiB" "budget for cache + build output" || return
+  elif too_big "$budget_was" "$fits"; then
+    VOL_SET=1; set_mbx gc.max_total_size "${fits}GiB" "it has to fit on the volume; was $budget_was" || return
+    REPLACED="$REPLACED gc.max_total_size: $budget_was -> ${fits}GiB;"
+  fi
+}
+vol_why() {  # what systemd says about a mount that failed, before the undo takes the unit away; no root needed, never fails
+  note "What systemd says about it:"
+  { systemctl status --no-pager -n 20 "$UNIT"; systemctl --failed --no-pager --plain | head -n 10
+    journalctl -b --no-pager -n 20 -u "$UNIT"; } 2>&1 </dev/null | sed 's/^/      /' || true
+}
+vol_steps() {  # vol_undo takes back what was done when one of these fails
+  as_root true || return     # the password, before anything is changed
+  if [ ! -e "$img" ]; then
+    mkdir -p "$SETUP_DIR" || return
+    img_path; img_ok || { note "No btrfs volume: $(bad_img)"; return 1; }
+    tmp=$(mktemp "$img.XXXXXX") || return     # mode 600; gets its name only when it is complete
+    act "create a sparse file that grows to at most $VOL_GIB GiB: $img" truncate -s "${VOL_GIB}G" "$tmp" || return
+    # As root: as you, mkfs.btrfs stops when another user's btrfs image is mounted from a folder you cannot read.
+    act "format that new file as btrfs" as_root "$mkfs" -q -L mbx "$tmp" || return
+    ln "$tmp" "$img" || return     # fails rather than replace a file
+    made_img=1; rm -f "$tmp"; tmp=
+  fi
+  if [ ! -d "$VOL_DIR" ]; then made_dir=1; as_root mkdir -p -m 755 "$VOL_DIR" || return; fi
+  if [ "$unit" = none ]; then
+    tmp=$(mktemp "$SETUP_DIR/unit.XXXXXX") || return
+    unit_text > "$tmp" || return
+    made_unit=1; as_root install -m 644 "$tmp" "$UNIT_FILE" || return
+    rm -f "$tmp"; tmp=
+  fi
+  as_root systemctl daemon-reload || return
+  vol_mounted "$VOL_DIR" || did_mount=1
+  as_root systemctl enable --now "$UNIT" || { rc=$?; vol_why; return "$rc"; }
+  fstype=$(stat -f -c %T "$VOL_DIR" 2>/dev/null) || fstype=
+  vol_mounted "$VOL_DIR" && [ "$fstype" = btrfs ] || { note "No btrfs volume is mounted on $VOL_DIR."; vol_why; return 1; }
+  if [ -n "$made_img" ] || [ ! -w "$VOL_DIR" ]; then as_root chown "$(id -u):$(id -g)" "$VOL_DIR" || return; fi
+  probe=$(mktemp -d "$VOL_DIR/probe.XXXXXX") || return
+  head -c 1048576 /dev/urandom > "$probe/a" && cp --reflink=always "$probe/a" "$probe/b" || { rc=$?; note "Cloning a file does not work on $VOL_DIR."; return "$rc"; }
+  rm -rf "$probe"; probe=
+  vol_budget || return     # before the cache moves: a run that stops in between must not leave a budget that does not fit
+  if [ "$own" != "$VOL_DIR/mbx" ]; then
+    switched=1; set_mbx cache_dir "$VOL_DIR/mbx" "the cache, on the btrfs volume" || return
+    VOL_NEW=1
+  fi
+}
+vol_undo() {  # in reverse order, only what this run did; every step is tried, whatever fails
+  set +e
+  trap '' INT TERM HUP
+  note "Undoing what this run did for the volume ..."
+  [ -z "$probe" ] || rm -rf "$probe"
+  if [ -n "$switched" ] && [ "$(configured cache_dir)" = "$VOL_DIR/mbx" ]; then
+    if [ -n "$yours" ]; then "$MBX" settings set cache_dir "$yours" </dev/null; else "$MBX" settings unset cache_dir </dev/null; fi ||
+      note "WARNING: set cache_dir in $CONFIG back yourself (it was: ${yours:-not set})."
+  fi
+  if [ "$VOL_SET" = 1 ] && [ "$(configured gc.max_total_size)" = "$((VOL_GIB * 80 / 100))GiB" ]; then
+    if [ -n "$budget_was" ]; then "$MBX" settings set gc.max_total_size "$budget_was" </dev/null; else "$MBX" settings unset gc.max_total_size </dev/null; fi ||
+      note "WARNING: set gc.max_total_size in $CONFIG back yourself (it was: ${budget_was:-not set})."
+  fi
+  if [ -n "$made_unit" ]; then
+    if [ -e "$UNIT_FILE" ]; then
+      rc=0; as_root systemctl disable --now "$UNIT" || rc=$?
+      [ "$rc" = 0 ] || note "WARNING: $UNIT could not be stopped."
+      if [ "$rc" -ge 128 ] || vol_mounted "$VOL_DIR"; then   # the unit is what --remove-btrfs-volume goes by
+        note "WARNING: $UNIT_FILE and its file stay. Close what uses $VOL_DIR, then run this script with --remove-btrfs-volume."
+        made_img= made_dir=
+      else
+        as_root rm -f "$UNIT_FILE" || note "WARNING: $UNIT_FILE was not removed."
+        as_root systemctl daemon-reload || note "WARNING: systemd was not reloaded."
+        as_root systemctl reset-failed "$UNIT" 2>/dev/null || true   # else it stays in the list of failed units
+      fi
+    fi
+  elif [ -n "$did_mount" ] && vol_mounted "$VOL_DIR"; then as_root systemctl stop "$UNIT" || note "WARNING: $UNIT could not be stopped."
+  fi
+  if [ -n "$made_dir" ] && [ -d "$VOL_DIR" ]; then as_root rmdir "$VOL_DIR" || note "WARNING: $VOL_DIR was not removed."; fi
+  [ -z "$tmp" ] || rm -f "$tmp"
+  if [ -n "$made_img" ]; then
+    if vol_mounted "$VOL_DIR"; then note "WARNING: $img is still mounted on $VOL_DIR, so it stays."; else rm -f "$img" || note "WARNING: $img was not removed."; fi
+  fi
+  set -e
+}
+vol_run() {
+  made_img= made_dir= made_unit= did_mount= switched= tmp= probe= budget_was=
+  yours=$(configured cache_dir); replaced_before=$REPLACED
+  if [ "$DRY" = 1 ]; then
+    [ -e "$img" ] || act "create a sparse file of at most $VOL_GIB GiB and format it as btrfs: $img" true
+    act "with sudo: write $UNIT_FILE, enable and start it, make $VOL_DIR yours, try cloning a file" true
+    vol_budget
+    [ "$own" = "$VOL_DIR/mbx" ] || { set_mbx cache_dir "$VOL_DIR/mbx" "the cache, on the btrfs volume"; VOL_NEW=1; }
+    VOL=$VOL_DIR; return 0
+  fi
+  trap vol_undo EXIT; trap 'exit 130' INT; trap 'exit 143' TERM HUP
+  if vol_steps; then
+    trap - EXIT INT TERM HUP
+    VOL=$VOL_DIR
+    if [ "$VOL_NEW" = 1 ]; then
+      [ -z "$yours" ] || REPLACED="$REPLACED cache_dir: $yours -> $VOL_DIR/mbx;"
+      if [ "$old_cache" != "$VOL_DIR/mbx" ] && has_files "$old_cache"; then
+        note "Your old cache is still in $old_cache ($(human "$(size_of "$old_cache")")), no longer used: new builds use the volume, and"
+        note "nothing is copied there from the old cache. For clones you will not build again: MBX_CACHE_DIR=$(quoted "$old_cache") mbx clean --under FOLDER_OF_THEM"
+        [ "$old_cache" != "${XDG_CACHE_HOME:-$HOME/.cache}/mbx" ] ||   # a folder of your own choice may hold other things
+          note "Then, when no build runs, to delete the old cache: chmod -R u+w $(quoted "$old_cache") && rm -rf $(quoted "$old_cache")"
+      fi
+      note "The file reserves no space: when the disk is full, builds fail. 'sudo fstrim -v $VOL_DIR' gives deleted space back to the disk."
+      note "To remove the volume later: run this script with --remove-btrfs-volume."
+    fi
+  else
+    stopped=$?
+    trap '' INT TERM HUP   # first: a Ctrl-C between these two lines must not skip the undo
+    trap - EXIT
+    vol_undo
+    trap - INT TERM HUP
+    VOL_NEW=0 VOL_SET=0 REPLACED=$replaced_before
+    [ "$stopped" -lt 128 ] || { say "Stopped. The btrfs volume was not set up, and nothing after it was done. Run the script again to finish."; exit 130; }
+    say "WARNING: the btrfs volume was not set up (see above). Going on with the normal cache folder."
+  fi
+}
+vol_dir_why() {  # why the folder of our own unit cannot be mounted on, and the way out; nothing in it is deleted
+  if [ -L "$VOL_DIR" ] || [ ! -d "$VOL_DIR" ]; then echo "$VOL_DIR is not a folder. Move it away (sudo mv $VOL_DIR $VOL_DIR.old), then run this again."
+  elif [ "$(stat -c %u "$VOL_DIR")" != 0 ]; then echo "$VOL_DIR does not belong to root. Fix that (sudo chown root: $VOL_DIR), then run this again."
+  elif ! inside=$(ls -A "$VOL_DIR" 2>/dev/null); then echo "$VOL_DIR cannot be read by you (made under a umask like 077). Fix that (sudo chmod 755 $VOL_DIR), then run this again."
+  elif [ -n "$inside" ]; then echo "$VOL_DIR has files in it although the volume is not mounted there (mbx run as root, for example). Move the folder away, which keeps them (sudo mv $VOL_DIR $VOL_DIR.old), then run this again."
+  else echo "$VOL_DIR is in use."; fi
+}
+vol_existing() {  # made by an earlier run, which may have been interrupted
+  if [ -L "$img" ] || [ ! -f "$img" ] || [ ! -O "$img" ]; then
+    note "No btrfs volume: $img is missing or is not a file of yours.${vimg:+ Remove the volume with --remove-btrfs-volume.}"; return 0
+  fi
+  VOL_GIB=$(($(stat -c %s "$img") / 1073741824))
+  [ -z "$VOL_SIZE" ] || [ "$VOL_SIZE" = "$VOL_GIB" ] || note "The volume is there already, so its size stays $VOL_GIB GiB (for another: --remove-btrfs-volume, then make it again)."
+  up=; [ "$unit" = none ] || ! vol_mounted "$VOL_DIR" || up=1
+  if [ -n "$up" ] && [ "$own" = "$VOL_DIR/mbx" ] && [ -w "$VOL_DIR" ]; then
+    VOL=$VOL_DIR; note "The cache is already on the btrfs volume $VOL_DIR."; return 0
+  fi
+  [ -z "$own" ] || [ "$own" = "$VOL_DIR/mbx" ] || [ "$VOL_WANT" = yes ] || return 0   # your own cache folder
+  if [ "$unit" = ours ] && [ -z "$up" ]; then note "The btrfs volume of this script is not mounted ('sudo systemctl start $UNIT' mounts it): $img"
+  else note "A btrfs volume of this script is not set up to the end: $img"; fi
+  if [ "$VOL_WANT" != yes ]; then
+    if [ "$DRY" = 1 ] && [ "$VOL_WANT" = ask ]; then note "[dry run] With a terminal it asks whether to start and use it."; return 0; fi
+    if [ "$VOL_WANT" = no ] || ! { can_ask && ask_no "Start it and use it (needs your sudo password)?"; }; then
+      note "Left as it is. To finish it, run this script with --btrfs-volume."
+      return 0
+    fi
+    VOL_WANT=yes
+  fi
+  vol_blocker || return 0
+  [ -n "$up" ] || dir_free || { if [ "$unit" = ours ]; then skip "$(vol_dir_why)"; else skip "$VOL_DIR is in use."; fi; return 0; }
+  vol_run
+}
+vol_new() {
+  d=$(existing_dir "$old_cache")
+  fs=$(stat -f -c %T "$d" 2>/dev/null || echo unknown)
+  if can_share "$d" "$fs"; then skip "not needed, files in $d can share blocks already ($fs)."; return 0; fi
+  free=$(df -Pk "$(existing_dir "$SETUP_DIR")" | awk 'NR==2 { printf "%d", $4 / 1048576 }')
+  VOL_GIB=${VOL_SIZE:-$(half_gib "$free")}
+  if [ "$VOL_WANT" != yes ]; then   # ask only on ext2/3/4, with room, and before mbx has anything to lose
+    [ "$VOL_WANT" = ask ] && [ -z "$own" ] && [ "$HAD_CACHE" = 0 ] && [ "$free" -ge 40 ] && [ "$VOL_GIB" -ge 20 ] || return 0   # WSL: C: can make it small
+    case $fs in ext*) ;; *) return 0 ;; esac
+    [ "$DRY" = 1 ] || can_ask || return 0
+  fi
+  vol_blocker || return 0
+  dir_free || { skip "$VOL_DIR is in use (it has to be missing, or an empty folder of root)."; return 0; }
+  if [ -z "$VOL_SIZE" ] && [ "$free" -lt 40 ]; then   # half of less than that would be most or all of it
+    smaller=; [ "$free" -lt 10 ] || smaller=" You can give a size (10G or more), for example --btrfs-volume=10G."
+    skip "only $free GiB free where its file would go; without a size it needs 40.$smaller"; return 0
+  fi
+  [ "$VOL_GIB" -le "$free" ] || { skip "$VOL_GIB GiB is more than the $free GiB free where its file would go."; return 0; }
+  mkfs=$(find_mkfs) || { note "No btrfs volume: mkfs.btrfs was not found. Install it (Debian/Ubuntu: sudo apt install btrfs-progs. Fedora: sudo dnf install btrfs-progs. Arch: sudo pacman -S btrfs-progs), then run this again with --btrfs-volume."; return 0; }
+  if is_wsl; then
+    c_gib=$(c_free) || c_gib=
+    [ -z "$c_gib" ] || [ "$VOL_GIB" -le "$c_gib" ] || note "WARNING: WSL: C: has only $c_gib GiB free, less than the $VOL_GIB GiB the volume may grow to. When C: is full, builds fail."
+  fi
+  if [ "$VOL_WANT" != yes ]; then
+    if [ "$DRY" = 1 ]; then note "[dry run] With a terminal it asks whether to put the cache on a btrfs volume (at most $VOL_GIB GiB); this preview goes on as if you said no."; return 0; fi
+    note "ext4 cannot share file blocks, so each further clone takes nearly the full space. A btrfs volume solves that:"
+    note "one file that starts small and grows to at most $VOL_GIB GiB, and one systemd unit, $UNIT_FILE. It needs your sudo password."
+  fi
+  note "Builds start from an empty cache on the volume: build outputs you have now do not move along."
+  [ "$VOL_WANT" = yes ] || ask_no "Put mbx's cache on such a volume?" || return 0
+  for f in "$img".??????; do [ ! -f "$f" ] || note "Left over from an interrupted run, not used; you can delete it: $f"; done
+  vol_run
+}
+btrfs_volume() {
+  if [ "$OS" != Linux ]; then [ "$VOL_WANT" != yes ] || note "--btrfs-volume is only for Linux: ignored."; return 0; fi
+  img_path
+  own=${MBX_CACHE_DIR:-$(configured cache_dir)}
+  old_cache=${own:-$CACHE_PARENT/mbx}
+  if [ ! -d "$SYSTEMD_RUN" ] || ! systemctl show-environment >/dev/null 2>&1; then
+    skip "this computer does not run systemd. The steps by hand: https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/docs/setup-linux.md (step 4)."; return 0
+  fi
+  unit_state
+  if [ "$unit" = other ]; then
+    [ "$VOL_WANT" = no ] || note "No btrfs volume: $UNIT_FILE is another user's, or was not made by this script. It is left alone (one volume per computer)."
+    return 0
+  fi
+  [ "$unit" = none ] || img=$vimg
+  case $img in /*) ;; *) skip "XDG_DATA_HOME is not an absolute path."; return 0 ;; esac
+  if [ "$unit" = ours ] || [ -e "$img" ] || [ -L "$img" ]; then vol_existing; else vol_new; fi
+}
+vol_gone() {  # vol_gone CACHE_DIR: it names the volume, but there is no unit, no file and nothing mounted
+  [ "$OS" = Linux ] && [ "$1" = "$VOL_DIR/mbx" ] && ! vol_mounted "$VOL_DIR" && ! vol_down "$1"
+}
+vol_leftovers() {  # no unit: tidy what is still recognisably this script's
+  cache=; [ "$(configured cache_dir)" != "$VOL_DIR/mbx" ] || vol_mounted "$VOL_DIR" || cache=1
+  folder=; [ ! -d "$VOL_DIR" ] || ! dir_free || folder=1
+  if [ -z "$cache$folder" ]; then say "There is no btrfs volume of this script here: nothing to remove."
+  else say "There is no btrfs volume of this script here: tidying up what is left of one"; fi
+  if [ ! -f "$SETUP_DIR/mbx-btrfs.img" ]; then :
+  elif vol_mounted "$VOL_DIR"; then note "$SETUP_DIR/mbx-btrfs.img is there and something is mounted on $VOL_DIR: it may be in use, so leave it. Unmount first (sudo umount $VOL_DIR), then run this again."
+  else note "A file of an interrupted run is left; delete it with: rm $(quoted "$SETUP_DIR/mbx-btrfs.img")"; fi
+  if [ -n "$cache" ]; then
+    act "mbx settings unset cache_dir   (it was $VOL_DIR/mbx)" "$MBX" settings unset cache_dir || { note "WARNING: remove the cache_dir line from $CONFIG yourself."; return 1; }
+  fi
+  if [ -n "$folder" ]; then
+    act "with sudo: remove the empty folder $VOL_DIR" as_root rmdir "$VOL_DIR" || { note "WARNING: $VOL_DIR was not removed."; return 1; }
+  fi
+}
+vol_stopped() {
+  trap - INT TERM HUP
+  say "Stopped. What was not removed yet stays; run this script with --remove-btrfs-volume again to finish."
+  exit 130
+}
+vol_root() {  # as_root, for the removal: a command that a signal ended stops everything (Ctrl+C may reach only it, not this script)
+  rc=0; as_root "$@" || rc=$?
+  [ "$rc" -lt 128 ] || vol_stopped
+  return "$rc"
+}
+vol_unset() {  # vol_unset KEY: take one of the volume's settings out; a signal that ended mbx stops everything here too
+  rc=0; "$MBX" settings unset "$1" </dev/null || rc=$?
+  [ "$rc" -lt 128 ] || vol_stopped
+  return "$rc"
+}
+vol_remove() {  # --remove-btrfs-volume. The unit file goes last: as long as it is there, running this again finishes the job.
+  if [ "$OS" != Linux ]; then note "--remove-btrfs-volume is only for Linux: ignored."; return 0; fi
+  trap vol_stopped INT TERM HUP
+  MBX=$(command -v mbx 2>/dev/null || echo "$BIN_DIR/mbx")
+  unit_state
+  if [ "$unit" = none ]; then vol_leftovers; return; fi
+  if [ "$unit" = other ]; then say "$UNIT_FILE is another user's, or was not made by this script: left alone."; return 1; fi
+  say "Remove the btrfs volume"
+  budget=$(sed -n "s/^$VOL_BUDGET //p" "$UNIT_FILE") || return 1
+  note "This deletes $vimg with everything in it (mbx's cache and build folders) and $UNIT_FILE."
+  note "Run 'mbx clean --under FOLDER_OF_YOUR_CLONES' first, so that no clone keeps a link into it."
+  if [ "$DRY" = 1 ]; then note "[dry run] Nothing was removed."; return 0; fi
+  if [ "$REMOVE_VOL" != yes ] && ! { can_ask && ask_no "Remove it (needs your sudo password)?"; }; then
+    note "Nothing was removed. Without a terminal, use --remove-btrfs-volume=yes."; return 1
+  fi
+  vol_root true || return 1
+  if vol_mounted "$VOL_DIR"; then
+    vol_root systemctl stop "$UNIT" || true
+    ! vol_mounted "$VOL_DIR" || { note "$VOL_DIR is busy. Stop builds and close programs that use it, then run this again. Nothing was changed."; return 1; }
+  fi
+  vol_root systemctl disable "$UNIT" || { note "Could not disable $UNIT. The volume is stopped; nothing was deleted."; return 1; }
+  now_cache=$(configured cache_dir) || return 1
+  now_budget=$(configured gc.max_total_size) || return 1
+  if [ "$now_cache" = "$VOL_DIR/mbx" ]; then
+    vol_unset cache_dir || { note "WARNING: cache_dir could not be unset. Remove that line from $CONFIG, then run this again."; return 1; }
+    note "cache_dir is unset: mbx uses its normal cache folder again."
+  fi
+  if [ -n "$budget" ] && [ "$now_budget" = "$budget" ]; then
+    vol_unset gc.max_total_size || { note "WARNING: gc.max_total_size could not be unset. Remove that line from $CONFIG, then run this again."; return 1; }
+    note "The size budget for the volume ($budget) is unset too; run this script again to set one."
+  fi
+  if [ -f "$vimg" ] && [ ! -L "$vimg" ] && [ -O "$vimg" ]; then
+    rm -f "$vimg" || { note "WARNING: $vimg was not removed. Run this again."; return 1; }
+  elif [ -e "$vimg" ] || [ -L "$vimg" ]; then note "WARNING: $vimg is not a file of yours, so it stays."
+  fi
+  if [ -d "$VOL_DIR" ]; then vol_root rmdir "$VOL_DIR" || note "WARNING: $VOL_DIR was not removed."; fi
+  vol_root rm -f "$UNIT_FILE" || { note "WARNING: $UNIT_FILE was not removed. Run this again."; return 1; }
+  vol_root systemctl daemon-reload || note "WARNING: systemd was not reloaded."
+  vol_root systemctl reset-failed "$UNIT" 2>/dev/null || true   # else it stays in the list of failed units
+  note "The volume is removed."
+  note "If a build now says 'failed to create directory .../target': that target is a link into the volume. Delete the link (rm target)."
+  note "All such links below your home folder: find ~ -type l -name target -lname '$VOL_DIR/*' -print -delete"
+}
+if [ -n "$REMOVE_VOL" ]; then vol_remove || exit 1; exit 0; fi
+
 # ---------------------------------------------------------------- look first
 say "What is on this computer already"
 MBX=$(command -v mbx 2>/dev/null || true)
@@ -794,6 +1225,7 @@ case $LATEST in */tag/v*) LATEST=${LATEST##*/tag/v} ;; *) LATEST= ;; esac
 note "Newest official release: ${LATEST:-could not be looked up}"
 if [ -f "$CONFIG" ]; then note "Settings file: $CONFIG"; else note "No mbx settings yet."; fi
 other_tools
+HAD_CACHE=0; ! has_files "$CACHE_PARENT/mbx" || HAD_CACHE=1   # before this run writes anything there
 
 # mbx main or the release? Main until 2.6.0 is out, unless you asked for something else or have an mbx that is not ours to replace.
 MAIN=$WITH_FIXES OWN=0 HINT=
@@ -1051,39 +1483,50 @@ PATH="$SHIM_DIR:$BIN_DIR:$PATH"
 
 # ---------------------------------------------------------------- 3. settings
 say "Step 3 of 6: mbx settings"
-own=${MBX_CACHE_DIR:-$(configured cache_dir)}
-if [ -n "$own" ]; then CACHE_PARENT=$own; while [ ! -d "$CACHE_PARENT" ] && [ "$CACHE_PARENT" != / ] && [ "$CACHE_PARENT" != . ]; do CACHE_PARENT=$(dirname "$CACHE_PARENT"); done; note "mbx already uses the cache folder $own: keeping it."; fi
-[ "$DRY" = 1 ] || mkdir -p "$CACHE_PARENT"
-dir=$CACHE_PARENT; [ -d "$dir" ] || dir=$HOME
-free_gib=$(df -Pk "$dir" | awk 'NR==2 { printf "%d", $4 / 1048576 }')
-budget=$((free_gib / 2))
-[ "$budget" -lt 20 ] && budget=20
-[ "$budget" -gt 200 ] && budget=200
-# WSL: df shows the free space of the virtual disk, which can be far more than the Windows drive under it has.
-wsl=0
-if [ "$OS" = Linux ] && grep -qi microsoft /proc/version 2>/dev/null; then
-  wsl=1; [ "$budget" -le 50 ] || budget=50
-  c_gib=$(df -Pk /mnt/c 2>/dev/null | awk 'NR==2 && $6 == "/mnt/c" { printf "%d", $4 / 1048576 }') || c_gib=
-  if [ -n "$c_gib" ] && [ "$((c_gib / 2))" -lt "$budget" ]; then budget=$((c_gib / 2)); [ "$budget" -ge 10 ] || budget=10; fi
-fi
-note "$free_gib GiB free where the cache lives ($CACHE_PARENT): budget ${budget} GiB for cache + build output."
-if [ "$wsl" = 1 ]; then
-  yours=$(configured gc.max_total_size)
-  if [ -z "$yours" ] || [ "$yours" = "${budget}GiB" ] || [ "$OURS" = 1 ]; then
-    note "WSL: the Linux disk is a file on a Windows drive (normally C:) that grows and does not shrink by itself, so the budget is at most 50 GiB${c_gib:+, and at most half of what is free on C: ($c_gib GiB)}."
-    [ "${c_gib:-99}" -ge 20 ] || note "WARNING: C: has only $c_gib GiB free. Builds need several GiB: free some space there first."
-  fi
-fi
 [ -f "$CONFIG" ] || COPIED=1   # nothing of yours to copy
 set_mbx() {  # set_mbx key value "why"
   if [ "$DRY" = 0 ] && [ "$COPIED" = 0 ] && [ -f "$CONFIG" ]; then
-    copy=$CONFIG.before-$(date +%Y%m%d-%H%M%S); cp -p "$CONFIG" "$copy"; COPIED=1; note "(your settings file was copied to $copy first)"
+    copy=$CONFIG.before-$(date +%Y%m%d-%H%M%S); cp -p "$CONFIG" "$copy" || return 1; COPIED=1; note "(your settings file was copied to $copy first)"
   fi
   act "mbx settings set $1 $2   ($3)" "$MBX" settings set "$1" "$2"
 }
 bad=; [ ! -x "$MBX" ] || bad=$(config_error "$MBX")
 if [ -n "$bad" ]; then
   printf '%s\n' "$bad" >&2; echo "mbx cannot read $CONFIG (see the message above). Fix or rename that file, then run this again." >&2; exit 1
+fi
+btrfs_volume
+own=${MBX_CACHE_DIR:-$(configured cache_dir)}
+if [ -z "$VOL" ] && vol_down "$own"; then VOL_DOWN=1; fi
+if [ -z "$VOL" ] && vol_gone "$own"; then
+  note "WARNING: cache_dir is $own, but there is no btrfs volume of this script (no $UNIT_FILE, no file of it). To tidy that up: run this script with --remove-btrfs-volume."
+fi
+if [ "$VOL_DOWN" = 1 ]; then
+  note "mbx's cache is on the btrfs volume of this script, which is not mounted on $VOL_DIR: the size budget stays as it is."
+elif [ -n "$VOL" ]; then
+  CACHE_PARENT=$VOL
+  budget=$((VOL_GIB * 80 / 100))
+  note "The cache is on the btrfs volume $VOL (at most $VOL_GIB GiB): budget ${budget} GiB for cache + build output."
+  if is_wsl; then
+    c_gib=$(c_free) || c_gib=
+    note "WSL: the volume's file is inside the Linux disk, itself a file on a Windows drive (normally C:) that grows and does not shrink by itself."
+    [ "${c_gib:-99}" -ge 20 ] || note "WARNING: C: has only $c_gib GiB free. Builds need several GiB: free some space there first."
+  fi
+else
+  if [ -n "$own" ]; then CACHE_PARENT=$(existing_dir "$own"); note "mbx already uses the cache folder $own: keeping it."; fi
+  [ "$DRY" = 1 ] || mkdir -p "$CACHE_PARENT"
+  dir=$CACHE_PARENT; [ -d "$dir" ] || dir=$HOME
+  free_gib=$(df -Pk "$dir" | awk 'NR==2 { printf "%d", $4 / 1048576 }')
+  # WSL: df shows the free space of the virtual disk, which can be far more than the Windows drive under it has.
+  budget=$(half_gib "$free_gib")
+  note "$free_gib GiB free where the cache lives ($CACHE_PARENT): budget ${budget} GiB for cache + build output."
+  if is_wsl; then
+    c_gib=$(c_free) || c_gib=
+    yours=$(configured gc.max_total_size)
+    if [ -z "$yours" ] || [ "$yours" = "${budget}GiB" ] || [ "$OURS" = 1 ]; then
+      note "WSL: the Linux disk is a file on a Windows drive (normally C:) that grows and does not shrink by itself, so the budget is at most 50 GiB${c_gib:+, and at most half of what is free on C: ($c_gib GiB)}."
+      [ "${c_gib:-99}" -ge 20 ] || note "WARNING: C: has only $c_gib GiB free. Builds need several GiB: free some space there first."
+    fi
+  fi
 fi
 setting() {  # setting key value "why": fill in what is missing, keep what you chose
   yours=$(configured "$1")
@@ -1104,12 +1547,18 @@ else
     note "WARNING: wrap_existing_wrapper is still off, so Aurora is not cached. Probably the environment variable MBX_WRAP_EXISTING_WRAPPER sets it. Remove that variable."
   fi
 fi
-setting gc.max_total_size "${budget}GiB" "budget for cache + build output"
+if [ "$VOL_DOWN" = 0 ]; then
+# On a volume the budget has to fit on it (an old one can be bigger). A run that set the volume up has seen to that already.
+[ -z "$VOL" ] || [ "$VOL_SET" = 1 ] || vol_budget
+[ "$VOL_SET" = 1 ] || setting gc.max_total_size "${budget}GiB" "budget for cache + build output"
 if [ "$OURS" = 0 ]; then
   small=$(configured gc.max_total_size | awk '{ s = toupper($0) } s ~ /^[0-9.]+ *([KMG]I?B?|B)?$/ { n = s + 0
     if (s ~ /M/) n /= 1024; else if (s ~ /K/) n /= 1048576; else if (s !~ /G/) n /= 1073741824
     if (n < 18) print "yes" }')
-  [ -z "$small" ] || [ "$(configured gc.max_total_size)" = "${budget}GiB" ] || note "WARNING: gc.max_total_size = $(configured gc.max_total_size) is small for Aurora: mbx may delete builds before you use them again. We suggest 20GiB or more."
+  more="We suggest 20GiB or more."
+  [ -z "$VOL" ] || more="The volume holds at most $VOL_GIB GiB; for more, remove it (--remove-btrfs-volume) and make a bigger one."
+  [ -z "$small" ] || { [ -z "$VOL" ] && [ "$(configured gc.max_total_size)" = "${budget:-0}GiB" ]; } || note "WARNING: gc.max_total_size = $(configured gc.max_total_size) is small for Aurora: mbx may delete builds before you use them again. $more"
+fi
 fi
 setting target.max_age 14d "drop a clone's build output after 14 idle days"
 if [ "$FAST" = 1 ]; then
@@ -1135,11 +1584,14 @@ fi
 
 # ---------------------------------------------------------------- 4. filesystem check
 say "Step 4 of 6: check"
-if [ "$OS" = Linux ]; then
+if [ "$VOL_DOWN" = 1 ]; then
+  note "The btrfs volume is not mounted, so mbx cannot use its cache (that is why 'mbx doctor' below fails, and builds fail too). $(vol_mount_how)"
+elif [ "$OS" = Linux ]; then
   fs=$(stat -f -c %T "$CACHE_PARENT" 2>/dev/null || echo unknown)
+  [ "$DRY" = 0 ] || [ "$VOL_NEW" = 0 ] || fs=btrfs   # not made in a preview
   case $fs in
     btrfs|xfs|zfs|bcachefs) note "$CACHE_PARENT is on $fs: build output is block-cloned from the cache (best case)." ;;
-    ext2/ext3|ext4|ext*) note "$CACHE_PARENT is on ext4, which cannot share blocks: a further clone takes nearly the full space. A btrfs volume in a file solves that: https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/docs/setup-linux.md (step 4)." ;;
+    ext2/ext3|ext4|ext*) note "$CACHE_PARENT is on ext4, which cannot share blocks: a further clone takes nearly the full space. A btrfs volume in a file solves that: run this script with --btrfs-volume (https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/docs/setup-linux.md, step 4)." ;;
     *) note "$CACHE_PARENT is on $fs; 'mbx doctor' below says whether mbx can clone (reflink), hard link or only copy there." ;;
   esac
 else
@@ -1243,5 +1695,6 @@ if [ "$DRY" = 0 ]; then
     fi
   done
 fi
+[ "$VOL_DOWN" = 0 ] || say "WARNING: the btrfs volume with mbx's cache is not mounted. $(vol_mount_how)"
 say "Done. Open a NEW terminal and build as usual (cargo build, or Aurora's scripts)."
 note "After a build: 'mbx stats' and 'mbx explain --last' show what came from the cache."

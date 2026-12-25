@@ -88,7 +88,7 @@ for arg in "$@"; do
     --switch-off-other-cache) SWITCH_OFF=1 ;;
     --fast-first-edit) FAST=1 ;;
     -h|--help)
-      if [ -f "$0" ] && [ -n "$(sed -n '2,/^set -eu/p' "$0" 2>/dev/null)" ]; then sed -n '2,/^set -eu/p' "$0"
+      if [ -f "$0" ] && grep -q "^# Set up the mbx (Mr Boxington) Rust build cache" "$0"; then sed -n "2,/^set -eu/p" "$0"   # from a pipe, $0 is the shell
       else echo "All options: https://github.com/SmurfCat1234/aurora-mbx-build-cache#7-install-and-use (or save this script to a file and run it with --help)"; fi
       exit 0 ;;
     *) echo "unknown option: $arg (see the top of the script for the options)" >&2; exit 2 ;;
@@ -227,7 +227,7 @@ building_now() {  # is a cargo, rustc or mbx of yours running? Also "yes" when t
   printf '%s\n' "$procs" | grep -Eq '(^|/)(cargo(-[A-Za-z0-9_-]+)?|rustc|mbx|clippy-driver|rustdoc)$'
 }
 runs_from() {  # runs_from FOLDER: is a program in it running? (`cargo run` leaves no cargo process behind)
-  args=$(ps -ww -U "$(id -u)" -o args= 2>/dev/null) || args=$(ps -A -o args= 2>/dev/null) || args=$(ps -o args= 2>/dev/null) || return 1
+  args=$(ps -ww -A -o args= 2>/dev/null) || args=$(ps -A -o args= 2>/dev/null) || args=$(ps -o args= 2>/dev/null) || return 1
   case $args in *"$1/"*) return 0 ;; esac
   # ps shows what was typed, which can be a relative path (`cargo run` does that): look at the program files too.
   exes=$(if [ -d /proc/self ]; then for p in /proc/[0-9]*/exe; do readlink "$p" 2>/dev/null || true; done
@@ -750,7 +750,7 @@ drop_key() {
 # An mbx that stays (your own build, for example) is asked whether it knows the setting.
 if [ "$MAIN" = 0 ] && [ -n "$LATEST" ] && newer 2.6.0 "$LATEST" && [ -n "$(configured shared_incremental_any_path)" ]; then
   drop=0
-  if [ -z "$HAVE" ] || { [ "$EARLY" = 1 ] && [ "$TAKE_RELEASE" = 1 ] && [ "$KEEP" = 0 ]; }; then drop=1
+  if [ -z "$HAVE" ] || { [ "$EARLY" = 1 ] && [ "$TAKE_RELEASE" = 1 ] && [ "$KEEP" = 0 ] && { [ "$ORIGIN" = script ] || ! newer "$HAVE" "$LATEST"; }; }; then drop=1
   else case $(config_error "$MBX") in *shared_incremental_any_path*) drop=1 ;; esac; fi
   [ "$drop" = 0 ] || act "remove shared_incremental_any_path from $CONFIG: mbx ${HAVE:-$LATEST} does not know it" drop_key
 fi
@@ -897,14 +897,15 @@ budget=$((free_gib / 2))
 wsl=0
 if [ "$OS" = Linux ] && grep -qi microsoft /proc/version 2>/dev/null; then
   wsl=1; [ "$budget" -le 50 ] || budget=50
-  c_gib=$(df -Pk /mnt/c 2>/dev/null | awk 'NR==2 { printf "%d", $4 / 1048576 }') || c_gib=
+  c_gib=$(df -Pk /mnt/c 2>/dev/null | awk 'NR==2 && $6 == "/mnt/c" { printf "%d", $4 / 1048576 }') || c_gib=
   if [ -n "$c_gib" ] && [ "$((c_gib / 2))" -lt "$budget" ]; then budget=$((c_gib / 2)); [ "$budget" -ge 10 ] || budget=10; fi
 fi
 note "$free_gib GiB free where the cache lives ($CACHE_PARENT): budget ${budget} GiB for cache + build output."
 if [ "$wsl" = 1 ]; then
   yours=$(configured gc.max_total_size)
   if [ -z "$yours" ] || [ "$yours" = "${budget}GiB" ] || [ "$OURS" = 1 ]; then
-    note "WSL: the Linux disk is a file on a Windows drive (normally C:) that grows and does not shrink by itself, so the budget is at most 50 GiB, and at most half of what is free on C:${c_gib:+ ($c_gib GiB)}."
+    note "WSL: the Linux disk is a file on a Windows drive (normally C:) that grows and does not shrink by itself, so the budget is at most 50 GiB${c_gib:+, and at most half of what is free on C: ($c_gib GiB)}."
+    [ "${c_gib:-99}" -ge 20 ] || note "WARNING: C: has only $c_gib GiB free. Builds need several GiB: free some space there first."
   fi
 fi
 [ -f "$CONFIG" ] || COPIED=1   # nothing of yours to copy
@@ -942,7 +943,7 @@ if [ "$OURS" = 0 ]; then
   small=$(configured gc.max_total_size | awk '{ s = toupper($0) } s ~ /^[0-9.]+ *([KMG]I?B?|B)?$/ { n = s + 0
     if (s ~ /M/) n /= 1024; else if (s ~ /K/) n /= 1048576; else if (s !~ /G/) n /= 1073741824
     if (n < 18) print "yes" }')
-  [ -z "$small" ] || note "WARNING: gc.max_total_size = $(configured gc.max_total_size) is small for Aurora: mbx may delete builds before you use them again. We suggest 20GiB or more."
+  [ -z "$small" ] || [ "$(configured gc.max_total_size)" = "${budget}GiB" ] || note "WARNING: gc.max_total_size = $(configured gc.max_total_size) is small for Aurora: mbx may delete builds before you use them again. We suggest 20GiB or more."
 fi
 setting target.max_age 14d "drop a clone's build output after 14 idle days"
 if [ "$FAST" = 1 ]; then

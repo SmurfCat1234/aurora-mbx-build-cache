@@ -221,7 +221,10 @@ function Get-MbxOrigin($exe) {
 }
 
 # $null when nobody can answer.
-function Test-Terminal { -not ($env:CI -or [Console]::IsInputRedirected) }
+function Test-Terminal {
+    $quiet = @([Environment]::GetCommandLineArgs() | Where-Object { $_ -match '^[-/]noni' })   # powershell -NonInteractive
+    -not ($env:CI -or $quiet -or [Console]::IsInputRedirected -or -not [Environment]::UserInteractive)
+}
 function Ask($text) { if (Test-Terminal) { try { "$(Read-Host "    $text")" } catch { $null } } }
 
 # ---- other compiler caches
@@ -886,8 +889,9 @@ if ($buildMain -and -not (Get-RealCargo)) {
 
 $wantUpdates = [bool]$AutoUpdate
 if (-not ($AutoUpdate -or $KeepVersion -or $task -or $WithFixes -or $DryRun -or $NoSystemChanges -or $env:CI) -and (-not $found -or ($origin -eq "script" -and -not $ownBuild) -or ($buildMain -and $origin -eq "cargo"))) {
-    try { $wantUpdates = (Read-Host "    Keep mbx up to date automatically? Once a day, official releases only (from 2.6.0 on), 3 days after they come out [Y/n]") -notmatch '^\s*n' }
-    catch { Note "No answer possible here: automatic updates stay off (-AutoUpdate turns them on)." }
+    $answer = Ask "Keep mbx up to date automatically? Once a day, official releases only (from 2.6.0 on), 3 days after they come out [Y/n]"
+    $wantUpdates = $null -ne $answer -and $answer -notmatch '^\s*n'
+    if ($null -eq $answer) { Note "No answer possible here: automatic updates stay off (-AutoUpdate turns them on)." }
 }
 
 # The questions of the later steps come now, before the long build.
@@ -935,8 +939,8 @@ if (-not ($NoDevDrive -or $NoSystemChanges -or $env:MBX_CACHE_DIR -or ($config["
         }
     }
 }
-$searchOld = -not $NoSystemChanges -and -not $DryRun -and (Test-Terminal) -and
-    "$(Ask "At the end, look for old build folders of plain Cargo on your disks (up to about a minute; nothing is changed without another question)? [Y/n]")" -notmatch '^\s*n'
+$answer = if (-not $NoSystemChanges -and -not $DryRun) { Ask "At the end, look for old build folders of plain Cargo on your disks (up to about a minute; nothing is changed without another question)? [Y/n]" }
+$searchOld = $null -ne $answer -and $answer -notmatch '^\s*n'
 
 # ---------------------------------------------------------------- 1. mbx itself
 Say "Step 1 of 7: mbx itself"

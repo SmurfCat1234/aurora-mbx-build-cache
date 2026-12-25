@@ -47,26 +47,31 @@ The steps below are what it does, for doing it by hand.
    - **ext4**: mbx still works and still saves time, but **little space**. What it restores from the cache is partly hard linked, yet a new clone of a project you already built gets its dependencies from the other clone as real copies. In our small test (a project with tokio and serde in WSL, one run each), a second clone took 221 MiB on ext4 and 4 MiB on btrfs. If you keep several clones, use step 4. Another caveat: hard-linked outputs are read-only, so plain Cargo (without mbx) in that target can fail with `output file ... is not writeable`; set `restore_hardlink = false` if that bothers you (costs space).
 4. **Optional: a dedicated clone-capable volume on an ext4 machine.**
 
-   **The script can do the image-file variant for you:** add `--btrfs-volume` (or `--btrfs-volume=100G`):
+   **The script can do the image-file variant for you** (Linux with systemd): add `--btrfs-volume` (or `--btrfs-volume=100G`):
    ```sh
    curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --btrfs-volume
    ```
-   It needs `sudo` and `mkfs.btrfs` (package `btrfs-progs`; the script does not install it). It makes a sparse file `~/.local/share/mbx-setup/mbx-btrfs.img` that grows to at most the size you give (at least 10G; without one, half the free space, 20 to 200 GiB, in WSL at most 50), copies `/etc/fstab`, adds one line to it, mounts the file on `/mnt/mbx` (or `/mnt/mbx-cache` if that one is taken), sets `cache_dir` and a budget of 80 % of the size. It prints every `sudo` command and undoes its steps if one fails. Without the option it asks only on ext2/3/4, in a terminal, when you have no `cache_dir` of your own and mbx has no cache yet (Enter means no; `--no-btrfs-volume` never asks). An old cache is not deleted; the script says where it is.
+   It needs `sudo` and `mkfs.btrfs` (package `btrfs-progs`; the script does not install it). `mkfs.btrfs` runs with `sudo` on the new file only: run as you, it fails when another user's btrfs image is mounted.
+   - It makes a sparse file `~/.local/share/mbx-setup/mbx-btrfs.img` that grows to at most the size you give (at least 10G; without one, half the free space, 20 to 200 GiB, in WSL at most 50), mounts it on `/mnt/mbx` with a systemd unit of its own, `/etc/systemd/system/mnt-mbx.mount` (`/etc/fstab` is not touched), and sets `cache_dir` and a budget of 80 % of the size. It prints every `sudo` command and undoes its steps if one fails.
+   - Builds start from an empty cache on the volume; build outputs you have now do not move along. An old cache is not deleted; the script says where it is.
+   - Without the option it asks only on ext2/3/4 with at least 40 GiB free, in a terminal, when you have no `cache_dir` of your own and mbx has no cache yet (Enter means no; `--no-btrfs-volume` never asks).
+   - It skips the volume when the cache folder can share blocks already, when `target.root` points elsewhere, when your home folder is only readable after login (encrypted), and when `/mnt/mbx` is in use. One volume per computer: another user's is left alone.
+   - The file reserves no space: when the disk is full, builds fail. `sudo fstrim -v /mnt/mbx` gives deleted space back. It only holds a cache, so leave it out of backups.
+   - If it is not mounted after a restart: `sudo systemctl start mnt-mbx.mount`.
 
-   To remove it again (run `mbx clean` in your clones first; use `/mnt/mbx-cache` if the script chose that; the path of the file differs if you set `XDG_DATA_HOME`):
+   To remove it, run `mbx clean --under <folder with your clones>` first, then:
    ```sh
-   mbx settings unset cache_dir
-   sudo umount /mnt/mbx && sudo rmdir /mnt/mbx
-   sudo sed -i '/^# mbx build cache volume$/,+1d' /etc/fstab
-   rm ~/.local/share/mbx-setup/mbx-btrfs.img
+   curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --remove-btrfs-volume
    ```
+   It asks first (without a terminal: `--remove-btrfs-volume=yes`). It deletes the unit, `/mnt/mbx` and the file with everything in it, and unsets `cache_dir` and the size budget it set for the volume. While the volume is in use it stops and changes nothing.
 
    By hand:
    - A spare partition (**this erases it**; double-check the device name):
      ```sh
      sudo mkfs.btrfs -L rustdev /dev/<spare-partition>
      sudo mkdir -p /mnt/rustdev
-     echo 'LABEL=rustdev /mnt/rustdev btrfs noatime,nofail 0 0' | sudo tee -a /etc/fstab
+     sudo cp /etc/fstab /etc/fstab.before-rustdev      # copy /etc/fstab first
+     echo 'LABEL=rustdev /mnt/rustdev btrfs relatime,nosuid,nodev,nofail 0 0' | sudo tee -a /etc/fstab
      sudo mount /mnt/rustdev && sudo chown "$USER": /mnt/rustdev
      ```
    - Or a sparse loopback image file on the existing disk (closest to the Windows Dev Drive VHDX):
@@ -74,11 +79,12 @@ The steps below are what it does, for doing it by hand.
      truncate -s 300G ~/rustdev.img          # sparse: takes space only as it fills
      mkfs.btrfs -L rustdev ~/rustdev.img
      sudo mkdir -p /mnt/rustdev
-     echo "$HOME/rustdev.img /mnt/rustdev btrfs loop,noatime,nofail 0 0" | sudo tee -a /etc/fstab
+     sudo cp /etc/fstab /etc/fstab.before-rustdev      # copy /etc/fstab first
+     echo "$HOME/rustdev.img /mnt/rustdev btrfs loop,relatime,nosuid,nodev,nofail 0 0" | sudo tee -a /etc/fstab
      sudo mount /mnt/rustdev && sudo chown "$USER": /mnt/rustdev
      ```
      (XFS instead of btrfs: `mkfs.xfs -m reflink=1 ~/rustdev.img` and `xfs` in fstab.)
-     We tried this in WSL2 on 24 Dec: the steps work as written, and the volume is there again after a restart of WSL. `nofail` lets the computer start even if the file is missing (not tried).
+     We tried this in WSL2 on 24 Dec: the steps work, and the volume is there again after a restart of WSL (tried with `noatime` and without `nosuid,nodev`). `relatime` rather than `noatime`, because mbx's clean-up by last use needs access times. `nofail` lets the computer start even if the file is missing (not tried).
      To give freed space back to the host disk: `sudo fstrim -v /mnt/rustdev`.
    - Then in `~/.config/mbx/config.toml`: `cache_dir = "/mnt/rustdev/mbx"`. Your checkouts can stay where they are; their `target` links point into the cache directory.
    - Test cloning first: `cd /mnt/rustdev && head -c 1M /dev/urandom > a && cp --reflink=always a b && echo clones-ok; rm -f a b`.

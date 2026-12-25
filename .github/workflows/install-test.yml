@@ -652,7 +652,7 @@ jobs:
           if [ "$(printf '%s\n' 1.100.0 "$v" | sort -t. -k1,1n -k2,2n -k3,3n | head -n 1)" = 1.100.0 ]; then [ "$(both)" = "true true" ]
           else grep -q "needs Rust 1.100" out.txt; fi
           mbx settings unset share_workspace_root; mbx settings unset shared_incremental_any_path
-      - name: --btrfs-volume - mounted, one fstab line after two runs, clones share blocks, and it can be removed
+      - name: --btrfs-volume - a systemd unit, fstab untouched, clones share blocks, and --remove-btrfs-volume leaves nothing
         if: runner.os == 'Linux'
         shell: bash
         env:
@@ -661,28 +661,50 @@ jobs:
           export PATH="$HOME/.local/share/mbx/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
           command -v mkfs.btrfs || [ -x /usr/sbin/mkfs.btrfs ] || { sudo apt-get update; sudo apt-get install -y btrfs-progs; }
           c=${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml; cp "$c" "$RUNNER_TEMP/config.before-volume"
-          img=$HOME/.local/share/mbx-setup/mbx-btrfs.img
+          cp /etc/fstab "$RUNNER_TEMP/fstab.before"
+          for f in .bashrc .profile; do cp "$HOME/$f" "$RUNNER_TEMP/$f.before"; done
+          export XDG_DATA_HOME="$RUNNER_TEMP/data dir"   # a space in the path of the file, for the real systemd
+          u=/etc/systemd/system/mnt-mbx.mount; img=$XDG_DATA_HOME/mbx-setup/mbx-btrfs.img
+          mounted_right() {
+            systemctl is-enabled mnt-mbx.mount && systemctl is-active mnt-mbx.mount &&
+              [ "$(findmnt -no FSTYPE /mnt/mbx)" = btrfs ] || return 1
+            o=,$(findmnt -no OPTIONS /mnt/mbx),; [[ $o == *,nosuid,* && $o == *,nodev,* && $o == *,relatime,* ]]
+          }
           sh install/unix.sh --keep-version --btrfs-volume=10G | tee out.txt
-          findmnt -no FSTYPE /mnt/mbx | grep -qx btrfs
+          mounted_right
           [ "$(mbx settings get cache_dir)" = /mnt/mbx/mbx ]; [ "$(mbx settings get gc.max_total_size)" = 8GiB ]
           sh install/unix.sh --keep-version --btrfs-volume=10G | tee out.txt
           grep -q "already on the btrfs volume" out.txt
-          [ "$(grep -c '^# mbx build cache volume$' /etc/fstab)" -eq 1 ]; [ "$(grep -c mbx-btrfs.img /etc/fstab)" -eq 1 ]
           mbx doctor
-          for d in vol-one vol-two; do
-            cargo new --quiet --vcs none "$RUNNER_TEMP/$d"; echo 'itoa = "1"' >> "$RUNNER_TEMP/$d/Cargo.toml"; (cd "$RUNNER_TEMP/$d" && cargo build)
-          done
-          [ -n "$(find /mnt/mbx/mbx -type f | head -n 1)" ]; mbx stats
-          head -c 1048576 /dev/urandom > /mnt/mbx/a; cp --reflink=always /mnt/mbx/a /mnt/mbx/b; rm /mnt/mbx/a /mnt/mbx/b
-          # the documented way back
-          for d in vol-one vol-two; do (cd "$RUNNER_TEMP/$d" && mbx clean); done
-          mbx settings unset cache_dir
-          for i in $(seq 30); do sudo umount /mnt/mbx && break; sleep 2; done; sudo rmdir /mnt/mbx
-          sudo sed -i '/^# mbx build cache volume$/,+1d' /etc/fstab
-          rm "$img"
-          if grep -q mbx-btrfs.img /etc/fstab; then exit 1; fi
-          [ ! -e /mnt/mbx ]; cp "$RUNNER_TEMP/config.before-volume" "$c"
-          if grep -q cache_dir "$c"; then exit 1; fi
+          for i in $(seq 30); do sudo systemctl stop mnt-mbx.mount && break; sleep 2; done
+          if findmnt /mnt/mbx; then exit 1; fi
+          sh install/unix.sh --keep-version | tee out.txt
+          grep -q "which is not mounted" out.txt; if grep -q "GiB free where the cache lives" out.txt; then exit 1; fi
+          sudo systemctl start mnt-mbx.mount; mounted_right
+          # two clones: the second one takes far less of the volume than its build folder says
+          cd "$RUNNER_TEMP"
+          cargo new --quiet --vcs none vol-one
+          printf 'tokio = { version = "1", features = ["full"] }\nserde = { version = "1", features = ["derive"] }\n' >> vol-one/Cargo.toml
+          (cd vol-one && cargo generate-lockfile); cp -r vol-one vol-two
+          used() { sync; df -B1 --output=used /mnt/mbx | tail -n 1; }
+          (cd vol-one && cargo build); a=$(used)
+          (cd vol-two && cargo build); b=$(used)
+          case $(readlink -f vol-two/target) in /mnt/mbx/*) ;; *) echo "the build folder is not on the volume"; exit 1 ;; esac
+          size=$(du -sb vol-two/target/ | cut -f1)
+          echo "second clone: $((b - a)) bytes of the volume for a build folder of $size bytes"
+          [ "$((b - a))" -lt "$((size / 3))" ]
+          mbx stats
+          for d in vol-one vol-two; do (cd "$d" && mbx clean); done
+          cd "$GITHUB_WORKSPACE"
+          for i in $(seq 30); do sh install/unix.sh --remove-btrfs-volume=yes && break; sleep 2; done
+          [ ! -e "$u" ]; [ ! -e /mnt/mbx ]; [ ! -e "$img" ]
+          if findmnt /mnt/mbx || systemctl is-enabled mnt-mbx.mount; then exit 1; fi
+          if grep -qE 'cache_dir|max_total_size = "8GiB"' "$c"; then exit 1; fi
+          cmp /etc/fstab "$RUNNER_TEMP/fstab.before"
+          unset XDG_DATA_HOME
+          cp "$RUNNER_TEMP/config.before-volume" "$c"
+          for f in .bashrc .profile; do cp "$RUNNER_TEMP/$f.before" "$HOME/$f"; done
+          mbx setup --yes
       - name: Back to the release with --release
         shell: bash
         run: |

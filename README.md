@@ -573,7 +573,12 @@ Then open a **new** terminal and build as usual. **The same command installs, up
 
 #### Linux on ext4: a btrfs volume
 
-On ext4 files cannot share blocks, so each clone takes nearly the full space. **`--btrfs-volume`** (or `--btrfs-volume=100G`) puts mbx's cache on a btrfs volume inside one file, the Linux counterpart of the Dev Drive. It needs your `sudo` password and `btrfs-progs`, adds one line to `/etc/fstab` and undoes its steps if one fails. On an ext4 computer without an mbx cache, the script asks by itself (Enter means no; `--no-btrfs-volume` never asks). [What it does and how to remove it](docs/setup-linux.md).
+On ext4 files cannot share blocks, so each clone takes nearly the full space. **`--btrfs-volume`** (or `--btrfs-volume=100G`) puts mbx's cache on a btrfs volume inside one file, the Linux counterpart of the Dev Drive.
+
+- It needs systemd, your `sudo` password and `btrfs-progs`. It adds one systemd unit of its own (`/etc/fstab` is not touched) and undoes its steps if one fails.
+- On an ext4 computer with 40 GiB free and no mbx cache, the script asks by itself (Enter means no; `--no-btrfs-volume` never asks).
+- Builds start from an empty cache there. The file reserves no space: a full disk makes builds fail.
+- `--remove-btrfs-volume` takes it away again. [Everything it does](docs/setup-linux.md).
 
 #### Old build folders and other caches
 
@@ -787,7 +792,7 @@ Adds the task `Update mbx` to Windows' Task Scheduler. It runs once a day as you
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --dry-run
 ```
 
-**More options:** `--keep-version`, `--use-our-settings`, `--restore-settings`, `--auto-update`, `--no-auto-update` ([explained above](#which-case-are-you)) · `--fast-first-edit` ([what it does](#fast-first-edits-in-new-clones)) · `--btrfs-volume[=100G]`, `--no-btrfs-volume` (Linux, [btrfs volume](#linux-on-ext4-a-btrfs-volume)) · `--old-builds`, `--old-builds-in`, `--switch-off-other-cache` ([old caches](#old-build-folders-and-other-caches)) · `--release` (the released mbx 2.5.1 instead of main, [why](#which-mbx-you-get)).
+**More options:** `--keep-version`, `--use-our-settings`, `--restore-settings`, `--auto-update`, `--no-auto-update` ([explained above](#which-case-are-you)) · `--fast-first-edit` ([what it does](#fast-first-edits-in-new-clones)) · `--btrfs-volume[=100G]`, `--no-btrfs-volume`, `--remove-btrfs-volume` (Linux, [btrfs volume](#linux-on-ext4-a-btrfs-volume)) · `--old-builds`, `--old-builds-in`, `--switch-off-other-cache` ([old caches](#old-build-folders-and-other-caches)) · `--release` (the released mbx 2.5.1 instead of main, [why](#which-mbx-you-get)).
 
 #### Step 1 · Install mbx
 

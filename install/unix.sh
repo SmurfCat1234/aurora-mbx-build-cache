@@ -1143,6 +1143,11 @@ vol_root() {  # as_root, for the removal: a command that a signal ended stops ev
   [ "$rc" -lt 128 ] || vol_stopped
   return "$rc"
 }
+vol_unset() {  # vol_unset KEY: take one of the volume's settings out; a signal that ended mbx stops everything here too
+  rc=0; "$MBX" settings unset "$1" </dev/null || rc=$?
+  [ "$rc" -lt 128 ] || vol_stopped
+  return "$rc"
+}
 vol_remove() {  # --remove-btrfs-volume. The unit file goes last: as long as it is there, running this again finishes the job.
   if [ "$OS" != Linux ]; then note "--remove-btrfs-volume is only for Linux: ignored."; return 0; fi
   trap vol_stopped INT TERM HUP
@@ -1167,11 +1172,11 @@ vol_remove() {  # --remove-btrfs-volume. The unit file goes last: as long as it 
   now_cache=$(configured cache_dir) || return 1
   now_budget=$(configured gc.max_total_size) || return 1
   if [ "$now_cache" = "$VOL_DIR/mbx" ]; then
-    "$MBX" settings unset cache_dir </dev/null || { note "WARNING: cache_dir could not be unset. Remove that line from $CONFIG, then run this again."; return 1; }
+    vol_unset cache_dir || { note "WARNING: cache_dir could not be unset. Remove that line from $CONFIG, then run this again."; return 1; }
     note "cache_dir is unset: mbx uses its normal cache folder again."
   fi
   if [ -n "$budget" ] && [ "$now_budget" = "$budget" ]; then
-    "$MBX" settings unset gc.max_total_size </dev/null || { note "WARNING: gc.max_total_size could not be unset. Remove that line from $CONFIG, then run this again."; return 1; }
+    vol_unset gc.max_total_size || { note "WARNING: gc.max_total_size could not be unset. Remove that line from $CONFIG, then run this again."; return 1; }
     note "The size budget for the volume ($budget) is unset too; run this script again to set one."
   fi
   if [ -f "$vimg" ] && [ ! -L "$vimg" ] && [ -O "$vimg" ]; then

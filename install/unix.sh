@@ -275,8 +275,7 @@ old_builds() {
   done 3< "$work/sorted"
   [ "$count" -le 15 ] || note "and $((count - 15)) more"
   note "Total: $(human "$total") in $count folder(s)."
-  note "Most come from plain Cargo, and mbx can hardly reuse those."
-  note "Expect each project to compile once more the next time, whatever you choose."
+  note "Moved folders keep their contents, so the next build can go on from them; moving frees no space."
   note "A target folder can also hold programs you built and still use."
 
   choice=$OLD
@@ -956,7 +955,7 @@ if [ "$OS" = Linux ]; then
   fs=$(stat -f -c %T "$CACHE_PARENT" 2>/dev/null || echo unknown)
   case $fs in
     btrfs|xfs|zfs|bcachefs) note "$CACHE_PARENT is on $fs: build output is block-cloned from the cache (best case)." ;;
-    ext2/ext3|ext4|ext*) note "$CACHE_PARENT is on ext4: no clones; mbx hard links libraries instead, which still saves most of the space." ;;
+    ext2/ext3|ext4|ext*) note "$CACHE_PARENT is on ext4, which cannot share blocks: a further clone takes nearly the full space. A btrfs volume in a file solves that: https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/docs/setup-linux.md (step 4)." ;;
     *) note "$CACHE_PARENT is on $fs; 'mbx doctor' below says whether mbx can clone (reflink), hard link or only copy there." ;;
   esac
 else

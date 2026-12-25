@@ -518,7 +518,7 @@ These are experiments with unreleased code, one to three runs each. They show wh
 |---|---|---|---|
 | Official installers (they give you the release, 2.5.1) | `scoop install mr-boxington` | `cargo install mbx --locked` | `cargo install mbx --locked` |
 | Prebuilt download | x86_64 + ARM64 `.zip` | x86_64 + ARM64, glibc or static musl | Apple Silicon only (Intel: use cargo) |
-| Disk saving | one-time setup: a [Dev Drive](https://learn.microsoft.com/en-us/windows/dev-drive/) (step 3 below) | built in on btrfs, XFS and ZFS; most of it on ext4 | built in (APFS) |
+| Disk saving | one-time setup: a [Dev Drive](https://learn.microsoft.com/en-us/windows/dev-drive/) (step 3 below) | built in on btrfs, XFS and ZFS; little on ext4 ([what helps](docs/setup-linux.md)) | built in (APFS) |
 | Settings Aurora needs | 2, plus where the cache goes | 1 | 1 |
 | Tested by us with Aurora | yes, almost every number in this report | one check (C++ part, in WSL) | not yet |
 
@@ -573,12 +573,12 @@ Then open a **new** terminal and build as usual. **The same command installs, up
 
 #### Old build folders and other caches
 
-**Have you built with plain Cargo before?** Then there are `target` folders all over your disk, often several GB each. mbx never searches your disk for them, and it can hardly reuse what plain Cargo left in them: expect every project to compile once more the next time, whatever you do with its old folder. So the script looks for them, shows the biggest ones with their size and age, and asks one question:
+**Have you built with plain Cargo before?** Then there are `target` folders all over your disk, often several GB each. mbx never searches your disk for them. So the script looks for them, shows the biggest ones with their size and age, and asks one question:
 
 | Your answer | What happens | Choose it when |
 |---|---|---|
-| **1 · Move into mbx** | They go to mbx's one managed place. Nothing is lost at that moment. Later mbx deletes what has no build for 14 days (or what you set), or sooner when its space is full | You are not sure whether you still need something in them |
-| **2 · Delete now** | Frees the space at once. You have to type `delete` first | You want the space back. Best for most people, because the next build makes them new |
+| **1 · Move into mbx** | They go to mbx's one managed place and keep their contents, so the next build there can go on from them: in our small test on Linux only the project's own crate compiled again. Moving frees no space. Later mbx deletes what has no build for 14 days (or what you set), or sooner when its space is full | You still work on these projects, or are not sure |
+| **2 · Delete now** | Frees the space at once. You have to type `delete` first | You want the space back. The next build of each project starts from nothing |
 | **3 · Leave them** | Nothing happens. You can run the search again at any time | You want to look at them first |
 
 - **It never deletes without your answer.** Without anybody to ask, for example in a script, it only prints the total.
@@ -836,13 +836,13 @@ mbx settings set target.max_age 14d             # drop a clone's build output af
 
 #### Step 4 · Check
 
-Tells you whether your filesystem can share blocks: btrfs, XFS or ZFS can (best case); on ext4 mbx hard links libraries instead, which still saves most of the space ([details](docs/setup-linux.md)). Then runs `mbx doctor`.
+Tells you whether your filesystem can share blocks: btrfs, XFS or ZFS can (best case); ext4 cannot, so there each clone still takes nearly the full space. A btrfs volume in a file solves that, much like the Dev Drive on Windows ([how](docs/setup-linux.md)). Then runs `mbx doctor`.
 
 <details>
 <summary>Command for step 4, to run it yourself</summary>
 
 ```sh
-# 4. Check: btrfs / XFS / ZFS clone files (best); ext4 cannot, so mbx hard links libraries instead (still most of the saving)
+# 4. Check: btrfs / XFS / ZFS clone files (best); ext4 cannot: each clone takes nearly the full space
 stat -f -c %T ~/.cache
 mbx doctor
 ```
@@ -969,7 +969,7 @@ We have not built Aurora on a Mac; Clang is expected to behave like GCC on Linux
 mbx keeps one copy of each build output in its cache and puts it into every clone's `target` folder as a *block clone*: the file appears in both places but its data is stored once. This needs a filesystem that can clone files:
 
 - **Windows:** NTFS (your normal C: drive) cannot clone files and Windows does not hard link them, so without a Dev Drive every clone gets full copies. A Dev Drive is formatted with ReFS, which can. **Developer Mode** lets mbx turn each project's `target` into a link to its folder on the Dev Drive, so your source can stay on C: while the build output lives on the Dev Drive. Both are one-time steps (2 and 3 above).
-- **Linux:** btrfs, XFS and ZFS 2.2+ clone files, so it works out of the box. ext4 cannot; mbx then hard links libraries, build scripts and test binaries from the cache (most of the space) and copies only final executables. `df -T ~` shows which filesystem you have.
+- **Linux:** btrfs, XFS and ZFS 2.2+ clone files, so it works out of the box. ext4 cannot. mbx hard links some files from the cache there, but a new clone of a project you already built gets its dependencies as real copies. In our small test (a project with tokio and serde in WSL, one run each), a second clone took 221 MiB on ext4 and 4 MiB on btrfs. [What to do about it](docs/setup-linux.md). `df -T ~` shows which filesystem you have.
 - **macOS:** APFS clones files, so it works out of the box.
 
 `mbx doctor` tells you which one you got: *reflink* (best), *hard link* or *copy*.

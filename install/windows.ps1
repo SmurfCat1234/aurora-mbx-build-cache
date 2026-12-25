@@ -433,8 +433,7 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
     if ($old.Count -gt 15) { Note "and $($old.Count - 15) more" }
     Note "Total: $(Format-Size $total) in $(Format-Folders $old.Count)."
     if ($script:unsure.Count) { Note $leftOut }
-    Note "Most come from plain Cargo, and mbx can hardly reuse those."
-    Note "Expect each project to compile once more the next time, whatever you choose."
+    Note "Moved folders keep their contents, so the next build can go on from them; moving frees no space."
     Note "A target folder can hold programs you built and still use."
 
     $age = "$(Get-Setting 'target.max_age')"; if (-not $age) { $age = "30d" }

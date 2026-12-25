@@ -345,7 +345,7 @@ def how_mbx_works():
           text(44, 422, "Why it also saves disk space", 13.5, INK, 600),
           text(44, 444, "On a Dev Drive (Windows), APFS (macOS), btrfs or XFS (Linux) a copied file shares the disk blocks of the original.", 12.5, LINE),
           text(44, 464, "In our test with mbx main and our Aurora patch, a second clone took 0.1 to 0.3 GB more, instead of 6.6 GB with plain Cargo.", 12.5, LINE),
-          text(44, 484, "On ext4 most files are hard-linked, which also saves space. On NTFS they are really copied, so no space is saved.", 12.5, LINE)]
+          text(44, 484, "On ext4 (Linux) and NTFS (Windows) files cannot share blocks: most are really copied, so little or no space is saved.", 12.5, LINE)]
     save("how-mbx-works.svg", svg(W, H, b, title))
 
 

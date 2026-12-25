@@ -561,7 +561,7 @@ def journey_misses():
           N(616, 326, 244, 92, "done", "8 \u00b7 skin and add-on folders", [[L("#6940", apr(6940)), ", found at run time"]], "merged 21 Dec", apr(6940))]
     r = N(24, 474, 276, 86, "done", "Follow-ups in mbx", [["edge cases of fix 1: ", L("#1266", mpr(1266)), ", ", L("#1289", mpr(1289))]], [L("released in v2.5.0", rel("v2.5.0"))])
     b = N(316, 474, 268, 86, "done", "Benchmark, 20 Dec", ["2nd clone, all 8 fixes: 746 \u2192 481 s"], "next: chapter 4")
-    a2 = N(600, 474, 276, 86, "wait", "Follow-up in Aurora", [[L("#6988", apr(6988)), ": a clone inside another clone"]], "open, has a conflict", apr(6988))
+    a2 = N(600, 474, 276, 86, "wait", "Follow-up in Aurora", [[L("#6988", apr(6988)), ": a clone inside another clone"]], "waiting for a review slot", apr(6988))
     flow("chapter-3-misses.svg", "3 \u00b7 Removing the misses between clones (19\u201320 Dec)",
          "Each miss was traced to one cause. Fixes 1\u20135 and 7 are in mbx v2.5.0, 6 and 8 in Aurora.", [gm, ga, p, *boxes, *au, r, b, a2],
          [(p, gm), (p, ga), (gm, r), (gm, b), (ga, a2)], 618, legend=["done", "wait"])
@@ -667,7 +667,7 @@ def journey_left():
          N(xs[1], ys[2], w, h, "wait", "Time Aurora again", ["newest main: a new clone in 14 to 16 s,", "plain Cargo 10 min 20 s (laptop)"], "next: the 2.6.0 release"),
          N(xs[1], ys[1], w, h, "wait", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["behind the fast clone: two build", "scripts stop writing the clone's folder"], "waiting for a review slot", apr(7093))]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed, version 2.2.0"], "needs a moderator", WINGET),
-         N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "has a merge conflict", apr(6988)),
+         N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "waiting for a review slot", apr(6988)),
          N(xs[2], ys[2], w, h, "todo", "macOS and Linux", ["Mac: timed, a new clone in 4 s;", "Linux: not timed yet"], "Linux timings follow")]
     heads = [text(x, 104, t, 13, QUIET, 600) for x, t in zip(xs, ["In mbx", "On our side", "Elsewhere"])]
     flow("chapter-7-left.svg", "7 \u00b7 What is left (as of 24 Dec)", "Left: what we wait for in mbx. Middle: what we do with it. Underlined words are links.",

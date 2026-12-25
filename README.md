@@ -72,7 +72,7 @@ mbx is the closest we have found. It is not all the way there for Aurora yet: th
 - **Later edits are slower: 45 to 55 s instead of 38 to 43 s** (4 to 29 % more, three different files, one run each). It would take about 80 such edits in one clone to use up what the fast clone saved.
 - **The very first build, with an empty cache, is a little slower:** 11 min 33 s and 11 min 46 s instead of 10 min 21 s in our main test, because everything is compiled and stored. How much slower is still open: on another commit mbx was as fast as plain Cargo.
 - **Compiling the tests and running clippy: 44 % less in a second clone, 13 % more in the first one.** The gain is smaller than for a normal build, because the app compiled for its tests is not reused ([numbers](#compiling-the-tests-and-clippy)).
-- **If the very first build is killed, new clones can stay slow:** about 7 minutes instead of 14 to 16 s in our two tests. We do not know why yet ([details](#when-a-build-is-killed-midway)).
+- **If the very first build is killed, new clones can stay slow:** about 7 minutes instead of 14 to 16 s in our two tests ([details and likely cause](#when-a-build-is-killed-midway)).
 - **Undoing:** back to the state you started from takes about 4 s. Undoing only the last of several edits is a normal edit (42–45 s, plain Cargo 42 s).
 - **The first build after a commit is no longer slow:** 47 s with the settings above and 67 s without `shared_incremental_any_path`, where plain Cargo needs 77 s. Before the fixes it took 371 s. The maintainer merged two fixes on 24 Dec ([#1352](https://github.com/jdx/mr-boxington/pull/1352), [#1360](https://github.com/jdx/mr-boxington/pull/1360)). [Details](#the-first-build-after-a-commit).
 - **Storage, in testing (PC 1, mbx main of 22 Dec): a second clone took 0.1–0.3 GB more, instead of 6.6 GB,** before any edit. This needs a Dev Drive, where files share disk space. By plain file size mbx's cache is not smaller. [Disk space](#43-disk-space).
@@ -201,7 +201,7 @@ We ended the whole build by force at three moments, once each, on the same lapto
 <!-- /table -->
 
 - **After a killed first build, new clones were slow:** 401 to 426 s instead of 14 to 16 s, with and without the extra option. That is still less than with plain Cargo (620 s), but most of the gain is gone. It did not repair itself in the second new clone.
-- **The cause is open.** In the case without the option, mbx's log shows two library files of `aws-lc-sys` that differ from the ones stored before, so everything built on them, the app included, is compiled again.
+- **The likely cause, read in mbx's code but not proven by a test:** mbx writes down at the end of a build where to find the results of build scripts, and a kill loses that. Each new clone then runs the build script of `aws-lc-sys` again and gets a library that differs only in the folder names inside it. mbx keeps the first one, does not note where it is, and everything built on the library, the app included, is compiled again. In the case without the option, mbx's log fits this.
 - **Slow, not shown to be wrong, and not proven correct either.** Every build after a kill finished without an error, and the viewer started where we tried it (`--version` only). We ran no tests on these builds.
 - **A kill while a clone restored its state made nothing slow:** the next build took 65 s, and a new clone after it 15 s. Two of the killed builds left a temporary folder behind.
 - **Not tested:** what repairs it, whether it goes away by itself later, and whether older versions of mbx do the same.
@@ -443,7 +443,7 @@ A second clone still rebuilt 10–44 steps, because things that differ between c
 - Fix 5, the clone path in C++ objects: [#1258](https://github.com/jdx/mr-boxington/discussions/1258) → [#1261](https://github.com/jdx/mr-boxington/pull/1261)
 - Fix 7, incremental builds at opt-level 1: [#1251](https://github.com/jdx/mr-boxington/discussions/1251) → [#1253](https://github.com/jdx/mr-boxington/pull/1253)
 
-All six are released in [v2.5.0](https://github.com/jdx/mr-boxington/releases/tag/v2.5.0). The two remaining causes were in Aurora itself, which baked its source folder into the code; we opened [#6898](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898) (shader folder, fix 6) and [#6940](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940) (skin and Blender add-on folders, fix 8). An Aurora maintainer reviewed both ("ready to merge") and ✅ merged them into Aurora main on 21 Dec. With everything applied and `share_workspace_root` on, we measured a second clone at 22 s on 20 Dec. That number did not survive: see [chapter 4](#chapter-4-the-benchmark-and-two-windows-bugs). A follow-up for clones inside other clones, Aurora [#6988](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988), is open and has a merge conflict; it does not change build times.
+All six are released in [v2.5.0](https://github.com/jdx/mr-boxington/releases/tag/v2.5.0). The two remaining causes were in Aurora itself, which baked its source folder into the code; we opened [#6898](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6898) (shader folder, fix 6) and [#6940](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6940) (skin and Blender add-on folders, fix 8). An Aurora maintainer reviewed both ("ready to merge") and ✅ merged them into Aurora main on 21 Dec. With everything applied and `share_workspace_root` on, we measured a second clone at 22 s on 20 Dec. That number did not survive: see [chapter 4](#chapter-4-the-benchmark-and-two-windows-bugs). A follow-up for clones inside other clones, Aurora [#6988](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988), is open and waits for a review slot; it does not change build times.
 
 ### Chapter 4: The benchmark, and two Windows bugs
 
@@ -499,7 +499,7 @@ All of this happened on 24 Dec (UTC). The merged fixes are in mbx's main branch,
 | Installer: from mbx main to the release 2.6.0 | nobody, the script does it by itself | ➡️ when 2.6.0 is released; with mbx main, build-script caching is already on again |
 | Time Aurora with the official fixes | us | ✅ second clone [14 to 16 s](#newest-mbx-main-against-plain-cargo) with our Aurora patch (PC 2); next: the released 2.6.0 |
 | Aurora build scripts without clone paths, the patch behind the fast second clone | Aurora review | ⏳ open as [#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093) since 23 Dec, waits for a review slot |
-| Clones inside other clones (Aurora [#6988](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988)) | us, then Aurora review | ⏳ open; conflicts with newer Aurora code and has to be updated, then waits for a review slot; no effect on build time |
+| Clones inside other clones (Aurora [#6988](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988)) | us, then Aurora review | ⏳ open, waits for a review slot; does not change build times |
 | WinGet package ([#510776](https://github.com/microsoft/winget-pkgs/pull/510776)) | WinGet moderators | ⏳ validation passed, waiting for a moderator |
 | Repeated `PATH` lookups before every C file on Windows ([#1344](https://github.com/jdx/mr-boxington/issues/1344)) | mbx maintainer | ✅ merged 24 Dec ([#1347](https://github.com/jdx/mr-boxington/pull/1347)), not released; in our test 4 to 6 s faster on a C-heavy crate |
 | Edits got slower with `shared_incremental` on, in a crate that mbx cannot cache ([#1345](https://github.com/jdx/mr-boxington/issues/1345)) | mbx maintainer | ✅ merged 24 Dec ([#1346](https://github.com/jdx/mr-boxington/pull/1346)), not released; ripgrep took 3.1 s instead of 1.6 s before it, not timed again yet |
@@ -519,7 +519,7 @@ Every item with its cause and follow-up: [docs/timeline.md](docs/timeline.md).
 - **Every bug we reported to mbx is fixed in its main branch.** The last of those fixes, [#1360](https://github.com/jdx/mr-boxington/pull/1360), was merged on 24 Dec: it is for slow first builds after a commit, and it works on Aurora ([numbers](#the-first-build-after-a-commit)). The fixes that change mbx itself are listed for mbx 2.6.0 in the [release pull request #1310](https://github.com/jdx/mr-boxington/pull/1310), which has no date yet.
 - **In testing:** with those fixes, two optional settings and a small patch to Aurora ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), open), a second clone takes [14 to 16 seconds instead of 10 min 20 s](#newest-mbx-main-against-plain-cargo). Without the patch it took 520 seconds with the main branch of 22 Dec, on another PC.
 - **New on 24 Dec:** we reported five more things, and the maintainer merged fixes for all of them the same day. [What they were](#chapter-6-five-reports-in-one-day).
-- **Next on our side:** get that patch through Aurora's review, find out why new clones are slow [after a killed first build](#when-a-build-is-killed-midway), measure what is still missing (repeat runs, Aurora on Linux), and measure again with the released 2.6.0.
+- **Next on our side:** get that patch through Aurora's review, test the likely cause of slow clones [after a killed first build](#when-a-build-is-killed-midway), measure what is still missing (repeat runs, Aurora on Linux), and measure again with the released 2.6.0.
 
 ### 6.1 Merged, waiting for a release
 
@@ -565,7 +565,7 @@ After you update from 2.5.1 to mbx main or to 2.6.0, every build script runs onc
 
 **With 2.5.1 or an older main build, the first build after a commit can be slow in Aurora:** about 6 minutes instead of 41 s in our test of main (2.5.1 itself was not tested). Fixed in mbx's main branch on 24 Dec ([#1349](https://github.com/jdx/mr-boxington/issues/1349) → [#1352](https://github.com/jdx/mr-boxington/pull/1352), [#1357](https://github.com/jdx/mr-boxington/issues/1357) → [#1360](https://github.com/jdx/mr-boxington/pull/1360)). To get the fix, run our [install script](#one-command-does-all-the-steps) again. [Numbers and cause](#the-first-build-after-a-commit).
 
-**After a very first build that was killed, new clones can be slow:** about 7 minutes instead of 14 to 16 s in two tests with the newest main on 24 Dec. We found no wrong result, but we did not run tests on those builds. The cause and the remedy are not known yet ([details](#when-a-build-is-killed-midway)). So let the first build of a commit finish.
+**After a very first build that was killed, new clones can be slow:** about 7 minutes instead of 14 to 16 s in two tests with the newest main on 24 Dec. We found no wrong result, but we did not run tests on those builds. We have a likely cause, but no tested remedy yet ([details](#when-a-build-is-killed-midway)). So let the first build of a commit finish.
 
 **`mbx gc` may keep build output of deleted clones** when the cache is on another drive than the clone, which is the normal case with a Dev Drive. Run `mbx clean` before you delete a clone. Fixed in [#1326](https://github.com/jdx/mr-boxington/pull/1326) (reported by someone else), also waiting for the release.
 
@@ -1118,7 +1118,7 @@ Optional settings we use: `[gc] max_total_size = "200GiB"` (the cache, every clo
 | [#1351](https://github.com/jdx/mr-boxington/discussions/1351) → [#1353](https://github.com/jdx/mr-boxington/pull/1353) | Carry incremental state to a new clone without storing it on every edit | ✅ merged 24 Dec, not released |
 | [#1349](https://github.com/jdx/mr-boxington/issues/1349) → [#1352](https://github.com/jdx/mr-boxington/pull/1352) | When a build script writes something new, such as a version, the app loses its incremental state and compiles from scratch | ✅ merged 24 Dec, not released |
 | [#1357](https://github.com/jdx/mr-boxington/issues/1357) → [#1360](https://github.com/jdx/mr-boxington/pull/1360) | The same in a program with inline assembly, such as Aurora's app: the first fix skips it | ✅ merged, not released |
-| Aurora [#6988](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988) | Edge cases of the two folder lookups from fixes 6 and 8 | ⏳ open, has a merge conflict; no effect on build time |
+| Aurora [#6988](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988) | Edge cases of the two folder lookups from fixes 6 and 8 | ⏳ open, waits for a review slot; no effect on build time |
 | [cargo#17453](https://github.com/rust-lang/cargo/issues/17453) | Windows data for `-Zshared-object-storage`: −9 % disk, −16 % with trim-paths | prepared, not posted |
 | [winget-pkgs#510776](https://github.com/microsoft/winget-pkgs/pull/510776) | WinGet package for mbx | ⏳ checks passed, waiting for a moderator; still at 2.2.0 |
 

@@ -59,13 +59,18 @@ The steps below are what it does, for doing it by hand.
    - The file reserves no space: when the disk is full, builds fail. `sudo fstrim -v /var/lib/mbxcache` gives deleted space back. It only holds a cache, so leave it out of backups.
    - A full disk can also turn the volume read-only until it is mounted again (stop builds, free some space, then `sudo systemctl restart var-lib-mbxcache.mount`).
    - If your home folder is only opened when you log in (pam_mount, a separate LUKS volume), the file is not there after a restart, so the volume is not mounted then.
-   - If it is not mounted after a restart: `sudo systemctl start var-lib-mbxcache.mount`.
+   - If it is not mounted after a restart, builds through mbx fail until you mount it: `sudo systemctl start var-lib-mbxcache.mount`.
 
    To remove it, run `mbx clean --under <folder with your clones>` first, then:
    ```sh
    curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --remove-btrfs-volume
    ```
    It asks first (without a terminal: `--remove-btrfs-volume=yes`). It deletes the unit, `/var/lib/mbxcache` and the file with everything in it, and unsets `cache_dir` and the size budget it set for the volume. While the volume is in use it stops and changes nothing. Removing unsets the two settings; it does not put earlier values back. If it stops half way, run it again.
+
+   If you skipped `mbx clean`, the `target` of a clone built on the volume is now a link to nothing, and its build fails with `failed to create directory`. Delete the link (`rm target`), or all of them below your home folder:
+   ```sh
+   find ~ -type l -name target -lname '/var/lib/mbxcache/*' -print -delete
+   ```
 
    By hand:
    - A spare partition (**this erases it**; double-check the device name):

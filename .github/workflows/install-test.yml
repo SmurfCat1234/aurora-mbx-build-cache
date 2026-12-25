@@ -811,7 +811,11 @@ jobs:
             grep -q "is busy" out.txt || break; sleep 2
           done
           cat out.txt; grep -q "could not be unset" out.txt; [ -e "$u" ]; [ -e "$img" ]
-          sh install/unix.sh --remove-btrfs-volume=yes
+          mkdir -p "$HOME/left over"; ln -s /var/lib/mbxcache/mbx/targets/x "$HOME/left over/target"; ln -s /tmp "$HOME/left over/other"
+          sh install/unix.sh --remove-btrfs-volume=yes > out.txt; cat out.txt
+          eval "$(sed -n 's/.*below your home folder: //p' out.txt)"   # the printed command removes that link and nothing else
+          [ ! -L "$HOME/left over/target" ]; [ -L "$HOME/left over/other" ]; rm -r "$HOME/left over"
+          if systemctl --failed --no-legend | grep mbxcache; then echo "listed as failed"; exit 1; fi
           [ ! -e "$u" ]; [ ! -e /var/lib/mbxcache ]; [ ! -e "$img" ]
           if findmnt /var/lib/mbxcache || systemctl is-enabled var-lib-mbxcache.mount; then exit 1; fi
           [ ! -L /etc/systemd/system/multi-user.target.wants/var-lib-mbxcache.mount ]

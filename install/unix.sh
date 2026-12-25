@@ -881,7 +881,13 @@ can_share() {  # can_share DIR FSTYPE: can files there share blocks already?
   rc=1; echo x > "$t/a"; cp --reflink=always "$t/a" "$t/b" 2>/dev/null && rc=0
   rm -rf "$t"; return $rc
 }
-vol_mount_how() { if [ -e "$UNIT_FILE" ]; then echo "sudo systemctl start $UNIT"; else echo "run this script with --btrfs-volume"; fi; }
+vol_mount_how() {  # what to do when the volume is not mounted; runs in a $( )
+  unit_state; [ -n "$vimg" ] || vimg=$img
+  if [ "$unit" = ours ] && [ ! -e "$vimg" ]; then
+    echo "Its file $vimg is missing. Put it back and run sudo systemctl start $UNIT, or run this script with --remove-btrfs-volume; mbx then starts with an empty cache."
+  elif [ -e "$UNIT_FILE" ]; then echo "To mount it: sudo systemctl start $UNIT"
+  else echo "To mount it: run this script with --btrfs-volume"; fi
+}
 img_path() {  # img: the file, by its physical path (a symlinked /home) once its folder is there
   img=$SETUP_DIR/mbx-btrfs.img
   case $SETUP_DIR in /*) d=$(CDPATH= cd -P -- "$SETUP_DIR" 2>/dev/null && pwd -P) && img=$d/mbx-btrfs.img || true ;; esac
@@ -979,6 +985,7 @@ vol_undo() {  # in reverse order, only what this run did; every step is tried, w
       else
         as_root rm -f "$UNIT_FILE" || note "WARNING: $UNIT_FILE was not removed."
         as_root systemctl daemon-reload || note "WARNING: systemd was not reloaded."
+        as_root systemctl reset-failed "$UNIT" 2>/dev/null || true   # else it stays in the list of failed units
       fi
     fi
   elif [ -n "$did_mount" ] && vol_mounted "$VOL_DIR"; then as_root systemctl stop "$UNIT" || note "WARNING: $UNIT could not be stopped."
@@ -1174,7 +1181,10 @@ vol_remove() {  # --remove-btrfs-volume. The unit file goes last: as long as it 
   if [ -d "$VOL_DIR" ]; then vol_root rmdir "$VOL_DIR" || note "WARNING: $VOL_DIR was not removed."; fi
   vol_root rm -f "$UNIT_FILE" || { note "WARNING: $UNIT_FILE was not removed. Run this again."; return 1; }
   vol_root systemctl daemon-reload || note "WARNING: systemd was not reloaded."
+  vol_root systemctl reset-failed "$UNIT" 2>/dev/null || true   # else it stays in the list of failed units
   note "The volume is removed."
+  note "If a build now says 'failed to create directory .../target': that target is a link into the volume. Delete the link (rm target)."
+  note "All such links below your home folder: find ~ -type l -name target -lname '$VOL_DIR/*' -print -delete"
 }
 if [ -n "$REMOVE_VOL" ]; then vol_remove || exit 1; exit 0; fi
 
@@ -1570,7 +1580,7 @@ fi
 # ---------------------------------------------------------------- 4. filesystem check
 say "Step 4 of 6: check"
 if [ "$VOL_DOWN" = 1 ]; then
-  note "The btrfs volume is not mounted, so mbx cannot use its cache (that is why 'mbx doctor' below fails). To mount it: $(vol_mount_how)"
+  note "The btrfs volume is not mounted, so mbx cannot use its cache (that is why 'mbx doctor' below fails, and builds fail too). $(vol_mount_how)"
 elif [ "$OS" = Linux ]; then
   fs=$(stat -f -c %T "$CACHE_PARENT" 2>/dev/null || echo unknown)
   [ "$DRY" = 0 ] || [ "$VOL_NEW" = 0 ] || fs=btrfs   # not made in a preview
@@ -1680,6 +1690,6 @@ if [ "$DRY" = 0 ]; then
     fi
   done
 fi
-[ "$VOL_DOWN" = 0 ] || say "WARNING: the btrfs volume with mbx's cache is not mounted. To mount it: $(vol_mount_how)"
+[ "$VOL_DOWN" = 0 ] || say "WARNING: the btrfs volume with mbx's cache is not mounted. $(vol_mount_how)"
 say "Done. Open a NEW terminal and build as usual (cargo build, or Aurora's scripts)."
 note "After a build: 'mbx stats' and 'mbx explain --last' show what came from the cache."

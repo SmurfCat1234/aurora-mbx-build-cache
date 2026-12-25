@@ -9,7 +9,7 @@
 <rect x="238" y="76" width="12" height="12" rx="2" fill="#949fb6"/>
 <text x="256.0" y="87.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">Plain Cargo</text>
 <text x="24.0" y="128.0" font-size="14.5" fill="#f6f8fc" font-weight="600" text-anchor="start">Build a new clone</text>
-<text x="24.0" y="146.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">of a commit built before; two runs</text>
+<text x="24.0" y="146.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">of a commit built before; three runs</text>
 <rect class="vbar" x="262.0" y="112" width="8.4" height="22" rx="2" fill="#ffd166"><title>mbx: 14.1 s</title></rect>
 <text x="279.4" y="128.0" font-size="12.5" fill="#f6f8fc" font-weight="600" text-anchor="start">14.1 to 15.7 s</text>
 <rect class="vbar" x="262.0" y="138" width="370.0" height="12" rx="2" fill="#949fb6"><title>Plain Cargo: 10 min 20 s</title></rect>
@@ -38,13 +38,14 @@
 <text x="620.1" y="328.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">42.5 s</text>
 <text x="876.0" y="308.0" font-size="14" fill="#f7c851" font-weight="700" text-anchor="end">−1 % to +6 %</text>
 <text x="24.0" y="368.0" font-size="14.5" fill="#f6f8fc" font-weight="600" text-anchor="start">Very first build</text>
-<text x="24.0" y="386.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">empty cache</text>
-<rect class="vbar" x="262.0" y="352" width="370.0" height="22" rx="2" fill="#ffd166"><title>mbx: 11 min 46 s</title></rect>
-<text x="640.0" y="368.0" font-size="12.5" fill="#f6f8fc" font-weight="600" text-anchor="start">11 min 46 s</text>
+<text x="24.0" y="386.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">empty cache; mbx: two runs</text>
+<rect class="vbar" x="262.0" y="352" width="363.4" height="22" rx="2" fill="#ffd166"><title>mbx: 11 min 33 s</title></rect>
+<rect class="vbar" x="625.4" y="352" width="6.6" height="22" rx="2" fill="none" stroke="#ffd166" stroke-width="1.5" stroke-dasharray="4 3"><title>up to 11 min 46 s</title></rect>
+<text x="640.0" y="368.0" font-size="12.5" fill="#f6f8fc" font-weight="600" text-anchor="start">11 min 33 to 11 min 46 s</text>
 <rect class="vbar" x="262.0" y="378" width="325.5" height="12" rx="2" fill="#949fb6"><title>Plain Cargo: 10 min 21 s</title></rect>
 <text x="595.5" y="388.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">10 min 21 s</text>
 <text x="876.0" y="368.0" font-size="14" fill="#f7c851" font-weight="700" text-anchor="end">a little slower</text>
 <line x1="262" x2="262" y1="104" y2="396" stroke="#a3aec4"/>
-<text x="24.0" y="420.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">One run per number unless it says two, all on the same day: differences of a few seconds are not certain.</text>
+<text x="24.0" y="420.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">One run per number unless it says more, all on the same day: differences of a few seconds are not certain.</text>
 <text x="24.0" y="438.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">mbx with share_workspace_root and shared_incremental_any_path on; Aurora with our patch (#7093) on both sides.</text>
 </svg>

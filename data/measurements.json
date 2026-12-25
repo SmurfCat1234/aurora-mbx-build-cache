@@ -310,8 +310,168 @@
    "aurora": "fdc789d87 (#7093, our patch)",
    "date": "2026-12-24"
   },
+  "laptop-cargo.tests-first": {
+   "runs": [712.37],
+   "what": "cargo test --workspace --locked --no-run, first clone",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-main.tests-first": {
+   "runs": [793.7],
+   "what": "cargo test --workspace --locked --no-run, first clone",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.clippy-first": {
+   "runs": [356.75],
+   "what": "cargo clippy --workspace --all-targets, after the tests, first clone",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-main.clippy-first": {
+   "runs": [410.67],
+   "what": "cargo clippy --workspace --all-targets, after the tests, first clone",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.tests-second": {
+   "runs": [710.47],
+   "what": "cargo test --workspace --locked --no-run, second clone",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-main.tests-second": {
+   "runs": [392.49],
+   "what": "cargo test --workspace --locked --no-run, second clone",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.clippy-second": {
+   "runs": [355.38],
+   "what": "cargo clippy --workspace --all-targets, after the tests, second clone",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-main.clippy-second": {
+   "runs": [205.49],
+   "what": "cargo clippy --workspace --all-targets, after the tests, second clone",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.both-first": {
+   "runs": [1069.12],
+   "what": "Tests and clippy together, first clone",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-main.both-first": {
+   "runs": [1204.37],
+   "what": "Tests and clippy together, first clone",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.both-second": {
+   "runs": [1065.85],
+   "what": "Tests and clippy together, second clone",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-main.both-second": {
+   "runs": [597.98],
+   "what": "Tests and clippy together, second clone",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-cargo.tests-edit": {
+   "runs": [115.44, 113.08],
+   "what": "Compile the tests after an edit",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo 1.100.0)",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-main.tests-edit": {
+   "runs": [116.95],
+   "what": "Compile the tests after an edit",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-main.kill-build-next": {
+   "runs": [371.45],
+   "what": "Build killed while state was stored (338 s into the first build): next build",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-main.kill-build-clones": {
+   "runs": [426.02, 403.04],
+   "what": "New clones after that",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-default.kill-build-next": {
+   "runs": [365.23],
+   "what": "Build killed 330 s after the start of the first build: next build",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-default.kill-build-clones": {
+   "runs": [423.07, 400.77],
+   "what": "New clones after that",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-main.kill-unpack-next": {
+   "runs": [64.52],
+   "what": "First edit build killed while state was restored in a new clone: next build",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
+  "laptop-main.kill-unpack-clone": {
+   "runs": [14.55],
+   "what": "New clone after that",
+   "machine": "laptop",
+   "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fdc789d87 (#7093, our patch)",
+   "date": "2026-12-24"
+  },
   "laptop-main.first-build": {
-   "runs": [705.72],
+   "runs": [705.72, 693.21],
    "what": "Cold build",
    "machine": "laptop",
    "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
@@ -319,7 +479,7 @@
    "date": "2026-12-24"
   },
   "laptop-main.new-clone": {
-   "runs": [14.06, 15.74],
+   "runs": [14.06, 15.74, 14.23],
    "what": "New clone of the same commit: build",
    "machine": "laptop",
    "mbx": "main 476479e, share_workspace_root and shared_incremental_any_path on",
@@ -1316,17 +1476,36 @@
  "hits_and_misses": {"Run 4": [14, 10], "Run 5": [16, 44], "Run 6": [51, 10], "Run 7": [59, 1], "20 Dec": [60, 1]},
  "own_disk": {"before": 1130, "after": 234, "separate": 160.5, "shared": 16.4},
  "tables": {
+  "tests-clippy": [
+   "| Aurora Viewer, PC 2, one run each | Plain Cargo | mbx main with `shared_incremental_any_path` | |",
+   "|---|---|---|---|",
+   "| First clone: compile the tests | {laptop-cargo.tests-first} | {laptop-main.tests-first} | +11 % |",
+   "| First clone: clippy after that | {laptop-cargo.clippy-first} | {laptop-main.clippy-first} | +15 % |",
+   "| **First clone, both** | {laptop-cargo.both-first|m} | {laptop-main.both-first|m} | **+13 %** |",
+   "| Second clone: compile the tests | {laptop-cargo.tests-second} | {laptop-main.tests-second} | −45 % |",
+   "| Second clone: clippy after that | {laptop-cargo.clippy-second} | {laptop-main.clippy-second} | −42 % |",
+   "| **Second clone, both** | {laptop-cargo.both-second|m} | {laptop-main.both-second|m} | **−44 %** |",
+   "| Compile the tests after an edit | {laptop-cargo.tests-edit|r} (2 edits) | {laptop-main.tests-edit} | about the same |"
+  ],
+  "killed-builds": [
+   "| Killed while | Next build in that clone | New clones after that |",
+   "|---|---|---|",
+   "| the first build stored its state (`shared_incremental_any_path` on) | {laptop-main.kill-build-next} | **{laptop-main.kill-build-clones|list}** |",
+   "| the first build was compiling (option off) | {laptop-default.kill-build-next} | **{laptop-default.kill-build-clones|list}** |",
+   "| a new clone restored that state (option on) | {laptop-main.kill-unpack-next} | {laptop-main.kill-unpack-clone} |",
+   "| *for comparison: nothing killed* | | *14–16 s* |"
+  ],
   "main-vs-cargo": [
    "| Aurora Viewer, second PC | Plain Cargo | mbx main | mbx main with `shared_incremental_any_path` |",
    "|---|---|---|---|",
-   "| **Build a new clone of a built commit** | {laptop-cargo.new-clone} ({laptop-cargo.new-clone|m}) | **{laptop-default.new-clone|r}** (2 runs) | **{laptop-main.new-clone|r}** (2 runs) |",
+   "| **Build a new clone of a built commit** | {laptop-cargo.new-clone} ({laptop-cargo.new-clone|m}) | **{laptop-default.new-clone|r}** (2 runs) | **{laptop-main.new-clone|r}** (3 runs) |",
    "| First edit in that clone | {laptop-cargo.first-edit} | {laptop-default.first-edit} | **{laptop-main.first-edit}** |",
    "| Later edits, three different files | {laptop-cargo.edit-1}, {laptop-cargo.edit-2}, {laptop-cargo.edit-3} | {laptop-default.edit-1}, {laptop-default.edit-2}, {laptop-default.edit-3} | {laptop-main.edit-1}, {laptop-main.edit-2}, {laptop-main.edit-3} |",
    "| Undo the last of these edits | {laptop-cargo.undo-last} | {laptop-default.undo-last|r} (2 runs) | {laptop-main.undo-last|r} (2 runs) |",
    "| Undo all edits | no valid time | {laptop-default.undo-all|d} | {laptop-main.undo-all|d} |",
    "| First edit after a commit | {laptop-cargo.commit-edit} | {laptop-default.commit-edit} | **{laptop-main.commit-edit}** |",
    "| **Build a new clone, 11 commits newer** | {laptop-cargo.newer-clone} ({laptop-cargo.newer-clone|m}) | **{laptop-default.newer-clone}** ({laptop-default.newer-clone|m}) | **{laptop-main.newer-clone}** ({laptop-main.newer-clone|m}) |",
-   "| Very first build, empty cache | {laptop-cargo.first-build} ({laptop-cargo.first-build|m}) | {laptop-default.first-build} ({laptop-default.first-build|m}) | {laptop-main.first-build} ({laptop-main.first-build|m}) |"
+   "| Very first build, empty cache | {laptop-cargo.first-build} ({laptop-cargo.first-build|m}) | {laptop-default.first-build} ({laptop-default.first-build|m}) | {laptop-main.first-build|r} (2 runs, up to 11 min 46 s) |"
   ],
   "second-clone": [
    "| Setup | Second clone | Cached / rebuilt | Can you use it? |",

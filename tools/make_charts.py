@@ -147,11 +147,11 @@ def at_a_glance():
     P, M = "laptop-cargo.", "laptop-main."
     mean = lambda who: sum(one(who + k) for k in ("edit-1", "edit-2", "edit-3")) / 3
     rows = [  # name, sub, plain, mbx
-        ("Build a new clone", "of a commit built before; two runs", span(P + "new-clone"), span(M + "new-clone")),
+        ("Build a new clone", "of a commit built before; three runs", span(P + "new-clone"), span(M + "new-clone")),
         ("First edit in that clone", "one changed file", span(P + "first-edit"), span(M + "first-edit")),
         ("Later edits", "average of three files", (mean(P),) * 2, (mean(M),) * 2),
         ("Undo the last edit", "the other edits stay; two runs", span(P + "undo-last"), span(M + "undo-last")),
-        ("Very first build", "empty cache", span(P + "first-build"), span(M + "first-build")),
+        ("Very first build", "empty cache; mbx: two runs", span(P + "first-build"), span(M + "first-build")),
     ]
     W, left, maxw, y0, bh = 900, 262, 370, 112, 22
     show = lambda v: mins(v) if v >= 60 else mins(float(f"{v:.1f}"))
@@ -178,7 +178,7 @@ def at_a_glance():
         b.append(text(W - 24, y + 16, change, 14, QUIET if near else STATUS["done"] if hi < plain else STATUS["wait"], 700, anchor="end"))
         y += bh + 38
     b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 16}" stroke="{AXIS}"/>')
-    b.append(text(24, y + 8, "One run per number unless it says two, all on the same day: differences of a few seconds are not certain.", 11.5, QUIET))
+    b.append(text(24, y + 8, "One run per number unless it says more, all on the same day: differences of a few seconds are not certain.", 11.5, QUIET))
     b.append(text(24, y + 26, "mbx with share_workspace_root and shared_incremental_any_path on; Aurora with our patch (#7093) on both sides.", 11.5, QUIET))
     save("at-a-glance.svg", svg(W, y + 44, b, "Newest mbx main against plain Cargo"))
 

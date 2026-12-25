@@ -189,6 +189,11 @@ jobs:
           Project "moved"
           $out = Run-Step keep $base
           if ($out -notmatch "Nothing was moved or deleted" -or -not (Test-Path "$base\moved\target\debug\built.bin")) { throw "keep changed something" }
+          # without a folder: all drives, hidden and tool folders too; it only lists
+          Project "node_modules\deep\in\here"; (Get-Item "$base\node_modules").Attributes = "Directory, Hidden"
+          $out = & .\install\windows.ps1 -OldBuilds keep *>&1 | Out-String -Width 4000; Write-Host $out
+          foreach ($p in "moved", "node_modules\deep\in\here") { if (-not $out.Contains("$base\$p\target")) { throw "not found on the whole PC: $p" } }
+          cmd /c "rd /s /q `"$base\node_modules`""
           $out = Run-Step move $base
           if ($out -notmatch "Moved 1 folder " -or (Get-Item "$base\moved\target").LinkType -notin "Junction", "SymbolicLink") { throw "not moved into mbx" }
 
@@ -604,6 +609,18 @@ jobs:
           mv "$w/linked/target" "$t/elsewhere"; ln -s "$t/elsewhere" "$w/linked/target"
           (cd "$w/tracked" && git init -q && git add -f target/debug/x)
           idle; old keep; [ -f "$w/one/target/debug/x" ]; [ ! -L "$w/one/target" ]; grep -q "in 1 folder" "$t/out.txt"
+
+          # without a folder: all disks, hidden and tool folders too, and a second disk on Linux; it only lists
+          full="$HOME/.hidden/node_modules/a [1]*b/c/d/e"; mkdir -p "$full"; cp -R "$w/one" "$full/deep"
+          trash="$HOME/.local/share/Trash/files"; [ "$(uname -s)" = Linux ] || trash="$HOME/.Trash"; mkdir -p "$trash"; cp -R "$w/one" "$trash/gone"
+          if [ "$(uname -s)" = Linux ]; then
+            truncate -s 20M "$t/disk.img"; mkfs.ext4 -q "$t/disk.img"; sudo mkdir /srv/second; sudo mount -o loop "$t/disk.img" /srv/second
+            sudo chown "$(id -u)" /srv/second; cp -R "$w/one" /srv/second/other
+          fi
+          sh install/unix.sh --old-builds=keep | tee "$t/all.txt"
+          grep -qF "$full/deep/target" "$t/all.txt"; grep -qF "$w/one/target" "$t/all.txt"; if grep -q "gone/target" "$t/all.txt"; then exit 1; fi
+          if [ "$(uname -s)" = Linux ]; then grep -qF /srv/second/other/target "$t/all.txt"; sudo umount /srv/second; sudo rmdir /srv/second; fi
+          rm -rf "$HOME/.hidden" "$trash/gone"
 
           idle; old move
           if mbx adopt --help > /dev/null 2>&1; then grep -q "Moved 1 of 1" "$t/out.txt"; [ -L "$w/one/target" ]; [ -f "$w/one/target/debug/x" ]

@@ -573,7 +573,7 @@ Then open a **new** terminal and build as usual. **The same command installs, up
 
 #### Old build folders and other caches
 
-**Have you built with plain Cargo before?** Then there are `target` folders all over your disk, often several GB each. mbx never searches your disk for them. So the script offers to look for them. During the setup it searches for a minute (Windows) or two (Linux, macOS) at most and says what it did not get to; the command below searches everything, which can take longer on big disks. It shows the biggest ones with their size and age, and asks:
+**Have you built with plain Cargo before?** Then there are `target` folders all over your disk, often several GB each. mbx never searches your disk for them. So the script offers to look for them. It searches all disks of the computer to the end, hidden folders and tool folders too, with several searches side by side. On our Windows PC with four drives that took 1 to 2 minutes; you can stop it at any time and the setup goes on. It shows the biggest ones with their size and age, and asks:
 
 | Your answer | What happens | Choose it when |
 |---|---|---|
@@ -582,7 +582,8 @@ Then open a **new** terminal and build as usual. **The same command installs, up
 | **3 · Leave them** | Nothing happens. You can run the search again at any time | You want to look at them first |
 
 - **It never deletes without your answer.** Without anybody to ask, for example in a script, the setup does not even search, and the command below only prints the list.
-- **What it counts as a build folder:** only a folder called `target` beside a `Cargo.toml`, with Cargo's own mark in it. It leaves out links, folders of tools that hold no projects (such as `node_modules` and Python environments), folders with files that Git tracks, folders in use, and mbx's own cache.
+- **What it counts as a build folder:** only a folder called `target` beside a `Cargo.toml`, with Cargo's own mark in it. It never offers links, folders with files that Git tracks, folders in use, or mbx's own cache.
+- **What it does not search, and says so:** the trash, network and USB drives, Windows' own folder and the folders of other users on Windows; on macOS also the private data of apps (Contacts, Photos and so on), cloud folders and Time Machine disks. It also tells you when folders could not be read.
 - **Moving works only on the same drive** as mbx's cache. On Windows, with the cache on a Dev Drive, that is rarely the case; there, choose between deleting and leaving.
 - **Look first:** a `target` folder can hold a program that you built and still use. Copy it out before you delete.
 - **Only this step, now or later:** `-OldBuilds ask` (Windows) or `--old-builds=ask` (Linux, macOS). Instead of `ask` you can write `move`, `delete` or `keep`. With `-OldBuildsIn D:\code` or `--old-builds-in=~/code` it searches just that folder.

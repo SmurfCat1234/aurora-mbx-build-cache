@@ -367,13 +367,13 @@ $searchCode = @"
 using System; using System.Collections.Concurrent; using System.Collections.Generic; using System.IO; using System.Threading; using System.Threading.Tasks;
 public class MbxSetupSearch {
     public readonly ConcurrentQueue<string> Found = new ConcurrentQueue<string>();
+    public readonly ConcurrentQueue<string> Unread = new ConcurrentQueue<string>();
     public volatile bool Stop; public volatile string Current = ""; public int Folders;
-    readonly List<Walk> walks = new List<Walk>(); readonly HashSet<string> names, paths;
+    readonly List<Walk> walks = new List<Walk>(); readonly HashSet<string> paths;
     class Walk { public string Root; public int Open; public readonly ConcurrentQueue<string> Todo = new ConcurrentQueue<string>(); }
     static string Plain(string p) { return p.StartsWith(@"\\?\UNC\") ? @"\\" + p.Substring(8) : p.StartsWith(@"\\?\") ? p.Substring(4) : p; }
     static string Long(string p) { return p.StartsWith(@"\\?\") ? p : p.StartsWith(@"\\") ? @"\\?\UNC\" + p.Substring(2) : @"\\?\" + p; }
-    public MbxSetupSearch(string[] roots, string[] skipNames, string[] skipPaths) {
-        names = new HashSet<string>(skipNames, StringComparer.OrdinalIgnoreCase);
+    public MbxSetupSearch(string[] roots, string[] skipPaths) {
         paths = new HashSet<string>(skipPaths, StringComparer.OrdinalIgnoreCase);
         foreach (string r in roots) {
             string root = r.TrimEnd('\\'); paths.Add(root);   // a root inside another one is searched once
@@ -383,42 +383,37 @@ public class MbxSetupSearch {
             Walk w = one; Thread t = new Thread(() => Run(w)); t.IsBackground = true; t.Priority = ThreadPriority.BelowNormal; t.Start();
         }
     }
-    public string[] Unfinished() { List<string> l = new List<string>(); foreach (Walk w in walks) if (Volatile.Read(ref w.Open) > 0) l.Add(w.Root); return l.ToArray(); }
+    public bool Busy() { foreach (Walk w in walks) if (Volatile.Read(ref w.Open) > 0) return true; return false; }
     void Run(Walk w) {
         while (!Stop && Volatile.Read(ref w.Open) > 0) {
             string dir;
             if (!w.Todo.TryDequeue(out dir)) { Thread.Sleep(2); continue; }
-            try { Look(w, dir); } catch (Exception) { } finally { Interlocked.Decrement(ref w.Open); }
+            try { Look(w, dir); } catch (DirectoryNotFoundException) { } catch (Exception) { Unread.Enqueue(Plain(dir)); } finally { Interlocked.Decrement(ref w.Open); }
         }
     }
     void Look(Walk w, string dir) {
         Interlocked.Increment(ref Folders);
         string path = Plain(dir).TrimEnd('\\'); Current = path;
         DirectoryInfo[] subs = new DirectoryInfo(dir).GetDirectories();
-        foreach (DirectoryInfo s in subs) if (s.Name.Equals("conda-meta", StringComparison.OrdinalIgnoreCase)) return;   // a Python environment
         foreach (DirectoryInfo s in subs) {
-            if ((s.Attributes & (FileAttributes.ReparsePoint | FileAttributes.Hidden | FileAttributes.System)) != 0) continue;
-            string name = s.Name, full = path + "\\" + name;
-            if (name.Equals("target", StringComparison.OrdinalIgnoreCase)) {
-                if (File.Exists(Long(path + "\\Cargo.toml")) && File.Exists(Long(full + "\\CACHEDIR.TAG"))) Found.Enqueue(path);
+            if ((s.Attributes & FileAttributes.ReparsePoint) != 0) continue;   // a link
+            string full = path + "\\" + s.Name;
+            // Only a target folder with Cargo's mark is not looked into: below any other one there can be projects.
+            if (s.Name.Equals("target", StringComparison.OrdinalIgnoreCase) && File.Exists(Long(full + "\\CACHEDIR.TAG"))) {
+                if (File.Exists(Long(path + "\\Cargo.toml"))) Found.Enqueue(path);
                 continue;
             }
-            if (names.Contains(name) || paths.Contains(full)) continue;
-            if ((name.Equals("venv", StringComparison.OrdinalIgnoreCase) || name.Equals("env", StringComparison.OrdinalIgnoreCase)) && File.Exists(Long(full + "\\pyvenv.cfg"))) continue;
-            if (path.Length == 2 && (name.Equals("Windows", StringComparison.OrdinalIgnoreCase) || name.Equals("ProgramData", StringComparison.OrdinalIgnoreCase)
-                || name.StartsWith("Program Files", StringComparison.OrdinalIgnoreCase))) continue;
+            if (paths.Contains(full)) continue;
             Interlocked.Increment(ref w.Open); w.Todo.Enqueue(Long(full));
         }
     }
-    // The size of each folder; below zero: the time was up, and this much was counted so far.
     // Cargo hard-links its programs: the same name, size and time means the same file, counted once.
-    public static long[] Sizes(string[] dirs, int seconds) {
-        long[] sizes = new long[dirs.Length]; DateTime end = seconds > 0 ? DateTime.UtcNow.AddSeconds(seconds) : DateTime.MaxValue;
+    public static long[] Sizes(string[] dirs) {
+        long[] sizes = new long[dirs.Length];
         Parallel.For(0, dirs.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i => {
-            long sum = 0; bool all = true; HashSet<string> seen = new HashSet<string>(); Stack<DirectoryInfo> todo = new Stack<DirectoryInfo>();
+            long sum = 0; HashSet<string> seen = new HashSet<string>(); Stack<DirectoryInfo> todo = new Stack<DirectoryInfo>();
             todo.Push(new DirectoryInfo(Long(dirs[i])));
             while (todo.Count > 0) {
-                if (DateTime.UtcNow > end) { all = false; break; }
                 try {
                     foreach (FileSystemInfo x in todo.Pop().EnumerateFileSystemInfos()) {
                         if ((x.Attributes & FileAttributes.ReparsePoint) != 0) continue;
@@ -428,73 +423,68 @@ public class MbxSetupSearch {
                     }
                 } catch (Exception) { }
             }
-            sizes[i] = all ? sum : -sum - 1;
+            sizes[i] = sum;
         });
         return sizes;
     }
 }
 "@
-# Tools' own folders, which hold very many files and no projects of yours.
-$skipNames = "AppData", "node_modules", ".git", ".cargo", ".rustup", '$Recycle.Bin', "__pycache__", "site-packages", "dist-packages", ".venv", "steamapps"
 function Test-FastSearch {
     if (-not ("MbxSetupSearch" -as [type])) { try { Add-Type -TypeDefinition $searchCode -ErrorAction Stop } catch { return $false } }   # some companies forbid it
     [bool]("MbxSetupSearch" -as [type])
 }
-# Projects with a `target` folder below the roots. Sets $script:unfinished to the roots that were not searched to the end.
-function Find-Targets($roots, $skip, $seconds) {
-    $script:unfinished = @()
-    $clock = [Diagnostics.Stopwatch]::StartNew()
-    $show = { param($n, $where) Write-Progress -Activity "Searching for old build folders" -Status "$n folders in $([int]$clock.Elapsed.TotalSeconds) s: $where" }
+# Projects with a `target` folder below the roots: everything is searched, without a time limit. Esc stops it.
+# Sets $script:unread (folders that Windows did not let us read) and $script:stopped.
+function Test-Esc { try { while ([Console]::KeyAvailable) { if ([Console]::ReadKey($true).Key -eq "Escape") { return $true } } } catch { }; $false }
+function Find-Targets($roots, $skip) {
+    $script:unread = @(); $script:stopped = $false
+    $clock = [Diagnostics.Stopwatch]::StartNew(); $esc = if (Test-Terminal) { "Esc stops the search. " }
+    $show = { param($n, $where) Write-Progress -Activity "Searching for old build folders" -Status "$esc$n folders in $([int]$clock.Elapsed.TotalSeconds) s: $where" }
     if (Test-FastSearch) {
-        $search = New-Object MbxSetupSearch ([string[]]$roots), ([string[]]$skipNames), ([string[]]@($skip))
+        $search = New-Object MbxSetupSearch ([string[]]$roots), ([string[]]@($skip))
         try {
-            while (($left = @($search.Unfinished())) -and (-not $seconds -or $clock.Elapsed.TotalSeconds -lt $seconds)) { & $show $search.Folders $search.Current; Start-Sleep -Milliseconds 200 }
-            $script:unfinished = $left
+            while ($search.Busy()) {
+                if ($esc -and (Test-Esc)) { $script:stopped = $true; break }
+                & $show $search.Folders $search.Current; Start-Sleep -Milliseconds 200
+            }
         } finally { $search.Stop = $true }   # also after Ctrl+C
-        $search.Found.ToArray()
+        $script:unread = $search.Unread.ToArray(); $search.Found.ToArray()
     } else {
         $seen = @{}; $count = 0; $shown = -1000
         $no = @{}; foreach ($k in $skip) { $no[$k] = $true }
-        $hidden = [int][IO.FileAttributes]"ReparsePoint, Hidden, System"
         $todo = New-Object Collections.Queue
         foreach ($root in $roots) { $todo.Enqueue([IO.DirectoryInfo]::new((Get-LongPath $root))) }
         while ($todo.Count) {
-            if ($seconds -and $clock.Elapsed.TotalSeconds -ge $seconds) {
-                $script:unfinished = @($todo | ForEach-Object { [IO.Path]::GetPathRoot((Get-ShortPath $_.FullName)) } | Sort-Object -Unique); break
-            }
             $dir = $todo.Dequeue()
             $path = (Get-ShortPath $dir.FullName).TrimEnd("\")
             if ($seen.ContainsKey($path)) { continue }
             $seen[$path] = $true; $count++
-            if ($clock.ElapsedMilliseconds - $shown -ge 500) { $shown = $clock.ElapsedMilliseconds; & $show $count $path }
-            try { $subs = $dir.GetDirectories() } catch { continue }
-            if (@($subs | ForEach-Object { $_.Name }) -contains "conda-meta") { continue }
+            if ($clock.ElapsedMilliseconds - $shown -ge 500) {
+                $shown = $clock.ElapsedMilliseconds; & $show $count $path
+                if ($esc -and (Test-Esc)) { $script:stopped = $true; break }
+            }
+            try { $subs = $dir.GetDirectories() } catch { $script:unread += $path; continue }
             foreach ($s in $subs) {
-                if ([int]$s.Attributes -band $hidden) { continue }
+                if ($s.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
                 $name = $s.Name
-                if ($name -eq "target") { if ([IO.File]::Exists((Get-LongPath "$path\Cargo.toml")) -and [IO.File]::Exists((Get-LongPath "$path\target\CACHEDIR.TAG"))) { $path }; continue }
-                if ($skipNames -contains $name -or $no.ContainsKey("$path\$name")) { continue }
-                if ("venv", "env" -contains $name -and [IO.File]::Exists((Get-LongPath "$path\$name\pyvenv.cfg"))) { continue }
-                if ($path.Length -eq 2 -and $name -match '^(Windows|ProgramData|Program Files.*)$') { continue }
-                $todo.Enqueue($s)
+                if ($name -eq "target" -and [IO.File]::Exists((Get-LongPath "$path\target\CACHEDIR.TAG"))) { if ([IO.File]::Exists((Get-LongPath "$path\Cargo.toml"))) { $path }; continue }
+                if (-not $no.ContainsKey("$path\$name")) { $todo.Enqueue($s) }
             }
         }
     }
     Write-Progress -Activity "Searching for old build folders" -Completed
 }
-# Sizes of folders, in the same order; below zero: not counted to the end.
-function Get-FolderSizes($dirs, $seconds) {
-    if (Test-FastSearch) { return ,[MbxSetupSearch]::Sizes([string[]]$dirs, $seconds) }
-    $clock = [Diagnostics.Stopwatch]::StartNew()
-    ,@(foreach ($d in $dirs) { if ($seconds -and $clock.Elapsed.TotalSeconds -ge $seconds) { -1 } else { Get-FolderSize $d } })
+# Sizes of folders, in the same order.
+function Get-FolderSizes($dirs) {
+    if (Test-FastSearch) { return ,[MbxSetupSearch]::Sizes([string[]]$dirs) }
+    ,@(foreach ($d in $dirs) { Get-FolderSize $d })
 }
 function Format-Size($bytes) { if ($bytes -ge 1GB) { "{0:N1} GiB" -f ($bytes / 1GB) } else { "{0:N0} MiB" -f ($bytes / 1MB) } }
 function Building { [bool](Get-Process cargo, rustc, mbx, clippy-driver, rustdoc -ErrorAction SilentlyContinue) }
 function Format-Folders($n) { "$n folder$(if ($n -ne 1) { 's' })" }
 
 # $planned: settings that a preview has not written yet.
-# $seconds: stop the search after that time (0: search everything).
-function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned, $seconds = 0) {
+function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned) {
     $config = Read-MbxConfig
     function Get-Setting($key) {
         $v = [Environment]::GetEnvironmentVariable("MBX_" + ($key -replace '\.', '_').ToUpper())
@@ -517,14 +507,23 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned, $seconds =
         $roots = @($in); $skip = $keepOut
         $again += " -OldBuildsIn '$($in -replace "'", "''")'"
     } else {
-        $roots = @($env:USERPROFILE) + @(Get-Volume | Where-Object { $_.DriveType -eq "Fixed" -and $_.DriveLetter } | Sort-Object DriveLetter | ForEach-Object { "$($_.DriveLetter):\" })
-        $skip = $keepOut + @(Split-Path $env:USERPROFILE)   # not the profiles of other users
+        $volumes = @(Get-Volume | Where-Object { $_.DriveLetter -and $_.Size } | Sort-Object DriveLetter)
+        $roots = @($env:USERPROFILE) + @($volumes | Where-Object { $_.DriveType -eq "Fixed" } | ForEach-Object { "$($_.DriveLetter):\" })
+        $skip = $keepOut + @($env:SystemRoot, (Split-Path $env:USERPROFILE)) + @($roots | ForEach-Object { "$($_)`$Recycle.Bin"; "$($_)System Volume Information" })
+        $elsewhere = @($volumes | Where-Object { $_.DriveType -ne "Fixed" } | ForEach-Object { "$($_.DriveLetter):" }) + @([IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq "Network" } | ForEach-Object { $_.Name.TrimEnd("\") })
     }
-    Note "Searching $($roots -join ', ') ...$(if ($seconds) { " (at most $seconds seconds)" } else { ' (minutes on big disks; Ctrl+C stops it, nothing is changed yet)' })"
+    Note "Searching everything in $($roots -join ', ') ... (no time limit; $(if (Test-Terminal) { 'Esc stops only the search, ' })nothing is changed yet)"
     $clock = [Diagnostics.Stopwatch]::StartNew()
-    $projects = @(Find-Targets $roots $skip $seconds | Sort-Object -Unique | Where-Object { Test-OldBuild $_ $keepOut })
-    $took = [int]$clock.Elapsed.TotalSeconds
-    $sizes = if ($projects) { Note "Measuring $(Format-Folders $projects.Count) ..."; Get-FolderSizes @($projects | ForEach-Object { "$_\target" }) $(if ($seconds) { 30 } else { 0 }) }
+    $projects = @(Find-Targets $roots $skip | Sort-Object -Unique | Where-Object { Test-OldBuild $_ $keepOut })
+    if ($script:stopped) { Note "Search stopped, nothing was changed. To search later: $again"; return }
+    Note "Searched in $([int]$clock.Elapsed.TotalSeconds) seconds."
+    if (-not $in) {
+        Note "Left out on purpose: $env:SystemRoot, the Recycle Bin, the folders of other Windows users, and mbx's own cache."
+        if ($elsewhere) { Note "Not searched, because they are USB or network drives: $($elsewhere -join ', '). To search one: add -OldBuildsIn X:\" }
+    }
+    $unread = @($script:unread | Where-Object { $_ -notmatch '^.:\\(System Volume Information|\$Recycle\.Bin)' })
+    if ($unread) { Note "$(Format-Folders $unread.Count) could not be read (mostly Windows' own), for example $($unread[0])" }
+    $sizes = if ($projects) { Note "Measuring $(Format-Folders $projects.Count) ..."; Get-FolderSizes @($projects | ForEach-Object { "$_\target" }) }
     $i = 0
     $old = @($projects | ForEach-Object {
         $project = $_; $size = [long]@($sizes)[$i++]
@@ -532,20 +531,18 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned, $seconds =
             $x = Get-LongPath "$project\target\$n"
             if ([IO.File]::Exists($x) -or [IO.Directory]::Exists($x)) { [IO.File]::GetLastWriteTime($x) }
         }
-        [pscustomobject]@{ Project = $project; Size = $(if ($size -lt 0) { -$size - 1 } else { $size }); Exact = $size -ge 0; Built = ($times | Sort-Object | Select-Object -Last 1)
+        [pscustomobject]@{ Project = $project; Size = $size; Built = ($times | Sort-Object | Select-Object -Last 1)
             Movable = [IO.Path]::GetPathRoot($project) -eq [IO.Path]::GetPathRoot($targets) }
     } | Sort-Object Size -Descending)
-    $more = if ($old | Where-Object { -not $_.Exact }) { "more than " }
     $leftOut = "$(Format-Folders $script:unsure.Count) left out, because git could not say whether it tracks files there: $(@($script:unsure.Keys | Sort-Object | Select-Object -First 5) -join ', ')"
-    if ($script:unfinished) { Note "After $took seconds the time was up: not searched to the end: $($script:unfinished -join ', '). To search everything: $again" }
     if (-not $old) { Note "No old build folders found."; if ($script:unsure.Count) { Note $leftOut }; return }
     $total = [long]($old | Measure-Object Size -Sum).Sum
     $movable = @($old | Where-Object { $_.Movable })
     foreach ($o in $old | Select-Object -First 15) {
-        Note ("{0,10}  built {1,4} days ago  {2}\target" -f "$(if (-not $o.Exact) { '>' })$(Format-Size $o.Size)", [int][math]::Floor(((Get-Date) - $o.Built).TotalDays), $o.Project)
+        Note ("{0,10}  built {1,4} days ago  {2}\target" -f (Format-Size $o.Size), [int][math]::Floor(((Get-Date) - $o.Built).TotalDays), $o.Project)
     }
     if ($old.Count -gt 15) { Note "and $($old.Count - 15) more" }
-    Note "Total: $more$(Format-Size $total) in $(Format-Folders $old.Count)."
+    Note "Total: $(Format-Size $total) in $(Format-Folders $old.Count)."
     if ($script:unsure.Count) { Note $leftOut }
     Note "Moved folders keep their contents, so the next build can go on from them; moving frees no space."
     Note "A target folder can hold programs you built and still use."
@@ -565,7 +562,7 @@ function Invoke-OldBuilds($mode, $in, $mbx, [bool]$haveMbx, $planned, $seconds =
                 Note "     They are bigger than its budget of $budget, so it will soon delete the oldest ones."
             }
         } else { Note "  (Moving into mbx: not possible, $(if (-not $haveMbx) { 'mbx is not installed' } else { 'none is on the same drive as its cache' }).)" }
-        Note "  2) Delete them now: frees $(if ($more) { $more } else { "about " })$(Format-Size $total)"
+        Note "  2) Delete them now: frees about $(Format-Size $total)"
         Note "  3) Leave them [Enter]"
         if ($DryRun) { Note "[dry run] would ask here; nothing is changed."; return }
         $answer = "$(Ask 'Your choice')".Trim()
@@ -939,7 +936,7 @@ if (-not ($NoDevDrive -or $NoSystemChanges -or $env:MBX_CACHE_DIR -or ($config["
         }
     }
 }
-$answer = if (-not $NoSystemChanges -and -not $DryRun) { Ask "At the end, look for old build folders of plain Cargo on your disks (up to about a minute; nothing is changed without another question)? [Y/n]" }
+$answer = if (-not $NoSystemChanges -and -not $DryRun) { Ask "At the end, look for old build folders of plain Cargo on all disks of this PC (often a minute or two; nothing is changed without another question)? [Y/n]" }
 $searchOld = $null -ne $answer -and $answer -notmatch '^\s*n'
 
 # ---------------------------------------------------------------- 1. mbx itself
@@ -1332,9 +1329,9 @@ Say "Step 6 of 7: old build folders"
 if ($NoSystemChanges) {
     Note "Test mode: skipped."
 } elseif (-not $searchOld) {
-    Note "$(if ($DryRun) { '[dry run] The setup asks whether to search for them (up to about a minute).' } else { 'Not searched.' }) To do only this step, at any time: & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -OldBuilds ask"
+    Note "$(if ($DryRun) { '[dry run] The setup asks whether to search all disks for them.' } else { 'Not searched.' }) To do only this step, at any time: & ([scriptblock]::Create((irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1))) -OldBuilds ask"
 } else {
-    try { Invoke-OldBuilds "ask" "" $mbx ([bool](Test-Path "$mbx")) $settings 60 }
+    try { Invoke-OldBuilds "ask" "" $mbx ([bool](Test-Path "$mbx")) $settings }
     catch { Write-Warning "Old build folders: $($_.Exception.Message) The rest of the setup goes on." }
 }
 

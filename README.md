@@ -575,7 +575,7 @@ Then open a **new** terminal and build as usual. **The same command installs, up
 
 On ext4 files cannot share blocks, so each clone takes nearly the full space. **`--btrfs-volume`** (or `--btrfs-volume=100G`) puts mbx's cache on a btrfs volume inside one file, the Linux counterpart of the Dev Drive.
 
-- It needs systemd, your `sudo` password and `btrfs-progs`. It adds one systemd unit of its own (`/etc/fstab` is not touched) and undoes its steps if one fails.
+- It needs systemd, your `sudo` password and `btrfs-progs`. It adds one systemd unit of its own (`/etc/fstab` is not touched) and undoes its steps if one fails. Without a size it needs 40 GiB free.
 - On an ext4 computer with 40 GiB free and no mbx cache, the script asks by itself (Enter means no; `--no-btrfs-volume` never asks).
 - Builds start from an empty cache there. The file reserves no space: a full disk makes builds fail, and can turn the volume read-only until it is mounted again.
 - `--remove-btrfs-volume` takes it away again (it unsets the two settings; earlier values are not put back). [Everything it does](docs/setup-linux.md).

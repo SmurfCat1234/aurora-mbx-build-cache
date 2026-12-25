@@ -790,6 +790,19 @@ jobs:
           mbx stats
           for d in vol-one vol-two; do (cd "$d" && mbx clean); done
           cd "$GITHUB_WORKSPACE"
+          # a start without the file fails, and nothing else waits for it
+          for i in $(seq 30); do sudo systemctl stop var-lib-mbxcache.mount && break; sleep 2; done
+          mv "$img" "$img.away"
+          if sudo systemctl start var-lib-mbxcache.mount; then echo "a mount without its file started"; exit 1; fi
+          [ "$(systemctl is-active multi-user.target)" = active ]
+          state=$(systemctl is-system-running || true); echo "$state"
+          case $state in initializing|starting) exit 1 ;; esac
+          mv "$img.away" "$img"; sudo systemctl reset-failed var-lib-mbxcache.mount; sudo systemctl start var-lib-mbxcache.mount; mounted_right
+          # a stop that fails once (a program works in the mount): the removal changes nothing, the next one does it
+          (cd /var/lib/mbxcache && exec sleep 600) & busy=$!; sleep 1
+          if sh install/unix.sh --remove-btrfs-volume=yes > out.txt; then echo "removed while in use"; exit 1; fi
+          cat out.txt; grep -q "is busy" out.txt; [ -e "$u" ]; [ -e "$img" ]; mounted_right
+          kill "$busy"; wait "$busy" || true
           # a removal that stops half way (here: one setting cannot be unset) is completed by the next run
           mkdir "$RUNNER_TEMP/failmbx"
           printf '#!/bin/sh\ncase "$*" in "settings unset gc.max_total_size") exit 1 ;; esac\nexec "%s" "$@"\n' "$(command -v mbx)" > "$RUNNER_TEMP/failmbx/mbx"; chmod +x "$RUNNER_TEMP/failmbx/mbx"

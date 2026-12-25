@@ -52,18 +52,20 @@ The steps below are what it does, for doing it by hand.
    curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --btrfs-volume
    ```
    It needs `sudo` and `mkfs.btrfs` (package `btrfs-progs`; the script does not install it). `mkfs.btrfs` runs with `sudo` on the new file only: run as you, it fails when another user's btrfs image is mounted.
-   - It makes a sparse file `~/.local/share/mbx-setup/mbx-btrfs.img` that grows to at most the size you give (at least 10G; without one, half the free space, 20 to 200 GiB, in WSL at most 50), mounts it on `/mnt/mbx` with a systemd unit of its own, `/etc/systemd/system/mnt-mbx.mount` (`/etc/fstab` is not touched), and sets `cache_dir` and a budget of 80 % of the size. It prints every `sudo` command and undoes its steps if one fails.
+   - It makes a sparse file `~/.local/share/mbx-setup/mbx-btrfs.img` that grows to at most the size you give (at least 10G; without one, half the free space, 20 to 200 GiB, in WSL at most 50), mounts it on `/var/lib/mbxcache` with a systemd unit of its own, `/etc/systemd/system/var-lib-mbxcache.mount` (`/etc/fstab` is not touched), and sets `cache_dir` and a budget of 80 % of the size. It prints every `sudo` command and undoes its steps if one fails.
    - Builds start from an empty cache on the volume; build outputs you have now do not move along. An old cache is not deleted; the script says where it is.
    - Without the option it asks only on ext2/3/4 with at least 40 GiB free, in a terminal, when you have no `cache_dir` of your own and mbx has no cache yet (Enter means no; `--no-btrfs-volume` never asks).
-   - It skips the volume when the cache folder can share blocks already, when `target.root` points elsewhere, when your home folder is only readable after login (encrypted), and when `/mnt/mbx` is in use. One volume per computer: another user's is left alone.
-   - The file reserves no space: when the disk is full, builds fail. `sudo fstrim -v /mnt/mbx` gives deleted space back. It only holds a cache, so leave it out of backups.
-   - If it is not mounted after a restart: `sudo systemctl start mnt-mbx.mount`.
+   - It skips the volume when the cache folder can share blocks already, when `target.root` points elsewhere, when your home folder is only readable after login (encrypted), and when `/var/lib/mbxcache` is in use. One volume per computer: another user's is left alone.
+   - The file reserves no space: when the disk is full, builds fail. `sudo fstrim -v /var/lib/mbxcache` gives deleted space back. It only holds a cache, so leave it out of backups.
+   - A full disk can also turn the volume read-only until it is mounted again (stop builds, free some space, then `sudo systemctl restart var-lib-mbxcache.mount`).
+   - If your home folder is only opened when you log in (pam_mount, a separate LUKS volume), the file is not there after a restart, so the volume is not mounted then.
+   - If it is not mounted after a restart: `sudo systemctl start var-lib-mbxcache.mount`.
 
    To remove it, run `mbx clean --under <folder with your clones>` first, then:
    ```sh
    curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh -s -- --remove-btrfs-volume
    ```
-   It asks first (without a terminal: `--remove-btrfs-volume=yes`). It deletes the unit, `/mnt/mbx` and the file with everything in it, and unsets `cache_dir` and the size budget it set for the volume. While the volume is in use it stops and changes nothing.
+   It asks first (without a terminal: `--remove-btrfs-volume=yes`). It deletes the unit, `/var/lib/mbxcache` and the file with everything in it, and unsets `cache_dir` and the size budget it set for the volume. While the volume is in use it stops and changes nothing. Removing unsets the two settings; it does not put earlier values back. If it stops half way, run it again.
 
    By hand:
    - A spare partition (**this erases it**; double-check the device name):

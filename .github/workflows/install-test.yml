@@ -680,41 +680,71 @@ jobs:
           cp /etc/fstab "$RUNNER_TEMP/fstab.before"
           for f in .bashrc .profile; do cp "$HOME/$f" "$RUNNER_TEMP/$f.before"; done
           export XDG_DATA_HOME="$RUNNER_TEMP/data dir"   # a space in the path of the file, for the real systemd
-          u=/etc/systemd/system/mnt-mbx.mount; img=$XDG_DATA_HOME/mbx-setup/mbx-btrfs.img
-          mounted_right() {
-            systemctl is-enabled mnt-mbx.mount && systemctl is-active mnt-mbx.mount &&
-              [ "$(findmnt -no FSTYPE /mnt/mbx)" = btrfs ] || return 1
-            o=,$(findmnt -no OPTIONS /mnt/mbx),; [[ $o == *,nosuid,* && $o == *,nodev,* && $o == *,relatime,* ]]
+          u=/etc/systemd/system/var-lib-mbxcache.mount; img=$XDG_DATA_HOME/mbx-setup/mbx-btrfs.img
+          diag() {   # so that a failure explains itself
+            sudo journalctl -b --no-pager -n 40 -u var-lib-mbxcache.mount || true
+            systemctl cat mnt.mount || true
+            cat /etc/fstab || true
           }
+          trap '[ $? = 0 ] || diag' EXIT
+          mounted_right() {
+            systemctl is-enabled var-lib-mbxcache.mount && systemctl is-active var-lib-mbxcache.mount &&
+              [ "$(findmnt -no FSTYPE /var/lib/mbxcache)" = btrfs ] || return 1
+            o=,$(findmnt -no OPTIONS /var/lib/mbxcache),; [[ $o == *,nosuid,* && $o == *,nodev,* && $o == *,relatime,* ]]
+          }
+          # a preview never needs root: with a sudo that fails, nothing is called or made
+          mkdir "$RUNNER_TEMP/nosudo"; printf '#!/bin/sh\ntouch "%s"\nexit 1\n' "$RUNNER_TEMP/sudo.called" > "$RUNNER_TEMP/nosudo/sudo"; chmod +x "$RUNNER_TEMP/nosudo/sudo"
+          PATH="$RUNNER_TEMP/nosudo:$PATH" sh install/unix.sh --keep-version --dry-run --btrfs-volume=10G | tee out.txt
+          grep -q "with sudo: write $u" out.txt; [ ! -e "$RUNNER_TEMP/sudo.called" ]; [ ! -e "$u" ]; [ ! -e "$img" ]
           sh install/unix.sh --keep-version --btrfs-volume=10G | tee out.txt
           mounted_right
-          [ "$(mbx settings get cache_dir)" = /mnt/mbx/mbx ]; [ "$(mbx settings get gc.max_total_size)" = 8GiB ]
+          sudo systemd-analyze verify "$u"
+          before=$(systemctl show -p Before var-lib-mbxcache.mount); echo "$before"
+          case $before in *local-fs.target*) echo "the boot would wait for this mount"; exit 1 ;; esac
+          [ "$(mbx settings get cache_dir)" = /var/lib/mbxcache/mbx ]; [ "$(mbx settings get gc.max_total_size)" = 8GiB ]
           sh install/unix.sh --keep-version --btrfs-volume=10G | tee out.txt
           grep -q "already on the btrfs volume" out.txt
           mbx doctor
-          for i in $(seq 30); do sudo systemctl stop mnt-mbx.mount && break; sleep 2; done
-          if findmnt /mnt/mbx; then exit 1; fi
+          for i in $(seq 30); do sudo systemctl stop var-lib-mbxcache.mount && break; sleep 2; done
+          if findmnt /var/lib/mbxcache; then exit 1; fi
           sh install/unix.sh --keep-version | tee out.txt
           grep -q "which is not mounted" out.txt; if grep -q "GiB free where the cache lives" out.txt; then exit 1; fi
-          sudo systemctl start mnt-mbx.mount; mounted_right
+          sudo systemctl start var-lib-mbxcache.mount; mounted_right
+          # a budget from before, bigger than the volume, is lowered
+          mbx settings set gc.max_total_size 200GiB
+          sh install/unix.sh --keep-version | tee out.txt
+          [ "$(mbx settings get gc.max_total_size)" = 8GiB ]
           # two clones: the second one takes far less of the volume than its build folder says
           cd "$RUNNER_TEMP"
           cargo new --quiet --vcs none vol-one
           printf 'tokio = { version = "1", features = ["full"] }\nserde = { version = "1", features = ["derive"] }\n' >> vol-one/Cargo.toml
           (cd vol-one && cargo generate-lockfile); cp -r vol-one vol-two
-          used() { sync; df -B1 --output=used /mnt/mbx | tail -n 1; }
+          used() { sync; df -B1 --output=used /var/lib/mbxcache | tail -n 1; }
           (cd vol-one && cargo build); a=$(used)
           (cd vol-two && cargo build); b=$(used)
-          case $(readlink -f vol-two/target) in /mnt/mbx/*) ;; *) echo "the build folder is not on the volume"; exit 1 ;; esac
+          case $(readlink -f vol-two/target) in /var/lib/mbxcache/*) ;; *) echo "the build folder is not on the volume"; exit 1 ;; esac
           size=$(du -sb vol-two/target/ | cut -f1)
           echo "second clone: $((b - a)) bytes of the volume for a build folder of $size bytes"
           [ "$((b - a))" -lt "$((size / 3))" ]
+          sync; find vol-two/target/ -type f -size +64k -print0 | xargs -0 filefrag -v > frag.txt
+          echo "shared extents in the second clone: $(grep -cE '^ *[0-9]+:.*shared' frag.txt)"
+          grep -qE '^ *[0-9]+:.*shared' frag.txt
           mbx stats
           for d in vol-one vol-two; do (cd "$d" && mbx clean); done
           cd "$GITHUB_WORKSPACE"
-          for i in $(seq 30); do sh install/unix.sh --remove-btrfs-volume=yes && break; sleep 2; done
-          [ ! -e "$u" ]; [ ! -e /mnt/mbx ]; [ ! -e "$img" ]
-          if findmnt /mnt/mbx || systemctl is-enabled mnt-mbx.mount; then exit 1; fi
+          # a removal that stops half way (here: one setting cannot be unset) is completed by the next run
+          mkdir "$RUNNER_TEMP/failmbx"
+          printf '#!/bin/sh\ncase "$*" in "settings unset gc.max_total_size") exit 1 ;; esac\nexec "%s" "$@"\n' "$(command -v mbx)" > "$RUNNER_TEMP/failmbx/mbx"; chmod +x "$RUNNER_TEMP/failmbx/mbx"
+          for i in $(seq 30); do
+            PATH="$RUNNER_TEMP/failmbx:$PATH" sh install/unix.sh --remove-btrfs-volume=yes > out.txt || true
+            grep -q "is busy" out.txt || break; sleep 2
+          done
+          cat out.txt; grep -q "could not be unset" out.txt; [ -e "$u" ]; [ -e "$img" ]
+          sh install/unix.sh --remove-btrfs-volume=yes
+          [ ! -e "$u" ]; [ ! -e /var/lib/mbxcache ]; [ ! -e "$img" ]
+          if findmnt /var/lib/mbxcache || systemctl is-enabled var-lib-mbxcache.mount; then exit 1; fi
+          [ ! -L /etc/systemd/system/multi-user.target.wants/var-lib-mbxcache.mount ]
+          if sudo losetup -a | grep -F mbx-btrfs.img; then echo "a loop device is left"; exit 1; fi   # -j needs the file, which is gone
           if grep -qE 'cache_dir|max_total_size = "8GiB"' "$c"; then exit 1; fi
           cmp /etc/fstab "$RUNNER_TEMP/fstab.before"
           unset XDG_DATA_HOME

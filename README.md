@@ -481,7 +481,7 @@ After updating to that release, every build script runs once more. That is expec
 
 ### 6.2 Known problems
 
-**On Windows, Microsoft Defender may block an mbx that you build yourself.** On 24 Dec it blocked two of our own builds on PC 1, one of them the unchanged official main at `476479e`, shortly after they were installed. It named them `Trojan:Win32/Bearfoos.A!ml`; the ending `!ml` means that a machine-learning model flagged it. Later that day the script built the same commit on the same PC, and no alert came in the first 9 minutes; so it does not always happen.
+**On Windows, Microsoft Defender may block an mbx that you build yourself.** On 24 Dec it blocked two of our own builds on PC 1, one of them the unchanged official main at `476479e`, shortly after they were installed. It named them `Trojan:Win32/Bearfoos.A!ml`; the ending `!ml` means that a machine-learning model flagged it. Later that day the script built the same commit on the same PC, and no alert came in the first 9 minutes. So two builds of one commit can be judged differently. We do not know why, and an alert can still come later.
 
 - **The cause is not known.** The files are new and not signed. Two manual scans of the `476479e` build, made before it was installed, had found nothing. Not every self-built mbx is blocked: several other builds of ours were never flagged on the same PC, and one of the two blocked builds runs on PC 2 without an alert so far. None of this proves that the alert is wrong.
 - **If it happens to you:** leave the files blocked. Install the release 2.5.1 instead: run our command with `-Release` ([here](#one-command-does-all-the-steps)). If the blocked mbx came from `cargo install`, first run `cargo uninstall mbx`, because the script does not replace a broken one there.
@@ -624,6 +624,7 @@ Click your system below to see what the script does, step by step.
 - **How to undo that:** run the script with `-NoAutoUpdate` (this only turns automatic updates off), then `mbx setup --uninstall`, remove the two mbx folders from your user `PATH`, and delete `%APPDATA%\mbx\config.toml`. **Only if the script created the Dev Drive:** delete the task `Mount mbx Dev Drive`, detach the drive in Settings › System › Storage › Disks & volumes, and delete the file `mbx-devdrive.vhdx`. If you already had a Dev Drive, keep it and delete only its `mbx` folder. Developer Mode stays on until you turn it off in Settings.
 - **Preview first:** preview mode prints every step and changes nothing (the command is in each system's block below).
 - **Tested on fresh machines:** GitHub runs both scripts on clean Windows, Linux and macOS machines after every change and once a week, and builds a project through mbx: [latest results](https://github.com/SmurfCat1234/aurora-mbx-build-cache/actions/workflows/install-test.yml).
+- **Tried on our own computers, 24 Dec:** a Windows 11 PC, a Mac (M4, macOS 27) and Ubuntu 24.04 in WSL2; the installs worked, and we fixed the rough edges they showed. The Windows PC already had mbx and a Dev Drive; there it built and installed mbx main in 9 min 16 s. The administrator steps (Developer Mode, creating the Dev Drive) ran only on GitHub's machines.
 - **These scripts are ours, not part of mbx.** If you prefer, install mbx the official way and run each step yourself; the commands are in the blocks below.
 
 #### Which mbx you get

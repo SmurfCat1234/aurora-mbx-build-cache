@@ -883,9 +883,10 @@ jobs:
         env:
           SHELL: /bin/bash
         run: |
-          rust=${CARGO_HOME:-$HOME/.cargo}/bin; [ -x "$rust/rustc" ]
+          mkdir -p new-rust/bin   # the runners keep Rust in different places: make a folder like that of rustup
+          for tool in cargo rustc; do real=$(command -v $tool); printf '#!/bin/sh\nexec "%s" "$@"\n' "$real" > new-rust/bin/$tool; chmod +x new-rust/bin/$tool; done
           if PATH=/usr/bin:/bin:/usr/sbin:/sbin command -v rustc; then echo "this runner has another rustc"; exit 1; fi
-          PATH=/usr/bin:/bin:/usr/sbin:/sbin sh install/unix.sh --release > out.txt; cat out.txt
+          CARGO_HOME=$PWD/new-rust PATH=/usr/bin:/bin:/usr/sbin:/sbin sh install/unix.sh --release > out.txt; cat out.txt
           if grep -Eq 'Rust was not found|FAIL.*rustc' out.txt; then exit 1; fi
       - name: After a first install there are no earlier settings to put back
         shell: bash

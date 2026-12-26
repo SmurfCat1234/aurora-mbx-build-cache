@@ -252,7 +252,7 @@ We ended the whole build by force at three moments, once each, on the same lapto
 
 ### On a Mac
 
-Measured on 24 Dec on a Mac with an Apple M4 and 16 GB (macOS 27.2.1): the same Aurora commit and the same mbx main as above, set up by our script. Two rounds; in round 2 the owner's programs were open, and almost everything was slower.
+Measured on 24 Dec on a Mac with an Apple M4 and 16 GB (macOS 27.2.1): the same Aurora commit and the same mbx main as above, set up by our script. Two rounds; in round 2 the owner's programs were open, and almost everything was slower. **These numbers are from an mbx older than 2.6.0 and are being measured again;** first tries with 2.6.0 differ from them.
 
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/on-a-mac.svg"><img src="images/on-a-mac.svg" alt="Aurora Viewer on a Mac, plain Cargo against mbx: a new clone builds in 4 to 5 seconds instead of 4 min 44 s to 6 min 34 s. The numbers are in the table below." width="900"></picture></p>
 
@@ -551,7 +551,7 @@ cargo build -p aurora-viewer --config "profile.dev.package.aurora-viewer.opt-lev
 | First edit after a commit, Mac (M4) | 85–105 s | **19–22 s** | 18–22 s |
 
 - **Why it is on although it costs a little:** it saves minutes for each new clone and about 20 s after each commit. The price on the laptop was about 4 s more for each later edit, 5 to 18 s more for a first build, and 1.3 GB more cache with two clones of one commit. The seconds come from single runs and are being measured again with 2.6.0.
-- **On a Mac it helps too, but does not solve everything:** the first edit in a new clone gets faster, yet stays much slower than with plain Cargo. The first edit after a commit is about as fast as with plain Cargo. Later edits took about as long as with the setting off.
+- **On a Mac it helped too in our test of 24 Dec, with an mbx older than 2.6.0 (being measured again), but did not solve everything:** the first edit in a new clone got faster, yet stayed much slower than with plain Cargo. The first edit after a commit was about as fast as with plain Cargo. Later edits took about as long as with the setting off.
 - **With today's Aurora, without our patch,** the app is compiled in each new clone anyway, and the first edit after that is a normal one. So in new clones you get the big gain only once the patch is in, and then without changing anything. We have not timed this setting without the patch yet; that test is running.
 - **What it needs:** mbx 2.6.0 or newer (our command installs it) and Rust 1.100 or later. With an older Rust the script leaves both settings alone and says so.
 - **Do you use a debugger?** With `share_workspace_root`, source paths in the debug information begin with `${workspace}`, so the debugger may ask where your source folder is.

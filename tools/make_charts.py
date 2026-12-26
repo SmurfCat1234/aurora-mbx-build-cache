@@ -151,9 +151,9 @@ def at_a_glance():
     rows = [  # name, sub, keys, whose mbx numbers, colour, words instead of a percentage
         ("Build a new clone", "today's Aurora", ("new-clone",), N, ACC, None),
         ("Build a new clone", "needs Aurora #7093, not merged yet", ("new-clone",), M, GOLD, None),
-        ("First edit in that clone", "today's Aurora", ("first-edit",), N, ACC, None),
+        ("First edit in that clone", "today's Aurora", ("first-edit",), N, ACC, "a little slower"),
         ("Later small edits", "with our patch, two files, three rounds", ("edit-places", "edit-people"), M, GOLD, "2 to 4 s more"),
-        ("Very first build", "today's Aurora, empty cache", ("first-build",), N, ACC, "about the same"),
+        ("Very first build", "today's Aurora, empty cache", ("first-build",), N, ACC, "a little slower"),
     ]
     W, left, maxw, y0, bh = 900, 280, 350, 112, 22
     show = lambda v: mins(round(v))
@@ -174,7 +174,7 @@ def at_a_glance():
         b.append(text(left + plain * k + 8, y + bh + 14, show(plain), 12, QUIET))
         p = round((v / plain - 1) * 100)
         change = say or ("about the same" if abs(v / plain - 1) < .04 else f"\u2212{-p} %" if p < 0 else f"+{p} %")
-        b.append(text(W - 24, y + 16, change, 14, QUIET if change == "about the same" else STATUS["done"] if v < plain else STATUS["wait"], 700, anchor="end"))
+        b.append(text(W - 24, y + 16, change, 14, QUIET if change == "about the same" else STATUS["done"] if v < plain and not say else STATUS["wait"], 700, anchor="end"))
         y += bh + 38
     b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 16}" stroke="{AXIS}"/>')
     b.append(text(24, y + 8, "One to three runs per number. mbx as our script sets it up. A third file varied too much to compare (section 4).", 11.5, QUIET))
@@ -209,7 +209,7 @@ def laptop_steps():
         y += 19
     b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 14}" stroke="{AXIS}"/>')
     b.append(text(24, y + 8, "One to three runs per number; bars show their mean, the table below every range. mbx as our script sets it up.", 11.5, QUIET))
-    b.append(text(24, y + 26, "First build: other programs used more of the PC while plain Cargo ran, so do not read a gain into it.", 11.5, QUIET))
+    b.append(text(24, y + 26, "First build: on the quiet PC plain Cargo took 10 min 32 s and mbx about 9 % more; its other run was disturbed.", 11.5, QUIET))
     save("laptop-steps.svg", svg(W, y + 44, b, "Aurora Viewer on a laptop: plain Cargo against mbx 2.6.0"))
 
 
@@ -606,7 +606,7 @@ def journey_after():
     xs, w, ys, h = [24, 241, 458, 675], 201, [188, 326, 464], 100
     a = [N(xs[0], ys[0], w, h, "off", "Second clone in 22 s", ["possible only because it", "reused another clone's files"], "withdrawn 22 Dec"),
          N(xs[0], ys[1], w, h, "done", "Without the bug", ["about 9 min: two Aurora build", "scripts write the clone's folder"], "corrected 22 Dec"),
-         N(xs[0], ys[2], w, h, "wait", "With our Aurora patch", ["14 s on the laptop;", "plain Cargo 11 min 2 s"], ["in review: ", L("#7093", apr(7093))])]
+         N(xs[0], ys[2], w, h, "wait", "With our Aurora patch", ["14 s on the laptop;", "plain Cargo 10 min 49 s"], ["in review: ", L("#7093", apr(7093))])]
     b = [N(xs[1], ys[0], w, h, "done", "Wrong file restored", [[L("#1306", mis(1306)), " \u00b7 Windows: another"], "clone's translation list"], ["fixed in ", L("#1320", mpr(1320))], mis(1306)),
          N(xs[1], ys[1], w, h, "done", "Short names, left over", ["aws-lc-sys still got the first", "clone's folder (MYPROJ~1)"], ["fixed in ", L("#1333", mpr(1333))], mpr(1333)),
          N(xs[1], ys[2], w, h, "done", "Checked on our PC", ["small project, 2 drives, 19", "builds: every path was right"], "passed 23 Dec")]

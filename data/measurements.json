@@ -1673,112 +1673,112 @@
    "note": "warm, fanless machine; in the clone that was built first"
   },
   "laptop260-cargo.first-build": {
-   "runs": [730.6],
+   "runs": [730.6, 631.9],
    "what": "Very first build, empty cache",
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-25",
-   "note": "background CPU 6.7 %"
+   "date": "2026-12-25 and 2026-12-26",
+   "note": "background CPU 6.7 %, 0.2 %"
   },
   "laptop260-cargo.new-clone": {
-   "runs": [665.84, 657.67],
+   "runs": [665.84, 657.67, 623.08],
    "what": "New clone of the same commit: build",
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-25",
-   "note": "background CPU 3.4 %, 2.0 %"
+   "date": "2026-12-25 and 2026-12-26",
+   "note": "background CPU 3.4 %, 2.0 %, 0.2 %"
   },
   "laptop260-cargo.first-edit": {
-   "runs": [41.85],
+   "runs": [41.85, 38.62],
    "what": "New clone of the same commit: first edit",
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-25",
-   "note": "background CPU 5.3 %"
+   "date": "2026-12-25 and 2026-12-26",
+   "note": "background CPU 5.3 %, 0.2 %"
   },
   "laptop260-cargo.newer-clone": {
-   "runs": [640.0],
+   "runs": [640.0, 622.87],
    "what": "New clone, 10 commits newer: build",
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "126d76aed with #7093, our patch",
-   "date": "2026-12-25",
-   "note": "background CPU 0.9 %"
+   "date": "2026-12-25 and 2026-12-26",
+   "note": "background CPU 0.9 %, 0.2 %"
   },
   "laptop260-off.first-build": {
-   "runs": [702.18],
+   "runs": [702.18, 676.68],
    "what": "Very first build, empty cache",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-25",
-   "note": "background CPU 0.9 %"
+   "date": "2026-12-25 and 2026-12-26",
+   "note": "background CPU 0.9 %, 0.2 %"
   },
   "laptop260-off.new-clone": {
-   "runs": [395.89, 399.8],
+   "runs": [395.89, 399.8, 395.15],
    "what": "New clone of the same commit: build",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-25",
-   "note": "background CPU 0.9 %, 0.9 %"
+   "date": "2026-12-25 and 2026-12-26",
+   "note": "background CPU 0.9 %, 0.9 %, 0.2 %"
   },
   "laptop260-off.first-edit": {
-   "runs": [43.29],
+   "runs": [43.29, 41.96],
    "what": "New clone of the same commit: first edit",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-25",
-   "note": "background CPU 0.9 %"
+   "date": "2026-12-25 and 2026-12-26",
+   "note": "background CPU 0.9 %, 0.2 %"
   },
   "laptop260-off.newer-clone": {
-   "runs": [414.1],
+   "runs": [414.1, 406.59],
    "what": "New clone, 10 commits newer: build",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "126d76aed with #7093, our patch",
-   "date": "2026-12-25",
-   "note": "background CPU 0.9 %"
+   "date": "2026-12-25 and 2026-12-26",
+   "note": "background CPU 0.9 %, 0.2 %"
   },
   "laptop260-on.first-build": {
-   "runs": [703.85],
+   "runs": [703.85, 686.73],
    "what": "Very first build, empty cache",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-25",
-   "note": "background CPU 0.8 %"
+   "date": "2026-12-25 and 2026-12-26",
+   "note": "background CPU 0.8 %, 0.2 %"
   },
   "laptop260-on.new-clone": {
-   "runs": [14.21, 14.55],
+   "runs": [14.21, 14.55, 14.21],
    "what": "New clone of the same commit: build",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-25",
-   "note": "background CPU 1.0 %, 0.7 %"
+   "date": "2026-12-25 and 2026-12-26",
+   "note": "background CPU 1.0 %, 0.7 %, 0.2 %"
   },
   "laptop260-on.first-edit": {
-   "runs": [51.3],
+   "runs": [51.3, 50.22],
    "what": "New clone of the same commit: first edit",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-25",
-   "note": "background CPU 0.9 %"
+   "date": "2026-12-25 and 2026-12-26",
+   "note": "background CPU 0.9 %, 0.2 %"
   },
   "laptop260-on.newer-clone": {
-   "runs": [416.61],
+   "runs": [416.61, 412.4],
    "what": "New clone, 10 commits newer: build",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "126d76aed with #7093, our patch",
-   "date": "2026-12-25",
-   "note": "background CPU 0.9 %"
+   "date": "2026-12-25 and 2026-12-26",
+   "note": "background CPU 0.9 %, 0.2 %"
   },
   "laptop260-cargo.edit-bars": {
    "runs": [53.77, 44.59, 47.33],
@@ -2024,58 +2024,58 @@
    "note": "background CPU 1.0 %, 1.1 %"
   },
   "laptop260-today-off.first-build": {
-   "runs": [725.52],
+   "runs": [725.52, 683.53],
    "what": "Very first build, empty cache",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e",
    "date": "2026-12-26",
-   "note": "background CPU 1.4 %"
+   "note": "background CPU 1.4 %, 0.2 %"
   },
   "laptop260-today-off.new-clone": {
-   "runs": [421.08, 403.58],
+   "runs": [421.08, 403.58, 400.71],
    "what": "New clone of the same commit: build",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e",
    "date": "2026-12-26",
-   "note": "background CPU 2.1 %, 0.9 %"
+   "note": "background CPU 2.1 %, 0.9 %, 0.3 %"
   },
   "laptop260-today-off.first-edit": {
-   "runs": [45.18],
+   "runs": [45.18, 42.37],
    "what": "New clone of the same commit: first edit",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e",
    "date": "2026-12-26",
-   "note": "background CPU 2.6 %"
+   "note": "background CPU 2.6 %, 0.2 %"
   },
   "laptop260-today-off.edit-bars": {
-   "runs": [48.39],
+   "runs": [48.39, 46.16],
    "what": "Later edit, bars.rs",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e",
    "date": "2026-12-26",
-   "note": "background CPU 1.0 %"
+   "note": "background CPU 1.0 %, 0.2 %"
   },
   "laptop260-today-off.edit-places": {
-   "runs": [42.9],
+   "runs": [42.9, 42.25],
    "what": "Later edit, places.rs",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e",
    "date": "2026-12-26",
-   "note": "background CPU 0.9 %"
+   "note": "background CPU 0.9 %, 0.2 %"
   },
   "laptop260-today-off.edit-people": {
-   "runs": [78.9],
+   "runs": [78.9, 78.02],
    "what": "Later edit, people.rs",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e",
    "date": "2026-12-26",
-   "note": "background CPU 1.0 %"
+   "note": "background CPU 1.0 %, 0.4 %"
   },
   "laptop260-today-on.first-build": {
    "runs": [701.17, 692.02],
@@ -2087,49 +2087,49 @@
    "note": "background CPU 0.9 %, 0.2 %"
   },
   "laptop260-today-on.first-edit": {
-   "runs": [43.07],
+   "runs": [43.07, 47.92],
    "what": "New clone of the same commit: first edit",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e",
    "date": "2026-12-26",
-   "note": "background CPU 0.2 %"
+   "note": "background CPU 0.2 %, 2.5 %"
   },
   "laptop260-today-on.new-clone": {
-   "runs": [387.46],
+   "runs": [387.46, 407.05],
    "what": "New clone of the same commit: build",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e",
    "date": "2026-12-26",
-   "note": "background CPU 0.2 %"
+   "note": "background CPU 0.2 %, 1.1 %"
   },
   "laptop260-today-on.edit-bars": {
-   "runs": [47.76],
+   "runs": [47.76, 50.02],
    "what": "Later edit, bars.rs",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e",
    "date": "2026-12-26",
-   "note": "background CPU 0.1 %"
+   "note": "background CPU 0.1 %, 2.2 %"
   },
   "laptop260-today-on.edit-places": {
-   "runs": [42.9],
+   "runs": [42.9, 42.77],
    "what": "Later edit, places.rs",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e",
    "date": "2026-12-26",
-   "note": "background CPU 0.2 %"
+   "note": "background CPU 0.2 %, 0.2 %"
   },
   "laptop260-today-on.edit-people": {
-   "runs": [78.12],
+   "runs": [78.12, 78.52],
    "what": "Later edit, people.rs",
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e",
    "date": "2026-12-26",
-   "note": "background CPU 0.2 %"
+   "note": "background CPU 0.2 %, 0.2 %"
   }
  },
  "tool_test": [

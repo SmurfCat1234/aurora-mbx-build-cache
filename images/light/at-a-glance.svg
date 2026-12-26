@@ -12,25 +12,25 @@
 <text x="441.0" y="87.0" font-size="12.5" fill="#141a26" font-weight="400" text-anchor="start">Plain Cargo</text>
 <text x="24.0" y="128.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">Build a new clone</text>
 <text x="24.0" y="146.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">today&#x27;s Aurora</text>
-<rect class="vbar" x="280.0" y="112" width="204.9" height="22" rx="2" fill="#2563d9"><title>mbx: 6 min 27 s</title></rect>
-<text x="492.9" y="128.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">6 min 27 s</text>
-<rect class="vbar" x="280.0" y="138" width="350.0" height="12" rx="2" fill="#8d98ab"><title>Plain Cargo: 11 min 2 s</title></rect>
-<text x="638.0" y="148.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">11 min 2 s</text>
-<text x="876.0" y="128.0" font-size="14" fill="#1a6330" font-weight="700" text-anchor="end">−41 %</text>
+<rect class="vbar" x="280.0" y="112" width="214.3" height="22" rx="2" fill="#2563d9"><title>mbx: 6 min 37 s</title></rect>
+<text x="502.3" y="128.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">6 min 37 s</text>
+<rect class="vbar" x="280.0" y="138" width="350.0" height="12" rx="2" fill="#8d98ab"><title>Plain Cargo: 10 min 49 s</title></rect>
+<text x="638.0" y="148.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">10 min 49 s</text>
+<text x="876.0" y="128.0" font-size="14" fill="#1a6330" font-weight="700" text-anchor="end">−39 %</text>
 <text x="24.0" y="188.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">Build a new clone</text>
 <text x="24.0" y="206.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">needs Aurora #7093, not merged yet</text>
-<rect class="vbar" x="280.0" y="172" width="7.6" height="22" rx="2" fill="#dc9d0a"><title>mbx: 14 s</title></rect>
-<text x="295.6" y="188.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">14 s</text>
-<rect class="vbar" x="280.0" y="198" width="350.0" height="12" rx="2" fill="#8d98ab"><title>Plain Cargo: 11 min 2 s</title></rect>
-<text x="638.0" y="208.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">11 min 2 s</text>
+<rect class="vbar" x="280.0" y="172" width="7.7" height="22" rx="2" fill="#dc9d0a"><title>mbx: 14 s</title></rect>
+<text x="295.7" y="188.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">14 s</text>
+<rect class="vbar" x="280.0" y="198" width="350.0" height="12" rx="2" fill="#8d98ab"><title>Plain Cargo: 10 min 49 s</title></rect>
+<text x="638.0" y="208.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">10 min 49 s</text>
 <text x="876.0" y="188.0" font-size="14" fill="#1a6330" font-weight="700" text-anchor="end">−98 %</text>
 <text x="24.0" y="248.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">First edit in that clone</text>
 <text x="24.0" y="266.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">today&#x27;s Aurora</text>
-<rect class="vbar" x="280.0" y="232" width="350.0" height="22" rx="2" fill="#2563d9"><title>mbx: 43 s</title></rect>
-<text x="638.0" y="248.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">43 s</text>
-<rect class="vbar" x="280.0" y="258" width="340.1" height="12" rx="2" fill="#8d98ab"><title>Plain Cargo: 42 s</title></rect>
-<text x="628.1" y="268.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">42 s</text>
-<text x="876.0" y="248.0" font-size="14" fill="#4a566b" font-weight="700" text-anchor="end">about the same</text>
+<rect class="vbar" x="280.0" y="232" width="350.0" height="22" rx="2" fill="#2563d9"><title>mbx: 45 s</title></rect>
+<text x="638.0" y="248.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">45 s</text>
+<rect class="vbar" x="280.0" y="258" width="309.5" height="12" rx="2" fill="#8d98ab"><title>Plain Cargo: 40 s</title></rect>
+<text x="597.5" y="268.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">40 s</text>
+<text x="876.0" y="248.0" font-size="14" fill="#6f4b00" font-weight="700" text-anchor="end">a little slower</text>
 <text x="24.0" y="308.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">Later small edits</text>
 <text x="24.0" y="326.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">with our patch, two files, three rounds</text>
 <rect class="vbar" x="280.0" y="292" width="350.0" height="22" rx="2" fill="#dc9d0a"><title>mbx: 1 min 2 s</title></rect>
@@ -40,11 +40,11 @@
 <text x="876.0" y="308.0" font-size="14" fill="#6f4b00" font-weight="700" text-anchor="end">2 to 4 s more</text>
 <text x="24.0" y="368.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">Very first build</text>
 <text x="24.0" y="386.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">today&#x27;s Aurora, empty cache</text>
-<rect class="vbar" x="280.0" y="352" width="333.7" height="22" rx="2" fill="#2563d9"><title>mbx: 11 min 37 s</title></rect>
-<text x="621.7" y="368.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">11 min 37 s</text>
-<rect class="vbar" x="280.0" y="378" width="350.0" height="12" rx="2" fill="#8d98ab"><title>Plain Cargo: 12 min 11 s</title></rect>
-<text x="638.0" y="388.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">12 min 11 s</text>
-<text x="876.0" y="368.0" font-size="14" fill="#4a566b" font-weight="700" text-anchor="end">about the same</text>
+<rect class="vbar" x="280.0" y="352" width="350.0" height="22" rx="2" fill="#2563d9"><title>mbx: 11 min 37 s</title></rect>
+<text x="638.0" y="368.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">11 min 37 s</text>
+<rect class="vbar" x="280.0" y="378" width="342.3" height="12" rx="2" fill="#8d98ab"><title>Plain Cargo: 11 min 21 s</title></rect>
+<text x="630.3" y="388.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">11 min 21 s</text>
+<text x="876.0" y="368.0" font-size="14" fill="#6f4b00" font-weight="700" text-anchor="end">a little slower</text>
 <line x1="280" x2="280" y1="104" y2="396" stroke="#6b778e"/>
 <text x="24.0" y="420.0" font-size="11.5" fill="#4a566b" font-weight="400" text-anchor="start">One to three runs per number. mbx as our script sets it up. A third file varied too much to compare (section 4).</text>
 </svg>

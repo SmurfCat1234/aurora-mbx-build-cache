@@ -165,7 +165,7 @@ def at_a_glance():
         b.append(text(x + 18, 87, name, 12.5, INK)); x += 18 + len(name) * 7 + 24
     y = y0
     for name, sub, keys, who, col, say in rows:
-        plain, v = MEAN(P, keys), MEAN(who, keys)
+        plain, v = MEAN('laptop260-today-cargo.' if who == N else P, keys), MEAN(who, keys)  # today's Aurora against plain Cargo on today's Aurora
         b.append(text(24, y + 16, name, 14.5, INK, 600)); b.append(text(24, y + 34, sub, 12, QUIET))
         k = maxw / max(plain, v)
         b.append(hbar(left, y, max(3, v * k), bh, col, f"mbx: {show(v)}"))
@@ -188,6 +188,7 @@ def laptop_steps():
             ("Later small edits", "files B and C of the table", ("edit-places", "edit-people")), ("Commit, then edit", "one changed file", ["commit-edit"]),
             ("A clone 10 commits newer", "", ["newer-clone"]), ("Very first build", "empty cache", ["first-build"])]
     have = lambda w, keys: all(w + k in DATA["measurements"] for k in keys)
+    bar = lambda w, keys: min(DATA["measurements"][w + keys[0]]["runs"]) if w == "laptop260-cargo." and keys == ["first-build"] else MEAN(w, keys)  # first build: the quiet plain run
     W, left, maxw, y0, bh = 900, 262, 470, 112, 16
     b = [text(24, 36, "All steps on the laptop with mbx 2.6.0", 18, INK, 600),
          text(24, 58, "Aurora Viewer, Windows 11, 25 and 26 Dec 2026. Shorter is better; each group has its own scale.", 12.5, QUIET)]
@@ -197,19 +198,19 @@ def laptop_steps():
         b.append(text(x + 18, 87, name, 12.5, INK)); x += 18 + len(name) * 7 + 24
     y = y0
     for name, sub, keys in rows:
-        k = maxw / max(MEAN(w, keys) for w, _, _ in ways if have(w, keys))
+        k = maxw / max(bar(w, keys) for w, _, _ in ways if have(w, keys))
         b.append(text(24, y + 18, name, 14.5, INK, 600)); b.append(text(24, y + 36, sub, 12, QUIET))
         for w, label, col in ways:
             if not have(w, keys):
                 b.append(text(left + 8, y + 13, "not run", 12.5, QUIET)); y += bh + 5; continue
-            v = MEAN(w, keys)
+            v = bar(w, keys)
             b.append(hbar(left, y, max(3, v * k), bh, col, f"{label}: {mins(round(v))}"))
             b.append(text(left + max(3, v * k) + 8, y + 13, mins(round(v)), 12.5, INK if col != GREY else QUIET, 600 if col != GREY else 400))
             y += bh + 5
         y += 19
     b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 14}" stroke="{AXIS}"/>')
     b.append(text(24, y + 8, "One to three runs per number; bars show their mean, the table below every range. mbx as our script sets it up.", 11.5, QUIET))
-    b.append(text(24, y + 26, "First build: on the quiet PC plain Cargo took 10 min 32 s and mbx about 9 % more; its other run was disturbed.", 11.5, QUIET))
+    b.append(text(24, y + 26, "First build: plain Cargo's bar is its run on the quiet PC; its other run was disturbed.", 11.5, QUIET))
     save("laptop-steps.svg", svg(W, y + 44, b, "Aurora Viewer on a laptop: plain Cargo against mbx 2.6.0"))
 
 
@@ -316,13 +317,13 @@ def final_benchmark():
     save("final-benchmark.svg", svg(W, y0 + 3 * step + 36, b, title))
 
 
-# 3. Tools compared. Source: the tool test of 18 Dec (older Aurora commit, busy PC); mbx: 2.6.0 on the laptop, 25 Dec, with our Aurora patch.
+# 3. Tools compared. Source: the laptop, 25 and 26 Dec, Aurora with our patch.
 def tools_compared():
-    pct = lambda k: MEAN("laptop260-on.", [k]) / MEAN("laptop260-cargo.", [k]) * 100
+    pct = lambda k: MEAN("laptop260-on.", [k]) / (min(DATA["measurements"]["laptop260-cargo." + k]["runs"]) if k == "first-build" else MEAN("laptop260-cargo.", [k])) * 100  # first build: the quiet plain run
     same = MEAN("laptop260-on.", ["no-change"])
     rows = [  # name, sub, first build %, second clone %, no-change rebuild seconds (label)
-        *[(r["name"], r["when"] + ", desktop", r["first"], r["clone"], (r["same"], r["same_label"])) for r in DATA["tool_test"]],
-        ("mbx 2.6.0", "25 Dec, laptop", round(pct("first-build")), round(pct("new-clone")), (same, f"{same:.1f} s")),
+        *[(r["name"], r["when"] + ", laptop", r["first"], r["clone"], (r["same"], r["same_label"])) for r in DATA["tool_test"]],
+        ("mbx 2.6.0", "25 and 26 Dec, laptop", round(pct("first-build")), round(pct("new-clone")), (same, f"{same:.1f} s")),
     ]
     W, left, pw, gap, y0, step = 940, 230, 200, 30, 112, 44
     title = "A second clone: mbx reuses nearly everything"
@@ -349,8 +350,8 @@ def tools_compared():
             b.append(f'<rect class="vbar" x="{x}" y="{y}" width="{w:.1f}" height="22" rx="2" fill="{fill}"><title>{escape(name)}: {lab}</title></rect>')
             b.append(text(x + w + 6, y + 16, lab, 12.5))
     yb = y0 + len(rows) * step
-    b.append(text(24, yb + 16, "Two different tests: each row compares with plain Cargo in its own test. 18 Dec: older Aurora, a busy PC.", 11.5, QUIET))
-    b.append(text(24, yb + 34, f"25 Dec: Aurora with our patch (#7093, not merged yet); without it mbx's second clone took {round(MEAN('laptop260-today-on.', ['new-clone']) / MEAN('laptop260-cargo.', ['new-clone']) * 100)}%. The other two will be measured again.", 11.5, QUIET))
+    b.append(text(24, yb + 16, "One laptop, the same Aurora commit with our patch (#7093, not merged yet). First build: against the quiet plain run.", 11.5, QUIET))
+    b.append(text(24, yb + 34, f"mbx as our script sets it up. Without the patch its second clone took {round(MEAN('laptop260-today-on.', ['new-clone']) / MEAN('laptop260-today-cargo.', ['new-clone']) * 100)}%; the other two were not timed without it.", 11.5, QUIET))
     save("tools-compared.svg", svg(W, yb + 54, b, title))
 
 
@@ -411,7 +412,7 @@ def how_mbx_works():
     b += [f'<rect x="24" y="396" width="852" height="100" rx="12" fill="{FILL["step"]}" stroke="{STATUS["step"]}" stroke-width="1.25"/>',
           text(44, 422, "Why it also saves disk space", 13.5, INK, 600),
           text(44, 444, "On a Dev Drive (Windows), APFS (macOS), btrfs or XFS (Linux) a copied file shares the disk blocks of the original.", 12.5, LINE),
-          text(44, 464, "In our test with our Aurora patch, a second clone took 0.1 to 0.3 GB more, instead of 6.6 GB with plain Cargo.", 12.5, LINE),
+          text(44, 464, "In our test with our Aurora patch, a second clone took 0.6 GB more, instead of 7.0 GB with plain Cargo.", 12.5, LINE),
           text(44, 484, "On ext4 (Linux) and NTFS (Windows) files cannot share blocks: most are really copied, so little or no space is saved.", 12.5, LINE)]
     save("how-mbx-works.svg", svg(W, H, b, title))
 
@@ -698,7 +699,7 @@ def journey_left():
          N(xs[0], ys[1], w, h, "done", [L("#1360", mpr(1360)), " \u00b7 build after a commit"], [["for ", L("#1357", mis(1357)), ": keeps the state in"], "programs with harmless assembly"], "in 2.6.0", mpr(1360)),
          N(xs[0], ys[2], w, h, "done", [L("#1353", mpr(1353)), " \u00b7 first edits"], ["the state is stored once, with", "the unedited build"], "in 2.6.0", mpr(1353))]
     o = [N(xs[1], ys[0], w, h, "done", "The install command", ["downloads the official release 2.6.0,", "nothing to compile"], "ready"),
-         N(xs[1], ys[2], w, h, "wait", "Time Aurora again", ["build times with 2.6.0: done; next:", "tests, disk, newest sccache, kache"], "running, on the laptop"),
+         N(xs[1], ys[2], w, h, "done", "Aurora timed again", ["with 2.6.0: build, tests, disk,", "next to sccache and kache"], "done 26 Dec"),
          N(xs[1], ys[1], w, h, "wait", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["behind the fast clone: two build", "scripts stop writing the clone's folder"], "waiting for a review slot", apr(7093))]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed"], "needs a moderator", WINGET),
          N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "waiting for a review slot", apr(6988)),
@@ -713,13 +714,13 @@ def extra_disk_boxes():
     """The extra disk of a second clone, drawn to scale: one box is 0.3 GB."""
     import art
     title = "Extra disk for a second clone, one box = 0.3 GB"
-    b = [text(24, 36, title, 17, INK, 600), text(24, 58, "Build output only, before any edit. mbx main of 22 Dec with our Aurora patch, on a Dev Drive.", 12.5, QUIET)]
+    b = [text(24, 36, title, 17, INK, 600), text(24, 58, "Before any edit. mbx 2.6.0 with our Aurora patch, laptop with a Dev Drive, 26 Dec.", 12.5, QUIET)]
     for j in range(2):
-        for i in range(11):
-            b.append(art.crate(52 + 44 * i + (j == 0) * 8, 126 + 46 * j, 34, art.OLD))
-    b += [text(24, 206, "Plain Cargo: 6.6 GB", 15, INK, 600), text(24, 226, "22 boxes, for every new clone", 12.5, QUIET),
-          f'<path d="M580 84V228" stroke="{BORDER}" stroke-width="1.5"/>', art.crate(636, 172, 34),
-          text(616, 206, "mbx: 0.1 to 0.3 GB", 15, INK, 600), text(616, 226, "at most 1 box; the rest is shared", 12.5, QUIET)]
+        for i in range(11 + (j == 0)):
+            b.append(art.crate(46 + 43 * i + (j == 0) * 4, 126 + 46 * j, 34, art.OLD))
+    b += [text(24, 206, "Plain Cargo: 7.0 GB", 15, INK, 600), text(24, 226, "23 boxes, for every new clone", 12.5, QUIET),
+          f'<path d="M580 84V228" stroke="{BORDER}" stroke-width="1.5"/>', art.crate(636, 172, 34), art.crate(680, 172, 34),
+          text(616, 206, "mbx: 0.6 GB", 15, INK, 600), text(616, 226, "2 boxes; the rest is shared", 12.5, QUIET)]
     save("extra-disk-boxes.svg", svg(900, 248, b, title))
 
 

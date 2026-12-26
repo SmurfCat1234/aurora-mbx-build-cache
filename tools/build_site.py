@@ -334,20 +334,21 @@ def numbers():
     gb = lambda v: f'{v:.1f}'.removesuffix('.0') + ' GB'
     c, m, n, top = 'laptop260-cargo.', 'laptop260-on.', 'laptop260-today-on.', 'mbx-against-plain-cargo'
     mean = lambda w, *keys: (lambda r: sum(r) / len(r))([v for k in keys for v in d.runs(w + k)])  # one value per step: the mean of its runs
-    row = lambda link, name, tag, w, *keys, say=None: number_row(link, name, tag, mean(c, *keys), *[mean(w, *keys)] * 2, whole, say)
+    row = lambda link, name, tag, w, *keys, say=None: number_row(link, name, tag, mean('laptop260-today-cargo.' if w == n else c, *keys), *[mean(w, *keys)] * 2, whole, say)
     speed = (row(top, 'New clone, today\'s Aurora', '', n, 'new-clone')
              + row('our-aurora-patch', 'New clone, with our Aurora patch', 'not merged yet', m, 'new-clone')
              + row(top, 'First edit in a new clone', '', n, 'first-edit', say='a little slower')
              + row('does-it-make-small-edits-faster', 'Later small edits', '', m, 'edit-places', 'edit-people', say='2 to 4 s more')
              + row('the-very-first-build', 'Very first build', '', n, 'first-build', say='a little slower'))
-    space = (number_row('disk-space', 'Extra disk for a new clone', '', d.one('plain.extra-disk'), *[sum(d.span('patch.extra-disk')) / 2] * 2, gb)
-             + number_row('disk-space', 'Two clones together', '', d.one('plain.two-clones-disk'), *[d.one('patch.two-clones-disk')] * 2, gb))
+    disk = lambda name, tag, w, key: number_row('disk-space', name, tag, mean('laptop260-today-cargo.' if w == n else c, key), *[mean(w, key)] * 2, gb)
+    space = (disk('Extra disk for a second clone, today\'s Aurora', '', n, 'extra-disk')
+             + disk('Extra disk for a second clone, with our Aurora patch', 'not merged yet', m, 'extra-disk'))
     return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Speed</h2><p class="sub">Aurora Viewer on a Windows laptop, mbx 2.6.0, 25 and 26 Dec.</p>{speed}</div>'
-            f'<div class="c"><h2>{DISKS}Storage</h2><p class="sub">Windows desktop with a Dev Drive, 20 to 22 Dec.</p>{space}'
-            '<p class="sub end-sub">Free space on a Dev Drive, before any edit. The first edit in a clone adds about 4 GB. By plain file size mbx is not smaller; the clones share disk blocks.</p></div></div>'
-            '<p class="note"><b>What this needs:</b> only mbx, as <a href="#7-install-and-use">our script</a> sets it up. The 14 seconds also need a small <a href="#our-aurora-patch">patch to Aurora</a> that is not merged yet; so do the storage numbers. '
+            f'<div class="c"><h2>{DISKS}Storage</h2><p class="sub">The same laptop, a Dev Drive, mbx 2.6.0, 26 Dec.</p>{space}'
+            '<p class="sub end-sub">Free space on a Dev Drive, before any edit. With our patch, the first edit in that clone then adds about 2.7 GB. By plain file size mbx is not smaller; the clones share disk blocks.</p></div></div>'
+            '<p class="note"><b>What this needs:</b> only mbx, as <a href="#7-install-and-use">our script</a> sets it up. The 14 seconds also need a small <a href="#our-aurora-patch">patch to Aurora</a> that is not merged yet. '
             '<b>Mostly making small edits?</b> <a href="#faster-small-edits">Two things that help there</a>, with or without mbx. '
-            'The disk space was measured with an older mbx, the main branch of 22 Dec. Many numbers are single runs, so differences of a few seconds are not certain. '
+            'Many numbers are single runs, so differences of a few seconds are not certain. '
             '<a href="#4-results">All results, with their limits</a>.</p>')
 
 

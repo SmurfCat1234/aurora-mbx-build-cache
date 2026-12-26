@@ -12,7 +12,7 @@ import data
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MEAN = lambda name: data.minutes(round(sum(data.runs(name)) / len(data.runs(name))))
-CLONE, TODAY, PLAIN = MEAN('laptop260-on.new-clone'), MEAN('laptop260-today-on.new-clone'), MEAN('laptop260-cargo.new-clone')
+CLONE, TODAY, PLAIN = MEAN('laptop260-on.new-clone'), MEAN('laptop260-today-on.new-clone'), MEAN('laptop260-today-cargo.new-clone')
 PROMISE = f"A new clone of today's Aurora builds in {TODAY} instead of {PLAIN}, and in {CLONE} with a small patch that is not merged yet."
 # page: (big text, small line on the picture, description under the title, scene, accent)
 CARDS = {

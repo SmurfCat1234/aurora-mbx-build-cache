@@ -1,46 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 940 342" width="940" height="342" role="img" aria-label="A second clone: mbx reuses nearly everything" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 940 298" width="940" height="298" role="img" aria-label="A second clone: mbx reuses nearly everything" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>A second clone: mbx reuses nearly everything</title>
 <style>a{cursor:pointer}.lk{text-decoration:underline dotted #a3aec4}a:hover .lk,.lk:hover{fill:#bcd7ff;text-decoration:underline solid #bcd7ff}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:stroke-width .15s}.node:hover .box{stroke-width:3}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
-<rect x="0.5" y="0.5" width="939" height="341" rx="6" fill="#3a4358" stroke="#566180"/>
+<rect x="0.5" y="0.5" width="939" height="297" rx="6" fill="#3a4358" stroke="#566180"/>
 <text x="24.0" y="36.0" font-size="17" fill="#f6f8fc" font-weight="600" text-anchor="start">A second clone: mbx reuses nearly everything</text>
 <text x="24.0" y="60.0" font-size="12.5" fill="#c0c9d9" font-weight="400" text-anchor="start">Build time as % of the same run&#x27;s no-cache build; no-change rebuild in seconds (shorter is better)</text>
 <text x="230.0" y="94.0" font-size="12.5" fill="#f6f8fc" font-weight="600" text-anchor="start">First build, empty cache</text>
-<line x1="230" x2="230" y1="106" y2="272" stroke="#a3aec4"/>
+<line x1="230" x2="230" y1="106" y2="228" stroke="#a3aec4"/>
 <text x="460.0" y="94.0" font-size="12.5" fill="#f6f8fc" font-weight="600" text-anchor="start">Second clone, same commit</text>
-<line x1="460" x2="460" y1="106" y2="272" stroke="#a3aec4"/>
+<line x1="460" x2="460" y1="106" y2="228" stroke="#a3aec4"/>
 <text x="690.0" y="94.0" font-size="12.5" fill="#f6f8fc" font-weight="600" text-anchor="start">Rebuild, nothing changed</text>
-<line x1="690" x2="690" y1="106" y2="272" stroke="#a3aec4"/>
-<text x="24.0" y="125.0" font-size="14" fill="#f6f8fc" font-weight="400" text-anchor="start"><tspan>No cache</tspan></text>
-<text x="24.0" y="141.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">18 Dec, desktop</text>
-<rect class="vbar" x="230" y="112" width="100.0" height="22" rx="2" fill="#949fb6"><title>No cache: 100%</title></rect>
-<text x="336.0" y="128.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">100%</text>
-<rect class="vbar" x="460" y="112" width="100.0" height="22" rx="2" fill="#949fb6"><title>No cache: 100%</title></rect>
-<text x="566.0" y="128.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">100%</text>
-<rect class="vbar" x="690" y="112" width="2.0" height="22" rx="2" fill="#949fb6"><title>No cache: 1 s</title></rect>
-<text x="698.0" y="128.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">1 s</text>
-<text x="24.0" y="169.0" font-size="14" fill="#f6f8fc" font-weight="400" text-anchor="start"><a href="https://github.com/mozilla/sccache" xlink:href="https://github.com/mozilla/sccache" target="_blank" rel="noopener"><tspan class="lk">sccache</tspan></a></text>
-<text x="24.0" y="185.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">18 Dec, desktop</text>
-<rect class="vbar" x="230" y="156" width="80.0" height="22" rx="2" fill="#949fb6"><title>sccache: 80%</title></rect>
-<text x="316.0" y="172.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">80%</text>
-<rect class="vbar" x="460" y="156" width="106.0" height="22" rx="2" fill="#949fb6"><title>sccache: 106%</title></rect>
-<text x="572.0" y="172.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">106%</text>
-<rect class="vbar" x="690" y="156" width="128.6" height="22" rx="2" fill="#949fb6"><title>sccache: 188 s</title></rect>
-<text x="824.6" y="172.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">188 s</text>
-<text x="24.0" y="213.0" font-size="14" fill="#f6f8fc" font-weight="400" text-anchor="start"><a href="https://github.com/kunobi-ninja/kache" xlink:href="https://github.com/kunobi-ninja/kache" target="_blank" rel="noopener"><tspan class="lk">kache</tspan></a></text>
-<text x="24.0" y="229.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">18 Dec, desktop</text>
-<text x="236.0" y="216.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start" font-style="italic">timed out</text>
-<rect class="vbar" x="460" y="200" width="53.0" height="22" rx="2" fill="#949fb6"><title>kache: 53%</title></rect>
-<text x="519.0" y="216.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">53%</text>
-<rect class="vbar" x="690" y="200" width="83.5" height="22" rx="2" fill="#949fb6"><title>kache: 122 s</title></rect>
-<text x="779.5" y="216.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">122 s</text>
-<text x="24.0" y="257.0" font-size="14" fill="#f6f8fc" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington" xlink:href="https://github.com/jdx/mr-boxington" target="_blank" rel="noopener"><tspan class="lk">mbx 2.6.0</tspan></a></text>
-<text x="24.0" y="273.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">25 Dec, laptop</text>
-<rect class="vbar" x="230" y="244" width="102.0" height="22" rx="2" fill="#7db4ff"><title>mbx 2.6.0: 102%</title></rect>
-<text x="338.0" y="260.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">102%</text>
-<rect class="vbar" x="460" y="244" width="2.0" height="22" rx="2" fill="#7db4ff"><title>mbx 2.6.0: 2%</title></rect>
-<text x="468.0" y="260.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">2%</text>
-<rect class="vbar" x="690" y="244" width="2.0" height="22" rx="2" fill="#7db4ff"><title>mbx 2.6.0: 1.6 s</title></rect>
-<text x="698.0" y="260.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">1.6 s</text>
-<text x="24.0" y="304.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">Two different tests: each row compares with plain Cargo in its own test. 18 Dec: older Aurora, a busy PC.</text>
-<text x="24.0" y="322.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">25 Dec: Aurora with our patch (#7093, not merged yet); without it mbx&#x27;s second clone took 61%. The other two will be measured again.</text>
+<line x1="690" x2="690" y1="106" y2="228" stroke="#a3aec4"/>
+<text x="24.0" y="125.0" font-size="14" fill="#f6f8fc" font-weight="400" text-anchor="start"><a href="https://github.com/mozilla/sccache" xlink:href="https://github.com/mozilla/sccache" target="_blank" rel="noopener"><tspan class="lk">sccache</tspan></a></text>
+<text x="24.0" y="141.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">26 Dec, laptop</text>
+<rect class="vbar" x="230" y="112" width="112.0" height="22" rx="2" fill="#949fb6"><title>sccache: 112%</title></rect>
+<text x="348.0" y="128.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">112%</text>
+<rect class="vbar" x="460" y="112" width="90.0" height="22" rx="2" fill="#949fb6"><title>sccache: 90%</title></rect>
+<text x="556.0" y="128.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">90%</text>
+<rect class="vbar" x="690" y="112" width="2.0" height="22" rx="2" fill="#949fb6"><title>sccache: 1.2 s</title></rect>
+<text x="698.0" y="128.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">1.2 s</text>
+<text x="24.0" y="169.0" font-size="14" fill="#f6f8fc" font-weight="400" text-anchor="start"><a href="https://github.com/kunobi-ninja/kache" xlink:href="https://github.com/kunobi-ninja/kache" target="_blank" rel="noopener"><tspan class="lk">kache</tspan></a></text>
+<text x="24.0" y="185.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">26 Dec, laptop</text>
+<rect class="vbar" x="230" y="156" width="105.0" height="22" rx="2" fill="#949fb6"><title>kache: 105%</title></rect>
+<text x="341.0" y="172.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">105%</text>
+<rect class="vbar" x="460" y="156" width="61.0" height="22" rx="2" fill="#949fb6"><title>kache: 61%</title></rect>
+<text x="527.0" y="172.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">61%</text>
+<rect class="vbar" x="690" y="156" width="2.0" height="22" rx="2" fill="#949fb6"><title>kache: 1.2 s</title></rect>
+<text x="698.0" y="172.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">1.2 s</text>
+<text x="24.0" y="213.0" font-size="14" fill="#f6f8fc" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington" xlink:href="https://github.com/jdx/mr-boxington" target="_blank" rel="noopener"><tspan class="lk">mbx 2.6.0</tspan></a></text>
+<text x="24.0" y="229.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">25 and 26 Dec, laptop</text>
+<rect class="vbar" x="230" y="200" width="110.0" height="22" rx="2" fill="#7db4ff"><title>mbx 2.6.0: 110%</title></rect>
+<text x="346.0" y="216.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">110%</text>
+<rect class="vbar" x="460" y="200" width="2.0" height="22" rx="2" fill="#7db4ff"><title>mbx 2.6.0: 2%</title></rect>
+<text x="468.0" y="216.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">2%</text>
+<rect class="vbar" x="690" y="200" width="2.0" height="22" rx="2" fill="#7db4ff"><title>mbx 2.6.0: 1.6 s</title></rect>
+<text x="698.0" y="216.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">1.6 s</text>
+<text x="24.0" y="260.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">One laptop, the same Aurora commit with our patch (#7093, not merged yet). First build: against the quiet plain run.</text>
+<text x="24.0" y="278.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">mbx as our script sets it up. Without the patch its second clone took 62%; the other two were not timed without it.</text>
 </svg>

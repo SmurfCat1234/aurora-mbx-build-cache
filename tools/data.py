@@ -41,7 +41,7 @@ def show(name, fmt='s'):
         t = [sec(v) for v in r]
         return ', '.join(t[:-1]) + (' and ' if len(t) > 1 else '') + t[-1] + ' s'
     if fmt == 'gb':
-        return f'{lo:.1f} GB' if lo == hi else f'{lo:.1f}\u2013{hi:.1f} GB'
+        return f'{lo:.1f} GB' if f'{lo:.1f}' == f'{hi:.1f}' else f'{lo:.1f}\u2013{hi:.1f} GB'
     if fmt == 'mb':
         return f'{lo * 1000:.0f} MB' if lo == hi else f'{lo * 1000:.0f}\u2013{hi * 1000:.0f} MB'
     if fmt == 'r' and sec(lo) == sec(hi):

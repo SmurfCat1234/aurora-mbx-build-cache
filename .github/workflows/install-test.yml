@@ -129,7 +129,8 @@ jobs:
           $exe = "$env:LOCALAPPDATA\Programs\mbx\mbx.exe"; $up = "$env:LOCALAPPDATA\mbx-setup\update-mbx.ps1"; $shim = "$env:LOCALAPPDATA\mbx\bin\cargo.exe"
           function Ver { ("$(& $exe --version)" -split " ")[1] }
           function Update([string[]]$more) { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $up -Exe $exe @more | Out-Host; $LASTEXITCODE }
-          function Old { Copy-Item (Get-ChildItem old -Recurse -Filter mbx.exe | Select-Object -First 1).FullName $exe -Force; & $exe setup --yes | Out-Null }
+          # releases before 2.6.0 do not know this setting
+          function Old { $c = "$env:APPDATA\mbx\config.toml"; [IO.File]::WriteAllText($c, ([IO.File]::ReadAllText($c) -replace '(?m)^shared_incremental_any_path[^\n]*\n?', '')); Copy-Item (Get-ChildItem old -Recurse -Filter mbx.exe | Select-Object -First 1).FullName $exe -Force; & $exe setup --yes | Out-Null }
           $latest = Ver
           & .\install\windows.ps1 -Release -AutoUpdate ${{ matrix.args }}
           $task = Get-ScheduledTask "Update mbx"; $task.Actions | Format-List Execute, Arguments; $task.Triggers | Format-List StartBoundary, RandomDelay
@@ -401,6 +402,7 @@ jobs:
           $exe = (Get-Command mbx).Source; $before = (Get-FileHash $exe).Hash; $shim = "$env:LOCALAPPDATA\mbx\bin\cargo.exe"
           Invoke-WebRequest "https://github.com/jdx/mr-boxington/releases/download/v2.4.0/mbx-x86_64-pc-windows-msvc.zip" -OutFile old.zip -UseBasicParsing
           Expand-Archive old.zip old; $env:FAKE_MBX = (Get-ChildItem old -Recurse -Filter mbx.exe | Select-Object -First 1).FullName
+          $c = "$env:APPDATA\mbx\config.toml"; [IO.File]::WriteAllText($c, ([IO.File]::ReadAllText($c) -replace '(?m)^shared_incremental_any_path[^\n]*\n?', ''))   # 2.4.0 does not know it
           # a cargo that fails, builds an mbx that does not start, or builds one that works (2.4.0) but cannot be set up
           $env:CARGO_HOME = "C:\fake-cargo"; New-Item -ItemType Directory "$env:CARGO_HOME\bin" | Out-Null
           Set-Content "$env:CARGO_HOME\bin\cargo.cmd" -Encoding ASCII -Value '@echo off', 'if "%4"=="--list" exit /b 0', 'if "%FAKE%"=="fail" exit /b 101', 'if not exist "%~3\bin" mkdir "%~3\bin"', 'if "%FAKE%"=="broken" (type nul > "%~3\bin\mbx.exe") else (copy /y "%FAKE_MBX%" "%~3\bin\mbx.exe" >nul)', 'exit /b 0'
@@ -556,6 +558,7 @@ jobs:
           if [ "$FAKE" = broken ]; then printf '#!/bin/sh\nexit 1\n' > "$3/bin/mbx"; chmod 755 "$3/bin/mbx"; else rm -f "$3/bin/mbx"; cp "$FAKE_MBX" "$3/bin/mbx"; fi
           EOF
           chmod +x fake/bin/cargo; m=$HOME/.local/bin/mbx; before=$(cksum < "$m")
+          c=${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml; [ "$(uname -s)" != Darwin ] || c="$HOME/Library/Application Support/mbx/config.toml"; sed -i.bak /^shared_incremental_any_path/d "$c"; rm "$c.bak"   # 2.4.0 does not know it
           for case in "fail:build of mbx main failed" "broken:does not start" "locked:Went back to the mbx from before"; do
             [ "${case%%:*}" != locked ] || chmod 555 "$shims"
             if FAKE=${case%%:*} CARGO_HOME=$PWD/fake sh install/unix.sh --with-fixes 2> err.txt; then echo "did not stop"; exit 1; fi
@@ -964,7 +967,9 @@ jobs:
           else job=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/mbx-update.timer; shims=$HOME/.local/share/mbx/bin; export XDG_RUNTIME_DIR=/run/user/$(id -u); sudo loginctl enable-linger "$USER"; sleep 3; fi
           ver() { "$m" --version | cut -d' ' -f2; }
           update() { rc=0; sh "$up" "$m" "$t" "$@" || rc=$?; }
-          old() { install -m 755 "$(find old -type f -name mbx | head -n 1)" "$m"; "$m" setup --yes > /dev/null; }
+          c=${XDG_CONFIG_HOME:-$HOME/.config}/mbx/config.toml; [ "$(uname -s)" != Darwin ] || c="$HOME/Library/Application Support/mbx/config.toml"
+          # releases before 2.6.0 do not know this setting
+          old() { sed -i.bak /^shared_incremental_any_path/d "$c"; rm "$c.bak"; install -m 755 "$(find old -type f -name mbx | head -n 1)" "$m"; "$m" setup --yes > /dev/null; }
           latest=$(ver)
           sh install/unix.sh --release --auto-update
           [ -f "$job" ] && cat "$job"

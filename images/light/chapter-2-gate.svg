@@ -50,6 +50,6 @@
 <text x="313.0" y="622.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>our install script turns the setting on;</tspan></text>
 <text x="313.0" y="638.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>the gate itself did not have to change</tspan></text>
 <g transform="translate(320.0 650.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
-<text x="332.0" y="654.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><tspan>works with mbx 2.5.1</tspan></text>
+<text x="332.0" y="654.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><tspan>works since mbx 2.4.0</tspan></text>
 </g>
 </svg>

@@ -26,7 +26,7 @@ CARDS = {
     'setup-linux': ('mbx setup<br>on Linux', 'One command, or step by step',
                     'Set up the mbx build cache on Linux with one command, or by hand. The steps follow mbx\'s documentation; our Aurora timings are from Windows.', 2, '#7c67b8'),
     'setup-macos': ('mbx setup<br>on macOS', 'One command, or step by step',
-                    'Set up the mbx build cache on macOS with one command, or by hand. The steps follow mbx\'s documentation; our Aurora timings are from Windows.', 8, '#f4b676'),
+                    'Set up the mbx build cache on macOS with one command, or by hand. Tested on one Mac (M4), with Aurora build times.', 8, '#f4b676'),
     'platform-support': ('Windows, Linux<br>and macOS', 'What works where, and what differs',
                          'Which mbx features work on Windows, Linux and macOS, and what is still different between them.', 3, '#5488cf'),
     'timeline': ('Timeline of<br>the mbx work', 'Every report, fix and idea, with its status',

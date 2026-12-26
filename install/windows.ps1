@@ -21,8 +21,10 @@ What it does. Every step checks first and is skipped when it is already done:
      (needs Rust, takes several minutes) and says which commit it installed. That is built and
      tried in a folder of its own first; only when it works does it replace an mbx that this
      script or `cargo install` put there earlier. (The same happens if the newest release is older
-     than 2.6.0 or cannot be looked up: 2.5.1 does not have the fixes that Aurora on Windows
-     needs.) Both go into %LOCALAPPDATA%\Programs\mbx. Your own build, a newer mbx, or one from mise or WinGet is left
+     than 2.6.0: 2.5.1 does not have the fixes that Aurora on Windows needs.) Both go into
+     %LOCALAPPDATA%\Programs\mbx. An mbx from `cargo install` is updated to the release where it is,
+     with cargo (several minutes). An mbx main that this script built is changed to the release,
+     unless you add -WithFixes again. Your own build, a newer mbx, or one from mise or WinGet is left
      alone; one from Scoop is only updated through Scoop. -KeepVersion keeps the mbx you have.
   2. Turns on Developer Mode, so mbx can link each project's `target` folder to the Dev Drive.
   3. Creates a Dev Drive: a dynamically expanding VHDX (it takes space only as it fills),
@@ -66,7 +68,7 @@ delete mbx-devdrive.vhdx. If you already had a Dev Drive, keep it and delete onl
 param(
     # Take the newest official release, even if that is older than 2.6.0. Also goes back from mbx main.
     [switch]$Release,
-    # Build the newest official mbx main instead of taking the release (needs Rust).
+    # Build the newest official mbx main instead of taking the release (needs Rust). Also turns automatic updates off.
     [switch]$WithFixes,
     # Only print what would be done.
     [switch]$DryRun,
@@ -897,7 +899,7 @@ try {
     if ($newer -and $newer[0].Major -ne $have.Major -and -not $AllowMajor) {
         Log "mbx $($newer[0]) is a new major version: not installed automatically. Run the setup script again to take it."
     }
-    if (-not $new) { Log $(if ($isMain) { "This is a build of mbx main: waiting for the release of mbx 2.6.0 or later." } else { "mbx $have is up to date." }); exit 0 }
+    if (-not $new) { Log $(if ($isMain) { "This is a build of mbx main: no release that is at least as new (2.6.0 or later) is old enough yet." } else { "mbx $have is up to date." }); exit 0 }
 
     if (-not $isMain -and -not (Test-Official)) { Log "mbx $new is out, but this mbx $have is not the official build of that version (your own build?): left alone."; exit 3 }
     $fresh = Get-Official $new "$tmp\new"
@@ -1006,9 +1008,10 @@ if ($otherCaches) {
     }
 }
 
-# mbx main or the release? Main until 2.6.0 is out, unless you asked for something else or have an mbx that is not ours to replace.
+# mbx main or the release? Main only with -WithFixes, or if the newest release is older than 2.6.0. When it cannot be
+# looked up, the download below still takes the newest one.
 $buildMain = [bool]$WithFixes; $hint = ""
-if (-not ($WithFixes -or $Release -or $NoSystemChanges) -and -not ($latest -and $latest -ge [version]"2.6.0")) {
+if (-not ($WithFixes -or $Release -or $NoSystemChanges) -and $latest -and $latest -lt [version]"2.6.0") {
     if (-not $found) { $buildMain = $true }
     elseif ($KeepVersion -or -not $latest -or ($have -and $have -gt $latest -and -not $early)) { }   # step 1 says why it stays
     elseif ($origin -eq "script") {
@@ -1194,7 +1197,7 @@ if ($buildMain) {
             $early = $false; $install = $true; $dropCargo = $true
         } elseif ($have -gt $latest) { Note "Keeping mbx ${have}: it is newer than the newest release ($latest)."
         } elseif ($ownBuild) { Note "Keeping mbx ${have}: it is not an official build (your own?). To use the newest mbx main instead: add -WithFixes."
-        } elseif ($have -eq $latest -and -not ($early -and $Release)) { Note "mbx $have is the newest release: nothing to install."
+        } elseif ($have -eq $latest -and -not ($early -and $Release)) { Note "mbx $have is already installed, the same version as the newest release: nothing to install."
         } elseif ($KeepVersion) { Note "Keeping mbx $have (-KeepVersion); $latest is out."
         } elseif ($origin -eq "script") {
             Act "Update mbx $have to $latest (keeps the old one as mbx.exe.previous)" {
@@ -1365,7 +1368,7 @@ else {
 }
 $now = if ($mbx -and (Test-Path $mbx)) { Get-MbxVersion $mbx } else { $latest }
 if ($DryRun -and $planned) { $now = $planned }   # preview the version that would be there
-$fixed = $buildMain -or $early -or ($now -and $now -ge [version]"2.6.0")   # has the fix for #1306
+$fixed = $buildMain -or $early -or -not $now -or $now -ge [version]"2.6.0"   # has the fix for #1306
 if ($switchOff) { Disable-OtherCache $otherCaches }
 $settings = [ordered]@{}
 if ($cacheDir) { $settings["cache_dir"] = $cacheDir }

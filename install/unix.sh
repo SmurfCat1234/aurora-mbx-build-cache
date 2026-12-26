@@ -18,7 +18,8 @@
 #   ... | sh -s -- --use-our-settings   also replace settings that are a matter of taste (default: keep yours)
 #   ... | sh -s -- --restore-settings   only put back the settings from before the last change by this script
 #   ... | sh -s -- --release            take the newest official release, even if that is older than 2.6.0
-#   ... | sh -s -- --with-fixes         build the newest official mbx main instead of the release (needs Rust)
+#   ... | sh -s -- --with-fixes         build the newest official mbx main instead of the release (needs Rust);
+#                                       also turns automatic updates off
 #   ... | sh -s -- --old-builds=ask     only look for old build folders (step 5) and ask what to do with them
 #       --old-builds=move|delete|keep   only that step, without asking; keep just lists them
 #       --old-builds-in=DIR             only that step, and search DIR instead of all disks
@@ -40,9 +41,10 @@
 #      newest commit of the official mbx main branch with cargo (needs Rust, takes several minutes)
 #      and says which commit it installed. That is built and tried in a folder of its own first;
 #      only when it works does it replace an mbx that this script or `cargo install` put there
-#      earlier. (The same happens if the newest release is older than 2.6.0 or cannot be looked up.)
-#      mbx goes into ~/.local/bin. Your own build, a newer mbx, or
-#      one from mise, Nix or elsewhere is left alone. --keep-version keeps the mbx you have.
+#      earlier. (The same happens if the newest release is older than 2.6.0.)
+#      mbx goes into ~/.local/bin; one from `cargo install` is updated to the release where it is, with
+#      cargo (several minutes). An mbx main that this script built is changed to the release, unless you
+#      add --with-fixes again. Your own build, a newer mbx, or one from mise, Nix or elsewhere is left alone. --keep-version keeps the mbx you have.
 #      Building from source needs a C compiler; without one it stops and says what to install.
 #   2. Runs `mbx setup` and adds its Cargo shim folder (and ~/.local/bin) to the front of PATH in
 #      your shell's startup file, so plain `cargo` goes through mbx. zsh on macOS also
@@ -670,7 +672,7 @@ new=$(tr ',{' '\n\n' < "$tmp/list" | awk -v have="$have" -v limit="$limit" -v an
   END { print best " " big }')
 big=${new#* } new=${new%% *}
 [ -z "$big" ] || say "mbx $big is a new major version: not installed automatically. Run the setup script again to take it."
-[ -n "$new" ] || { if [ "$main" = 1 ]; then say "This is a build of mbx main: waiting for the release of mbx 2.6.0 or later."; else say "mbx $have is up to date."; fi; finish 0; }
+[ -n "$new" ] || { if [ "$main" = 1 ]; then say "This is a build of mbx main: no release that is at least as new (2.6.0 or later) is old enough yet."; else say "mbx $have is up to date."; fi; finish 0; }
 
 [ "$main" = 1 ] || is_official || { say "mbx $new is out, but this mbx $have is not the official build of that version (your own build?): left alone."; finish 3; }
 official "$new" "$tmp/new"; fresh=$file
@@ -1228,9 +1230,10 @@ if [ -f "$CONFIG" ]; then note "Settings file: $CONFIG"; else note "No mbx setti
 other_tools
 HAD_CACHE=0; ! has_files "$CACHE_PARENT/mbx" || HAD_CACHE=1   # before this run writes anything there
 
-# mbx main or the release? Main until 2.6.0 is out, unless you asked for something else or have an mbx that is not ours to replace.
+# mbx main or the release? Main only with --with-fixes, or if the newest release is older than 2.6.0. When it cannot be
+# looked up, step 1 still takes the newest one.
 MAIN=$WITH_FIXES OWN=0 HINT=
-if [ "$WITH_FIXES" = 0 ] && [ "$TAKE_RELEASE" = 0 ] && { [ -z "$LATEST" ] || newer 2.6.0 "$LATEST"; }; then
+if [ "$WITH_FIXES" = 0 ] && [ "$TAKE_RELEASE" = 0 ] && [ -n "$LATEST" ] && newer 2.6.0 "$LATEST"; then
   if [ -z "$MBX" ]; then MAIN=1
   elif [ "$KEEP" = 1 ] || [ -z "$LATEST" ] || { [ -n "$HAVE" ] && [ "$EARLY" = 0 ] && newer "$HAVE" "$LATEST"; }; then :   # step 1 says why it stays
   elif [ "$ORIGIN" = script ]; then
@@ -1381,7 +1384,7 @@ elif [ -n "$MBX" ]; then
     else need_cc; act "build the release $LATEST: cargo install mbx --locked   (several minutes)" build_mbx "mbx $LATEST" --version "$LATEST"; fi
   elif newer "$HAVE" "$LATEST"; then note "Keeping mbx $HAVE: it is newer than the newest release ($LATEST)."
   elif [ "$OWN" = 1 ]; then note "Keeping mbx $HAVE: it is not an official build (your own?). To use the newest mbx main instead: add --with-fixes."
-  elif [ "$HAVE" = "$LATEST" ] && ! { [ "$EARLY" = 1 ] && [ "$TAKE_RELEASE" = 1 ]; }; then note "mbx $HAVE is the newest release: nothing to install."
+  elif [ "$HAVE" = "$LATEST" ] && ! { [ "$EARLY" = 1 ] && [ "$TAKE_RELEASE" = 1 ]; }; then note "mbx $HAVE is already installed, the same version as the newest release: nothing to install."
   elif [ "$KEEP" = 1 ]; then note "Keeping mbx $HAVE (--keep-version); $LATEST is out."
   elif [ "$ORIGIN" = script ] && [ -n "$TRIPLE" ]; then
     will=$LATEST swapped=1

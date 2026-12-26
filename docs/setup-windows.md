@@ -38,7 +38,7 @@ The steps below are what it does, for doing it by hand.
    ```toml
    cache_dir = 'R:\mbx'
    wrap_existing_wrapper = true
-   build_script_execution = false   # ONLY with 2.5.1 or older on Windows (#1306), not with 2.6.0
+   # build_script_execution = false   # remove the first # ONLY with 2.5.1 or older (#1306), not with 2.6.0
    [gc]
    max_total_size = "200GiB"
    [target]
@@ -84,7 +84,7 @@ The same settings can be set from the command line instead of editing the file:
 ```sh
 mbx settings set cache_dir "<path>"
 mbx settings set wrap_existing_wrapper true
-mbx settings set build_script_execution false   # Windows, ONLY with 2.5.1 or older, not with 2.6.0 (#1306)
+# Windows, only with 2.5.1 or older (#1306), not with 2.6.0:  mbx settings set build_script_execution false
 mbx settings set gc.max_total_size 200GiB
 mbx settings set target.max_age 14d
 ```
@@ -102,6 +102,6 @@ Notes on three settings (on Windows with 2.5.1 or older you do need the first on
 
 | Setting | What it is for | Who needs it |
 |---|---|---|
-| `build_script_execution = false` | Workaround for [jdx/mr-boxington#1306](https://github.com/jdx/mr-boxington/issues/1306), which we used until 24 Dec: on Windows with the release 2.5.1, a build script that writes its manifest dir with `{:?}` (escaped backslashes) could be restored into another clone. | Only Windows with the release 2.5.1. mbx main has the fixes ([#1320](https://github.com/jdx/mr-boxington/pull/1320) and [#1333](https://github.com/jdx/mr-boxington/pull/1333)). Not needed on Linux/macOS (paths there have no backslashes to escape). |
+| `build_script_execution = false` | Workaround for [jdx/mr-boxington#1306](https://github.com/jdx/mr-boxington/issues/1306), which we used until 24 Dec: on Windows with the release 2.5.1, a build script that writes its manifest dir with `{:?}` (escaped backslashes) could be restored into another clone. | Only Windows with 2.5.1 or older. mbx 2.6.0 has the fixes ([#1320](https://github.com/jdx/mr-boxington/pull/1320) and [#1333](https://github.com/jdx/mr-boxington/pull/1333)). Not needed on Linux/macOS (paths there have no backslashes to escape). |
 | `CARGO_PROFILE_DEV_LTO=off` (env) | Lets mbx keep incremental state for Aurora's opt-level 1 dev profile. | Nobody on current Aurora main: [Aurora-Viewer#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879) (merged 2026-12-21) sets `lto = "off"` in the dev profile. |
 | Windows Developer Mode | Lets mbx create the `target` symlink. | Windows only; optional since mbx 2.5.0 ([#1295](https://github.com/jdx/mr-boxington/pull/1295)). |

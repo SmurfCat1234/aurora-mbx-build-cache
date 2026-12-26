@@ -218,7 +218,7 @@ def on_a_mac():
 def second_clone():
     rows = [  # name, sub, (low, high), colour, kind
         ("Plain Cargo", "no cache", span("plain.second-clone"), GREY, ""),
-        ("mbx 2.5.1, safe Windows setting", "build scripts not cached; the released version", span("safe.second-clone"), ACC, "released"),
+        ("mbx 2.5.1, safe Windows setting", "build scripts not cached", span("safe.second-clone"), ACC, "older release"),
         ("The same, test build of mbx", "three runs", span("safe-test.second-clone"), ACC2, "test build"),
         ("mbx 2.5.1, default settings", ["not safe on Windows (", L("#1306", mis(1306)), ")"], span("r251.second-clone"), ACC2, ""),
         ("mbx with both Windows fixes", "our fork build, Dev Drive", span("fork.second-clone"), ACC2, "test build"),
@@ -481,7 +481,7 @@ def journey_overview():
         ("4 \u00b7 Benchmark, then two Windows bugs", ["undoing an edit: 57 s \u2192 6 s"], "20\u201323 Dec"),
         ("5 \u00b7 Five ideas for mbx", ["memory, parallel builds, first edits"], "21\u201323 Dec"),
         ("6 \u00b7 Five reports in one day", ["builds after a commit, first edits"], "24 Dec"),
-        ("7 \u00b7 What is left", ["one mbx release, one Aurora patch"], "today")])]
+        ("7 \u00b7 What is left", ["one Aurora patch, timing 2.6.0"], "today")])]
     side = [(0, R, "off", "Other tools",
              [[L("sccache", TOOL["sccache"]), ", ", L("kache", TOOL["kache"]), ", ", L("Forge", TOOL["Forge"]), ","],
               [L("Relax", TOOL["Relax"]), ", ", L("Blaze", TOOL["Blaze"]), ", ", L("Flint", TOOL["Flint"])]], "did not fit"),
@@ -525,7 +525,7 @@ def journey_tools():
     i = [N(xs[1], 346, w, 84, "done", [L("doctor", mpr(1231)), " on NTFS"], ["claimed hard links"], [L("fixed in v2.3.0", rel("v2.3.0"))], mpr(1231)),
          N(xs[2], 346, w, 84, "done", [L("Scoop", mpr(1228)), " install"], ["missing from the docs"], [L("fixed in v2.3.0", rel("v2.3.0"))], mpr(1228)),
          N(xs[3], 346, w, 84, "wait", [L("WinGet", WINGET), " package"], ["passed validation"], "needs a moderator", WINGET)]
-    z = N(194, 484, 500, 66, "done", "mbx since then: 2.2.0 \u2192 2.5.1 in three days", [["10 released changes come from our reports; 2nd clone now ", "9 to 11.5 min"]])
+    z = N(194, 484, 500, 66, "done", "mbx after that: 2.2.0 \u2192 2.5.1 by 21 Dec", [["10 changes in it come from our reports; 2nd clone then ", "9 to 11.5 min"]])
     flow("chapter-1-tools.svg", "1 \u00b7 Choosing a cache tool (18 Dec)",
          "Eight candidates; installing the chosen one turned up three small things to fix. Underlined words are links.",
          [p, *t, *i, z], [(p, x) for x in t] + [(t[2], x, None) for x in i] + [(i[0], z), (i[1], z)], 612, legend=["done", "wait", "off"],
@@ -541,7 +541,7 @@ def journey_gate():
     b2 = N(480, 316, 300, 86, "done", [L("#1240", mpr(1240)), " \u00b7 /EXPORT: link flags"], ["so the viewer exe can be cached"],
            [L("released in v2.4.0", rel("v2.4.0"))], mpr(1240))
     r = N(300, 448, 300, 86, "done", "First cache hits for Aurora", ["2nd clone: 14 steps cached, 10 rebuilt"], "19 Dec")
-    t = N(300, 580, 300, 86, "done", "Today", ["our install script turns the setting on;", "the gate itself did not have to change"], "works with mbx 2.5.1")
+    t = N(300, 580, 300, 86, "done", "Today", ["our install script turns the setting on;", "the gate itself did not have to change"], "works since mbx 2.4.0")
     flow("chapter-2-gate.svg", "2 \u00b7 Making mbx cache inside Aurora's build gate (18\u201319 Dec)",
          "One question, two fixes, both released within a day. Underlined words are links.", [p, d, a, b2, r, t],
          [(p, d), (d, a), (d, b2), (a, r), (b2, r), (r, t)], 692)
@@ -670,7 +670,7 @@ def journey_left():
          N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "waiting for a review slot", apr(6988)),
          N(xs[2], ys[2], w, h, "done", "macOS and Linux", ["Mac: timed, a new clone in 4 s;", "Linux: not planned for now"], "Mac timed on 24 Dec")]
     heads = [text(x, 104, t, 13, QUIET, 600) for x, t in zip(xs, ["In mbx", "On our side", "Elsewhere"])]
-    flow("chapter-7-left.svg", "7 \u00b7 What is left (as of 25 Dec)", "Left: what we wait for in mbx. Middle: what we do with it. Underlined words are links.",
+    flow("chapter-7-left.svg", "7 \u00b7 What is left (as of 25 Dec)", "Left: what is done in mbx. Middle: what we do with it. Underlined words are links.",
          [*m, *o, *e], [(m[0], o[0]), (m[2], o[1]), (o[2], o[1])], 556, legend=["done", "wait"], extra=heads)
 
 

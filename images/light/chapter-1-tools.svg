@@ -83,8 +83,8 @@
 </g>
 <g class="node">
 <rect class="box" x="194" y="484" width="500" height="66" rx="10" fill="#bfe8ca" stroke="#1a6330" stroke-width="1.5"/>
-<text x="207.0" y="507.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>mbx since then: 2.2.0 → 2.5.1 in three days</tspan></text>
-<text x="207.0" y="526.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>10 released changes come from our reports; 2nd clone now </tspan><tspan>9 to 11.5 min</tspan></text>
+<text x="207.0" y="507.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>mbx after that: 2.2.0 → 2.5.1 by 21 Dec</tspan></text>
+<text x="207.0" y="526.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>10 changes in it come from our reports; 2nd clone then </tspan><tspan>9 to 11.5 min</tspan></text>
 </g>
 <text x="24.0" y="592.0" font-size="11.5" fill="#4a566b" font-weight="400" text-anchor="start">Minutes on 18 Dec are from a busy PC and an older Aurora commit: compare them with each other, not with the later numbers.</text>
 <g transform="translate(31.0 566.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>

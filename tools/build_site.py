@@ -107,7 +107,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .cmp .row{display:block;color:var(--text);padding:13px 0 14px;border-top:1px solid var(--edge)}.cmp h2+.row{border-top:0}.cmp .row:hover{text-decoration:none}.cmp .row:hover .l b{color:var(--acc1)}
 .cmp .l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cmp .l b{color:var(--ink);font-weight:600;transition:color .2s}.cmp .pc{margin-left:auto;font-weight:700;font-size:1.12em;color:var(--green);font-variant-numeric:tabular-nums}
 .cmp .pc.up{color:var(--coral)}.cmp .pc.eq{color:var(--quiet)}.cmp .sub{margin:0 0 4px;font-size:.88em;color:var(--quiet)}.cmp .end-sub{border-top:1px solid var(--edge);padding:12px 0 10px;margin:0}.cmp .sub+.row{border-top:0}
-.cmp .v{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;white-space:nowrap}.cmp .v i{display:block;height:20px;border-radius:4px;flex:none;width:calc((100% - 170px)*var(--w));min-width:4px;background:var(--acc1);transform-origin:0 0;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both}.cmp .v{margin-top:7px;color:var(--ink);font-weight:700;font-size:1.06em}
+.cmp .v{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;white-space:nowrap}.cmp .v i{display:block;height:20px;border-radius:4px;flex:none;width:calc((100% - 240px)*var(--w));min-width:4px;background:var(--acc1);transform-origin:0 0;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both}.cmp .v{margin-top:7px;color:var(--ink);font-weight:700;font-size:1.06em}
 .cmp .v.t i{background:var(--goldbar)}.cmp .v.p{margin-top:5px;font-weight:400;font-size:.88em;color:var(--quiet)}.cmp .v.p i{height:8px;background:var(--base)}
 @keyframes grow{from{transform:scaleX(0)}}
 .tag{display:inline-block;font-size:.78em;font-weight:600;line-height:1.6;padding:0 8px;border-radius:6px;color:var(--gold);background:color-mix(in srgb,var(--goldbar) 17%,var(--card));white-space:nowrap}.tag.now{color:var(--green);background:color-mix(in srgb,var(--green) 16%,var(--card))}
@@ -345,7 +345,7 @@ def numbers():
             f'<div class="c"><h2>{DISKS}Storage</h2><p class="sub">Desktop PC, 20 to 22 Dec, with the mbx main of 22 Dec.</p>{space}'
             '<p class="sub end-sub">Free space on a Dev Drive, before any edit. The first edit in a clone adds about 4 GB. By plain file size mbx is not smaller; the clones share disk blocks.</p></div></div>'
             '<p class="note"><b>In testing</b> means mbx\'s main branch from shortly before release 2.6.0, two optional settings and a small patch to Aurora that is still in review. Most numbers are single runs, so differences of a few seconds are not certain. '
-            f'<b>With the released mbx 2.5.1 the gain is small:</b> on the desktop PC a second clone took {d.minutes(d.one("safe.second-clone"))} instead of {d.minutes(d.one("plain.second-clone"))}. '
+            f'<b>The released 2.6.0 has not been timed yet. With the older release 2.5.1 the gain was small:</b> on the desktop PC a second clone took {d.minutes(d.one("safe.second-clone"))} instead of {d.minutes(d.one("plain.second-clone"))}. '
             '<a href="#4-results">All results, with their limits</a>.</p>')
 
 

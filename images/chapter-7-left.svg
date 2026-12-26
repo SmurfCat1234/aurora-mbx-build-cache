@@ -4,7 +4,7 @@
 <rect x="0.5" y="0.5" width="899" height="555" rx="6" fill="#3a4358" stroke="#566180"/>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a3aec4"/></marker></defs>
 <text x="24.0" y="36.0" font-size="17" fill="#f6f8fc" font-weight="600" text-anchor="start">7 · What is left (as of 25 Dec)</text>
-<text x="24.0" y="58.0" font-size="12.5" fill="#c0c9d9" font-weight="400" text-anchor="start">Left: what we wait for in mbx. Middle: what we do with it. Underlined words are links.</text>
+<text x="24.0" y="58.0" font-size="12.5" fill="#c0c9d9" font-weight="400" text-anchor="start">Left: what is done in mbx. Middle: what we do with it. Underlined words are links.</text>
 <text x="24.0" y="104.0" font-size="13" fill="#c0c9d9" font-weight="600" text-anchor="start">In mbx</text>
 <text x="316.0" y="104.0" font-size="13" fill="#c0c9d9" font-weight="600" text-anchor="start">On our side</text>
 <text x="608.0" y="104.0" font-size="13" fill="#c0c9d9" font-weight="600" text-anchor="start">Elsewhere</text>

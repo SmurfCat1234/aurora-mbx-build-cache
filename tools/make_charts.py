@@ -143,7 +143,6 @@ def hbar(x, y, w, h, c, tip, dashed=False):
 
 
 # 0. Overview for the top of the report: mbx 2.6.0 against plain Cargo, both on the laptop, 25 and 26 Dec 2026. Every bar is the mean of its runs.
-EDITS = ("edit-bars", "edit-places", "edit-people")
 MEAN = lambda w, keys: (lambda r: sum(r) / len(r))([v for k in keys for v in DATA["measurements"][w + k]["runs"]])
 
 
@@ -153,7 +152,7 @@ def at_a_glance():
         ("Build a new clone", "today's Aurora", ("new-clone",), N, ACC, None),
         ("Build a new clone", "needs Aurora #7093, not merged yet", ("new-clone",), M, GOLD, None),
         ("First edit in that clone", "today's Aurora", ("first-edit",), N, ACC, None),
-        ("Later small edits", "today's Aurora, average of three files", EDITS, N, ACC, "a little slower"),
+        ("Later small edits", "with our patch, two files, three rounds", ("edit-places", "edit-people"), M, GOLD, "2 to 4 s more"),
         ("Very first build", "today's Aurora, empty cache", ("first-build",), N, ACC, "about the same"),
     ]
     W, left, maxw, y0, bh = 900, 280, 350, 112, 22
@@ -178,7 +177,7 @@ def at_a_glance():
         b.append(text(W - 24, y + 16, change, 14, QUIET if change == "about the same" else STATUS["done"] if v < plain else STATUS["wait"], 700, anchor="end"))
         y += bh + 38
     b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 16}" stroke="{AXIS}"/>')
-    b.append(text(24, y + 8, "One to three runs per number. mbx as our script sets it up. Later edits: 1 to 3 s longer than plain Cargo, file by file (section 4).", 11.5, QUIET))
+    b.append(text(24, y + 8, "One to three runs per number. mbx as our script sets it up. A third file varied too much to compare (section 4).", 11.5, QUIET))
     save("at-a-glance.svg", svg(W, y + 26, b, "mbx 2.6.0 against plain Cargo"))
 
 
@@ -186,7 +185,7 @@ def at_a_glance():
 def laptop_steps():
     ways = [("laptop260-cargo.", "Plain Cargo", GREY), ("laptop260-today-on.", "mbx, today's Aurora", ACC), ("laptop260-on.", "mbx, needs Aurora #7093 (not merged yet)", GOLD)]
     rows = [("Build a new clone", "of a commit built before", ["new-clone"]), ("First edit in that clone", "one changed file", ["first-edit"]),
-            ("Later small edits", "average of three files", EDITS), ("Commit, then edit", "one changed file", ["commit-edit"]),
+            ("Later small edits", "files B and C of the table", ("edit-places", "edit-people")), ("Commit, then edit", "one changed file", ["commit-edit"]),
             ("A clone 10 commits newer", "", ["newer-clone"]), ("Very first build", "empty cache", ["first-build"])]
     have = lambda w, keys: all(w + k in DATA["measurements"] for k in keys)
     W, left, maxw, y0, bh = 900, 262, 470, 112, 16
@@ -317,13 +316,13 @@ def final_benchmark():
     save("final-benchmark.svg", svg(W, y0 + 3 * step + 36, b, title))
 
 
-# 3. Tools compared. Source: the tool test of 18 Dec (older Aurora commit, busy PC); mbx: 2.6.0 on the laptop, 26 Dec, with our Aurora patch.
+# 3. Tools compared. Source: the tool test of 18 Dec (older Aurora commit, busy PC); mbx: 2.6.0 on the laptop, 25 Dec, with our Aurora patch.
 def tools_compared():
     pct = lambda k: MEAN("laptop260-on.", [k]) / MEAN("laptop260-cargo.", [k]) * 100
     same = MEAN("laptop260-on.", ["no-change"])
     rows = [  # name, sub, first build %, second clone %, no-change rebuild seconds (label)
         *[(r["name"], r["when"] + ", desktop", r["first"], r["clone"], (r["same"], r["same_label"])) for r in DATA["tool_test"]],
-        ("mbx 2.6.0", "26 Dec, laptop", round(pct("first-build")), round(pct("new-clone")), (same, f"{same:.1f} s")),
+        ("mbx 2.6.0", "25 Dec, laptop", round(pct("first-build")), round(pct("new-clone")), (same, f"{same:.1f} s")),
     ]
     W, left, pw, gap, y0, step = 940, 230, 200, 30, 112, 44
     title = "A second clone: mbx reuses nearly everything"
@@ -351,7 +350,7 @@ def tools_compared():
             b.append(text(x + w + 6, y + 16, lab, 12.5))
     yb = y0 + len(rows) * step
     b.append(text(24, yb + 16, "Two different tests: each row compares with plain Cargo in its own test. 18 Dec: older Aurora, a busy PC.", 11.5, QUIET))
-    b.append(text(24, yb + 34, f"26 Dec: Aurora with our patch (#7093, not merged yet); without it mbx's second clone took {round(MEAN('laptop260-today-on.', ['new-clone']) / MEAN('laptop260-cargo.', ['new-clone']) * 100)}%. The other two will be measured again.", 11.5, QUIET))
+    b.append(text(24, yb + 34, f"25 Dec: Aurora with our patch (#7093, not merged yet); without it mbx's second clone took {round(MEAN('laptop260-today-on.', ['new-clone']) / MEAN('laptop260-cargo.', ['new-clone']) * 100)}%. The other two will be measured again.", 11.5, QUIET))
     save("tools-compared.svg", svg(W, yb + 54, b, title))
 
 

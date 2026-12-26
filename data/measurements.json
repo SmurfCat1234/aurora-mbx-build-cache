@@ -1678,7 +1678,7 @@
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 6.7 %"
   },
   "laptop260-cargo.new-clone": {
@@ -1687,7 +1687,7 @@
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 3.4 %, 2.0 %"
   },
   "laptop260-cargo.first-edit": {
@@ -1696,7 +1696,7 @@
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 5.3 %"
   },
   "laptop260-cargo.newer-clone": {
@@ -1705,7 +1705,7 @@
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "126d76aed with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %"
   },
   "laptop260-off.first-build": {
@@ -1714,7 +1714,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %"
   },
   "laptop260-off.new-clone": {
@@ -1723,7 +1723,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %, 0.9 %"
   },
   "laptop260-off.first-edit": {
@@ -1732,7 +1732,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %"
   },
   "laptop260-off.newer-clone": {
@@ -1741,7 +1741,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "126d76aed with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %"
   },
   "laptop260-on.first-build": {
@@ -1750,7 +1750,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.8 %"
   },
   "laptop260-on.new-clone": {
@@ -1759,7 +1759,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 1.0 %, 0.7 %"
   },
   "laptop260-on.first-edit": {
@@ -1768,7 +1768,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %"
   },
   "laptop260-on.newer-clone": {
@@ -1777,7 +1777,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "126d76aed with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %"
   },
   "laptop260-cargo.edit-bars": {
@@ -1786,7 +1786,7 @@
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 1.0 %, 0.9 %, 1.6 %"
   },
   "laptop260-off.edit-bars": {
@@ -1795,7 +1795,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %, 0.9 %, 0.9 %"
   },
   "laptop260-on.edit-bars": {
@@ -1804,7 +1804,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 1.1 %, 0.9 %, 0.9 %"
   },
   "laptop260-off.edit-places": {
@@ -1813,7 +1813,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %, 0.9 %, 0.9 %"
   },
   "laptop260-on.edit-places": {
@@ -1822,7 +1822,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %, 1.0 %, 0.9 %"
   },
   "laptop260-cargo.edit-places": {
@@ -1831,7 +1831,7 @@
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.2 %, 1.0 %, 0.9 %"
   },
   "laptop260-on.edit-people": {
@@ -1840,7 +1840,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 1.0 %, 1.0 %, 0.9 %"
   },
   "laptop260-cargo.edit-people": {
@@ -1849,7 +1849,7 @@
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %, 1.0 %, 1.0 %"
   },
   "laptop260-off.edit-people": {
@@ -1858,7 +1858,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %, 1.0 %, 0.9 %"
   },
   "laptop260-cargo.undo-last": {
@@ -1867,7 +1867,7 @@
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 1.0 %, 1.0 %"
   },
   "laptop260-off.undo-last": {
@@ -1876,7 +1876,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 1.4 %, 0.9 %"
   },
   "laptop260-on.undo-last": {
@@ -1885,7 +1885,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %, 0.9 %"
   },
   "laptop260-off.undo-all": {
@@ -1894,7 +1894,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.1 %, 0.1 %"
   },
   "laptop260-on.undo-all": {
@@ -1903,7 +1903,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 1.4 %, 1.3 %"
   },
   "laptop260-cargo.undo-all": {
@@ -1912,7 +1912,7 @@
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %, 1.0 %"
   },
   "laptop260-on.no-change": {
@@ -1921,7 +1921,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.2 %, 0.1 %"
   },
   "laptop260-cargo.no-change": {
@@ -1930,7 +1930,7 @@
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.2 %, 2.3 %"
   },
   "laptop260-off.no-change": {
@@ -1939,7 +1939,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.0 %, 2.7 %"
   },
   "laptop260-cargo.commit-edit": {
@@ -1948,7 +1948,7 @@
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 1.0 %, 1.0 %"
   },
   "laptop260-off.commit-edit": {
@@ -1957,7 +1957,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %, 1.0 %"
   },
   "laptop260-on.commit-edit": {
@@ -1966,7 +1966,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %, 1.0 %"
   },
   "laptop260-off.edit-net": {
@@ -1975,7 +1975,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 0.9 %, 1.0 %"
   },
   "laptop260-on.edit-net": {
@@ -1984,7 +1984,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 1.0 %, 0.9 %"
   },
   "laptop260-cargo.edit-net": {
@@ -1993,7 +1993,7 @@
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 1.0 %, 1.1 %"
   },
   "laptop260-on.edit-render": {
@@ -2002,7 +2002,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 1.0 %, 1.0 %"
   },
   "laptop260-cargo.edit-render": {
@@ -2011,7 +2011,7 @@
    "machine": "laptop",
    "mbx": "none (plain Cargo)",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 1.0 %, 1.0 %"
   },
   "laptop260-off.edit-render": {
@@ -2020,7 +2020,7 @@
    "machine": "laptop",
    "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
    "aurora": "4ee3f799e with #7093, our patch",
-   "date": "2026-12-26",
+   "date": "2026-12-25",
    "note": "background CPU 1.0 %, 1.1 %"
   },
   "laptop260-today-off.first-build": {

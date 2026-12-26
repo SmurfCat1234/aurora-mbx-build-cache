@@ -34,7 +34,7 @@
 <rect class="vbar" x="690" y="200" width="83.5" height="22" rx="2" fill="#8d98ab"><title>kache: 122 s</title></rect>
 <text x="779.5" y="216.0" font-size="12.5" fill="#141a26" font-weight="400" text-anchor="start">122 s</text>
 <text x="24.0" y="257.0" font-size="14" fill="#141a26" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington" xlink:href="https://github.com/jdx/mr-boxington" target="_blank" rel="noopener"><tspan class="lk">mbx 2.6.0</tspan></a></text>
-<text x="24.0" y="273.0" font-size="11.5" fill="#4a566b" font-weight="400" text-anchor="start">26 Dec, laptop</text>
+<text x="24.0" y="273.0" font-size="11.5" fill="#4a566b" font-weight="400" text-anchor="start">25 Dec, laptop</text>
 <rect class="vbar" x="230" y="244" width="96.0" height="22" rx="2" fill="#2563d9"><title>mbx 2.6.0: 96%</title></rect>
 <text x="332.0" y="260.0" font-size="12.5" fill="#141a26" font-weight="400" text-anchor="start">96%</text>
 <rect class="vbar" x="460" y="244" width="2.0" height="22" rx="2" fill="#2563d9"><title>mbx 2.6.0: 2%</title></rect>
@@ -42,5 +42,5 @@
 <rect class="vbar" x="690" y="244" width="2.0" height="22" rx="2" fill="#2563d9"><title>mbx 2.6.0: 1.6 s</title></rect>
 <text x="698.0" y="260.0" font-size="12.5" fill="#141a26" font-weight="400" text-anchor="start">1.6 s</text>
 <text x="24.0" y="304.0" font-size="11.5" fill="#4a566b" font-weight="400" text-anchor="start">Two different tests: each row compares with plain Cargo in its own test. 18 Dec: older Aurora, a busy PC.</text>
-<text x="24.0" y="322.0" font-size="11.5" fill="#4a566b" font-weight="400" text-anchor="start">26 Dec: Aurora with our patch (#7093, not merged yet); without it mbx&#x27;s second clone took 59%. The other two will be measured again.</text>
+<text x="24.0" y="322.0" font-size="11.5" fill="#4a566b" font-weight="400" text-anchor="start">25 Dec: Aurora with our patch (#7093, not merged yet); without it mbx&#x27;s second clone took 59%. The other two will be measured again.</text>
 </svg>

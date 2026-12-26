@@ -18,7 +18,7 @@ PROMISE = f"A new clone of today's Aurora builds in {TODAY} instead of {PLAIN}, 
 CARDS = {
     'index': ('Faster new clones<br>of Aurora Viewer', 'The mbx build cache, measured on Aurora Viewer',
               'The mbx build cache against plain Cargo on Aurora Viewer: measured build times and disk space, what is still open, and a one-command setup.\n'
-              + PROMISE + ' Small edits take 1 to 3 seconds longer.', 0, '#a78bfa'),
+              + PROMISE + ' Small edits take about 2 to 4 seconds longer.', 0, '#a78bfa'),
     'tracker': ('What is happening<br>in mbx right now', 'Issues, pull requests and discussions, live',
                 'Open issues, pull requests with their checks, and the 10 latest discussions of the mbx build cache, read live from GitHub.', 6, '#a678cf'),
     'setup-windows': ('mbx setup<br>on Windows 11', 'One command, or step by step',

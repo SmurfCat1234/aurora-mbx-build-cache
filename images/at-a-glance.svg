@@ -32,12 +32,12 @@
 <text x="628.1" y="268.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">42 s</text>
 <text x="876.0" y="248.0" font-size="14" fill="#c0c9d9" font-weight="700" text-anchor="end">about the same</text>
 <text x="24.0" y="308.0" font-size="14.5" fill="#f6f8fc" font-weight="600" text-anchor="start">Later small edits</text>
-<text x="24.0" y="326.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">today&#x27;s Aurora, average of three files</text>
-<rect class="vbar" x="280.0" y="292" width="350.0" height="22" rx="2" fill="#7db4ff"><title>mbx: 56 s</title></rect>
-<text x="638.0" y="308.0" font-size="12.5" fill="#f6f8fc" font-weight="600" text-anchor="start">56 s</text>
-<rect class="vbar" x="280.0" y="318" width="345.0" height="12" rx="2" fill="#949fb6"><title>Plain Cargo: 55 s</title></rect>
-<text x="633.0" y="328.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">55 s</text>
-<text x="876.0" y="308.0" font-size="14" fill="#f7c851" font-weight="700" text-anchor="end">a little slower</text>
+<text x="24.0" y="326.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">with our patch, two files, three rounds</text>
+<rect class="vbar" x="280.0" y="292" width="350.0" height="22" rx="2" fill="#ffd166"><title>mbx: 1 min 2 s</title></rect>
+<text x="638.0" y="308.0" font-size="12.5" fill="#f6f8fc" font-weight="600" text-anchor="start">1 min 2 s</text>
+<rect class="vbar" x="280.0" y="318" width="333.2" height="12" rx="2" fill="#949fb6"><title>Plain Cargo: 59 s</title></rect>
+<text x="621.2" y="328.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">59 s</text>
+<text x="876.0" y="308.0" font-size="14" fill="#f7c851" font-weight="700" text-anchor="end">2 to 4 s more</text>
 <text x="24.0" y="368.0" font-size="14.5" fill="#f6f8fc" font-weight="600" text-anchor="start">Very first build</text>
 <text x="24.0" y="386.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">today&#x27;s Aurora, empty cache</text>
 <rect class="vbar" x="280.0" y="352" width="333.7" height="22" rx="2" fill="#7db4ff"><title>mbx: 11 min 37 s</title></rect>
@@ -46,5 +46,5 @@
 <text x="638.0" y="388.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">12 min 11 s</text>
 <text x="876.0" y="368.0" font-size="14" fill="#c0c9d9" font-weight="700" text-anchor="end">about the same</text>
 <line x1="280" x2="280" y1="104" y2="396" stroke="#a3aec4"/>
-<text x="24.0" y="420.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">One to three runs per number. mbx as our script sets it up. Later edits: 1 to 3 s longer than plain Cargo, file by file (section 4).</text>
+<text x="24.0" y="420.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">One to three runs per number. mbx as our script sets it up. A third file varied too much to compare (section 4).</text>
 </svg>

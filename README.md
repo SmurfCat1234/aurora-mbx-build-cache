@@ -44,6 +44,7 @@
    - [What we are testing](#63-what-we-are-testing)
 7. [Install and use](#7-install-and-use)
    - [One command](#one-command-does-all-the-steps)
+   - [Faster small edits](#faster-small-edits)
    - [Which mbx you get](#which-mbx-you-get)
    - [Everyday commands](#everyday-commands)
 8. [Reference](#8-reference)
@@ -82,7 +83,7 @@ mbx is the closest we have found. It is not all the way there for Aurora yet: th
 | Extra disk space for a new clone, on a Dev Drive | 0.1 to 0.3 GB instead of 6.6 GB | much less ([limits](#disk-space)) |
 
 - **It pays off if you often make new clones or worktrees.** One new clone with its first edit takes about 1.5 minutes instead of more than 11. It would take about 85 later edits in that clone to use up the time saved.
-- **If you stay in one clone and only make small edits, mbx does not make them faster.**
+- **If you stay in one clone and only make small edits, mbx does not make them faster.** [What helps instead](#faster-small-edits): use a current Aurora, and one optional build setting.
 - **Nothing changes in how you build:** after a one-time setup you keep typing `cargo build`.
 - **On a Mac it is the same picture:** a new clone in 4 to 5 seconds instead of 5 to 7 minutes, but a slower first edit after that ([numbers](#on-a-mac)).
 - **If the very first build is killed, new clones can stay slow:** about 7 minutes in our two tests ([details](#when-a-build-is-killed-midway)).
@@ -185,7 +186,7 @@ Measured on 24 Dec on a laptop (Intel i7-10870H, 40 GB RAM, Windows 11, ReFS Dev
 - **How sure is that?** Five of these six edits were slower, one was not, but these are single runs. A nearly identical mbx build gave 52, 42 and 43 s with the extra setting (+11 %) on the same laptop. So "a few seconds slower" is safe to say, an exact percentage is not.
 - **Why a cache cannot help here:** a small edit is new code, so there is no finished result to reuse. Aurora's app is one very large crate (about 1.35 million lines, 81 % of all its Rust code), and after each edit the compiler has to look through all of it and link the program again. Plain Cargo and mbx do the same work there, and mbx adds its own bookkeeping.
 - **What mbx does speed up while you edit:** undoing all your edits, back to the state the clone was first built in (about 4 s; undoing only the last one took 41 to 45 s), and the first edit after a commit (47 to 67 s instead of 77 s).
-- **What could make small edits really faster** is in Aurora and in the compiler: splitting the big app crate, a lighter setting for its debug builds, or a faster linker. We want to measure the last two, and find where mbx's extra seconds go.
+- **What can make small edits faster** is in Aurora and in the compiler, with or without mbx: Aurora's lighter build settings, which it has had since 21 Dec, and one more that you can switch on yourself ([how](#faster-small-edits)). A faster linker and splitting the big app crate are further ideas. We are measuring the setting and the linker, and where mbx's extra seconds go.
 
 ### The very first build
 
@@ -498,6 +499,21 @@ curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache
 ```
 
 Then open a **new** terminal and build as usual. **The same command installs, updates and repairs:** it first looks at what is on your computer and only does what is missing. If you have used mbx before, also run `mbx clean` once in each existing clone.
+
+#### Faster small edits
+
+**mbx does not make small edits faster. These two things are about Aurora's own build, and work with or without mbx:**
+
+1. **Use a current Aurora: nothing to set up.** Since 21 Dec its normal `cargo build` skips a slow optimisation step (link-time optimisation, [#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879)). According to Aurora's own measurements a one-line edit went from 139–152 s to 42 s on a 6-core Ryzen, and from 70 s to 25 s on an Apple M2. If your branch is older, merge Aurora's `main` into it.
+2. **Optional: switch off the optimisation of the app itself.** Aurora does not do this by default; it builds its own code lightly optimised (`opt-level = 1`). This command changes that for your build only, without editing any file:
+
+```sh
+cargo build -p aurora-viewer --config "profile.dev.package.aurora-viewer.opt-level=0"
+```
+
+- **The price:** the viewer runs slower, so do not judge its speed (FPS) with such a build. The libraries it uses stay optimised.
+- **Use the same command every time.** The first time, and again if you go back to plain `cargo build`, the app is compiled once more.
+- **How much it saves is not known yet:** we are measuring it on today's Aurora and will add the number here.
 
 #### Which case are you?
 

@@ -342,7 +342,7 @@ def numbers():
              + row('the-very-first-build', 'Very first build', '', n, 'first-build', say='about the same'))
     space = (number_row('disk-space', 'Extra disk for a new clone', '', d.one('plain.extra-disk'), *[sum(d.span('patch.extra-disk')) / 2] * 2, gb)
              + number_row('disk-space', 'Two clones together', '', d.one('plain.two-clones-disk'), *[d.one('patch.two-clones-disk')] * 2, gb))
-    return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Speed</h2><p class="sub">Aurora Viewer on a Windows laptop, mbx 2.6.0, 25 and 26 Dec.</p>{speed}</div>'
+    return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Speed</h2><p class="sub">Aurora Viewer on a Windows laptop, mbx 2.6.0, 25 and 26 Dec. Preliminary: more rounds are running.</p>{speed}</div>'
             f'<div class="c"><h2>{DISKS}Storage</h2><p class="sub">Windows desktop with a Dev Drive, 20 to 22 Dec.</p>{space}'
             '<p class="sub end-sub">Free space on a Dev Drive, before any edit. The first edit in a clone adds about 4 GB. By plain file size mbx is not smaller; the clones share disk blocks.</p></div></div>'
             '<p class="note"><b>What this needs:</b> only mbx, as <a href="#7-install-and-use">our script</a> sets it up. The 14 seconds also need a small <a href="#our-aurora-patch">patch to Aurora</a> that is not merged yet; so do the storage numbers. '

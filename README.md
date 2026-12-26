@@ -4,7 +4,7 @@
 
 **mbx is a build cache for Cargo: code compiled in one clone is reused in the next one.** This report compares it with plain Cargo on [Aurora Viewer](https://github.com/Aurora-Viewer/Aurora-Viewer), a large Rust app. With mbx 2.6.0 a new clone of today's Aurora builds in **6 min 27 s instead of 11 min 2 s**. With a small patch to Aurora that is not merged yet, it takes **14 s**. **It does not make everything faster:** small edits take about 2 to 4 seconds longer than with plain Cargo. [All steps side by side](#mbx-against-plain-cargo).
 
-*As of 26 Dec 2026. **Newest mbx release: [2.6.0](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0),** out since 25 Dec. The build times on the Windows laptop and on [a Mac](#on-a-mac) were measured with it on 25 and 26 Dec. Still from older versions, and marked as such: tests and clippy, killed builds, disk space and the other tools. More rounds on the laptop are running. Never compare seconds of two computers.*
+*As of 26 Dec 2026. **Newest mbx release: [2.6.0](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0),** out since 25 Dec. The build times on the Windows laptop and on [a Mac](#on-a-mac) were measured with it on 25 and 26 Dec. Still from older versions, and marked as such: tests and clippy, killed builds, disk space and the other tools. **The laptop numbers are preliminary:** more rounds are running. Never compare seconds of two computers.*
 
 **Earlier results,** with older versions of mbx, are on [their own page](docs/older-results.md). An early version of this report promised a new clone in 22 seconds; that number came from a bug and is [withdrawn](docs/older-results.md#the-road-back-to-22-seconds).
 
@@ -68,7 +68,7 @@ mbx is the closest we have found. It is not all the way there for Aurora yet: th
 
 ## 2. Summary: what mbx changes
 
-[mbx (Mr Boxington)](https://github.com/jdx/mr-boxington) is a build cache that sits under Cargo: anything compiled once, in any clone, can be reused instead of compiled again. Measured on Aurora Viewer on a Windows 11 laptop against plain Cargo, with the released mbx 2.6.0 as our script sets it up. The last column also needs [our small patch to Aurora](#our-aurora-patch), which is still in review. Plain Cargo was timed only with the patch.
+[mbx (Mr Boxington)](https://github.com/jdx/mr-boxington) is a build cache that sits under Cargo: anything compiled once, in any clone, can be reused instead of compiled again. Measured on Aurora Viewer on a Windows 11 laptop against plain Cargo, with the released mbx 2.6.0 as our script sets it up. The last column also needs [our small patch to Aurora](#our-aurora-patch), which is still in review. Plain Cargo was timed only with the patch. The numbers are preliminary; more rounds are running.
 
 | You do this | Plain Cargo | mbx, today's Aurora | mbx, needs Aurora #7093 (not merged yet) |
 |---|---|---|---|
@@ -173,7 +173,7 @@ Measured on 25 and 26 Dec with the released mbx 2.6.0 on a laptop (Intel i7-1087
 - **The gain is in new clones.** Clone and first edit together took about 7 min 11 s with today's Aurora and 1 min 6 s with the patch. Plain Cargo needed 11 min 44 s.
 - **Where mbx is slower:** most small edits, by about 2 to 4 s (one edit in `aurora-net` took 16 s longer, and we do not know why), and with the patch the first edit in a new clone, by 9 s (one run).
 - **The very first build** was no slower in this round, but plain Cargo's run had more going on in the background ([details](#the-very-first-build)).
-- **One to three runs per number;** a range shows the fastest and the slowest. "Not run" means that we did not time it with today's Aurora. More rounds are running, and we will add them.
+- **One to three runs per number;** a range shows the fastest and the slowest. "Not run" means that we did not time it with today's Aurora. **These numbers are preliminary:** more rounds are running, and we will add them.
 - **The numbers of 24 Dec,** with an mbx from before 2.6.0, are on [the page with older results](docs/older-results.md#the-laptop-on-24-dec).
 
 ### Does it make small edits faster?

@@ -692,7 +692,8 @@ cp -p "$EXE" "$EXE.previous" && cp "$fresh" "$EXE.new" && chmod 755 "$EXE.new" &
 # "settings ls" stops at a file it cannot read, setup also at a setting it does not know; setup refreshes the Cargo shim, which must match mbx.
 if "$EXE" settings ls >/dev/null && "$EXE" setup --yes >/dev/null; then
   [ "$main" = 0 ] || rm -f "$HERE/mbx-main.txt"
-  say "Changed mbx $have to $new. The old one is kept as $EXE.previous."
+  was=$have; [ "$main" = 0 ] || was="$have (main)"
+  say "Changed mbx $was to $new. The old one is kept as $EXE.previous."
   finish 0
 fi
 mv -f "$EXE.previous" "$EXE"

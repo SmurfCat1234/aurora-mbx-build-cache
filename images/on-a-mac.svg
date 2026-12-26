@@ -2,7 +2,7 @@
 <title>Aurora Viewer on a Mac: plain Cargo against mbx 2.6.0</title>
 <style>a{cursor:pointer}.lk{text-decoration:underline dotted #a3aec4}a:hover .lk,.lk:hover{fill:#bcd7ff;text-decoration:underline solid #bcd7ff}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:stroke-width .15s}.node:hover .box{stroke-width:3}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
 <rect x="0.5" y="0.5" width="899" height="547" rx="6" fill="#3a4358" stroke="#566180"/>
-<text x="24.0" y="36.0" font-size="18" fill="#f6f8fc" font-weight="600" text-anchor="start">On a Mac with mbx 2.6.0, set up by our script</text>
+<text x="24.0" y="36.0" font-size="18" fill="#f6f8fc" font-weight="600" text-anchor="start">On a Mac with mbx 2.6.0 and our script&#x27;s settings</text>
 <text x="24.0" y="58.0" font-size="12.5" fill="#c0c9d9" font-weight="400" text-anchor="start">Aurora Viewer on an Apple M4 with 16 GB, 26 Dec 2026. Shorter is better; each group has its own scale.</text>
 <rect x="24" y="76" width="12" height="12" rx="2" fill="#949fb6"/>
 <text x="42.0" y="87.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">Plain Cargo, today&#x27;s Aurora</text>

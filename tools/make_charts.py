@@ -223,7 +223,7 @@ def on_a_mac():
     W, left, maxw, y0, bh = 900, 262, 430, 112, 16
     one = lambda v: f"{v:.1f} s" if v < 10 else f"{v:.0f} s" if v < 60 else mins(v)
     show = lambda lo, hi: one(hi) if one(lo) == one(hi) else f"{lo:.1f} to {hi:.1f} s" if hi < 10 else f"{lo:.0f} to {hi:.0f} s" if hi < 60 else f"{mins(lo)} to {mins(hi)}"
-    b = [text(24, 36, "On a Mac with mbx 2.6.0, set up by our script", 18, INK, 600),
+    b = [text(24, 36, "On a Mac with mbx 2.6.0 and our script's settings", 18, INK, 600),
          text(24, 58, "Aurora Viewer on an Apple M4 with 16 GB, 26 Dec 2026. Shorter is better; each group has its own scale.", 12.5, QUIET)]
     x = 24
     for _, name, col in ways:
@@ -541,7 +541,7 @@ def journey_overview():
              [[L("#1346", mpr(1346)), ", ", L("#1347", mpr(1347)), ", ", L("#1350", mpr(1350)), ","], [L("#1352", mpr(1352)), ", ", L("#1353", mpr(1353)), ", ", L("#1360", mpr(1360))]], [L("released in v2.6.0", rel("v2.6.0"))]),
             (5, R, "done", "Build after a commit", ["371 s before the fixes,", ["47 s now, with ", L("#1353", mpr(1353)), " on"]], "timed 24 Dec, laptop"),
             (6, Lx, "done", "In mbx", ["release 2.6.0 is out, with the", "fixes for our reports to 24 Dec"], [L("released in v2.6.0", rel("v2.6.0"))]),
-            (6, R, "wait", "In Aurora", [["our patch ", L("#7093", apr(7093))], "then time the 2.6.0 release"], "waiting for a review slot")]
+            (6, R, "wait", "In Aurora", [["our patch ", L("#7093", apr(7093))], "then time 2.6.0 on the laptop"], "waiting for a review slot")]
     sides = [(trunk[k], N(x, y0 + k * step, sw, h, st, hd, ln, tg)) for k, x, st, hd, ln, tg in side]
     heads = [text(Lx, 196, "In mbx", 13, QUIET, 600), text(R, 196, "In Aurora, and our own tests", 13, QUIET, 600)]
     links = [(p, trunk[0])] + [(a, z) for a, z in zip(trunk, trunk[1:])] + sides
@@ -700,13 +700,13 @@ def journey_left():
          N(xs[0], ys[1], w, h, "done", [L("#1360", mpr(1360)), " \u00b7 build after a commit"], [["for ", L("#1357", mis(1357)), ": keeps the state in"], "programs with harmless assembly"], "in 2.6.0", mpr(1360)),
          N(xs[0], ys[2], w, h, "done", [L("#1353", mpr(1353)), " \u00b7 first edits"], ["the state is stored once, with", "the unedited build"], "in 2.6.0", mpr(1353))]
     o = [N(xs[1], ys[0], w, h, "done", "The install command", ["downloads the official release 2.6.0,", "nothing to compile"], "ready"),
-         N(xs[1], ys[2], w, h, "wait", "Time Aurora again", ["with 2.6.0, and the newest sccache, kache;", "small edits in three rounds"], "next, on the laptop"),
+         N(xs[1], ys[2], w, h, "wait", "Time Aurora again", ["with 2.6.0, and the newest sccache, kache;", "small edits in three rounds"], "running, on the laptop"),
          N(xs[1], ys[1], w, h, "wait", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["behind the fast clone: two build", "scripts stop writing the clone's folder"], "waiting for a review slot", apr(7093))]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed"], "needs a moderator", WINGET),
          N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "waiting for a review slot", apr(6988)),
          N(xs[2], ys[2], w, h, "done", "macOS and Linux", ["Mac: timed with 2.6.0;", "Linux: not planned for now"], "Mac timed on 26 Dec")]
     heads = [text(x, 104, t, 13, QUIET, 600) for x, t in zip(xs, ["In mbx", "On our side", "Elsewhere"])]
-    flow("chapter-7-left.svg", "7 \u00b7 What is left (as of 25 Dec)", "Left: what is done in mbx. Middle: what we do with it. Underlined words are links.",
+    flow("chapter-7-left.svg", "7 \u00b7 What is left (as of 26 Dec)", "Left: what is done in mbx. Middle: what we do with it. Underlined words are links.",
          [*m, *o, *e], [(m[0], o[0]), (m[2], o[1]), (o[2], o[1])], 556, legend=["done", "wait"], extra=heads)
 
 

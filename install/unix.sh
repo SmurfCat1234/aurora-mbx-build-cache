@@ -71,6 +71,9 @@
 #      while a build runs, checks the SHA-256, never jumps to a new major version, and goes back
 #      to the old mbx when the new one does not work.
 # Without your answer (or --old-builds=move|delete) nothing in your projects is moved or deleted.
+# Everything below is one { ... } block: the shell reads all of it before it runs any of it, so a download that
+# was cut in the middle does nothing.
+{
 set -eu
 unset CDPATH   # it would send a relative `cd` somewhere else
 ORIG_PATH=$PATH
@@ -132,7 +135,7 @@ if [ "$AUTO" = yes ] && [ "$KEEP" = 1 ]; then echo "Use either --auto-update or 
 if [ -n "$REMOVE_VOL" ] && { [ "$VOL_WANT" != ask ] || [ "$RESTORE" = 1 ] || [ "$ONLY_OLD" = 1 ] || [ "$AUTO" = no ]; }; then echo "--remove-btrfs-volume goes alone." >&2; exit 2; fi
 case $OLD_IN in "~") OLD_IN=$HOME ;; "~/"*) OLD_IN=$HOME/${OLD_IN#??} ;; esac   # the shell leaves ~ after = as it is
 
-say() { printf '\033[36m==> %s\033[0m\n' "$*"; }
+say() { if [ -t 1 ]; then printf '\033[36m==> %s\033[0m\n' "$*"; else printf '==> %s\n' "$*"; fi; }   # colour only in a terminal
 note() { printf '    %s\n' "$*"; }
 act() {  # act "description" command args...
   desc=$1; shift
@@ -371,7 +374,7 @@ EOF
 ticker() {  # shows that something happens; ends with the search or with this script
   t0=$(date +%s)
   while [ -e "$work/busy" ] && kill -0 $$ 2>/dev/null; do
-    printf '\r    %s s, %s Cargo build folders so far (Ctrl+C stops only the search) ' "$(( $(date +%s) - t0 ))" "$(cat "$work/found" "$work/hits"/* 2>/dev/null | wc -l | tr -d ' ')" > /dev/tty; sleep 1
+    printf '\r    %s s, %s possible build folders so far (Ctrl+C stops only the search) ' "$(( $(date +%s) - t0 ))" "$(cat "$work/found" "$work/hits"/* 2>/dev/null | wc -l | tr -d ' ')" > /dev/tty; sleep 1
   done
   printf '\r%79s\r' '' > /dev/tty
 }
@@ -631,7 +634,7 @@ tmp=$(mktemp -d "$HERE/tmp.XXXXXX") || fail "no temporary folder"   # not /tmp: 
 archive=mbx-$TRIPLE.tar.gz
 official() {  # official VERSION FOLDER: download one official mbx, checked against its SHA256SUMS; sets $file
   from=https://github.com/jdx/mr-boxington/releases/download/v$1
-  mkdir "$2" && curl -fsSL "$from/$archive" -o "$2/$archive" && curl -fsSL "$from/SHA256SUMS" -o "$2/SHA256SUMS" || fail "the download of mbx $1 did not work"
+  mkdir "$2" && curl -fsSL --retry 4 --retry-delay 2 "$from/$archive" -o "$2/$archive" && curl -fsSL --retry 4 --retry-delay 2 "$from/SHA256SUMS" -o "$2/SHA256SUMS" || fail "the download of mbx $1 did not work"
   want=$(grep " \*\{0,1\}$archive\$" "$2/SHA256SUMS" | cut -d' ' -f1)
   [ -n "$want" ] || fail "$archive is not listed in SHA256SUMS"
   [ "$(sha256 "$2/$archive")" = "$want" ] || fail "checksum mismatch for $archive"
@@ -641,7 +644,7 @@ official() {  # official VERSION FOLDER: download one official mbx, checked agai
 }
 # Only replace an official release: a build of your own can have the same version number.
 is_official() {
-  code=$(curl -sSLI -o /dev/null -w '%{http_code}' "https://github.com/jdx/mr-boxington/releases/download/v$have/$archive") || fail "GitHub could not be reached"
+  code=$(curl -sSLI --retry 4 --retry-delay 2 -o /dev/null -w '%{http_code}' "https://github.com/jdx/mr-boxington/releases/download/v$have/$archive") || fail "GitHub could not be reached"
   case $code in
     200) official "$have" "$tmp/old"; cmp -s "$file" "$EXE" ;;
     404) return 1 ;;   # there is no such release
@@ -654,8 +657,8 @@ if [ "$MAJOR" = check ]; then if [ "$main" = 1 ] || is_official; then finish 0; 
 secs=$(( $(date +%s) - AGE * 86400 ))
 limit=$(date -u -d "@$secs" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$secs" +%Y-%m-%dT%H:%M:%SZ) || fail "date did not work"
 api='https://api.github.com/repos/jdx/mr-boxington/releases?per_page=30'
-if [ -n "${GITHUB_TOKEN:-}" ]; then curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" "$api" -o "$tmp/list"
-else curl -fsSL "$api" -o "$tmp/list"; fi || fail "the list of releases could not be read"
+if [ -n "${GITHUB_TOKEN:-}" ]; then curl -fsSL --retry 4 --retry-delay 2 -H "Authorization: Bearer $GITHUB_TOKEN" "$api" -o "$tmp/list"
+else curl -fsSL --retry 4 --retry-delay 2 "$api" -o "$tmp/list"; fi || fail "the list of releases could not be read"
 # One "key": value per line; keys inside release notes are escaped (\"key\") and do not match.
 new=$(tr ',{' '\n\n' < "$tmp/list" | awk -v have="$have" -v limit="$limit" -v any="$MAJOR" -v main="$main" '
   function higher(a, b,   x, y, i) { split(a, x, "."); split(b, y, "."); for (i = 1; i <= 3; i++) { if (x[i]+0 > y[i]+0) return 1; if (x[i]+0 < y[i]+0) return 0 } return 0 }
@@ -1097,7 +1100,7 @@ vol_new() {
     note "one file that starts small and grows to at most $VOL_GIB GiB, and one systemd unit, $UNIT_FILE. It needs your sudo password."
   fi
   note "Builds start from an empty cache on the volume: build outputs you have now do not move along."
-  [ "$VOL_WANT" = yes ] || ask_no "Put mbx's cache on such a volume?" || return 0
+  [ "$VOL_WANT" = yes ] || ask_no "Put mbx's cache on such a volume?" || { VOL_WANT=no; return 0; }
   for f in "$img".??????; do [ ! -f "$f" ] || note "Left over from an interrupted run, not used; you can delete it: $f"; done
   vol_run
 }
@@ -1223,7 +1226,7 @@ if [ -n "$MBX" ]; then
   case $ORIGIN in script) from="in ~/.local/bin"; [ "$EARLY" = 0 ] || from="installed by this script" ;; cargo) from="from cargo install" ;; mise) from="from mise" ;; *) from="installed some other way" ;; esac
   if [ "$EARLY" = 1 ]; then note "$name ($HAVE), $from: $MBX"; else note "mbx ${HAVE:-(does not start)}, $from: $MBX"; fi
 else note "mbx is not installed yet."; fi
-LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$SOURCE/releases/latest" 2>/dev/null) || LATEST=
+LATEST=$(curl -fsSLI --retry 4 --retry-delay 2 -o /dev/null -w '%{url_effective}' "$SOURCE/releases/latest" 2>/dev/null) || LATEST=
 case $LATEST in */tag/v*) LATEST=${LATEST##*/tag/v} ;; *) LATEST= ;; esac
 note "Newest official release: ${LATEST:-could not be looked up}"
 if [ -f "$CONFIG" ]; then note "Settings file: $CONFIG"; else note "No mbx settings yet."; fi
@@ -1278,8 +1281,8 @@ say "Step 1 of 6: mbx itself"
 install_release() {
   tmp=$(mktemp -d)
   archive=mbx-$TRIPLE.tar.gz
-  curl -fsSL "$RELEASE/$archive" -o "$tmp/$archive"
-  curl -fsSL "$RELEASE/SHA256SUMS" -o "$tmp/SHA256SUMS"
+  curl -fsSL --retry 4 --retry-delay 2 "$RELEASE/$archive" -o "$tmp/$archive"
+  curl -fsSL --retry 4 --retry-delay 2 "$RELEASE/SHA256SUMS" -o "$tmp/SHA256SUMS"
   expected=$(grep " \*\{0,1\}$archive\$" "$tmp/SHA256SUMS" | cut -d' ' -f1)
   [ -n "$expected" ] || { echo "$archive is not listed in SHA256SUMS" >&2; exit 1; }
   actual=$(sha256 "$tmp/$archive")
@@ -1301,7 +1304,7 @@ need_cc() {  # call before a build from source: nothing has been changed yet
     cc_hint="Debian/Ubuntu: sudo apt install build-essential. Fedora: sudo dnf group install development-tools. Arch: sudo pacman -S base-devel."
   fi
   no_cc="No C compiler was found, and building mbx from source needs one. $cc_hint Then run this again."
-  [ "$MAIN" = 0 ] || [ -z "$TRIPLE" ] || no_cc="$no_cc Or add --release: that is a ready-made mbx, which needs no compiler."
+  [ "$MAIN" = 0 ] || [ -z "$TRIPLE" ] || no_cc="$no_cc Or use --release instead: that is a ready-made mbx, which needs no compiler."
   if [ "$DRY" = 1 ]; then note "WARNING: $no_cc"; else echo "$no_cc" >&2; exit 1; fi
 }
 cargo_install() {
@@ -1484,6 +1487,8 @@ if [ -n "${RC:-}" ]; then
   fi
 fi
 PATH="$SHIM_DIR:$BIN_DIR:$PATH"
+# Rust was installed in this terminal: rustup's folder is only on PATH in new ones, but mbx doctor needs rustc now.
+case :$PATH: in *":$CARGO_BIN:"*) ;; *) [ ! -x "$CARGO_BIN/rustc" ] || PATH=$PATH:$CARGO_BIN ;; esac
 
 # ---------------------------------------------------------------- 3. settings
 say "Step 3 of 6: mbx settings"
@@ -1527,7 +1532,7 @@ else
     c_gib=$(c_free) || c_gib=
     yours=$(configured gc.max_total_size)
     if [ -z "$yours" ] || [ "$yours" = "${budget}GiB" ] || [ "$OURS" = 1 ]; then
-      note "WSL: the Linux disk is a file on a Windows drive (normally C:) that grows and does not shrink by itself, so the budget is at most 50 GiB${c_gib:+, and at most half of what is free on C: ($c_gib GiB)}."
+      note "WSL: the Linux disk is a file on a Windows drive (normally C:) that grows and does not shrink by itself, so the budget is at most 50 GiB${c_gib:+, and at most half of what is free on C:, which has $c_gib GiB free}."
       [ "${c_gib:-99}" -ge 20 ] || note "WARNING: C: has only $c_gib GiB free. Builds need several GiB: free some space there first."
     fi
   fi
@@ -1595,7 +1600,8 @@ elif [ "$OS" = Linux ]; then
   [ "$DRY" = 0 ] || [ "$VOL_NEW" = 0 ] || fs=btrfs   # not made in a preview
   case $fs in
     btrfs|xfs|zfs|bcachefs) note "$CACHE_PARENT is on $fs: build output is block-cloned from the cache (best case)." ;;
-    ext2/ext3|ext4|ext*) note "$CACHE_PARENT is on ext4, which cannot share blocks: a further clone takes nearly the full space. A btrfs volume in a file solves that: run this script with --btrfs-volume (https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/docs/setup-linux.md, step 4)." ;;
+    ext2/ext3|ext4|ext*) note "$CACHE_PARENT is on ext4, which cannot share blocks: a further clone takes nearly the full space."
+      [ "$VOL_WANT" = no ] || note "A btrfs volume in a file solves that: run this script with --btrfs-volume (https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/docs/setup-linux.md, step 4)." ;;
     *) note "$CACHE_PARENT is on $fs; 'mbx doctor' below says whether mbx can clone (reflink), hard link or only copy there." ;;
   esac
 else
@@ -1664,7 +1670,8 @@ EOF
   launchctl bootstrap "gui/$(id -u)" "$AGENT"
 }
 if [ "$AUTO" = off ]; then
-  note "Off. Run this script again whenever you want to update, or add --auto-update."
+  if [ "$WITH_FIXES" = 1 ]; then note "Off: they only install releases, and you chose mbx main. Run this with --with-fixes again to update it."
+  else note "Off. Run this script again whenever you want to update, or add --auto-update."; fi
 elif [ "$WITH_FIXES" = 1 ] || [ -z "$TRIPLE" ] || [ "$MBX" != "$BIN_DIR/mbx" ] || [ "$ORIGIN" = other ]; then
   [ ! -f "$JOB" ] || act "turn automatic updates off: they would switch cargo back to another mbx" remove_job
   note "Automatic updates only work for the release that this script installs. Your mbx is $MBX: run this script again to update it, or update it where you got it."
@@ -1702,3 +1709,4 @@ fi
 [ "$VOL_DOWN" = 0 ] || say "WARNING: the btrfs volume with mbx's cache is not mounted. $(vol_mount_how)"
 say "Done. Open a NEW terminal and build as usual (cargo build, or Aurora's scripts)."
 note "After a build: 'mbx stats' and 'mbx explain --last' show what came from the cache."
+}

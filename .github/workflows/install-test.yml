@@ -33,6 +33,30 @@ jobs:
             args: "-NoDevDrive"
     steps:
       - uses: actions/checkout@v4
+      - name: A download that was cut in the middle runs nothing
+        shell: powershell
+        run: |
+          $all = Get-Content -Raw .\install\windows.ps1
+          foreach ($part in 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99) {
+            $out = try { & ([scriptblock]::Create($all.Substring(0, [int]($all.Length * $part / 100)))) -Release -DryRun *>&1 | Out-String } catch { "stopped" }
+            if ($out -match '==>') { throw "$part % of the script ran" }
+          }
+      - name: A busy server is asked again, any other error is not
+        shell: powershell
+        run: |
+          $all = Get-Content -Raw .\install\windows.ps1
+          $ast = [Management.Automation.Language.Parser]::ParseInput($all, [ref]$null, [ref]$null)
+          . ([scriptblock]::Create($ast.Find({ $args[0] -is [Management.Automation.Language.FunctionDefinitionAst] -and $args[0].Name -eq "Retry" }, $true).Extent.Text))
+          $server = Start-Job { $l = New-Object Net.HttpListener; $l.Prefixes.Add("http://localhost:8099/"); $l.Start(); $n = 0
+            while ($n -lt 4) { $c = $l.GetContext(); $n++; $c.Response.AddHeader("X-Count", "$n")
+              $c.Response.StatusCode = if ($c.Request.RawUrl -eq "/gone") { 404 } elseif ($n -lt 3) { 503 } else { 200 }; $c.Response.Close() }; $l.Stop() }
+          Start-Sleep 5
+          $ErrorActionPreference = "Stop"
+          $r = Retry { Invoke-WebRequest http://localhost:8099/busy -UseBasicParsing }
+          if ($r.StatusCode -ne 200 -or "$($r.Headers['X-Count'])" -ne "3") { throw "not asked again" }
+          try { Retry { Invoke-WebRequest http://localhost:8099/gone -UseBasicParsing }; $gone = $false } catch { $gone = "$($_.Exception.Response.Headers['X-Count'])" }
+          if ($gone -ne "4") { throw "404: $gone" }
+          Wait-Job $server -Timeout 20 | Out-Null
       - name: Preview (-DryRun)
         shell: powershell
         run: '& .\install\windows.ps1 -Release -DryRun'
@@ -828,12 +852,41 @@ jobs:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
     steps:
       - uses: actions/checkout@v4
+      - name: A download that was cut in the middle runs nothing
+        run: |
+          size=$(wc -c < install/unix.sh); mkdir cut-home
+          for part in 5 10 20 30 40 50 60 70 80 90 95 99; do
+            head -c $((size * part / 100)) install/unix.sh | HOME=$PWD/cut-home sh -s -- --release > cut.txt 2>&1 || true
+            if grep -q '==>' cut.txt || [ -n "$(ls -A cut-home)" ]; then echo "$part % of the script ran"; cat cut.txt; exit 1; fi
+          done
+          rmdir cut-home
       - name: Preview (--dry-run)
         run: sh install/unix.sh --release --dry-run
+      - name: A busy server is asked again
+        run: |
+          python3 - <<'END' &
+          import http.server
+          class H(http.server.BaseHTTPRequestHandler):
+              n = 0
+              def do_GET(self):
+                  H.n += 1; self.send_response(503 if H.n < 3 else 200); self.send_header("Content-Length", "2"); self.end_headers(); self.wfile.write(b"ok")
+          http.server.HTTPServer(("127.0.0.1", 8099), H).serve_forever()
+          END
+          sleep 3; options=$(grep -o 'curl -fsSL --retry [0-9]* --retry-delay [0-9]*' install/unix.sh | sort -u); echo "$options"
+          [ "$($options http://127.0.0.1:8099/)" = ok ]; kill $!
+          if grep -E '(^|[ (;])curl -' install/unix.sh | grep -v 'raw.githubusercontent.com' | grep -v -- --retry; then echo "a download without --retry"; exit 1; fi
       - name: Install, the way the README says (curl | sh)
         run: sh -s -- --release < install/unix.sh
         env:
           SHELL: /bin/bash
+      - name: Rust was just installed in this terminal, so its folder is not on PATH yet
+        env:
+          SHELL: /bin/bash
+        run: |
+          rust=${CARGO_HOME:-$HOME/.cargo}/bin; [ -x "$rust/rustc" ]
+          if PATH=/usr/bin:/bin:/usr/sbin:/sbin command -v rustc; then echo "this runner has another rustc"; exit 1; fi
+          PATH=/usr/bin:/bin:/usr/sbin:/sbin sh install/unix.sh --release > out.txt; cat out.txt
+          if grep -Eq 'Rust was not found|FAIL.*rustc' out.txt; then exit 1; fi
       - name: After a first install there are no earlier settings to put back
         shell: bash
         run: |

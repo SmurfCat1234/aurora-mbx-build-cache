@@ -112,6 +112,8 @@ $script:notOfficial = $false
 $script:builtHere = ""
 $startStamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $ErrorActionPreference = "Stop"
+# This block goes to the end of the file. PowerShell reads all of it before it runs any of it, so a download that was
+# cut in the middle does nothing.
 try {
 
 # Run another program. When this script's output is recorded, Windows PowerShell turns every line that a program
@@ -121,6 +123,17 @@ function Move-File($from, $to) {
     foreach ($try in 1..20) {
         try { Move-Item $from $to -Force -ErrorAction Stop; return }
         catch { if ($try -eq 20 -or -not (Test-Path $from)) { throw }; Start-Sleep -Milliseconds 500 }
+    }
+}
+# GitHub sometimes answers "busy" for a moment: try such a request up to 5 times. Other errors are passed on at once.
+function Retry([scriptblock]$request) {
+    foreach ($try in 1..5) {
+        try { return & $request }
+        catch {
+            $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch { }
+            if ($try -eq 5 -or (408, 429, 500, 502, 503, 504) -notcontains $code) { throw }
+            Start-Sleep -Seconds 2
+        }
     }
 }
 function Run([scriptblock]$command) { $ErrorActionPreference = "Continue"; & $command }
@@ -837,6 +850,17 @@ function Move-File($from, $to) {
         catch { if ($try -eq 20 -or -not (Test-Path $from)) { throw }; Start-Sleep -Milliseconds 500 }
     }
 }
+# GitHub sometimes answers "busy" for a moment: try such a request up to 5 times. Other errors are passed on at once.
+function Retry([scriptblock]$request) {
+    foreach ($try in 1..5) {
+        try { return & $request }
+        catch {
+            $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch { }
+            if ($try -eq 5 -or (408, 429, 500, 502, 503, 504) -notcontains $code) { throw }
+            Start-Sleep -Seconds 2
+        }
+    }
+}
 function Run([scriptblock]$command) { $ErrorActionPreference = "Continue"; & $command }   # a warning on stderr is no error
 $log = Join-Path $PSScriptRoot "update.log"
 function Log($text) {
@@ -851,8 +875,8 @@ function Get-Official($version, $folder) {   # download one official mbx.exe, ch
     $archive = "mbx-$arch-pc-windows-msvc.zip"
     $from = "https://github.com/jdx/mr-boxington/releases/download/v$version"
     New-Item -ItemType Directory $folder | Out-Null
-    Invoke-WebRequest "$from/$archive" -OutFile "$folder\$archive" -UseBasicParsing
-    Invoke-WebRequest "$from/SHA256SUMS" -OutFile "$folder\SHA256SUMS" -UseBasicParsing
+    Retry { Invoke-WebRequest "$from/$archive" -OutFile "$folder\$archive" -UseBasicParsing }
+    Retry { Invoke-WebRequest "$from/SHA256SUMS" -OutFile "$folder\SHA256SUMS" -UseBasicParsing }
     $line = Get-Content "$folder\SHA256SUMS" | Where-Object { $_ -match ("\s\*?" + [regex]::Escape($archive) + "$") }
     if (-not $line) { throw "$archive is not listed in SHA256SUMS" }
     if ((Get-FileHash "$folder\$archive" -Algorithm SHA256).Hash -ne ("$line" -split "\s+")[0].ToUpper()) { throw "checksum mismatch for $archive" }
@@ -889,7 +913,7 @@ try {
     if ($CheckOnly) { if ($isMain -or (Test-Official)) { exit 0 } else { exit 3 } }
     $headers = @{ "User-Agent" = "mbx-updater" }
     if ($env:GITHUB_TOKEN) { $headers.Authorization = "Bearer $env:GITHUB_TOKEN" }
-    $all = Invoke-RestMethod "https://api.github.com/repos/jdx/mr-boxington/releases?per_page=30" -Headers $headers -UseBasicParsing
+    $all = Retry { Invoke-RestMethod "https://api.github.com/repos/jdx/mr-boxington/releases?per_page=30" -Headers $headers -UseBasicParsing }
     $limit = (Get-Date).ToUniversalTime().AddDays(-$MinAgeDays)
     $newer = @($all | Where-Object { $_.tag_name -match '^v\d+\.\d+\.\d+$' -and -not $_.draft -and -not $_.prerelease } |
         Where-Object { ([datetime]$_.published_at).ToUniversalTime() -le $limit } |
@@ -956,7 +980,7 @@ Say "What is on this PC already"
 $config = Read-MbxConfig
 $latest = $null
 try {
-    $page = Invoke-WebRequest "https://github.com/jdx/mr-boxington/releases/latest" -Method Head -UseBasicParsing
+    $page = Retry { Invoke-WebRequest "https://github.com/jdx/mr-boxington/releases/latest" -Method Head -UseBasicParsing }
     if ("$($page.BaseResponse.ResponseUri)$($page.BaseResponse.RequestMessage.RequestUri)" -match '/tag/v(\d+\.\d+\.\d+)$') { $latest = [version]$Matches[1] }
 } catch { }
 $ownExe = Join-Path $InstallDir "mbx.exe"
@@ -1241,8 +1265,8 @@ if ($buildMain) {
             New-Item -ItemType Directory $tmp | Out-Null
             try {
                 if (Test-Path $mbx) { Move-Item $mbx "$mbx.previous" -Force }   # one that did not start
-                Invoke-WebRequest "$downloads/$archive" -OutFile "$tmp\$archive" -UseBasicParsing
-                Invoke-WebRequest "$downloads/SHA256SUMS" -OutFile "$tmp\SHA256SUMS" -UseBasicParsing
+                Retry { Invoke-WebRequest "$downloads/$archive" -OutFile "$tmp\$archive" -UseBasicParsing }
+                Retry { Invoke-WebRequest "$downloads/SHA256SUMS" -OutFile "$tmp\SHA256SUMS" -UseBasicParsing }
                 $line = Get-Content "$tmp\SHA256SUMS" | Where-Object { $_ -match ("\s\*?" + [regex]::Escape($archive) + "$") }
                 if (-not $line) { throw "$archive is not listed in SHA256SUMS" }
                 $expected = ($line -split "\s+")[0]

@@ -518,6 +518,8 @@ cargo build -p aurora-viewer --config "profile.dev.package.aurora-viewer.opt-lev
 - **Use the same command every time.** The first time, and again if you go back to plain `cargo build`, the app is compiled once more.
 - **How much it saves is not known yet:** we are measuring it on today's Aurora and will add the number here.
 
+**Give mbx enough space.** When its size limit (`gc.max_total_size`) is reached, mbx deletes old build output, also Aurora's. On our Mac, with a limit of 40 GiB, even a small build started that and removed a 20 GiB Aurora build folder last used 12 hours before. We suggest 100 GiB or more if your disk has the room: `mbx settings set gc.max_total_size 100GiB`. The script picks a limit from your free space, at most about 200 GiB, and keeps a value you set yourself.
+
 #### Which case are you?
 
 | Your computer | What the command does |

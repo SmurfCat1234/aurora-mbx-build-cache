@@ -1464,18 +1464,272 @@
    "aurora": "fdc789d87 (#7093, our patch)",
    "date": "2026-12-24",
    "note": "round 1, round 2"
+  },
+  "mac260-off.first-build": {
+   "runs": [612.9],
+   "what": "First build with an empty cache",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "fb41c9d61 with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine"
+  },
+  "mac260-off.new-clone": {
+   "runs": [6.2, 6.8],
+   "what": "New clone of the same commit: build",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "fb41c9d61 with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine"
+  },
+  "mac260-off.first-edit": {
+   "runs": [260.4],
+   "what": "New clone of the same commit: first edit",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "fb41c9d61 with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine"
+  },
+  "mac260-off.edit": {
+   "runs": [26.2],
+   "what": "Later edit",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "fb41c9d61 with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine; in the clone that came from the cache"
+  },
+  "mac260-off.commit-edit": {
+   "runs": [172.7],
+   "what": "Commit, then edit",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "fb41c9d61 with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine; in the clone that came from the cache"
+  },
+  "mac260-on.first-build": {
+   "runs": [655.2],
+   "what": "First build with an empty cache",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fb41c9d61 with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine"
+  },
+  "mac260-on.new-clone": {
+   "runs": [5.4, 5.5],
+   "what": "New clone of the same commit: build",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fb41c9d61 with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine"
+  },
+  "mac260-on.first-edit": {
+   "runs": [240.0],
+   "what": "New clone of the same commit: first edit",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fb41c9d61 with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine"
+  },
+  "mac260-on.edit": {
+   "runs": [25.6],
+   "what": "Later edit",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fb41c9d61 with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine; in the clone that came from the cache"
+  },
+  "mac260-on.commit-edit": {
+   "runs": [24.9],
+   "what": "Commit, then edit",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fb41c9d61 with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine; in the clone that came from the cache"
+  },
+  "mac260-today-on.first-build": {
+   "runs": [449.1, 652.0],
+   "what": "First build with an empty cache",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fb41c9d61",
+   "date": "2026-12-26",
+   "note": "first run on a cool machine, second on a warm one"
+  },
+  "mac260-today-on.new-clone": {
+   "runs": [270.0],
+   "what": "New clone of the same commit: build",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fb41c9d61",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine"
+  },
+  "mac260-today-on.first-edit": {
+   "runs": [19.9],
+   "what": "New clone of the same commit: first edit",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fb41c9d61",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine"
+  },
+  "mac260-today-on.edit": {
+   "runs": [24.7, 21.5],
+   "what": "Later edit",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fb41c9d61",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine; in the clone that was built first"
+  },
+  "mac260-today-on.commit-edit": {
+   "runs": [24.2, 25.3],
+   "what": "Commit, then edit",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "fb41c9d61",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine; in the clone that was built first"
+  },
+  "mac260-today-off.first-build": {
+   "runs": [668.4, 645.2],
+   "what": "First build with an empty cache",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "fb41c9d61",
+   "date": "2026-12-26",
+   "note": "first run disturbed; warm, fanless machine"
+  },
+  "mac260-today-off.new-clone": {
+   "runs": [305.1],
+   "what": "New clone of the same commit: build",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "fb41c9d61",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine"
+  },
+  "mac260-today-off.first-edit": {
+   "runs": [23.9],
+   "what": "New clone of the same commit: first edit",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "fb41c9d61",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine"
+  },
+  "mac260-today-off.edit": {
+   "runs": [24.4, 22.7],
+   "what": "Later edit",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "fb41c9d61",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine; in the clone that was built first"
+  },
+  "mac260-today-off.commit-edit": {
+   "runs": [25.6, 24.8],
+   "what": "Commit, then edit",
+   "machine": "mac",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "fb41c9d61",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine; in the clone that was built first"
+  },
+  "mac260-today-cargo.first-build": {
+   "runs": [656.1],
+   "what": "First build with an empty cache",
+   "machine": "mac",
+   "mbx": "none (plain Cargo)",
+   "aurora": "fb41c9d61",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine"
+  },
+  "mac260-today-cargo.edit": {
+   "runs": [24.2, 21.5],
+   "what": "Later edit",
+   "machine": "mac",
+   "mbx": "none (plain Cargo)",
+   "aurora": "fb41c9d61",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine; in the clone that was built first"
+  },
+  "mac260-today-cargo.commit-edit": {
+   "runs": [25.3, 26.2],
+   "what": "Commit, then edit",
+   "machine": "mac",
+   "mbx": "none (plain Cargo)",
+   "aurora": "fb41c9d61",
+   "date": "2026-12-26",
+   "note": "warm, fanless machine; in the clone that was built first"
   }
  },
  "tool_test": [
-  {"name": "No cache", "when": "18 Dec", "first": 100, "clone": 100, "same": 1, "same_label": "1 s"},
-  {"name": "sccache", "when": "18 Dec", "first": 80, "clone": 106, "same": 188, "same_label": "188 s"},
-  {"name": "kache", "when": "18 Dec", "first": null, "clone": 53, "same": 122, "same_label": "122 s"}
+  {
+   "name": "No cache",
+   "when": "18 Dec",
+   "first": 100,
+   "clone": 100,
+   "same": 1,
+   "same_label": "1 s"
+  },
+  {
+   "name": "sccache",
+   "when": "18 Dec",
+   "first": 80,
+   "clone": 106,
+   "same": 188,
+   "same_label": "188 s"
+  },
+  {
+   "name": "kache",
+   "when": "18 Dec",
+   "first": null,
+   "clone": 53,
+   "same": 122,
+   "same_label": "122 s"
+  }
  ],
- "hits_and_misses": {"Run 4": [14, 10], "Run 5": [16, 44], "Run 6": [51, 10], "Run 7": [59, 1], "20 Dec": [60, 1]},
- "own_disk": {"before": 1130, "after": 234, "separate": 160.5, "shared": 16.4},
+ "hits_and_misses": {
+  "Run 4": [
+   14,
+   10
+  ],
+  "Run 5": [
+   16,
+   44
+  ],
+  "Run 6": [
+   51,
+   10
+  ],
+  "Run 7": [
+   59,
+   1
+  ],
+  "20 Dec": [
+   60,
+   1
+  ]
+ },
+ "own_disk": {
+  "before": 1130,
+  "after": 234,
+  "separate": 160.5,
+  "shared": 16.4
+ },
  "tables": {
   "tests-clippy": [
-   "| Aurora Viewer, laptop, one run each | Plain Cargo | mbx with `shared_incremental_any_path` | |",
+   "| Aurora Viewer, laptop, one run each | Plain Cargo | mbx, as our script sets it up | |",
    "|---|---|---|---|",
    "| First clone: compile the tests | {laptop-cargo.tests-first} | {laptop-main.tests-first} | +11 % |",
    "| First clone: clippy after that | {laptop-cargo.clippy-first} | {laptop-main.clippy-first} | +15 % |",
@@ -1494,7 +1748,7 @@
    "| *for comparison: nothing killed* | | *14–16 s* |"
   ],
   "main-vs-cargo": [
-   "| Aurora Viewer, laptop | Plain Cargo | mbx | mbx with `shared_incremental_any_path` |",
+   "| Aurora Viewer, laptop | Plain Cargo | mbx, `shared_incremental_any_path` off | mbx, as our script sets it up |",
    "|---|---|---|---|",
    "| **Build a new clone of a built commit** | {laptop-cargo.new-clone} ({laptop-cargo.new-clone|m}) | **{laptop-default.new-clone|r}** (2 runs) | **{laptop-main.new-clone|r}** (3 runs) |",
    "| First edit in that clone | {laptop-cargo.first-edit} | {laptop-default.first-edit} | **{laptop-main.first-edit}** |",
@@ -1515,7 +1769,7 @@
    "| mbx with our own versions of both Windows fixes ([our fork](https://github.com/SmurfCat1234/mr-boxington), now retired), Dev Drive | {fork.second-clone} | 310 / 6 | no, the official fixes replace it |",
    "| The same, clone on a normal NTFS drive | {fork.second-clone-ntfs|list} | 293 / 23 | no, the same |",
    "| The same on a Dev Drive, plus the first version of our Aurora patch ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), open) | {fork-patch.second-clone|list}; {fork-patch.second-clone-busy|list} on a busy PC | 315 / 1 | not yet |",
-   "| **mbx's main branch of 22 Dec, Aurora unchanged**, Dev Drive, `share_workspace_root` on | **{main.second-clone}** ({main-shared.second-clone} with incremental state shared) | 56 / 6 | yes: [our script](../README.md#7-install-and-use) installs an mbx with these fixes and turns that setting on with `-FastFirstEdit` |",
+   "| **mbx's main branch of 22 Dec, Aurora unchanged**, Dev Drive, `share_workspace_root` on | **{main.second-clone}** ({main-shared.second-clone} with incremental state shared) | 56 / 6 | yes: [our script](../README.md#7-install-and-use) installs an mbx with these fixes and turns that setting on |",
    "| The same, clone on a normal NTFS drive | {main-shared.second-clone-ntfs} with incremental state shared; no valid time without | 56 / 6 | yes, the same |",
    "| **mbx's main branch of 22 Dec, plus our Aurora patch**, Dev Drive | **{patch.second-clone|list}** | 61 / 1 | not yet, [in testing](#the-road-back-to-22-seconds) |",
    "| The same, clones on a normal NTFS drive | {patch.second-clone-ntfs|list}; {patch.second-clone-ntfs-slow} once | 61 / 1 | not yet |",
@@ -1581,8 +1835,8 @@
    "| Plain Cargo | {plain.extra-disk|gb} | |",
    "| **mbx with our Aurora patch** | **{patch.extra-disk|gb}** | **−95 % or more** |"
   ],
-  "mac": [
-   "| Aurora Viewer on a Mac (M4), two rounds | Plain Cargo | mbx, as the script sets it up | mbx with `--fast-first-edit` |",
+  "mac-24-dec": [
+   "| Aurora Viewer on a Mac (M4), 24 Dec, two rounds | Plain Cargo | mbx, `shared_incremental_any_path` off | mbx, as our script sets it up |",
    "|---|---|---|---|",
    "| **Build a new clone of a built commit** | {mac-cargo.new-clone|r} | **{mac-mbx.new-clone|r}** | **{mac-fast.new-clone|r}** |",
    "| First edit in that clone | {mac-cargo.first-edit|r} | {mac-mbx.first-edit|r} | {mac-fast.first-edit|r} |",
@@ -1592,6 +1846,15 @@
    "| Commit, then edit | {mac-cargo.commit-edit|r} | {mac-mbx.commit-edit|r} | {mac-fast.commit-edit|r} |",
    "| Very first build, empty cache | {mac-cargo.first-build|r} | {mac-mbx.first-build|r} | {mac-fast.first-build|r} |",
    "| **Disk space the new clone takes** | {mac-cargo.extra-disk|gb} | **{mac-mbx.extra-disk|mb}** | **{mac-fast.extra-disk|mb}** |"
+  ],
+  "mac": [
+   "| Aurora Viewer on a Mac (M4), mbx 2.6.0 | Plain Cargo, today's Aurora | **mbx, today's Aurora** | the same, setting off | mbx, needs Aurora #7093 (not merged yet) | the same, setting off |",
+   "|---|---|---|---|---|---|",
+   "| **Build a new clone of a built commit** | not run | **{mac260-today-on.new-clone}** ({mac260-today-on.new-clone|m}) | {mac260-today-off.new-clone} | **{mac260-on.new-clone|r}** | {mac260-off.new-clone|r} |",
+   "| First edit in that clone | not run | **{mac260-today-on.first-edit}** | {mac260-today-off.first-edit} | {mac260-on.first-edit} | {mac260-off.first-edit} |",
+   "| Later edit | {mac260-today-cargo.edit|r} | {mac260-today-on.edit|r} | {mac260-today-off.edit|r} | {mac260-on.edit} | {mac260-off.edit} |",
+   "| Commit, then edit | {mac260-today-cargo.commit-edit|r} | {mac260-today-on.commit-edit|r} | {mac260-today-off.commit-edit|r} | **{mac260-on.commit-edit}** | {mac260-off.commit-edit} |",
+   "| Very first build, empty cache | {mac260-today-cargo.first-build} ({mac260-today-cargo.first-build|m}) | {mac260-today-on.first-build|r} | {mac260-today-off.first-build|r} | {mac260-on.first-build} | {mac260-off.first-build} |"
   ]
  }
 }

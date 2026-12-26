@@ -345,9 +345,9 @@ def numbers():
     return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Speed</h2><p class="sub">Aurora Viewer on a Windows laptop, 24 Dec.</p>{speed}</div>'
             f'<div class="c"><h2>{DISKS}Storage</h2><p class="sub">Windows desktop with a Dev Drive, 20 to 22 Dec.</p>{space}'
             '<p class="sub end-sub">Free space on a Dev Drive, before any edit. The first edit in a clone adds about 4 GB. By plain file size mbx is not smaller; the clones share disk blocks.</p></div></div>'
-            '<p class="note"><b>What this needs:</b> mbx with two optional settings, and a small <a href="#our-aurora-patch">patch to Aurora</a> that is still in review. Without the patch a new clone takes minutes. '
+            '<p class="note"><b>What this needs:</b> mbx with two optional settings, and a small <a href="#our-aurora-patch">patch to Aurora</a> that is still in review. Without the patch a new clone takes minutes, not seconds. '
             '<b>Mostly making small edits?</b> <a href="#faster-small-edits">Two things that help there</a>, with or without mbx. '
-            'The times were measured with mbx\'s main branch 22 commits before release 2.6.0, the disk space with the main branch of 22 Dec; the same tests with 2.6.0 itself are next. Most numbers are single runs, so differences of a few seconds are not certain. '
+            'The times were measured with mbx\'s main branch 22 commits before release 2.6.0, the disk space with the main branch of 22 Dec; the same tests with 2.6.0 itself are running. Most numbers are single runs, so differences of a few seconds are not certain. '
             '<a href="#4-results">All results, with their limits</a>.</p>')
 
 

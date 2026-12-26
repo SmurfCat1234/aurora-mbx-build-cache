@@ -4,7 +4,7 @@
 
 **mbx is a build cache for Cargo: code compiled in one clone is reused in the next one.** This report compares it with plain Cargo on [Aurora Viewer](https://github.com/Aurora-Viewer/Aurora-Viewer), a large Rust app. With the newest mbx we have timed and a small patch to Aurora, a new clone builds in **14 to 16 s instead of 10 min 20 s**, and on a Dev Drive it took 0.1 to 0.3 GB of disk space instead of 6.6 GB in an earlier test (22 Dec). **It does not make everything faster:** small edits and the very first build take a little longer than with plain Cargo. [All steps side by side](#mbx-against-plain-cargo).
 
-*As of the evening of 25 Dec 2026 (Pacific time). **Newest mbx release: [2.6.0](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0),** out since that day. The times here were measured on 24 Dec on a Windows 11 laptop, with mbx's main branch 22 commits before 2.6.0, and on [a Mac](#on-a-mac) with the same version. 2.6.0 itself is not timed yet; that is our next step. Never compare seconds of two computers.*
+*As of 26 Dec 2026. **Newest mbx release: [2.6.0](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0),** out since 25 Dec. The [Mac numbers](#on-a-mac) were measured with it on 26 Dec. The Windows laptop numbers are still from 24 Dec, with mbx's main branch 22 commits before 2.6.0; the laptop is being timed again with 2.6.0 now. Never compare seconds of two computers.*
 
 **Earlier results,** with older versions of mbx, are on [their own page](docs/older-results.md). An early version of this report promised a new clone in 22 seconds; that number came from a bug and is [withdrawn](docs/older-results.md#the-road-back-to-22-seconds).
 
@@ -85,7 +85,7 @@ mbx is the closest we have found. It is not all the way there for Aurora yet: th
 - **It pays off if you often make new clones or worktrees.** One new clone with its first edit takes about 1.5 minutes instead of more than 11. It would take about 85 later edits in that clone to use up the time saved.
 - **If you stay in one clone and only make small edits, mbx does not make them faster.** [What helps instead](#faster-small-edits): use a current Aurora, and one optional build setting.
 - **Nothing changes in how you build:** after a one-time setup you keep typing `cargo build`.
-- **On a Mac it is the same picture:** a new clone in 4 to 5 seconds instead of 5 to 7 minutes, but a slower first edit after that ([numbers](#on-a-mac)).
+- **On a Mac, with 2.6.0 and today's Aurora,** a new clone took 4 min 30 s; a build from zero with plain Cargo took 10 min 56 s. With our patch it took 5 s, but then the first edit took 4 minutes ([numbers](#on-a-mac)).
 - **If the very first build is killed, new clones can stay slow:** about 7 minutes in our two tests ([details](#when-a-build-is-killed-midway)).
 - **Most of these numbers are single runs,** so differences of a few seconds are not certain.
 
@@ -252,28 +252,27 @@ We ended the whole build by force at three moments, once each, on the same lapto
 
 ### On a Mac
 
-Measured on 24 Dec on a Mac with an Apple M4 and 16 GB (macOS 27.2.1): the same Aurora commit and the same mbx main as above, set up by our script. Two rounds; in round 2 the owner's programs were open, and almost everything was slower. **These numbers are from an mbx older than 2.6.0 and are being measured again;** first tries with 2.6.0 differ from them.
+Measured on 26 Dec with the released mbx 2.6.0 on a Mac with an Apple M4 and 16 GB: one Aurora commit, once as it is on Aurora's main branch today, once with [our patch](#our-aurora-patch). **One run per number unless two are given, on a fanless machine that was warm from hours of building,** so read them as a rough picture and compare only within this table.
 
-<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/on-a-mac.svg"><img src="images/on-a-mac.svg" alt="Aurora Viewer on a Mac, plain Cargo against mbx: a new clone builds in 4 to 5 seconds instead of 4 min 44 s to 6 min 34 s. The numbers are in the table below." width="900"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/on-a-mac.svg"><img src="images/on-a-mac.svg" alt="Aurora Viewer on a Mac with mbx 2.6.0: with today's Aurora a new clone builds in 4 min 30 s and the first edit in it takes 20 s; with our Aurora patch, not merged yet, 5 s and 4 min. The numbers are in the table below." width="900"></picture></p>
 
 <!-- table:mac -->
-| Aurora Viewer on a Mac (M4), two rounds | Plain Cargo | mbx, `shared_incremental_any_path` off | mbx, as our script sets it up |
-|---|---|---|---|
-| **Build a new clone of a built commit** | 284–394 s | **4.2 s** | **4.2–4.5 s** |
-| First edit in that clone | 16–22.2 s | 148–165 s | 108–118 s |
-| Later edit, file A | 19–22 s | 21.1–24.9 s | 22.4–25.5 s |
-| Later edit, file B | 15.5–18.2 s | 16.1–22 s | 17.8–19.2 s |
-| Undo the last edit | 14.9–19.4 s | 16–21.8 s | 16.1–18.2 s |
-| Commit, then edit | 18.3–21.6 s | 85–105 s | 18.6–22 s |
-| Very first build, empty cache | 273–377 s | 299–362 s | 320–327 s |
-| **Disk space the new clone takes** | 6.5–6.8 GB | **30–40 MB** | **40 MB** |
+| Aurora Viewer on a Mac (M4), mbx 2.6.0 | Plain Cargo, today's Aurora | **mbx, today's Aurora** | the same, setting off | mbx, needs Aurora #7093 (not merged yet) | the same, setting off |
+|---|---|---|---|---|---|
+| **Build a new clone of a built commit** | not run | **270 s** (4 min 30 s) | 305 s | **5.4–5.5 s** | 6.2–6.8 s |
+| First edit in that clone | not run | **19.9 s** | 23.9 s | 240 s | 260 s |
+| Later edit | 21.5–24.2 s | 21.5–24.7 s | 22.7–24.4 s | 25.6 s | 26.2 s |
+| Commit, then edit | 25.3–26.2 s | 24.2–25.3 s | 24.8–25.6 s | **24.9 s** | 173 s |
+| Very first build, empty cache | 656 s (10 min 56 s) | 449–652 s | 645–668 s | 655 s | 613 s |
 <!-- /table -->
 
-- **A new clone is ready in 4 to 5 seconds** instead of 5 to 7 minutes, and takes almost no extra disk space. Both hold with the setting on or off.
-- **The first edit in it is slower than with plain Cargo:** 108 to 118 s as our script sets it up, 148 to 165 s with the setting off, instead of 16 to 22 s. We do not know yet why the setting helps less here than on Windows. Clone and first edit together still take 2 to 3 minutes instead of 5 to 7.
-- **After a commit the setting pays off:** the next edit takes 19 to 22 s, like plain Cargo, instead of 85 to 105 s.
-- **So on a Mac** mbx is worth it if you often make new clones or worktrees. If you stay in one clone, it brings little.
-- **All Mac numbers here are with our Aurora patch** ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), still open). We have not timed a Mac without it; we expect a new clone to be much slower then, because the app has to be compiled again.
+- **With today's Aurora, a new clone took 4 min 30 s.** We did not run plain Cargo for a new clone here; it compiles everything there, and its first build took 10 min 56 s. The first edit in the new clone was then a normal one, 20 s.
+- **With our patch, which is not merged yet, a new clone took 5 to 7 s,** with the setting on or off. **But the first edit in it took 4 minutes,** also with the setting on. On Windows the setting cures that, on the Mac not yet. We are testing the cause.
+- **Clone and first edit together** took about 4 min 50 s with today's Aurora and 4 min 5 s with the patch. So on a Mac the patch helps most with clones that you only build or run.
+- **Commit, then edit:** with the patch, the setting brought it from 173 s to 25 s, in a clone that came from the cache. With today's Aurora it made no difference, but there we edited the clone that was built first, so the two are not the same test.
+- **Later edits** took about as long as with plain Cargo.
+- **The very first build** shows how much the heat matters: the same build took 449 s on the cool machine and 652 s on the warm one. No clear difference to plain Cargo can be read from it.
+- **Earlier numbers** (24 Dec, an mbx from before 2.6.0, with plain Cargo for every step and the disk space of a new clone) are on [the page with older results](docs/older-results.md#the-mac-on-24-dec).
 
 ### Disk space
 
@@ -348,7 +347,7 @@ All six are released in [v2.5.0](https://github.com/jdx/mr-boxington/releases/ta
 - **Short folder names were left over.** Testing [#1320](https://github.com/jdx/mr-boxington/pull/1320) showed that a second clone could still be given the first clone's aws-lc-sys folder on drives that keep Windows' old short names (`MYPROJ~1`). Fixed in [#1333](https://github.com/jdx/mr-boxington/pull/1333). We then built a small aws-lc-sys project with mbx's main branch on two drives, 19 builds, also after deleting the first clone: every path was right. A second clone took 5 to 8 seconds instead of 61 to 64.
 - **aws-lc-sys never hit the cache ([#1307](https://github.com/jdx/mr-boxington/issues/1307)).** Its 256 C files were compiled again on every build, because its build script uses the short folder names and the compiler reports the long ones. Fixed in [#1327](https://github.com/jdx/mr-boxington/pull/1327): 258 misses became 2 in the maintainer's test. With our own earlier fix, an Aurora second clone went from 257 C misses to 0 ([results](https://github.com/jdx/mr-boxington/issues/1307#issuecomment-7920770154)).
 - **The 22 seconds were the bug.** On 20 Dec a second clone took 22 seconds only because mbx had handed over files made for another clone. With [#1306](https://github.com/jdx/mr-boxington/issues/1306) fixed, three Aurora crates, the app included, compile again in each clone, because two of Aurora's build scripts write the clone's folder into their output. [Our Aurora patch](#our-aurora-patch) removes that: with it and the official fixes the same PC took about 40 seconds on 22 Dec, and the laptop 14 to 16 seconds on 24 Dec. [The whole story](docs/older-results.md#the-road-back-to-22-seconds).
-- **Aurora's C++ part needed no extra fix on Linux.** The whole Aurora build was not timed there, but this part is reused across clones with GCC in WSL ([Linux section](#7-install-and-use)). A Mac needed none either: a new clone builds there in [4 to 5 seconds](#on-a-mac).
+- **Aurora's C++ part needed no extra fix on Linux.** The whole Aurora build was not timed there, but this part is reused across clones with GCC in WSL ([Linux section](#7-install-and-use)). A Mac needed none either: with our Aurora patch a new clone builds there in [5 to 7 seconds](#on-a-mac).
 - **Random compiler crashes** on our desktop PC come from its hardware, not from mbx. Long builds run through a small wrapper that starts them once more after such a crash.
 
 We had also written fixes for both bugs in [our fork](https://github.com/SmurfCat1234/mr-boxington). The maintainer's versions now cover both, so ours are retired. All of it is in [2.6.0](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0).
@@ -392,7 +391,7 @@ All of this happened on 24 Dec (UTC). The fixes are in [2.6.0](https://github.co
 | Fast first edit in a fresh clone with only `share_workspace_root` on, without `shared_incremental_any_path` | open | ⏳ still slow (351 s): the app comes from the cache without its incremental state |
 | Memory of first-time release builds ([#1340](https://github.com/jdx/mr-boxington/pull/1340), for [#1339](https://github.com/jdx/mr-boxington/issues/1339)) | mbx maintainer | ✅ released in v2.6.0, with the follow-up [#1341](https://github.com/jdx/mr-boxington/pull/1341) |
 | Installer | us | ✅ the command downloads the newest official release, now 2.6.0 ([why](#which-mbx-you-get)) |
-| Time Aurora with the official fixes | us | ✅ a new clone in [14 to 16 s](#mbx-against-plain-cargo) with our Aurora patch (main of 24 Dec); ⏳ next: 2.6.0, and the newest sccache and kache |
+| Time Aurora with the official fixes | us | ✅ a new clone in [14 to 16 s](#mbx-against-plain-cargo) with our Aurora patch (main of 24 Dec); ✅ 2.6.0 [on a Mac](#on-a-mac); ⏳ running: 2.6.0 on the laptop, then the newest sccache and kache |
 | Small edits as fast as plain Cargo, or faster | us | ⏳ [a few seconds slower today](#does-it-make-small-edits-faster); next we measure where they go, and what a lighter debug setting and a faster linker bring |
 | Aurora build scripts without clone paths, the patch behind the fast second clone | Aurora review | ⏳ open as [#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093) since 23 Dec, waits for a review slot |
 | Clones inside other clones (Aurora [#6988](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988)) | us, then Aurora review | ⏳ open, waits for a review slot; does not change build times |
@@ -541,18 +540,20 @@ cargo build -p aurora-viewer --config "profile.dev.package.aurora-viewer.opt-lev
 
 #### Fast first edits in new clones
 
-**On by default since 26 Dec: nothing to do.** The script turns on two mbx settings, `share_workspace_root` and `shared_incremental_any_path`. mbx then stores the state that makes small edits fast once, with each commit you build, and new clones get it too.
+**On by default since 26 Dec: you have nothing to do.** The script turns on two mbx settings that belong together, `share_workspace_root` and `shared_incremental_any_path`.
 
-| Aurora with [our patch](#our-aurora-patch), 24 Dec | Setting off | Setting on | Plain Cargo |
+**What it is for:** after a build, Rust keeps notes that make your next small edit fast. Normally each clone has only its own notes. With this setting mbx saves them once with each commit you build, and a new clone gets them too, so its first edit does not have to compile the whole app again. It does not make the very first build faster.
+
+| Needs Aurora [#7093](#our-aurora-patch), not merged yet | Setting off | Setting on | Plain Cargo |
 |---|---|---|---|
-| First edit in a new clone, Windows laptop | 351 s | **69 s** | 68 s |
-| First edit after a commit, Windows laptop | 67 s | **47 s** | 77 s |
-| First edit in a new clone, Mac (M4) | 148–165 s | **108–118 s** | 16–22 s |
-| First edit after a commit, Mac (M4) | 85–105 s | **19–22 s** | 18–22 s |
+| First edit in a new clone, Windows laptop, mbx of 24 Dec | 351 s | **69 s** | 68 s |
+| First edit after a commit, Windows laptop, mbx of 24 Dec | 67 s | **47 s** | 77 s |
+| First edit in a new clone, Mac (M4), mbx 2.6.0 | 260 s | 240 s | not run |
+| First edit after a commit in that clone, Mac (M4), mbx 2.6.0 | 173 s | **25 s** | not run |
 
-- **Why it is on although it costs a little:** it saves minutes for each new clone and about 20 s after each commit. The price on the laptop was about 4 s more for each later edit, 5 to 18 s more for a first build, and 1.3 GB more cache with two clones of one commit. The seconds come from single runs and are being measured again with 2.6.0.
-- **On a Mac it helped too in our test of 24 Dec, with an mbx older than 2.6.0 (being measured again), but did not solve everything:** the first edit in a new clone got faster, yet stayed much slower than with plain Cargo. The first edit after a commit was about as fast as with plain Cargo. Later edits took about as long as with the setting off.
-- **With today's Aurora, without our patch,** the app is compiled in each new clone anyway, and the first edit after that is a normal one. So in new clones you get the big gain only once the patch is in, and then without changing anything. We have not timed this setting without the patch yet; that test is running.
+- **Why it is on although it costs a little:** it saves minutes for each new clone and about 20 s after each commit. The price on the laptop was about 4 s more for each later edit, 5 to 18 s more for a first build, and about 1 GB more cache for each commit you build (1.3 GB in our test). These numbers are from 24 Dec, single runs, and are being measured again with 2.6.0.
+- **On a Mac the first edit in such a clone is still slow,** with the setting on or off: about 4 minutes with 2.6.0. We are testing the cause. It does help there after a commit in that clone, and no other step got clearly slower ([numbers](#on-a-mac)).
+- **With today's Aurora, without our patch,** the app is compiled in each new clone anyway, and the first edit after that is a normal one. On the Mac the setting made little difference there (first edit 20 s on, 24 s off, one run each). So you get the big gain only once the patch is in, and then without changing anything.
 - **What it needs:** mbx 2.6.0 or newer (our command installs it) and Rust 1.100 or later. With an older Rust the script leaves both settings alone and says so.
 - **Do you use a debugger?** With `share_workspace_root`, source paths in the debug information begin with `${workspace}`, so the debugger may ask where your source folder is.
 - **Turn it off:** add `-NoFastFirstEdit` (Windows) or `--no-fast-first-edit` (Linux, macOS). If you have set one of the two settings yourself, the script keeps your value; `-FastFirstEdit` or `--fast-first-edit` turns both on anyway.
@@ -954,7 +955,7 @@ mbx adopt -r ~/code
 
 Adds a LaunchAgent for your user, `io.github.smurfcat1234.mbx-update` ([how it behaves](#automatic-updates)).
 
-On our Mac (M4), with our Aurora patch ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), not merged yet), a second clone of Aurora took 37 of the 38 steps it asked the cache for from there, and was built in 4 to 5 seconds ([numbers](#on-a-mac)).
+On our Mac (M4), with mbx 2.6.0, a new clone of today's Aurora built in 4 min 30 s: the app is compiled again. With [our Aurora patch](#our-aurora-patch), not merged yet, 38 of 39 steps came from the cache, and it was ready in 5 to 7 seconds ([numbers](#on-a-mac)).
 
 </details>
 
@@ -1040,11 +1041,11 @@ Optional settings we use: `[gc] max_total_size = "200GiB"` (the cache, every clo
 ### 8.3 How this was measured
 
 - **The laptop, the newest comparison** (PC 2 in the older results): Windows 11 (Intel i7-10870H, 40 GB RAM, ReFS Dev Drive, Rust 1.100.0), 24 Dec, `cargo build --locked -p aurora-viewer`, Aurora `fdc789d87`. An empty cache before each first build with mbx (the new clones then used that filled cache), automatic `mbx gc` off, link-time optimisation off on both sides (`CARGO_PROFILE_DEV_LTO=off`, the same as Aurora's own profile). A run was repeated when other programs disturbed it. Order: first build, second clone, edit, three more edits, undo the last one, undo all, commit and edit; then a first build of another commit (`cf2f706f9` plus our patch) and a new clone 11 commits newer (`ef19df2de` plus our patch: 10 Aurora commits and our patch commit; the same two Aurora commits as in the "10 commits newer" test on the desktop). mbx ran first, plain Cargo last. The second first build with `shared_incremental_any_path` (693 s) and its third new clone (14.2 s) were added that evening with a script made from the same one, and so were the tests, clippy and the killed builds. Background CPU was 0.1 to 2 % for mbx and 0.1 to 3.7 % for plain Cargo. "Edit after a commit" commits one unbuilt edit and changes another file.
-- **Mac:** Apple M4 (10 cores), 16 GB RAM, macOS 27.2.1, APFS, Rust 1.100.0, on mains power, 24 Dec. Aurora `fdc789d87` (with our patch), mbx main `476479e`, `cargo build --locked -p aurora-viewer`, dependencies downloaded before, an empty cache for each way of building, automatic `mbx gc` off. One run per step and round, order reversed in round 2. Round 1: Spotlight indexed the work folder. Round 2: Spotlight off for that folder, but the owner's programs were open and 4 to 5 GB of memory was swapped out. So compare within a round, not between them. Disk space is the drop in free space during the build.
+- **Mac:** Apple M4 (10 cores), 16 GB RAM, APFS, 26 Dec, mbx 2.6.0, Aurora `fb41c9d61` with and without our patch ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093)), `cargo build -p aurora-viewer`. The machine has no fan and was warm from hours of building; one first build ran on the cool machine (449 s) and one was disturbed (668 s). With the patch the later edit and the commit were made in the clone that came from the cache, without it in the clone that was built first.
 - **The desktop, disk space and most [older results](docs/older-results.md)** (PC 1): Windows 11 (Ryzen 5 5600X, 64 GB RAM), MSVC 14.44, Rust 1.100.0 (pinned by Aurora), cache and build output on a ReFS Dev Drive. This PC sometimes crashes a compiler at random (hardware; the CPU went back to BIOS defaults on 20 Dec, but it still happened on 22, 23 and 24 Dec), so long builds run through a wrapper that reruns once after such a crash. There was no rerun in the 20 Dec benchmark.
 - **Build:** `cargo build -p aurora-viewer --locked`, dev profile. Plain Cargo runs called rustup's Cargo directly with no wrapper.
 - **Counts** from mbx's own summary and `mbx explain --last`; times are wall clock.
-- **Not verified:** every timing with 2.6.0 or a later main; the whole Aurora build on Linux; Aurora on a Mac without our patch, or on an Intel Mac; on the laptop, plain Cargo for "undo all edits" and "nothing changed" on a quiet PC, and the real disk space of a clone with a main of 24 Dec; repeat runs for most numbers.
+- **Not verified:** every laptop timing with 2.6.0; the whole Aurora build on Linux; plain Cargo for a new clone on the Mac in the round with 2.6.0; an Intel Mac; on the laptop, plain Cargo for "undo all edits" and "nothing changed" on a quiet PC, and the real disk space of a clone with a main of 24 Dec; repeat runs for most numbers.
 - **Charts and result tables** are drawn from one file, [data/measurements.json](https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/data/measurements.json), with the PC, the mbx build and the Aurora commit. Where a table says median, the file holds the median.
 
 ### 8.4 Sources

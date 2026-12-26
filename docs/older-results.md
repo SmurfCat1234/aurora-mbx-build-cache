@@ -4,7 +4,7 @@
 
 **Use the [newest comparison](../README.md#mbx-against-plain-cargo) for decisions, not this page.** It is kept because it shows how we found the bugs, and because some details were measured only here. Unless another PC is named, the numbers are from PC 1, a desktop (Ryzen 5 5600X). PC 2, also called the second PC, is the laptop of the newest comparison (Intel i7-10870H). Never compare seconds of two computers.
 
-**Contents:** [Second clone](#second-clone-20-to-22-dec) · [The road back to 22 seconds](#the-road-back-to-22-seconds) · [Benchmark of 20 Dec](#benchmark-of-20-dec) · [The first build](#the-first-build) · [The first build after a commit](#the-first-build-after-a-commit) · [Tool test of 18 Dec](#tool-test-of-18-dec) · [Runs of 18 to 20 Dec](#runs-of-18-to-20-dec) · [How these were measured](#how-these-were-measured)
+**Contents:** [Second clone](#second-clone-20-to-22-dec) · [The road back to 22 seconds](#the-road-back-to-22-seconds) · [Benchmark of 20 Dec](#benchmark-of-20-dec) · [The first build](#the-first-build) · [The first build after a commit](#the-first-build-after-a-commit) · [The Mac on 24 Dec](#the-mac-on-24-dec) · [Tool test of 18 Dec](#tool-test-of-18-dec) · [Runs of 18 to 20 Dec](#runs-of-18-to-20-dec) · [How these were measured](#how-these-were-measured)
 
 ## Second clone, 20 to 22 Dec
 
@@ -20,7 +20,7 @@
 | mbx with our own versions of both Windows fixes ([our fork](https://github.com/SmurfCat1234/mr-boxington), now retired), Dev Drive | 538 s | 310 / 6 | no, the official fixes replace it |
 | The same, clone on a normal NTFS drive | 566 and 632 s | 293 / 23 | no, the same |
 | The same on a Dev Drive, plus the first version of our Aurora patch ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), open) | 56 and 63 s; 115 and 121 s on a busy PC | 315 / 1 | not yet |
-| **mbx's main branch of 22 Dec, Aurora unchanged**, Dev Drive, `share_workspace_root` on | **520 s** (484 s with incremental state shared) | 56 / 6 | yes: [our script](../README.md#7-install-and-use) installs an mbx with these fixes and turns that setting on with `-FastFirstEdit` |
+| **mbx's main branch of 22 Dec, Aurora unchanged**, Dev Drive, `share_workspace_root` on | **520 s** (484 s with incremental state shared) | 56 / 6 | yes: [our script](../README.md#7-install-and-use) installs an mbx with these fixes and turns that setting on |
 | The same, clone on a normal NTFS drive | 506 s with incremental state shared; no valid time without | 56 / 6 | yes, the same |
 | **mbx's main branch of 22 Dec, plus our Aurora patch**, Dev Drive | **38, 39, 40, 42, 43 and 43 s** | 61 / 1 | not yet, [in testing](#the-road-back-to-22-seconds) |
 | The same, clones on a normal NTFS drive | 45, 45 and 48 s; 131 s once | 61 / 1 | not yet |
@@ -152,6 +152,27 @@ With the mbx main builds up to 24 Dec, the first build after you commit compiled
 - **Timed on 24 Dec, one run each (PC 2):** the first edit after a commit took 371 s with a test build of main from before the two fixes, 67 s with the main branch of 24 Dec, and 47 s with `shared_incremental_any_path` as well. Plain Cargo took 77 s.
 - **What to do now:** use mbx 2.6.0 or newer ([install](../README.md#one-command-does-all-the-steps)); it has both fixes. Our own version, used in the tables, was only for testing and has weaker safeguards.
 
+## The Mac on 24 Dec
+
+The Mac is an Apple M4 with 16 GB. mbx is the main branch at `476479e`, 22 commits before release 2.6.0, and Aurora `fdc789d87` has our patch. Two rounds; in round 2 the owner's programs were open, and almost everything was slower. **Newer numbers, with 2.6.0 and also without the patch, are [in the report](../README.md#on-a-mac).** Do not mix the two: the machine was in a different state.
+
+<!-- table:mac-24-dec -->
+| Aurora Viewer on a Mac (M4), 24 Dec, two rounds | Plain Cargo | mbx, `shared_incremental_any_path` off | mbx, as our script sets it up |
+|---|---|---|---|
+| **Build a new clone of a built commit** | 284–394 s | **4.2 s** | **4.2–4.5 s** |
+| First edit in that clone | 16–22.2 s | 148–165 s | 108–118 s |
+| Later edit, file A | 19–22 s | 21.1–24.9 s | 22.4–25.5 s |
+| Later edit, file B | 15.5–18.2 s | 16.1–22 s | 17.8–19.2 s |
+| Undo the last edit | 14.9–19.4 s | 16–21.8 s | 16.1–18.2 s |
+| Commit, then edit | 18.3–21.6 s | 85–105 s | 18.6–22 s |
+| Very first build, empty cache | 273–377 s | 299–362 s | 320–327 s |
+| **Disk space the new clone takes** | 6.5–6.8 GB | **30–40 MB** | **40 MB** |
+<!-- /table -->
+
+- **A new clone was ready in 4 to 5 seconds** instead of 5 to 7 minutes, and took almost no extra disk space, with the setting on or off.
+- **The first edit in it was slower than with plain Cargo:** 108 to 118 s with the setting on, 148 to 165 s with it off, instead of 16 to 22 s.
+- **After a commit** the next edit took 19 to 22 s with the setting on, like plain Cargo, and 85 to 105 s with it off.
+
 ## Tool test of 18 Dec
 
 A busy PC and an older Aurora commit, so treat differences below about 20 % as noise. mbx was at 2.2.0 then and did not cache anything inside Aurora's build gate, so its times were not a caching gain.
@@ -190,3 +211,4 @@ Before the final benchmark, with pre-release mbx builds, other Aurora commits an
 - **Second comparison** (23 Dec): mbx main `bcd124c`, which includes [#1340](https://github.com/jdx/mr-boxington/pull/1340), Aurora `d6a486fc8` plus our patch, Dev Drive, one run. State not shared: first build 756 s, second clone 14.9 s, first edit 327 s, later edits 49.6, 42.7, 82.0 and 65.4 s. State shared: 755 s, 23.6 s, 69 s, then 64.3, 48.3, 90.8 and 74.0 s. The four later edits differ in size, so compare them one by one. ripgrep `3e85c6c`, mbx `2397554` and ruff 0.17.8 ran twice each. The planned second Aurora round did not run: the Rust compiler crashed twice in the next test, which this PC does at random.
 - **Without our patch** (22–23 Dec): mbx main `31e8372` with #1337 at `28e995b` and Aurora `d6a486fc8`, as in the 38–43 s test above, `share_workspace_root` on, one run each. State not shared: first build 814 s, second clone 520 s, first edit 50 s, later edits 45–47 s (Dev Drive). A clone on NTFS took 609 s, but another Cargo build ran at the time, so we do not use that number. State shared: 805 s, then 484 s (Dev Drive) and 506 s (NTFS), edits 55–67 s.
 - **`share_workspace_root` side effects** (20 Dec): panic messages keep relative paths, but debugger source paths read `${workspace}\…` and one V-HACD assert text shows the placeholder.
+- **The Mac on 24 Dec:** Apple M4 (10 cores), 16 GB RAM, macOS 27.2.1, APFS, Rust 1.100.0, on mains power, 24 Dec. Aurora `fdc789d87` (with our patch), mbx main `476479e`, `cargo build --locked -p aurora-viewer`, dependencies downloaded before, an empty cache for each way of building, automatic `mbx gc` off. One run per step and round, order reversed in round 2. Round 1: Spotlight indexed the work folder. Round 2: Spotlight off for that folder, but the owner's programs were open and 4 to 5 GB of memory was swapped out. So compare within a round, not between them. Disk space is the drop in free space during the build.

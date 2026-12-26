@@ -11,7 +11,7 @@ Marks: **[V]** read in mbx v2.5.1 source or docs on 2026-12-21; **[2]** document
 | Prebuilt binary (v2.5.1) | x86_64 + ARM64 `.zip` [V] | x86_64 + ARM64, glibc and static musl `.tar.gz` [V] | **Apple Silicon only** (`aarch64-apple-darwin`) [V]. Intel Mac: `cargo install mbx --locked` [V docs] |
 | Other install methods | Scoop `mr-boxington` (main bucket), cargo, mise [V docs] | mise, cargo, Nix flake (x86_64 + ARM64) [V docs] | mise, cargo, Nix flake (x86_64 + ARM64) [V docs]. No Homebrew formula mentioned in the docs [V: not in installation.md] |
 | Upstream CI runs tests on it | yes, `windows-latest` [V] | yes, `ubuntu-latest` + Linux runners [V] | yes, `macos-latest` [V] |
-| Cache works | yes [V, our daily use] | yes [V, small projects in WSL2, 24 Dec] | yes [V, Aurora on an M4, 24 Dec] |
+| Cache works | yes [V, our daily use] | yes [V, small projects in WSL2, 24 Dec] | yes [V, Aurora on an M4, 24 and 26 Dec] |
 | Copy-on-write restore (reflink) | ReFS / Dev Drive only (`FSCTL_DUPLICATE_EXTENTS_TO_FILE`) [V source] | Btrfs, XFS with `reflink=1`, ZFS (block cloning) [V docs], bcachefs [I: supports `FICLONE`]; via `FICLONE` ioctl [V source] | APFS (`clonefile`) [V source] — the default macOS filesystem |
 | Fallback without reflink | **copy** (never hard links on Windows) [V source: `hard_link_cached_output` returns false on `cfg(windows)`] | **hard link** for `.rlib`/`.rmeta`, proc macros, build scripts, test/bench harnesses; copy for bins, examples, cdylib/dylib/staticlib [V source+docs] | same as Linux (rarely needed: APFS clones) [V] |
 | Managed `target` symlink | a symlink with Developer Mode (or admin), otherwise a junction since 2.5.0 ([#1295](https://github.com/jdx/mr-boxington/pull/1295); not tested by us) [V docs] | works by default [V docs] | works by default [V docs] |
@@ -21,7 +21,7 @@ Marks: **[V]** read in mbx v2.5.1 source or docs on 2026-12-21; **[2]** document
 | NFS cache/target | not checked [V docs] | refused [V docs] | refused [V docs] |
 | Native link caching | link.exe / lld-link, keyed on MSVC + SDK + CRT [V docs] | cc driver + linker + startup objects/libc [V docs] | cc driver + linker + SDK (needs `xcrun`) [V docs] |
 | C/C++ caching (cc / cmake crates) | yes, cl.exe adapter [V docs] | yes, gcc/clang [V docs] | yes, clang [V docs] |
-| Aurora tested by us | **yes** (most of our numbers) | C++ part only (WSL2, 21 Dec) | **yes**, [timed on an M4](../README.md#on-a-mac) (24 Dec) |
+| Aurora tested by us | **yes** (most of our numbers) | C++ part only (WSL2, 21 Dec) | **yes**, [timed on an M4](../README.md#on-a-mac) (26 Dec, mbx 2.6.0) |
 
 Key rule for space saving, all three OSes [V docs + source]: the cache store and the target directory must be on **the same filesystem/volume**. Managed targets live under `<cache_dir>/targets/` by default, so where the **checkout** lives does not matter: only `cache_dir` (and `target.root`, if you set it) must sit on a clone-capable filesystem. A `target.root` on another volume gets plain copies; moving managed targets across volumes deletes the old outputs instead of copying them (they are restored from the cache on the next build).
 
@@ -42,4 +42,4 @@ Key rule for space saving, all three OSes [V docs + source]: the cache store and
 
 Aurora's build gate is not Windows-only: `scripts/common.ps1` builds it with a platform-specific extension (`$IsWindows` / `$IsLinux` / `$IsMacOS` branches) and writes `<root>/.cargo/config.toml` from `check.ps1` and `new-task.ps1` [V, Aurora 23a1dd1c]. So `wrap_existing_wrapper = true` is the right default for Aurora developers on every OS that runs those scripts with pwsh [I].
 
-**`share_workspace_root` on Windows:** leave it off with 2.5.1 or older, because of [#1306](https://github.com/jdx/mr-boxington/issues/1306). mbx 2.6.0 has the fixes ([#1320](https://github.com/jdx/mr-boxington/pull/1320), [#1333](https://github.com/jdx/mr-boxington/pull/1333)). We had it off from 21 to 24 Dec; since then our desktop PC runs main at `476479e` with it on, together with `shared_incremental_any_path` and with build-script caching on again.
+**`share_workspace_root` on Windows:** leave it off with 2.5.1 or older, because of [#1306](https://github.com/jdx/mr-boxington/issues/1306). mbx 2.6.0 has the fixes ([#1320](https://github.com/jdx/mr-boxington/pull/1320), [#1333](https://github.com/jdx/mr-boxington/pull/1333)). We had it off from 21 to 24 Dec. Since then it is on again, together with `shared_incremental_any_path` and build-script caching, and since 25 Dec with the released 2.6.0 in daily use on our desktop PC.

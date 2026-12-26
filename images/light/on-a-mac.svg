@@ -1,69 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 566" width="900" height="566" role="img" aria-label="Aurora Viewer on a Mac: plain Cargo against mbx" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-<title>Aurora Viewer on a Mac: plain Cargo against mbx</title>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 548" width="900" height="548" role="img" aria-label="Aurora Viewer on a Mac: plain Cargo against mbx 2.6.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Aurora Viewer on a Mac: plain Cargo against mbx 2.6.0</title>
 <style>a{cursor:pointer}.lk{text-decoration:underline dotted #6b778e}a:hover .lk,.lk:hover{fill:#0c428c;text-decoration:underline solid #0c428c}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:stroke-width .15s}.node:hover .box{stroke-width:3}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
-<rect x="0.5" y="0.5" width="899" height="565" rx="6" fill="#e6ebf4" stroke="#bcc7d9"/>
-<text x="24.0" y="36.0" font-size="18" fill="#141a26" font-weight="600" text-anchor="start">The same on a Mac: a new clone in 4 to 5 seconds</text>
-<text x="24.0" y="58.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">Aurora Viewer on an Apple M4 with 16 GB, 24 Dec 2026, two rounds. Shorter is better; each group has its own scale.</text>
+<rect x="0.5" y="0.5" width="899" height="547" rx="6" fill="#e6ebf4" stroke="#bcc7d9"/>
+<text x="24.0" y="36.0" font-size="18" fill="#141a26" font-weight="600" text-anchor="start">On a Mac with mbx 2.6.0, set up by our script</text>
+<text x="24.0" y="58.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">Aurora Viewer on an Apple M4 with 16 GB, 26 Dec 2026. Shorter is better; each group has its own scale.</text>
 <rect x="24" y="76" width="12" height="12" rx="2" fill="#8d98ab"/>
-<text x="42.0" y="87.0" font-size="12.5" fill="#141a26" font-weight="400" text-anchor="start">Plain Cargo</text>
-<rect x="147" y="76" width="12" height="12" rx="2" fill="#dc9d0a"/>
-<text x="165.0" y="87.0" font-size="12.5" fill="#141a26" font-weight="400" text-anchor="start">mbx, setting off</text>
-<rect x="305" y="76" width="12" height="12" rx="2" fill="#2563d9"/>
-<text x="323.0" y="87.0" font-size="12.5" fill="#141a26" font-weight="400" text-anchor="start">mbx, as our script sets it up</text>
+<text x="42.0" y="87.0" font-size="12.5" fill="#141a26" font-weight="400" text-anchor="start">Plain Cargo, today&#x27;s Aurora</text>
+<rect x="255" y="76" width="12" height="12" rx="2" fill="#2563d9"/>
+<text x="273.0" y="87.0" font-size="12.5" fill="#141a26" font-weight="400" text-anchor="start">mbx, today&#x27;s Aurora</text>
+<rect x="430" y="76" width="12" height="12" rx="2" fill="#dc9d0a"/>
+<text x="448.0" y="87.0" font-size="12.5" fill="#141a26" font-weight="400" text-anchor="start">mbx, needs Aurora #7093 (not merged yet)</text>
 <text x="24.0" y="130.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">Build a new clone</text>
 <text x="24.0" y="148.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">of a commit built before</text>
-<rect class="vbar" x="262.0" y="112" width="310.3" height="16" rx="2" fill="#8d98ab"><title>Plain Cargo: 4 min 44 s to 6 min 34 s</title></rect>
-<rect class="vbar" x="572.3" y="112" width="119.7" height="16" rx="2" fill="none" stroke="#8d98ab" stroke-width="1.5" stroke-dasharray="4 3"><title>slower round: 6 min 34 s</title></rect>
-<text x="700.0" y="125.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">4 min 44 s to 6 min 34 s</text>
-<rect class="vbar" x="262.0" y="133" width="4.6" height="16" rx="2" fill="#dc9d0a"><title>mbx, setting off: 4.2 s</title></rect>
-<text x="274.6" y="146.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">4.2 s</text>
-<rect class="vbar" x="262.0" y="154" width="4.6" height="16" rx="2" fill="#2563d9"><title>mbx, as our script sets it up: 4.2 to 4.5 s</title></rect>
-<text x="274.9" y="167.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">4.2 to 4.5 s</text>
+<text x="270.0" y="125.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">not run</text>
+<rect class="vbar" x="262.0" y="133" width="430.0" height="16" rx="2" fill="#2563d9"><title>mbx, today&#x27;s Aurora: 4 min 30 s</title></rect>
+<text x="700.0" y="146.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">4 min 30 s</text>
+<rect class="vbar" x="262.0" y="154" width="8.6" height="16" rx="2" fill="#dc9d0a"><title>mbx, needs Aurora #7093 (not merged yet): 5.4 to 5.5 s</title></rect>
+<text x="278.8" y="167.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">5.4 to 5.5 s</text>
 <text x="24.0" y="212.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">First edit in that clone</text>
 <text x="24.0" y="230.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">one changed file</text>
-<rect class="vbar" x="262.0" y="194" width="41.8" height="16" rx="2" fill="#8d98ab"><title>Plain Cargo: 16 to 22 s</title></rect>
-<rect class="vbar" x="303.8" y="194" width="16.2" height="16" rx="2" fill="none" stroke="#8d98ab" stroke-width="1.5" stroke-dasharray="4 3"><title>slower round: 22.22 s</title></rect>
-<text x="328.1" y="207.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">16 to 22 s</text>
-<rect class="vbar" x="262.0" y="215" width="386.9" height="16" rx="2" fill="#dc9d0a"><title>mbx, setting off: 2 min 28 s to 2 min 45 s</title></rect>
-<rect class="vbar" x="648.9" y="215" width="43.1" height="16" rx="2" fill="none" stroke="#dc9d0a" stroke-width="1.5" stroke-dasharray="4 3"><title>slower round: 2 min 45 s</title></rect>
-<text x="700.0" y="228.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">2 min 28 s to 2 min 45 s</text>
-<rect class="vbar" x="262.0" y="236" width="281.7" height="16" rx="2" fill="#2563d9"><title>mbx, as our script sets it up: 1 min 48 s to 1 min 58 s</title></rect>
-<rect class="vbar" x="543.7" y="236" width="25.7" height="16" rx="2" fill="none" stroke="#2563d9" stroke-width="1.5" stroke-dasharray="4 3"><title>slower round: 1 min 58 s</title></rect>
-<text x="577.4" y="249.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">1 min 48 s to 1 min 58 s</text>
+<text x="270.0" y="207.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">not run</text>
+<rect class="vbar" x="262.0" y="215" width="35.7" height="16" rx="2" fill="#2563d9"><title>mbx, today&#x27;s Aurora: 20 s</title></rect>
+<text x="305.7" y="228.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">20 s</text>
+<rect class="vbar" x="262.0" y="236" width="430.0" height="16" rx="2" fill="#dc9d0a"><title>mbx, needs Aurora #7093 (not merged yet): 4 min 0 s</title></rect>
+<text x="700.0" y="249.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">4 min 0 s</text>
 <text x="24.0" y="294.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">Later edit</text>
-<text x="24.0" y="312.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">another file</text>
-<rect class="vbar" x="262.0" y="276" width="319.8" height="16" rx="2" fill="#8d98ab"><title>Plain Cargo: 19 to 22 s</title></rect>
-<rect class="vbar" x="581.8" y="276" width="51.4" height="16" rx="2" fill="none" stroke="#8d98ab" stroke-width="1.5" stroke-dasharray="4 3"><title>slower round: 22.04 s</title></rect>
-<text x="641.2" y="289.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">19 to 22 s</text>
-<rect class="vbar" x="262.0" y="297" width="354.7" height="16" rx="2" fill="#dc9d0a"><title>mbx, setting off: 21 to 25 s</title></rect>
-<rect class="vbar" x="616.7" y="297" width="64.7" height="16" rx="2" fill="none" stroke="#dc9d0a" stroke-width="1.5" stroke-dasharray="4 3"><title>slower round: 24.9 s</title></rect>
-<text x="689.4" y="310.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">21 to 25 s</text>
-<rect class="vbar" x="262.0" y="318" width="377.3" height="16" rx="2" fill="#2563d9"><title>mbx, as our script sets it up: 22 to 26 s</title></rect>
-<rect class="vbar" x="639.3" y="318" width="52.7" height="16" rx="2" fill="none" stroke="#2563d9" stroke-width="1.5" stroke-dasharray="4 3"><title>slower round: 25.53 s</title></rect>
-<text x="700.0" y="331.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">22 to 26 s</text>
+<text x="24.0" y="312.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">one changed file</text>
+<rect class="vbar" x="262.0" y="276" width="361.1" height="16" rx="2" fill="#8d98ab"><title>Plain Cargo, today&#x27;s Aurora: 22 to 24 s</title></rect>
+<rect class="vbar" x="623.1" y="276" width="45.4" height="16" rx="2" fill="none" stroke="#8d98ab" stroke-width="1.5" stroke-dasharray="4 3"><title>slower run: 24 s</title></rect>
+<text x="676.5" y="289.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">22 to 24 s</text>
+<rect class="vbar" x="262.0" y="297" width="361.1" height="16" rx="2" fill="#2563d9"><title>mbx, today&#x27;s Aurora: 22 to 25 s</title></rect>
+<rect class="vbar" x="623.1" y="297" width="53.7" height="16" rx="2" fill="none" stroke="#2563d9" stroke-width="1.5" stroke-dasharray="4 3"><title>slower run: 25 s</title></rect>
+<text x="684.9" y="310.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">22 to 25 s</text>
+<rect class="vbar" x="262.0" y="318" width="430.0" height="16" rx="2" fill="#dc9d0a"><title>mbx, needs Aurora #7093 (not merged yet): 26 s</title></rect>
+<text x="700.0" y="331.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">26 s</text>
 <text x="24.0" y="376.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">Commit, then edit</text>
-<text x="24.0" y="394.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">with mbx, the setting matters here</text>
-<rect class="vbar" x="262.0" y="358" width="75.3" height="16" rx="2" fill="#8d98ab"><title>Plain Cargo: 18 to 22 s</title></rect>
-<rect class="vbar" x="337.3" y="358" width="13.3" height="16" rx="2" fill="none" stroke="#8d98ab" stroke-width="1.5" stroke-dasharray="4 3"><title>slower round: 21.59 s</title></rect>
-<text x="358.6" y="371.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">18 to 22 s</text>
-<rect class="vbar" x="262.0" y="379" width="347.9" height="16" rx="2" fill="#dc9d0a"><title>mbx, setting off: 1 min 25 s to 1 min 45 s</title></rect>
-<rect class="vbar" x="609.9" y="379" width="82.1" height="16" rx="2" fill="none" stroke="#dc9d0a" stroke-width="1.5" stroke-dasharray="4 3"><title>slower round: 1 min 45 s</title></rect>
-<text x="700.0" y="392.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">1 min 25 s to 1 min 45 s</text>
-<rect class="vbar" x="262.0" y="400" width="76.5" height="16" rx="2" fill="#2563d9"><title>mbx, as our script sets it up: 19 to 22 s</title></rect>
-<rect class="vbar" x="338.5" y="400" width="13.7" height="16" rx="2" fill="none" stroke="#2563d9" stroke-width="1.5" stroke-dasharray="4 3"><title>slower round: 21.99 s</title></rect>
-<text x="360.3" y="413.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">19 to 22 s</text>
+<text x="24.0" y="394.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">one changed file</text>
+<rect class="vbar" x="262.0" y="358" width="415.2" height="16" rx="2" fill="#8d98ab"><title>Plain Cargo, today&#x27;s Aurora: 25 to 26 s</title></rect>
+<rect class="vbar" x="677.2" y="358" width="14.8" height="16" rx="2" fill="none" stroke="#8d98ab" stroke-width="1.5" stroke-dasharray="4 3"><title>slower run: 26 s</title></rect>
+<text x="700.0" y="371.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">25 to 26 s</text>
+<rect class="vbar" x="262.0" y="379" width="397.2" height="16" rx="2" fill="#2563d9"><title>mbx, today&#x27;s Aurora: 24 to 25 s</title></rect>
+<rect class="vbar" x="659.2" y="379" width="18.1" height="16" rx="2" fill="none" stroke="#2563d9" stroke-width="1.5" stroke-dasharray="4 3"><title>slower run: 25 s</title></rect>
+<text x="685.2" y="392.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">24 to 25 s</text>
+<rect class="vbar" x="262.0" y="400" width="408.7" height="16" rx="2" fill="#dc9d0a"><title>mbx, needs Aurora #7093 (not merged yet): 25 s</title></rect>
+<text x="678.7" y="413.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">25 s</text>
 <text x="24.0" y="458.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">Very first build</text>
 <text x="24.0" y="476.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">empty cache</text>
-<rect class="vbar" x="262.0" y="440" width="311.7" height="16" rx="2" fill="#8d98ab"><title>Plain Cargo: 4 min 33 s to 6 min 17 s</title></rect>
-<rect class="vbar" x="573.7" y="440" width="118.3" height="16" rx="2" fill="none" stroke="#8d98ab" stroke-width="1.5" stroke-dasharray="4 3"><title>slower round: 6 min 17 s</title></rect>
-<text x="700.0" y="453.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">4 min 33 s to 6 min 17 s</text>
-<rect class="vbar" x="262.0" y="461" width="340.9" height="16" rx="2" fill="#dc9d0a"><title>mbx, setting off: 4 min 59 s to 6 min 2 s</title></rect>
-<rect class="vbar" x="602.9" y="461" width="71.3" height="16" rx="2" fill="none" stroke="#dc9d0a" stroke-width="1.5" stroke-dasharray="4 3"><title>slower round: 6 min 2 s</title></rect>
-<text x="682.3" y="474.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">4 min 59 s to 6 min 2 s</text>
-<rect class="vbar" x="262.0" y="482" width="365.1" height="16" rx="2" fill="#2563d9"><title>mbx, as our script sets it up: 5 min 20 s to 5 min 27 s</title></rect>
-<rect class="vbar" x="627.1" y="482" width="7.8" height="16" rx="2" fill="none" stroke="#2563d9" stroke-width="1.5" stroke-dasharray="4 3"><title>slower round: 5 min 27 s</title></rect>
-<text x="642.9" y="495.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">5 min 20 s to 5 min 27 s</text>
+<rect class="vbar" x="262.0" y="440" width="430.0" height="16" rx="2" fill="#8d98ab"><title>Plain Cargo, today&#x27;s Aurora: 10 min 56 s</title></rect>
+<text x="700.0" y="453.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">10 min 56 s</text>
+<rect class="vbar" x="262.0" y="461" width="294.3" height="16" rx="2" fill="#2563d9"><title>mbx, today&#x27;s Aurora: 7 min 29 s to 10 min 52 s</title></rect>
+<rect class="vbar" x="556.3" y="461" width="133.0" height="16" rx="2" fill="none" stroke="#2563d9" stroke-width="1.5" stroke-dasharray="4 3"><title>slower run: 10 min 52 s</title></rect>
+<text x="697.3" y="474.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">7 min 29 s to 10 min 52 s</text>
+<rect class="vbar" x="262.0" y="482" width="429.4" height="16" rx="2" fill="#dc9d0a"><title>mbx, needs Aurora #7093 (not merged yet): 10 min 55 s</title></rect>
+<text x="699.4" y="495.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">10 min 55 s</text>
 <line x1="262" x2="262" y1="104" y2="508" stroke="#6b778e"/>
-<text x="24.0" y="530.0" font-size="11.5" fill="#4a566b" font-weight="400" text-anchor="start">Dashed: from the faster to the slower round. In round 2 the owner&#x27;s programs were open, so compare within a round (section 8.3).</text>
-<text x="24.0" y="548.0" font-size="11.5" fill="#4a566b" font-weight="400" text-anchor="start">mbx main 476479e; Aurora with our patch (#7093) everywhere.</text>
+<text x="24.0" y="530.0" font-size="11.5" fill="#4a566b" font-weight="400" text-anchor="start">One or two runs per number on a fanless machine, warm from hours of building. Dashed: from the faster to the slower run.</text>
 </svg>

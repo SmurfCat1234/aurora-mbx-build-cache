@@ -16,13 +16,13 @@ what is there, updates or fills in what is missing, and changes a setting of you
 Aurora builds need it.
 
 What it does. Every step checks first and is skipped when it is already done:
-  1. mbx itself. Until mbx 2.6.0 is released, it builds the newest commit of the official mbx main
-     branch with cargo (needs Rust, takes several minutes) and says which commit it installed,
-     because the newest release, 2.5.1, does not have the fixes that Aurora on Windows needs. It is
-     built and tried in a folder of its own first; only when it works does it replace an mbx that
-     this script or `cargo install` put there earlier. From 2.6.0 on, or with -Release now, it takes
-     the official release instead, checked against the release's SHA256SUMS. Both go into
-     %LOCALAPPDATA%\Programs\mbx. Your own build, a newer mbx, or one from mise or WinGet is left
+  1. mbx itself: the newest official release, checked against the release's SHA256SUMS. With
+     -WithFixes it instead builds the newest commit of the official mbx main branch with cargo
+     (needs Rust, takes several minutes) and says which commit it installed. That is built and
+     tried in a folder of its own first; only when it works does it replace an mbx that this
+     script or `cargo install` put there earlier. (The same happens if the newest release is older
+     than 2.6.0 or cannot be looked up: 2.5.1 does not have the fixes that Aurora on Windows
+     needs.) Both go into %LOCALAPPDATA%\Programs\mbx. Your own build, a newer mbx, or one from mise or WinGet is left
      alone; one from Scoop is only updated through Scoop. -KeepVersion keeps the mbx you have.
   2. Turns on Developer Mode, so mbx can link each project's `target` folder to the Dev Drive.
   3. Creates a Dev Drive: a dynamically expanding VHDX (it takes space only as it fills),
@@ -64,9 +64,9 @@ delete mbx-devdrive.vhdx. If you already had a Dev Drive, keep it and delete onl
 #>
 [CmdletBinding()]
 param(
-    # Take the newest official release, even while it is older than 2.6.0 (no Rust needed).
+    # Take the newest official release, even if that is older than 2.6.0. Also goes back from mbx main.
     [switch]$Release,
-    # Build the newest official mbx main, also when 2.6.0 or later is released.
+    # Build the newest official mbx main instead of taking the release (needs Rust).
     [switch]$WithFixes,
     # Only print what would be done.
     [switch]$DryRun,
@@ -1024,13 +1024,13 @@ if (-not ($WithFixes -or $Release -or $NoSystemChanges) -and -not ($latest -and 
     else { $hint = "This mbx is $($names[$origin]), so it is not replaced by the newest mbx main, which has fixes that Aurora on Windows needs. To get that: remove this one$(if ($origin -eq 'scoop') { ' (scoop uninstall mr-boxington)' }), then run this script again." }
 }
 if ($buildMain -and -not (Get-RealCargo)) {
-    $why = "Rust was not found, and until mbx 2.6.0 is released this script builds mbx from source. Install Rust from https://rustup.rs (it also offers the Visual Studio C++ build tools, which are needed too), open a new terminal and run this again. Without Rust: add -Release to take mbx $latest, which does not have the newest fixes."
+    $why = "Rust was not found, and mbx main has to be built from source. Install Rust from https://rustup.rs (it also offers the Visual Studio C++ build tools, which are needed too), open a new terminal and run this again. Without Rust: use -Release instead, which downloads the newest release$(if ($latest) { ", $latest" })."
     if ($DryRun) { Write-Warning $why } else { throw $why }
 }
 
 $wantUpdates = [bool]$AutoUpdate
 if (-not ($AutoUpdate -or $KeepVersion -or $task -or $WithFixes -or $DryRun -or $NoSystemChanges -or $env:CI) -and (-not $found -or ($origin -eq "script" -and -not $ownBuild) -or ($buildMain -and $origin -eq "cargo"))) {
-    $answer = Ask "Keep mbx up to date automatically? Once a day, official releases only (from 2.6.0 on), 3 days after they come out [Y/n]"
+    $answer = Ask "Keep mbx up to date automatically? Once a day, official releases only, 3 days after they come out [Y/n]"
     $wantUpdates = $null -ne $answer -and $answer -notmatch '^\s*n'
     if ($null -eq $answer) { Note "No answer possible here: automatic updates stay off (-AutoUpdate turns them on)." }
 }
@@ -1502,7 +1502,7 @@ if ($NoSystemChanges) {
         try { Register-ScheduledTask -TaskName $taskName -Action $run -Trigger $when -Principal $who -Settings $rules -Force -ErrorAction Stop | Out-Null }
         catch { Write-Warning "The scheduled task could not be saved: $($_.Exception.Message) Run this script once in PowerShell as administrator. mbx itself is ready." }
     }
-    if ($buildMain -or $early) { Note "It leaves mbx main alone until mbx 2.6.0 is released, and then installs that release." }
+    if ($buildMain -or $early) { Note "It only installs releases: mbx main is replaced by the next release that is at least as new (2.6.0 or later)." }
     Note "What it did: $setupDir\update.log. To turn it off: run this script with -NoAutoUpdate."
 }
 

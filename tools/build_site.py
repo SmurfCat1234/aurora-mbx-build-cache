@@ -332,7 +332,7 @@ def numbers():
     d = data
     whole = lambda v: d.minutes(round(v))
     gb = lambda v: f'{v:.1f}'.removesuffix('.0') + ' GB'
-    c, m, top = 'laptop-cargo.', 'laptop-main.', 'newest-mbx-main-against-plain-cargo'
+    c, m, top = 'laptop-cargo.', 'laptop-main.', 'mbx-main-of-24-dec-against-plain-cargo'
     mean = lambda who: sum(d.one(who + k) for k in ('edit-1', 'edit-2', 'edit-3')) / 3
     speed = (number_row(top, 'Build a new clone', '', d.one(c + 'new-clone'), *d.span(m + 'new-clone'), whole)
              + number_row(top, 'First edit in that clone', '', d.one(c + 'first-edit'), *d.span(m + 'first-edit'), whole)
@@ -341,10 +341,10 @@ def numbers():
     space = (number_row('43-disk-space', 'Extra disk for a new clone', 'in testing', d.one('plain.extra-disk'), *d.span('patch.extra-disk'), gb)
              + number_row('43-disk-space', 'Two clones together', 'in testing', d.one('plain.two-clones-disk'), *[d.one('patch.two-clones-disk')] * 2, gb)
              + number_row('43-disk-space', 'Two clones, safe setting', 'test build', d.one('plain.two-clones-disk'), *d.span('safe.two-clones-disk'), gb))
-    return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Speed</h2><p class="sub">Newest mbx main, in testing. Laptop, 24 Dec.</p>{speed}</div>'
+    return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Speed</h2><p class="sub">mbx main of 24 Dec, in testing. Laptop.</p>{speed}</div>'
             f'<div class="c"><h2>{DISKS}Storage</h2><p class="sub">Desktop PC, 20 to 22 Dec, with the mbx main of 22 Dec.</p>{space}'
             '<p class="sub end-sub">Free space on a Dev Drive, before any edit. The first edit in a clone adds about 4 GB. By plain file size mbx is not smaller; the clones share disk blocks.</p></div></div>'
-            '<p class="note"><b>In testing</b> means mbx\'s main branch (not released), two optional settings and a small patch to Aurora that is still in review. Most numbers are single runs, so differences of a few seconds are not certain. '
+            '<p class="note"><b>In testing</b> means mbx\'s main branch from shortly before release 2.6.0, two optional settings and a small patch to Aurora that is still in review. Most numbers are single runs, so differences of a few seconds are not certain. '
             f'<b>With the released mbx 2.5.1 the gain is small:</b> on the desktop PC a second clone took {d.minutes(d.one("safe.second-clone"))} instead of {d.minutes(d.one("plain.second-clone"))}. '
             '<a href="#4-results">All results, with their limits</a>.</p>')
 

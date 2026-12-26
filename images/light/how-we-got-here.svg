@@ -132,7 +132,7 @@
 <text x="37.0" y="606.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/issues/1306" xlink:href="https://github.com/jdx/mr-boxington/issues/1306" target="_blank" rel="noopener"><tspan class="lk">#1306</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1320" xlink:href="https://github.com/jdx/mr-boxington/pull/1320" target="_blank" rel="noopener"><tspan class="lk">#1320</tspan></a><tspan>, </tspan><a href="https://github.com/jdx/mr-boxington/pull/1333" xlink:href="https://github.com/jdx/mr-boxington/pull/1333" target="_blank" rel="noopener"><tspan class="lk">#1333</tspan></a></text>
 <text x="37.0" y="622.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/issues/1307" xlink:href="https://github.com/jdx/mr-boxington/issues/1307" target="_blank" rel="noopener"><tspan class="lk">#1307</tspan></a><tspan> → </tspan><a href="https://github.com/jdx/mr-boxington/pull/1327" xlink:href="https://github.com/jdx/mr-boxington/pull/1327" target="_blank" rel="noopener"><tspan class="lk">#1327</tspan></a></text>
 <g transform="translate(44.0 636.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
-<text x="56.0" y="640.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1310" xlink:href="https://github.com/jdx/mr-boxington/pull/1310" target="_blank" rel="noopener"><tspan class="lk">merged, coming in 2.6.0</tspan></a></text>
+<text x="56.0" y="640.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/releases/tag/v2.6.0" xlink:href="https://github.com/jdx/mr-boxington/releases/tag/v2.6.0" target="_blank" rel="noopener"><tspan class="lk">released in v2.6.0</tspan></a></text>
 </g>
 <g class="node">
 <rect class="box" x="630" y="564" width="246" height="88" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/>
@@ -140,15 +140,15 @@
 <text x="643.0" y="606.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>it needed the bug </tspan><a href="https://github.com/jdx/mr-boxington/issues/1306" xlink:href="https://github.com/jdx/mr-boxington/issues/1306" target="_blank" rel="noopener"><tspan class="lk">#1306</tspan></a></text>
 <text x="643.0" y="622.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>without the bug: 38 to 43 s</tspan></text>
 <g transform="translate(650.0 636.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="662.0" y="640.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>newest main, laptop: 14 to 16 s</tspan></text>
+<text x="662.0" y="640.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>main of 24 Dec, laptop: 14 to 16 s</tspan></text>
 </g>
 <g class="node">
 <rect class="box" x="24" y="680" width="246" height="88" rx="10" fill="#bfe8ca" stroke="#1a6330" stroke-width="1.5"/>
-<text x="37.0" y="703.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>All five are in mbx main</tspan></text>
+<text x="37.0" y="703.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>All five are in mbx 2.6.0</tspan></text>
 <text x="37.0" y="722.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1312" xlink:href="https://github.com/jdx/mr-boxington/pull/1312" target="_blank" rel="noopener"><tspan class="lk">#1312</tspan></a><tspan>, </tspan><a href="https://github.com/jdx/mr-boxington/pull/1314" xlink:href="https://github.com/jdx/mr-boxington/pull/1314" target="_blank" rel="noopener"><tspan class="lk">#1314</tspan></a><tspan>, </tspan><a href="https://github.com/jdx/mr-boxington/pull/1316" xlink:href="https://github.com/jdx/mr-boxington/pull/1316" target="_blank" rel="noopener"><tspan class="lk">#1316</tspan></a><tspan>,</tspan></text>
 <text x="37.0" y="738.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1319" xlink:href="https://github.com/jdx/mr-boxington/pull/1319" target="_blank" rel="noopener"><tspan class="lk">#1319</tspan></a><tspan>, </tspan><a href="https://github.com/jdx/mr-boxington/pull/1321" xlink:href="https://github.com/jdx/mr-boxington/pull/1321" target="_blank" rel="noopener"><tspan class="lk">#1321</tspan></a></text>
 <g transform="translate(44.0 752.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
-<text x="56.0" y="756.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1310" xlink:href="https://github.com/jdx/mr-boxington/pull/1310" target="_blank" rel="noopener"><tspan class="lk">merged, coming in 2.6.0</tspan></a></text>
+<text x="56.0" y="756.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/releases/tag/v2.6.0" xlink:href="https://github.com/jdx/mr-boxington/releases/tag/v2.6.0" target="_blank" rel="noopener"><tspan class="lk">released in v2.6.0</tspan></a></text>
 </g>
 <g class="node">
 <rect class="box" x="630" y="680" width="246" height="88" rx="10" fill="#bfe8ca" stroke="#1a6330" stroke-width="1.5"/>
@@ -160,11 +160,11 @@
 </g>
 <g class="node">
 <rect class="box" x="24" y="796" width="246" height="88" rx="10" fill="#bfe8ca" stroke="#1a6330" stroke-width="1.5"/>
-<text x="37.0" y="819.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>All five fixed in mbx main</tspan></text>
+<text x="37.0" y="819.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>All five fixed in mbx 2.6.0</tspan></text>
 <text x="37.0" y="838.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1346" xlink:href="https://github.com/jdx/mr-boxington/pull/1346" target="_blank" rel="noopener"><tspan class="lk">#1346</tspan></a><tspan>, </tspan><a href="https://github.com/jdx/mr-boxington/pull/1347" xlink:href="https://github.com/jdx/mr-boxington/pull/1347" target="_blank" rel="noopener"><tspan class="lk">#1347</tspan></a><tspan>, </tspan><a href="https://github.com/jdx/mr-boxington/pull/1350" xlink:href="https://github.com/jdx/mr-boxington/pull/1350" target="_blank" rel="noopener"><tspan class="lk">#1350</tspan></a><tspan>,</tspan></text>
 <text x="37.0" y="854.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/pull/1352" xlink:href="https://github.com/jdx/mr-boxington/pull/1352" target="_blank" rel="noopener"><tspan class="lk">#1352</tspan></a><tspan>, </tspan><a href="https://github.com/jdx/mr-boxington/pull/1353" xlink:href="https://github.com/jdx/mr-boxington/pull/1353" target="_blank" rel="noopener"><tspan class="lk">#1353</tspan></a><tspan>, </tspan><a href="https://github.com/jdx/mr-boxington/pull/1360" xlink:href="https://github.com/jdx/mr-boxington/pull/1360" target="_blank" rel="noopener"><tspan class="lk">#1360</tspan></a></text>
 <g transform="translate(44.0 868.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
-<text x="56.0" y="872.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><tspan>merged, not released</tspan></text>
+<text x="56.0" y="872.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/releases/tag/v2.6.0" xlink:href="https://github.com/jdx/mr-boxington/releases/tag/v2.6.0" target="_blank" rel="noopener"><tspan class="lk">released in v2.6.0</tspan></a></text>
 </g>
 <g class="node">
 <rect class="box" x="630" y="796" width="246" height="88" rx="10" fill="#bfe8ca" stroke="#1a6330" stroke-width="1.5"/>
@@ -175,12 +175,12 @@
 <text x="662.0" y="872.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><tspan>timed 24 Dec, laptop</tspan></text>
 </g>
 <g class="node">
-<rect class="box" x="24" y="912" width="246" height="88" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/>
+<rect class="box" x="24" y="912" width="246" height="88" rx="10" fill="#bfe8ca" stroke="#1a6330" stroke-width="1.5"/>
 <text x="37.0" y="935.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>In mbx</tspan></text>
-<text x="37.0" y="954.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>release 2.6.0 (</tspan><a href="https://github.com/jdx/mr-boxington/pull/1310" xlink:href="https://github.com/jdx/mr-boxington/pull/1310" target="_blank" rel="noopener"><tspan class="lk">#1310</tspan></a><tspan>)</tspan></text>
-<text x="37.0" y="970.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>with the fixes for our reports</tspan></text>
-<g transform="translate(44.0 984.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="56.0" y="988.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>waiting for the maintainer</tspan></text>
+<text x="37.0" y="954.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>release 2.6.0 is out, with the</tspan></text>
+<text x="37.0" y="970.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>fixes for our reports to 24 Dec</tspan></text>
+<g transform="translate(44.0 984.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
+<text x="56.0" y="988.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington/releases/tag/v2.6.0" xlink:href="https://github.com/jdx/mr-boxington/releases/tag/v2.6.0" target="_blank" rel="noopener"><tspan class="lk">released in v2.6.0</tspan></a></text>
 </g>
 <g class="node">
 <rect class="box" x="630" y="912" width="246" height="88" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/>

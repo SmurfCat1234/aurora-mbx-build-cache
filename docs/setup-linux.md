@@ -1,6 +1,6 @@
 # mbx setup on Linux
 
-*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-24: newest release mbx v2.5.1; mbx 2.6.0 is not out yet.*
+*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-25: newest release mbx v2.6.0.*
 
 **The whole of Aurora is not tested on Linux yet.** The steps follow mbx's own documentation; we tried the script in WSL2 with small projects (24 Dec). Of Aurora itself we have one check: on 21 Dec, in WSL2 Ubuntu 24.04 with GCC 13.3, Aurora's C++ part (`aurora-assets`) hit the cache in every further clone with `share_workspace_root` (4 hits / 0 misses, 1–4 s).
 
@@ -16,11 +16,7 @@ The steps below are what it does, for doing it by hand.
 
 ## Steps
 
-1. **Install mbx.** Build the newest official mbx main, because the release 2.5.1 does not have the newest fixes; the script does the same until 2.6.0 is released ([why](../README.md#which-mbx-you-get)). This needs Rust 1.91+ and takes several minutes:
-   ```sh
-   cargo install --git https://github.com/jdx/mr-boxington --branch main mbx --locked
-   ```
-   Or the release 2.5.1:
+1. **Install mbx.** Take the newest official release, 2.6.0 or later ([why](../README.md#which-mbx-you-get)):
    ```sh
    # prebuilt, x86-64 (use aarch64-unknown-linux-gnu on ARM64, or -musl for a static binary)
    mkdir -p ~/.local/bin
@@ -123,7 +119,7 @@ max_total_size = "200GiB"
 max_age = "14d"
 ```
 
-Two more, which our desktop PC has had on since 24 Dec: `share_workspace_root = true` and `shared_incremental_any_path = true`. They pay off once Aurora has our patch, and the second one needs mbx main ([what they do](../README.md#fast-first-edits-in-new-clones)).
+Two more, which our desktop PC has had on since 24 Dec: `share_workspace_root = true` and `shared_incremental_any_path = true`. They pay off once Aurora has our patch, and the second one needs mbx 2.6.0 ([what they do](../README.md#fast-first-edits-in-new-clones)).
 
 The same settings can be set from the command line instead of editing the file:
 

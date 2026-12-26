@@ -17,8 +17,8 @@
 #   ... | sh -s -- --keep-version       stay on the installed mbx; also turns automatic updates off
 #   ... | sh -s -- --use-our-settings   also replace settings that are a matter of taste (default: keep yours)
 #   ... | sh -s -- --restore-settings   only put back the settings from before the last change by this script
-#   ... | sh -s -- --release            take the newest official release, even while it is older than 2.6.0
-#   ... | sh -s -- --with-fixes         build the newest official mbx main, also when 2.6.0 or later is released
+#   ... | sh -s -- --release            take the newest official release, even if that is older than 2.6.0
+#   ... | sh -s -- --with-fixes         build the newest official mbx main instead of the release (needs Rust)
 #   ... | sh -s -- --old-builds=ask     only look for old build folders (step 5) and ask what to do with them
 #       --old-builds=move|delete|keep   only that step, without asking; keep just lists them
 #       --old-builds-in=DIR             only that step, and search DIR instead of all disks
@@ -35,12 +35,13 @@
 # What it does. It first looks at what is there; every step is skipped when it is already done.
 # Another cache tool (sccache, kache, cachepot, ccache) set as Cargo's rustc wrapper does not work
 # together with mbx: it asks whether to switch that line of your Cargo config off (a copy is kept).
-#   1. mbx itself. Until mbx 2.6.0 is released, it builds the newest commit of the official mbx main
-#      branch with cargo (needs Rust, takes several minutes) and says which commit it installed. It is
-#      built and tried in a folder of its own first; only when it works does it replace an mbx that
-#      this script or `cargo install` put there earlier. From 2.6.0 on, or with --release now, it
-#      takes the official release: a prebuilt one, checked against SHA256SUMS, or `cargo install`
-#      where there is none (Intel Macs). mbx goes into ~/.local/bin. Your own build, a newer mbx, or
+#   1. mbx itself: the newest official release, a prebuilt one, checked against SHA256SUMS, or
+#      `cargo install` where there is none (Intel Macs). With --with-fixes it instead builds the
+#      newest commit of the official mbx main branch with cargo (needs Rust, takes several minutes)
+#      and says which commit it installed. That is built and tried in a folder of its own first;
+#      only when it works does it replace an mbx that this script or `cargo install` put there
+#      earlier. (The same happens if the newest release is older than 2.6.0 or cannot be looked up.)
+#      mbx goes into ~/.local/bin. Your own build, a newer mbx, or
 #      one from mise, Nix or elsewhere is left alone. --keep-version keeps the mbx you have.
 #      Building from source needs a C compiler; without one it stops and says what to install.
 #   2. Runs `mbx setup` and adds its Cargo shim folder (and ~/.local/bin) to the front of PATH in
@@ -1246,7 +1247,7 @@ if [ "$WITH_FIXES" = 0 ] && [ "$TAKE_RELEASE" = 0 ] && { [ -z "$LATEST" ] || new
   else HINT="This mbx is $from, so it is not replaced by the newest mbx main. To get that: remove this one, then run this script again."; fi
 fi
 if [ "$MAIN" = 1 ] && [ -z "$real" ]; then
-  no_rust="Rust was not found, and until mbx 2.6.0 is released this script builds mbx from source. Install Rust from https://rustup.rs, open a new terminal and run this again. Without Rust: add --release to take mbx ${LATEST:-(the newest release)}, which does not have the newest fixes."
+  no_rust="Rust was not found, and mbx main has to be built from source. Install Rust from https://rustup.rs, open a new terminal and run this again. Without Rust: use --release instead, which takes the newest release${LATEST:+, $LATEST}."
   if [ "$DRY" = 1 ]; then note "WARNING: $no_rust"; else echo "$no_rust" >&2; exit 1; fi
 fi
 
@@ -1255,7 +1256,7 @@ if [ "$AUTO" = ask ]; then
     [ ! -f "$JOB" ] || act "turn automatic updates off, because you want to keep this version" remove_job
   elif [ -f "$JOB" ]; then AUTO=yes
   elif [ "$DRY" = 0 ] && [ "$WITH_FIXES" = 0 ] && [ -z "${CI:-}" ] && [ -n "$TRIPLE" ] && [ -t 1 ] && { [ -z "$MBX" ] || [ "$ORIGIN" = script ] || { [ "$MAIN" = 1 ] && [ "$ORIGIN" = cargo ]; }; } && (: </dev/tty) 2>/dev/null; then
-    printf '    Keep mbx up to date automatically? Once a day, official releases only (from 2.6.0 on), 3 days after they come out [Y/n] '
+    printf '    Keep mbx up to date automatically? Once a day, official releases only, 3 days after they come out [Y/n] '
     read -r answer </dev/tty || answer=n
     case $answer in [Nn]*) AUTO=off ;; *) AUTO=yes ;; esac
   else AUTO=off; fi
@@ -1669,7 +1670,7 @@ elif [ "$OS" = Linux ] && ! systemctl --user show-environment >/dev/null 2>&1; t
 else
   if [ "$OS" = Darwin ]; then add=add_agent; else add=add_timer; fi
   if act "once a day, install new official releases that are at least 3 days old ($JOB)" "$add"; then
-    if [ "$MAIN" = 1 ]; then note "It leaves mbx main alone until mbx 2.6.0 is released, and then installs that release."; fi
+    if [ "$MAIN" = 1 ]; then note "It only installs releases: mbx main is replaced by the next release that is at least as new (2.6.0 or later)."; fi
     note "What it did: $SETUP_DIR/update.log. To turn it off: run this script with --no-auto-update."
   else note "WARNING: the daily job could not be started. mbx itself is installed; run this script again to update."; fi
 fi

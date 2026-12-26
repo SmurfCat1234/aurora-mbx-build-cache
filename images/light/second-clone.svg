@@ -33,7 +33,7 @@
 <text x="24.0" y="420.0" font-size="14" fill="#141a26" font-weight="400" text-anchor="start">mbx main of 22 Dec, Aurora unchanged</text>
 <text x="24.0" y="438.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start"><tspan>the official fixes of that day</tspan></text>
 <rect class="vbar" x="290.0" y="408" width="216.0" height="28" rx="2" fill="#86a9e6"><title>mbx main of 22 Dec, Aurora unchanged: 8 min 40 s</title></rect>
-<text x="516.0" y="427.0" font-size="13" fill="#141a26" font-weight="400" text-anchor="start">8 min 40 s (not released)</text>
+<text x="516.0" y="427.0" font-size="13" fill="#141a26" font-weight="400" text-anchor="start">8 min 40 s (before 2.6.0)</text>
 <text x="24.0" y="472.0" font-size="14" fill="#141a26" font-weight="600" text-anchor="start">mbx main of 22 Dec + #7093</text>
 <text x="24.0" y="490.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start"><tspan>our Aurora patch; six clones</tspan></text>
 <rect class="vbar" x="290.0" y="460" width="15.7" height="28" rx="2" fill="#dc9d0a"><title>mbx main of 22 Dec + #7093: 37.9 s</title></rect>

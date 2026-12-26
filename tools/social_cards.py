@@ -65,7 +65,7 @@ def page(name):
     hills = ('<svg class="pic" viewBox="0 0 1200 437"><path d="M0 437V300L120 210 230 285 380 175 520 280 680 190 830 285 980 165 1200 300V437z" fill="#43357a"/>'
              '<path d="M0 437V350L200 300 420 365 640 305 860 372 1060 318 1200 350V437z" fill="#2c2358"/>'
              + ''.join(art.crate(x, 408, 78) for x in (1144,)) + art.mr(816, 126, 284) + '</svg>')
-    nums = ('<div class="tag">In testing, not released yet</div><div class="g"><div class="c"><div class="k">Build a new clone</div><div class="n">' + CLONE + '</div><div class="t">plain Cargo ' + PLAIN + '</div></div>'
+    nums = ('<div class="tag">In testing, with a small Aurora patch</div><div class="g"><div class="c"><div class="k">Build a new clone</div><div class="n">' + CLONE + '</div><div class="t">plain Cargo ' + PLAIN + '</div></div>'
             '<div class="c"><div class="k">11 commits newer</div><div class="n" style="font-size:52px;line-height:81px">' + NEWER + '</div><div class="t">plain Cargo ' + PNEWER + '</div></div></div>')
     return (f'<!DOCTYPE html><meta charset="utf-8"><style>{CSS}h1{{font-size:78px;margin-top:16px}}</style><div class="sky" style="background:linear-gradient(#171336,#2b2360 45%,#6a4690 78%,#b0688f)">'
             f'<canvas class="au"></canvas><canvas class="st"></canvas>{brand}{hills}{nums}</div><script>{(ROOT / "tools/sky.js").read_text(encoding="utf-8")}</script>')

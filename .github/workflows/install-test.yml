@@ -17,7 +17,7 @@ env:
   GITHUB_TOKEN: ${{ github.token }}   # only so that the shared runner addresses do not hit GitHub's anonymous limit
 
 jobs:
-  # The two "release" jobs use -Release / --release: what the plain command does again from mbx 2.6.0 on.
+  # The two "release" jobs use -Release / --release: the same as the plain command from mbx 2.6.0 on.
   windows:
     name: Windows release (${{ matrix.os }}, ${{ matrix.mode }})
     runs-on: ${{ matrix.os }}
@@ -268,10 +268,10 @@ jobs:
           if (Test-Path "$env:LOCALAPPDATA\Programs\mbx\mbx.exe") { throw "a second mbx was installed" }
           if (Get-ScheduledTask "Update mbx" -ErrorAction SilentlyContinue) { throw "no daily task for a Scoop install" }
           mbx setup --status; if ($LASTEXITCODE) { exit 1 }
-          "--- an older mbx from cargo install becomes mbx main, with no second copy"
+          "--- an older mbx from cargo install becomes mbx main with -WithFixes, with no second copy"
           scoop uninstall mr-boxington
           & "$HOME\.cargo\bin\cargo.exe" install mbx --version 2.4.0 --locked; if ($LASTEXITCODE) { exit 1 }
-          & .\install\windows.ps1 -NoDevDrive
+          & .\install\windows.ps1 -NoDevDrive -WithFixes
           if ((Get-Command mbx).Source -ne "$env:LOCALAPPDATA\Programs\mbx\mbx.exe") { throw "wrong mbx: $((Get-Command mbx).Source)" }
           if (Test-Path "$HOME\.cargo\bin\mbx.exe") { throw "the old copy is still there" }
           mbx setup --status; if ($LASTEXITCODE) { exit 1 }
@@ -293,14 +293,18 @@ jobs:
       - run: |
           cargo install mbx --version 2.3.0 --locked --force
           sh install/unix.sh --keep-version && mbx --version | grep -F 2.3.0   # too old for one of our settings
-          sh install/unix.sh; export PATH="$HOME/.local/bin:$PATH"; mbx --version
+          sh install/unix.sh; mbx --version   # the plain command updates it where it is
+          if mbx --version | grep -qF 2.3.0; then echo "not updated"; exit 1; fi
+          [ -e ~/.cargo/bin/mbx ]; [ ! -e ~/.local/bin/mbx ]; mbx setup --status
+          cargo install mbx --version 2.3.0 --locked --force
+          sh install/unix.sh --with-fixes; export PATH="$HOME/.local/bin:$PATH"; mbx --version
           if mbx --version | grep -qF 2.3.0; then echo "not updated"; exit 1; fi
           [ -e ~/.local/bin/mbx ]; [ ! -e ~/.cargo/bin/mbx ]; mbx setup --status
 
-  # The plain command: the newest official mbx main, until mbx 2.6.0 is released. Two checkouts of a crate that uses
+  # -WithFixes: the newest official mbx main. Two checkouts of a crate that uses
   # aws-lc-sys, on C: (which keeps 8.3 short names), must each get their own build-script paths.
   windows-main:
-    name: Windows (plain command, mbx main)
+    name: Windows (-WithFixes, mbx main)
     runs-on: windows-2025
     env:
       AWS_LC_SYS_PREBUILT_NASM: "1"
@@ -318,7 +322,7 @@ jobs:
           [IO.File]::WriteAllBytes($release, $good)
           & .\install\windows.ps1 -NoDevDrive -Release -AutoUpdate
           if (-not (Get-ScheduledTask "Update mbx")) { throw "no task the second time" }
-          & .\install\windows.ps1 -NoDevDrive
+          & .\install\windows.ps1 -NoDevDrive -WithFixes
           $commit, $hash = Get-Content "$env:LOCALAPPDATA\mbx-setup\mbx-main.txt"
           "commit $commit, main is $(git ls-remote https://github.com/jdx/mr-boxington refs/heads/main)"
           if (-not $commit -or (Get-FileHash (Get-Command mbx).Source).Hash -ne $hash) { throw "not the mbx main that was built" }
@@ -373,10 +377,11 @@ jobs:
       - name: The same command again changes nothing in the mbx main build
         shell: powershell
         run: |
-          $exe = (Get-Command mbx).Source; $before = (Get-FileHash $exe).Hash; $t = Get-Date
-          & .\install\windows.ps1 -NoDevDrive
+          $exe = (Get-Command mbx).Source
+          & .\install\windows.ps1 -NoDevDrive -WithFixes; $first = (Get-FileHash $exe).Hash; $t = Get-Date   # the daily check above may have taken the release
+          & .\install\windows.ps1 -NoDevDrive -WithFixes
           "took $([int]((Get-Date) - $t).TotalSeconds) s"
-          if ((Get-FileHash $exe).Hash -ne $before) { throw "mbx was replaced" }
+          if ((Get-FileHash $exe).Hash -ne $first) { throw "mbx was replaced" }
           if ("$(mbx settings get build_script_execution)" -ne "true") { throw "the workaround was switched on" }
       - name: A build that fails, or an mbx that does not start, leaves the old mbx in place
         shell: powershell
@@ -394,7 +399,7 @@ jobs:
           foreach ($case in $says.Keys) {
             $env:FAKE = $case; $stopped = ""; $lock = $null
             if ($case -eq "locked") { $lock = [IO.File]::Open($shim, "Open", "Read", "None") }
-            try { & .\install\windows.ps1 -NoDevDrive } catch { $stopped = "$_" } finally { if ($lock) { $lock.Dispose() } }
+            try { & .\install\windows.ps1 -NoDevDrive -WithFixes } catch { $stopped = "$_" } finally { if ($lock) { $lock.Dispose() } }
             "${case}: $stopped"
             if ($stopped -notmatch $says[$case]) { throw "wrong or no message" }
             if ((Get-FileHash $exe).Hash -ne $before) { throw "the old mbx is gone" }
@@ -415,7 +420,7 @@ jobs:
                 Start-Sleep -Milliseconds 200
               }
             }
-            $stopped = ""; try { & .\install\windows.ps1 -NoDevDrive } catch { $stopped = "$_" }
+            $stopped = ""; try { & .\install\windows.ps1 -NoDevDrive -WithFixes } catch { $stopped = "$_" }
             Receive-Job $scanner -Wait -AutoRemoveJob
             "${way}: $stopped"
             if ($stopped -notmatch "virus scanner") { throw "wrong or no message" }
@@ -445,11 +450,11 @@ jobs:
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@v4
-      - name: Without Rust it stops and says how to get it
+      - name: Without Rust -WithFixes stops and says how to get it
         shell: powershell
         run: |
           $env:Path = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"; $env:CARGO_HOME = "C:\no-cargo"
-          $stopped = ""; try { & .\install\windows.ps1 } catch { $stopped = "$_" }
+          $stopped = ""; try { & .\install\windows.ps1 -WithFixes } catch { $stopped = "$_" }
           "stopped: $stopped"; if ($stopped -notmatch "rustup\.rs") { throw "no word about Rust" }
           if (Test-Path "$env:APPDATA\mbx\config.toml") { throw "something was changed" }
       - name: Install, the way the README says (irm | iex)
@@ -460,7 +465,9 @@ jobs:
         run: |
           $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + $env:Path
           (Get-Command cargo).Source; (Get-Command mbx).Source; mbx settings ls
-          if ((Get-Content "$env:LOCALAPPDATA\mbx-setup\mbx-main.txt")[1] -ne (Get-FileHash (Get-Command mbx).Source).Hash) { throw "not mbx main" }
+          $latest = (Invoke-RestMethod "https://api.github.com/repos/jdx/mr-boxington/releases/latest" -Headers @{ Authorization = "Bearer $env:GITHUB_TOKEN" }).tag_name
+          if ("v$(("$(mbx --version)" -split " ")[1])" -ne $latest -or (Test-Path "$env:LOCALAPPDATA\mbx-setup\mbx-main.txt")) { throw "not the release $latest" }
+          if ("$(mbx settings get build_script_execution)" -ne "true") { throw "build scripts are not cached" }
           foreach ($d in "one", "two") {
             cargo new --quiet --vcs none "$env:RUNNER_TEMP\$d"; Add-Content "$env:RUNNER_TEMP\$d\Cargo.toml" 'itoa = "1"'
             Push-Location "$env:RUNNER_TEMP\$d"; cargo build; if ($LASTEXITCODE) { exit 1 }; Pop-Location
@@ -468,7 +475,7 @@ jobs:
           mbx stats
 
   unix-main:
-    name: Plain command, mbx main (${{ matrix.os }})
+    name: --with-fixes, mbx main (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -478,11 +485,11 @@ jobs:
       SHELL: /bin/bash
     steps:
       - uses: actions/checkout@v4
-      - name: Without Rust it stops and says how to get it
+      - name: Without Rust --with-fixes stops and says how to get it
         shell: bash
         run: |
           if PATH=/usr/bin:/bin command -v cargo; then echo "this machine has a system cargo: skipped"; exit 0; fi
-          if PATH=/usr/bin:/bin:/usr/sbin:/sbin CARGO_HOME=/no-cargo sh install/unix.sh 2> err.txt; then echo "did not stop"; exit 1; fi
+          if PATH=/usr/bin:/bin:/usr/sbin:/sbin CARGO_HOME=/no-cargo sh install/unix.sh --with-fixes 2> err.txt; then echo "did not stop"; exit 1; fi
           cat err.txt; grep -q "rustup.rs" err.txt; [ ! -e ~/.local/bin/mbx ]
       - name: Without a C compiler it stops, says what to install and changes nothing
         shell: bash
@@ -513,7 +520,7 @@ jobs:
           if [ "$(uname -s)" = Darwin ]; then codesign -s - -f -i my-own-build "$m"; else printf 'my own build' >> "$m"; fi
           own=$(cksum < "$m"); sh install/unix.sh; [ "$(cksum < "$m")" = "$own" ]; [ ! -e "$job" ]
           cp good "$m"; sh install/unix.sh --release --auto-update; [ -f "$job" ]
-          sh < install/unix.sh
+          sh -s -- --with-fixes < install/unix.sh
           cat ~/.local/share/mbx-setup/mbx-main.txt; git ls-remote https://github.com/jdx/mr-boxington refs/heads/main
           if cmp good "$m"; then echo "still the release"; exit 1; fi
           cmp good "$m.previous"; [ -f "$job" ]; "$m" setup --status
@@ -526,9 +533,9 @@ jobs:
         run: |
           rm ~/.local/bin/mbx   # left by the steps above
           cargo install --git https://github.com/jdx/mr-boxington --rev a325ec1167e9d973e37fe70a087d1fe9eaf67237 mbx --locked
-          sh install/unix.sh
+          sh install/unix.sh --with-fixes
           m=$HOME/.local/bin/mbx; [ ! -e ~/.cargo/bin/mbx ]; cat ~/.local/share/mbx-setup/mbx-main.txt
-          before=$(cksum < "$m"); sh install/unix.sh | tee out.txt; [ "$(cksum < "$m")" = "$before" ]; grep "already have the newest" out.txt
+          before=$(cksum < "$m"); sh install/unix.sh --with-fixes | tee out.txt; [ "$(cksum < "$m")" = "$before" ]; grep "already have the newest" out.txt
       - name: A build that fails, or an mbx that does not start or cannot be set up, leaves the old mbx in place
         shell: bash
         run: |
@@ -545,7 +552,7 @@ jobs:
           chmod +x fake/bin/cargo; m=$HOME/.local/bin/mbx; before=$(cksum < "$m")
           for case in "fail:build of mbx main failed" "broken:does not start" "locked:Went back to the mbx from before"; do
             [ "${case%%:*}" != locked ] || chmod 555 "$shims"
-            if FAKE=${case%%:*} CARGO_HOME=$PWD/fake sh install/unix.sh 2> err.txt; then echo "did not stop"; exit 1; fi
+            if FAKE=${case%%:*} CARGO_HOME=$PWD/fake sh install/unix.sh --with-fixes 2> err.txt; then echo "did not stop"; exit 1; fi
             chmod 755 "$shims"; cat err.txt; grep -q "${case#*:}" err.txt; [ "$(cksum < "$m")" = "$before" ]
           done
           "$m" setup --yes

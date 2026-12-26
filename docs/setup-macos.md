@@ -1,6 +1,6 @@
 # mbx setup on macOS
 
-*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-24: newest release mbx v2.5.1; mbx 2.6.0 is not out yet.*
+*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-25: newest release mbx v2.6.0.*
 
 **Tested on one Mac** (M4, macOS 27, 24 Dec): the installer works, and with our Aurora patch a new clone of Aurora builds in 4 to 5 seconds instead of 5 to 7 minutes. The first edit in it is slower than with plain Cargo: [all numbers](../README.md#on-a-mac).
 
@@ -16,11 +16,7 @@ The steps below are what it does, for doing it by hand.
 
 ## Steps
 
-1. **Install mbx.** Build the newest official mbx main, because the release 2.5.1 does not have the newest fixes; the script does the same until 2.6.0 is released ([why](../README.md#which-mbx-you-get)). This needs Rust 1.91+ and takes several minutes:
-   ```sh
-   cargo install --git https://github.com/jdx/mr-boxington --branch main mbx --locked
-   ```
-   Or the release 2.5.1:
+1. **Install mbx.** Take the newest official release, 2.6.0 or later ([why](../README.md#which-mbx-you-get)):
    - Apple Silicon, prebuilt:
      ```sh
      mkdir -p ~/.local/bin
@@ -74,7 +70,7 @@ max_total_size = "200GiB"
 max_age = "14d"
 ```
 
-Two more, which our desktop PC has had on since 24 Dec: `share_workspace_root = true` and `shared_incremental_any_path = true`. They pay off once Aurora has our patch, and the second one needs mbx main ([what they do](../README.md#fast-first-edits-in-new-clones)).
+Two more, which our desktop PC has had on since 24 Dec: `share_workspace_root = true` and `shared_incremental_any_path = true`. They pay off once Aurora has our patch, and the second one needs mbx 2.6.0 ([what they do](../README.md#fast-first-edits-in-new-clones)).
 
 The same settings can be set from the command line instead of editing the file:
 

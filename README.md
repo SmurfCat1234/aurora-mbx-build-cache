@@ -550,7 +550,8 @@ cargo build -p aurora-viewer --config "profile.dev.package.aurora-viewer.opt-lev
 | First edit in a new clone, Mac (M4) | 148–165 s | **108–118 s** | 16–22 s |
 | First edit after a commit, Mac (M4) | 85–105 s | **19–22 s** | 18–22 s |
 
-- **Why it is on although it costs a little:** it saves minutes for each new clone and about 20 s after each commit. The price on the laptop was about 4 s more for each later edit, 5 to 18 s more for a first build, and 1.3 GB more cache with two clones of one commit.
+- **Why it is on although it costs a little:** it saves minutes for each new clone and about 20 s after each commit. The price on the laptop was about 4 s more for each later edit, 5 to 18 s more for a first build (single runs), and 1.3 GB more cache with two clones of one commit. We are looking into where those seconds go.
+- **On a Mac it helps too, but does not solve everything:** the first edit in a new clone gets faster, yet stays much slower than with plain Cargo. The first edit after a commit is about as fast as with plain Cargo. Later edits took about as long as with the setting off.
 - **With today's Aurora, without our patch,** the app is compiled in each new clone anyway, and the first edit after that is a normal one. So in new clones you get the big gain only once the patch is in, and then without changing anything. We have not timed this setting without the patch yet; that test is running.
 - **What it needs:** mbx 2.6.0 or newer (our command installs it) and Rust 1.100 or later. With an older Rust the script leaves both settings alone and says so.
 - **Do you use a debugger?** With `share_workspace_root`, source paths in the debug information begin with `${workspace}`, so the debugger may ask where your source folder is.

@@ -16,7 +16,7 @@ The steps below are what it does, for doing it by hand.
 
 ## Steps
 
-1. **Install mbx.** The script builds the newest official main ([why](../README.md#which-mbx-you-get)); by hand that is `cargo install --git https://github.com/jdx/mr-boxington --branch main --locked mbx`. Or take the newest release, 2.6.0 or later:
+1. **Install mbx.** Take the newest official release, 2.6.0 or later ([why](../README.md#which-mbx-you-get)):
    ```sh
    # prebuilt, x86-64 (use aarch64-unknown-linux-gnu on ARM64, or -musl for a static binary)
    mkdir -p ~/.local/bin

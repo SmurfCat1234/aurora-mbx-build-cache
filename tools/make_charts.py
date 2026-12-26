@@ -539,7 +539,7 @@ def journey_overview():
              [[L("#1346", mpr(1346)), ", ", L("#1347", mpr(1347)), ", ", L("#1350", mpr(1350)), ","], [L("#1352", mpr(1352)), ", ", L("#1353", mpr(1353)), ", ", L("#1360", mpr(1360))]], [L("released in v2.6.0", rel("v2.6.0"))]),
             (5, R, "done", "Build after a commit", ["371 s before the fixes,", ["47 s now, with ", L("#1353", mpr(1353)), " on"]], "timed 24 Dec, laptop"),
             (6, Lx, "done", "In mbx", ["release 2.6.0 is out, with the", "fixes for our reports to 24 Dec"], [L("released in v2.6.0", rel("v2.6.0"))]),
-            (6, R, "wait", "In Aurora", [["our patch ", L("#7093", apr(7093))], "then time the newest mbx"], "waiting for a review slot")]
+            (6, R, "wait", "In Aurora", [["our patch ", L("#7093", apr(7093))], "then time the 2.6.0 release"], "waiting for a review slot")]
     sides = [(trunk[k], N(x, y0 + k * step, sw, h, st, hd, ln, tg)) for k, x, st, hd, ln, tg in side]
     heads = [text(Lx, 196, "In mbx", 13, QUIET, 600), text(R, 196, "In Aurora, and our own tests", 13, QUIET, 600)]
     links = [(p, trunk[0])] + [(a, z) for a, z in zip(trunk, trunk[1:])] + sides
@@ -697,8 +697,8 @@ def journey_left():
     m = [N(xs[0], ys[0], w, h, "done", "mbx 2.6.0", ["with the fixes of chapters 4 to 6"], "released 25 Dec", rel("v2.6.0")),
          N(xs[0], ys[1], w, h, "done", [L("#1360", mpr(1360)), " \u00b7 build after a commit"], [["for ", L("#1357", mis(1357)), ": keeps the state in"], "programs with harmless assembly"], "in 2.6.0", mpr(1360)),
          N(xs[0], ys[2], w, h, "done", [L("#1353", mpr(1353)), " \u00b7 first edits"], ["the state is stored once, with", "the unedited build (optional)"], "in 2.6.0", mpr(1353))]
-    o = [N(xs[1], ys[0], w, h, "done", "The install command", ["builds mbx's newest main, or takes", "the release with -Release"], "ready"),
-         N(xs[1], ys[2], w, h, "wait", "Time Aurora again", ["with the newest mbx, sccache and kache,", "small edits in three rounds"], "next, on the laptop"),
+    o = [N(xs[1], ys[0], w, h, "done", "The install command", ["downloads the official release 2.6.0,", "nothing to compile"], "ready"),
+         N(xs[1], ys[2], w, h, "wait", "Time Aurora again", ["with 2.6.0, and the newest sccache, kache;", "small edits in three rounds"], "next, on the laptop"),
          N(xs[1], ys[1], w, h, "wait", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["behind the fast clone: two build", "scripts stop writing the clone's folder"], "waiting for a review slot", apr(7093))]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed"], "needs a moderator", WINGET),
          N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "waiting for a review slot", apr(6988)),

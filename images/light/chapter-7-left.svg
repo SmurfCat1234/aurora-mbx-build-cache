@@ -37,15 +37,15 @@
 <g class="node">
 <rect class="box" x="316" y="122" width="268" height="100" rx="10" fill="#bfe8ca" stroke="#1a6330" stroke-width="1.5"/>
 <text x="329.0" y="145.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>The install command</tspan></text>
-<text x="329.0" y="164.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>builds mbx&#x27;s newest main, or takes</tspan></text>
-<text x="329.0" y="180.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>the release with -Release</tspan></text>
+<text x="329.0" y="164.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>downloads the official release 2.6.0,</tspan></text>
+<text x="329.0" y="180.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>nothing to compile</tspan></text>
 <g transform="translate(336.0 206.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
 <text x="348.0" y="210.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><tspan>ready</tspan></text>
 </g>
 <g class="node">
 <rect class="box" x="316" y="402" width="268" height="100" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/>
 <text x="329.0" y="425.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>Time Aurora again</tspan></text>
-<text x="329.0" y="444.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>with the newest mbx, sccache and kache,</tspan></text>
+<text x="329.0" y="444.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>with 2.6.0, and the newest sccache, kache;</tspan></text>
 <text x="329.0" y="460.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>small edits in three rounds</tspan></text>
 <g transform="translate(336.0 486.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
 <text x="348.0" y="490.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>next, on the laptop</tspan></text>

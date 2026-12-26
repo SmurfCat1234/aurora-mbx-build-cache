@@ -14,7 +14,7 @@ The steps below are what it does, for doing it by hand.
 
 ## Steps
 
-1. **Install mbx.** The script builds the newest official main ([why](../README.md#which-mbx-you-get)); by hand that is `cargo install --git https://github.com/jdx/mr-boxington --branch main --locked mbx`. Or take the newest release, 2.6.0 or later, as shown below. **Microsoft Defender may block mbx** (seen on our own PC on 24 Dec with self-built files, and by another user with an older release, [details](../README.md#62-known-problems)). A release probably has a lower risk, not none. With Scoop (its package can lag behind a new release):
+1. **Install mbx.** Take the newest official release, 2.6.0 or later ([why](../README.md#which-mbx-you-get)). **Microsoft Defender may block mbx** (seen on our own PC on 24 Dec with self-built files, and by another user with an older release, [details](../README.md#62-known-problems)). A release probably has a lower risk, not none. With Scoop (its package can lag behind a new release):
    ```powershell
    scoop install mr-boxington
    ```

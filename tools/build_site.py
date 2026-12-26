@@ -305,10 +305,10 @@ HERO = """<header class="hero sky"><canvas class="au" aria-hidden="true"></canva
 <svg class="ridge" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path class="far" d="M0 92 130 40 250 78 392 18 520 74 640 46 790 92 930 30 1060 76 1200 26 1330 70 1440 38V150H0z"/><path class="mid" d="M0 112 170 74 300 104 470 58 650 108 820 80 980 112 1150 66 1310 104 1440 80V150H0z"/></svg>
 <div class="top"><div><p class="eye">Aurora Viewer &times; mbx build cache</p>
 <h1>Faster new clones<br>of Aurora Viewer.</h1>
-<p class="lead">mbx is a build cache for Cargo: code compiled in one clone is reused in the next one. With a small patch to Aurora, a new clone builds in <b>@CLONE@</b> instead of @PLAIN@. Small edits and the very first build are a little slower.</p>
+<p class="lead">mbx is a build cache for Cargo: code compiled in one clone is reused in the next one. A new clone of today's Aurora builds in <b>@TODAY@</b> instead of @PLAIN@, and in <b>@CLONE@</b> with a small patch that is not merged yet. Small edits take 1 to 3 seconds longer.</p>
 <div class="cta"><a class="btn pri" href="#7-install-and-use"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16"/></svg>Install it</a><a class="btn res" href="#4-results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>See the results</a><a class="btn how" href="#how-mbx-works">How it works<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
 <div class="scene"><a class="mr" href="https://mr-boxington.jdx.dev" title="mbx (Mr Boxington), the build cache" target="_blank" rel="noopener"><img src="images/mbx-logo.svg" alt="Mr Boxington, the mbx logo: a cardboard box with a monocle and a mustache"></a><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 2</div><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 3</div><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 4</div></div></div></header>"""
-HERO = (HERO.replace('@CLONE@', social_cards.CLONE).replace('@PLAIN@', data.show('laptop-cargo.new-clone', 'm')))
+HERO = (HERO.replace('@CLONE@', social_cards.CLONE).replace('@PLAIN@', social_cards.PLAIN).replace('@TODAY@', social_cards.TODAY))
 
 CLOCK = '''<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2h5"/></svg>'''
 DISKS = '''<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>'''
@@ -321,7 +321,7 @@ def number_row(link, name, tag, base, lo, hi, fmt, say=None):
     sign = lambda v: f'&minus;{-v} %' if v < 0 else f'+{v} %'
     near = max(abs(v) for v in p) < 3
     change = 'same' if near else sign(p[1]) if hi < base and p[1] - p[0] < 3 or p[0] == p[1] else f'{sign(p[0])} to {sign(p[1])}'
-    change = say or change
+    change, near = say or change, near or say == 'about the same'
     value = fmt(lo) if fmt(lo) == fmt(hi) else (fmt(lo).rsplit(' ', 1)[0] if fmt(lo)[-1] == fmt(hi)[-1] and 'min' not in fmt(hi) else fmt(lo)) + ' to ' + fmt(hi)
     return (f'<a class="row" href="#{link}"><span class="l"><b>{name}</b>' + (f'<span class="tag{" now" if tag == "released" else ""}">{tag}</span>' if tag else '')
             + f'<span class="pc{" eq" if near else " up" if hi > base else ""}">{change}</span></span><span class="v t"><i style="--w:{hi / k:.3f}"></i>{value}</span>'
@@ -332,22 +332,22 @@ def numbers():
     d = data
     whole = lambda v: d.minutes(round(v))
     gb = lambda v: f'{v:.1f}'.removesuffix('.0') + ' GB'
-    c, m, top = 'laptop-cargo.', 'laptop-main.', 'mbx-against-plain-cargo'
-    mean = lambda who: sum(d.one(who + k) for k in ('edit-1', 'edit-2', 'edit-3')) / 3
-    avg = lambda k: (lambda r: (sum(r) / len(r),) * 2)(d.runs(m + k))  # one value per step: the mean of its runs
-    speed = (number_row(top, 'Build a new clone', '', d.one(c + 'new-clone'), *avg('new-clone'), whole)
-             + number_row(top, 'First edit in that clone', '', d.one(c + 'first-edit'), *avg('first-edit'), whole)
-             + number_row('does-it-make-small-edits-faster', 'Later small edits', '', mean(c), mean(m), mean(m), whole, 'a little slower')
-             + number_row('commit-then-edit', 'Commit, then edit', '', d.one(c + 'commit-edit'), *avg('commit-edit'), whole)
-             + number_row('the-very-first-build', 'Very first build', '', d.one(c + 'first-build'), *avg('first-build'), whole, 'a little slower'))
+    c, m, n, top = 'laptop260-cargo.', 'laptop260-on.', 'laptop260-today-on.', 'mbx-against-plain-cargo'
+    mean = lambda w, *keys: (lambda r: sum(r) / len(r))([v for k in keys for v in d.runs(w + k)])  # one value per step: the mean of its runs
+    row = lambda link, name, tag, w, *keys, say=None: number_row(link, name, tag, mean(c, *keys), *[mean(w, *keys)] * 2, whole, say)
+    speed = (row(top, 'New clone, today\'s Aurora', '', n, 'new-clone')
+             + row('our-aurora-patch', 'New clone, with our Aurora patch', 'not merged yet', m, 'new-clone')
+             + row(top, 'First edit in a new clone', '', n, 'first-edit', say='about the same')
+             + row('does-it-make-small-edits-faster', 'Later small edits', '', n, 'edit-bars', 'edit-places', 'edit-people', say='1 to 3 s more')
+             + row('the-very-first-build', 'Very first build', '', n, 'first-build', say='about the same'))
     space = (number_row('disk-space', 'Extra disk for a new clone', '', d.one('plain.extra-disk'), *[sum(d.span('patch.extra-disk')) / 2] * 2, gb)
              + number_row('disk-space', 'Two clones together', '', d.one('plain.two-clones-disk'), *[d.one('patch.two-clones-disk')] * 2, gb))
-    return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Speed</h2><p class="sub">Aurora Viewer on a Windows laptop, 24 Dec.</p>{speed}</div>'
+    return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Speed</h2><p class="sub">Aurora Viewer on a Windows laptop, mbx 2.6.0, 25 and 26 Dec.</p>{speed}</div>'
             f'<div class="c"><h2>{DISKS}Storage</h2><p class="sub">Windows desktop with a Dev Drive, 20 to 22 Dec.</p>{space}'
             '<p class="sub end-sub">Free space on a Dev Drive, before any edit. The first edit in a clone adds about 4 GB. By plain file size mbx is not smaller; the clones share disk blocks.</p></div></div>'
-            '<p class="note"><b>What this needs:</b> mbx with two optional settings, and a small <a href="#our-aurora-patch">patch to Aurora</a> that is still in review. Without the patch a new clone takes minutes, not seconds. '
+            '<p class="note"><b>What this needs:</b> only mbx, as <a href="#7-install-and-use">our script</a> sets it up. The 14 seconds also need a small <a href="#our-aurora-patch">patch to Aurora</a> that is not merged yet; so do the storage numbers. '
             '<b>Mostly making small edits?</b> <a href="#faster-small-edits">Two things that help there</a>, with or without mbx. '
-            'The times were measured with mbx\'s main branch 22 commits before release 2.6.0, the disk space with the main branch of 22 Dec; the same tests with 2.6.0 itself are running. Most numbers are single runs, so differences of a few seconds are not certain. '
+            'The disk space was measured with an older mbx, the main branch of 22 Dec. Many numbers are single runs, so differences of a few seconds are not certain. '
             '<a href="#4-results">All results, with their limits</a>.</p>')
 
 

@@ -142,77 +142,76 @@ def hbar(x, y, w, h, c, tip, dashed=False):
     return f'<rect class="vbar" x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="2" {fill}><title>{escape(tip)}</title></rect>'
 
 
-# 0. Overview for the top of the report: the newest mbx main against plain Cargo, both on the laptop, 24 Dec 2026.
+# 0. Overview for the top of the report: mbx 2.6.0 against plain Cargo, both on the laptop, 25 and 26 Dec 2026. Every bar is the mean of its runs.
+EDITS = ("edit-bars", "edit-places", "edit-people")
+MEAN = lambda w, keys: (lambda r: sum(r) / len(r))([v for k in keys for v in DATA["measurements"][w + k]["runs"]])
+
+
 def at_a_glance():
-    P, M = "laptop-cargo.", "laptop-main."
-    mean = lambda who: sum(one(who + k) for k in ("edit-1", "edit-2", "edit-3")) / 3
-    avg = lambda k: (lambda r: (sum(r) / len(r),) * 2)(DATA["measurements"][M + k]["runs"])  # one value per step: the mean of its runs
-    rows = [  # name, sub, plain, mbx
-        ("Build a new clone", "of a commit built before", span(P + "new-clone"), avg("new-clone")),
-        ("First edit in that clone", "one changed file", span(P + "first-edit"), avg("first-edit")),
-        ("Later small edits", "average of three files", (mean(P),) * 2, (mean(M),) * 2),
-        ("Undo the last edit", "the other edits stay", span(P + "undo-last"), avg("undo-last")),
-        ("Very first build", "empty cache", span(P + "first-build"), avg("first-build")),
+    P, M, N = "laptop260-cargo.", "laptop260-on.", "laptop260-today-on."
+    rows = [  # name, sub, keys, whose mbx numbers, colour, words instead of a percentage
+        ("Build a new clone", "today's Aurora", ("new-clone",), N, ACC, None),
+        ("Build a new clone", "needs Aurora #7093, not merged yet", ("new-clone",), M, GOLD, None),
+        ("First edit in that clone", "today's Aurora", ("first-edit",), N, ACC, None),
+        ("Later small edits", "today's Aurora, average of three files", EDITS, N, ACC, "a little slower"),
+        ("Very first build", "today's Aurora, empty cache", ("first-build",), N, ACC, "about the same"),
     ]
-    W, left, maxw, y0, bh = 900, 262, 370, 112, 22
+    W, left, maxw, y0, bh = 900, 280, 350, 112, 22
     show = lambda v: mins(round(v))
-    b = [text(24, 36, "mbx against plain Cargo", 18, INK, 600),
-         text(24, 58, "Aurora Viewer on one Windows 11 laptop, 24 Dec 2026. Shorter is better; each pair of bars has its own scale.", 12.5, QUIET)]
-    for x, name, col in [(24, "mbx", GOLD), (100, "Plain Cargo", GREY)]:
+    b = [text(24, 36, "mbx 2.6.0 against plain Cargo", 18, INK, 600),
+         text(24, 58, "Aurora Viewer on one Windows 11 laptop, 25 and 26 Dec 2026. Shorter is better; each pair of bars has its own scale.", 12.5, QUIET)]
+    x = 24
+    for name, col in [("mbx, today's Aurora", ACC), ("mbx, with our Aurora patch", GOLD), ("Plain Cargo", GREY)]:
         b.append(f'<rect x="{x}" y="76" width="12" height="12" rx="2" fill="{col}"/>')
-        b.append(text(x + 18, 87, name, 12.5, INK))
+        b.append(text(x + 18, 87, name, 12.5, INK)); x += 18 + len(name) * 7 + 24
     y = y0
-    pc = lambda v, base: (lambda p: f"\u2212{-p} %" if p < 0 else f"+{p} %")(round((v / base - 1) * 100))
-    for name, sub, (plain, _), (lo, hi) in rows:
-        b.append(text(24, y + 16, name, 14.5, INK, 600))
-        b.append(text(24, y + 34, sub, 12, QUIET))
-        k = maxw / max(plain, hi)
-        b.append(hbar(left, y, max(3, lo * k), bh, GOLD, f"mbx: {show(lo)}"))
-        if (hi - lo) * k > 6:
-            b.append(hbar(left + lo * k, y, (hi - lo) * k, bh, GOLD, f"up to {show(hi)}", True))
-        b.append(text(left + max(3, hi * k) + 8, y + 16, show(lo) if hi == lo else f"{show(lo).removesuffix(' s')} to {show(hi)}", 12.5, INK, 600))
+    for name, sub, keys, who, col, say in rows:
+        plain, v = MEAN(P, keys), MEAN(who, keys)
+        b.append(text(24, y + 16, name, 14.5, INK, 600)); b.append(text(24, y + 34, sub, 12, QUIET))
+        k = maxw / max(plain, v)
+        b.append(hbar(left, y, max(3, v * k), bh, col, f"mbx: {show(v)}"))
+        b.append(text(left + max(3, v * k) + 8, y + 16, show(v), 12.5, INK, 600))
         b.append(hbar(left, y + bh + 4, plain * k, 12, GREY, f"Plain Cargo: {show(plain)}"))
         b.append(text(left + plain * k + 8, y + bh + 14, show(plain), 12, QUIET))
-        near = abs(hi / plain - 1) < .03
-        change = "about the same" if near else pc(hi, plain) if pc(lo, plain) == pc(hi, plain) or hi < plain else f"{pc(lo, plain)} to {pc(hi, plain)}"
-        change = "a little slower" if name == "Very first build" else change  # one run; plain Cargo itself varied by 5 %
-        b.append(text(W - 24, y + 16, change, 14, QUIET if near else STATUS["done"] if hi < plain else STATUS["wait"], 700, anchor="end"))
+        p = round((v / plain - 1) * 100)
+        change = say or ("about the same" if abs(v / plain - 1) < .04 else f"\u2212{-p} %" if p < 0 else f"+{p} %")
+        b.append(text(W - 24, y + 16, change, 14, QUIET if change == "about the same" else STATUS["done"] if v < plain else STATUS["wait"], 700, anchor="end"))
         y += bh + 38
     b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 16}" stroke="{AXIS}"/>')
-    b.append(text(24, y + 8, "Mostly one run per number, all on the same day: differences of a few seconds are not certain.", 11.5, QUIET))
-    b.append(text(24, y + 26, "mbx main 476479e, 22 commits before 2.6.0, with its two optional settings; Aurora with our patch (#7093) on both sides.", 11.5, QUIET))
-    save("at-a-glance.svg", svg(W, y + 44, b, "mbx against plain Cargo"))
+    b.append(text(24, y + 8, "One to three runs per number. mbx as our script sets it up. Later edits: 1 to 3 s longer than plain Cargo, file by file (section 4).", 11.5, QUIET))
+    save("at-a-glance.svg", svg(W, y + 26, b, "mbx 2.6.0 against plain Cargo"))
 
 
-# 0a. The same laptop, three ways: with and without the extra setting.
+# 0a. The same laptop: today's Aurora, and Aurora with our patch.
 def laptop_steps():
-    ways = [("laptop-cargo.", "Plain Cargo", GREY), ("laptop-default.", "mbx, setting off", GOLD), ("laptop-main.", "mbx, as our script sets it up", ACC)]
-    rows = [("Build a new clone", "of a commit built before", ["new-clone"]), ("First edit in that clone", "here the setting matters", ["first-edit"]),
-            ("Later small edits", "average of three files", ["edit-1", "edit-2", "edit-3"]), ("Commit, then edit", "one changed file", ["commit-edit"]),
-            ("A clone 11 commits newer", "", ["newer-clone"]), ("Very first build", "empty cache", ["first-build"])]
-    runs = lambda w, keys: [v for k in keys for v in DATA["measurements"][w + k]["runs"]]
-    mean = lambda w, keys: sum(runs(w, keys)) / len(runs(w, keys))
+    ways = [("laptop260-cargo.", "Plain Cargo", GREY), ("laptop260-today-on.", "mbx, today's Aurora", ACC), ("laptop260-on.", "mbx, needs Aurora #7093 (not merged yet)", GOLD)]
+    rows = [("Build a new clone", "of a commit built before", ["new-clone"]), ("First edit in that clone", "one changed file", ["first-edit"]),
+            ("Later small edits", "average of three files", EDITS), ("Commit, then edit", "one changed file", ["commit-edit"]),
+            ("A clone 10 commits newer", "", ["newer-clone"]), ("Very first build", "empty cache", ["first-build"])]
+    have = lambda w, keys: all(w + k in DATA["measurements"] for k in keys)
     W, left, maxw, y0, bh = 900, 262, 470, 112, 16
-    b = [text(24, 36, "All steps on the laptop, with fast first edits off and on", 18, INK, 600),
-         text(24, 58, "Aurora Viewer, Windows 11, 24 Dec 2026. Shorter is better; each group has its own scale.", 12.5, QUIET)]
+    b = [text(24, 36, "All steps on the laptop with mbx 2.6.0", 18, INK, 600),
+         text(24, 58, "Aurora Viewer, Windows 11, 25 and 26 Dec 2026. Shorter is better; each group has its own scale.", 12.5, QUIET)]
     x = 24
     for _, name, col in ways:
         b.append(f'<rect x="{x}" y="76" width="12" height="12" rx="2" fill="{col}"/>')
-        b.append(text(x + 18, 87, name, 12.5, INK)); x += 18 + len(name) * 7 + 28
+        b.append(text(x + 18, 87, name, 12.5, INK)); x += 18 + len(name) * 7 + 24
     y = y0
     for name, sub, keys in rows:
-        k = maxw / max(mean(w, keys) for w, _, _ in ways)
+        k = maxw / max(MEAN(w, keys) for w, _, _ in ways if have(w, keys))
         b.append(text(24, y + 18, name, 14.5, INK, 600)); b.append(text(24, y + 36, sub, 12, QUIET))
         for w, label, col in ways:
-            v = mean(w, keys)
+            if not have(w, keys):
+                b.append(text(left + 8, y + 13, "not run", 12.5, QUIET)); y += bh + 5; continue
+            v = MEAN(w, keys)
             b.append(hbar(left, y, max(3, v * k), bh, col, f"{label}: {mins(round(v))}"))
-            b.append(text(left + max(3, v * k) + 8, y + 13, mins(round(v)), 12.5, INK if w != "laptop-cargo." else QUIET, 600 if w != "laptop-cargo." else 400))
+            b.append(text(left + max(3, v * k) + 8, y + 13, mins(round(v)), 12.5, INK if col != GREY else QUIET, 600 if col != GREY else 400))
             y += bh + 5
         y += 19
     b.append(f'<line x1="{left}" x2="{left}" y1="{y0 - 8}" y2="{y - 14}" stroke="{AXIS}"/>')
-    b.append(text(24, y + 8, "Mostly one run per number; where there are two or three, their mean. The table below has every run.", 11.5, QUIET))
-    b.append(text(24, y + 26, "mbx main 476479e, 22 commits before 2.6.0; Aurora with our patch (#7093) everywhere.", 11.5, QUIET))
-    save("laptop-steps.svg", svg(W, y + 44, b, "Aurora Viewer on a laptop: plain Cargo against mbx"))
+    b.append(text(24, y + 8, "One to three runs per number; bars show their mean, the table below every range. mbx as our script sets it up.", 11.5, QUIET))
+    b.append(text(24, y + 26, "First build: other programs used more of the PC while plain Cargo ran, so do not read a gain into it.", 11.5, QUIET))
+    save("laptop-steps.svg", svg(W, y + 44, b, "Aurora Viewer on a laptop: plain Cargo against mbx 2.6.0"))
 
 
 # 0b. On a Mac with mbx 2.6.0: today's Aurora, and Aurora with our patch. Two runs: the bar ends at the slower one.
@@ -318,13 +317,13 @@ def final_benchmark():
     save("final-benchmark.svg", svg(W, y0 + 3 * step + 36, b, title))
 
 
-# 3. Tools compared. Source: the tool test of 18 Dec (older Aurora commit, busy PC); mbx: the laptop comparison of 24 Dec, with our Aurora patch.
+# 3. Tools compared. Source: the tool test of 18 Dec (older Aurora commit, busy PC); mbx: 2.6.0 on the laptop, 26 Dec, with our Aurora patch.
 def tools_compared():
-    pct = lambda k: (lambda r: sum(r) / len(r) / one("laptop-cargo." + k) * 100)(DATA["measurements"]["laptop-main." + k]["runs"])
-    same = one("laptop-default.no-change")
+    pct = lambda k: MEAN("laptop260-on.", [k]) / MEAN("laptop260-cargo.", [k]) * 100
+    same = MEAN("laptop260-on.", ["no-change"])
     rows = [  # name, sub, first build %, second clone %, no-change rebuild seconds (label)
         *[(r["name"], r["when"] + ", desktop", r["first"], r["clone"], (r["same"], r["same_label"])) for r in DATA["tool_test"]],
-        ("mbx", "24 Dec, laptop", round(pct("first-build")), round(pct("new-clone"), 1), (same, f"{same:.1f} s")),
+        ("mbx 2.6.0", "26 Dec, laptop", round(pct("first-build")), round(pct("new-clone")), (same, f"{same:.1f} s")),
     ]
     W, left, pw, gap, y0, step = 940, 230, 200, 30, 112, 44
     title = "A second clone: mbx reuses nearly everything"
@@ -352,7 +351,7 @@ def tools_compared():
             b.append(text(x + w + 6, y + 16, lab, 12.5))
     yb = y0 + len(rows) * step
     b.append(text(24, yb + 16, "Two different tests: each row compares with plain Cargo in its own test. 18 Dec: older Aurora, a busy PC.", 11.5, QUIET))
-    b.append(text(24, yb + 34, "24 Dec: mbx main, 22 commits before 2.6.0, and Aurora with our patch (#7093). All three will be measured again on the laptop.", 11.5, QUIET))
+    b.append(text(24, yb + 34, f"26 Dec: Aurora with our patch (#7093, not merged yet); without it mbx's second clone took {round(MEAN('laptop260-today-on.', ['new-clone']) / MEAN('laptop260-cargo.', ['new-clone']) * 100)}%. The other two will be measured again.", 11.5, QUIET))
     save("tools-compared.svg", svg(W, yb + 54, b, title))
 
 
@@ -532,16 +531,16 @@ def journey_overview():
               [L("#1261", mpr(1261)), ", ", L("#1262", mpr(1262)), ", ", L("#1270", mpr(1270))]], [L("released in v2.5.0", rel("v2.5.0"))]),
             (2, R, "done", "Two fixes in Aurora", [[L("#6898", apr(6898)), " shaders, ", L("#6940", apr(6940)), " skins"]], "merged 21 Dec"),
             (3, Lx, "done", "Both bugs fixed in mbx", [fix((mis, 1306), [1320, 1333]), fix((mis, 1307), [1327])], [L("released in v2.6.0", rel("v2.6.0"))]),
-            (3, R, "wait", "The 22 s second clone", [["it needed the bug ", L("#1306", mis(1306))], "and is withdrawn"], "honest: 14 to 16 s, laptop"),
+            (3, R, "wait", "The 22 s second clone", [["it needed the bug ", L("#1306", mis(1306))], "and is withdrawn"], "honest: 14 s, with our patch"),
             (4, Lx, "done", "All five are in mbx 2.6.0",
              [[L("#1312", mpr(1312)), ", ", L("#1314", mpr(1314)), ", ", L("#1316", mpr(1316)), ","], [L("#1319", mpr(1319)), ", ", L("#1321", mpr(1321))]],
              [L("released in v2.6.0", rel("v2.6.0"))]),
             (4, R, "done", "Four more reports followed", [[L("#1330", mis(1330)), ", ", L("#1334", mis(1334)), ","], [L("#1335", mis(1335)), ", ", L("#1339", mis(1339))]], "all four fixed"),
             (5, Lx, "done", "All five fixed in mbx 2.6.0",
              [[L("#1346", mpr(1346)), ", ", L("#1347", mpr(1347)), ", ", L("#1350", mpr(1350)), ","], [L("#1352", mpr(1352)), ", ", L("#1353", mpr(1353)), ", ", L("#1360", mpr(1360))]], [L("released in v2.6.0", rel("v2.6.0"))]),
-            (5, R, "done", "Build after a commit", ["371 s before the fixes,", ["47 s now, with ", L("#1353", mpr(1353)), " on"]], "timed 24 Dec, laptop"),
+            (5, R, "done", "Build after a commit", ["371 s before the fixes,", ["about 50 s now, with ", L("#1353", mpr(1353)), " on"]], "timed with 2.6.0, laptop"),
             (6, Lx, "done", "In mbx", ["release 2.6.0 is out, with the", "fixes for our reports to 24 Dec"], [L("released in v2.6.0", rel("v2.6.0"))]),
-            (6, R, "wait", "In Aurora", [["our patch ", L("#7093", apr(7093))], "then time 2.6.0 on the laptop"], "waiting for a review slot")]
+            (6, R, "wait", "In Aurora", [["our patch ", L("#7093", apr(7093))], "new clones in 14 s with it"], "waiting for a review slot")]
     sides = [(trunk[k], N(x, y0 + k * step, sw, h, st, hd, ln, tg)) for k, x, st, hd, ln, tg in side]
     heads = [text(Lx, 196, "In mbx", 13, QUIET, 600), text(R, 196, "In Aurora, and our own tests", 13, QUIET, 600)]
     links = [(p, trunk[0])] + [(a, z) for a, z in zip(trunk, trunk[1:])] + sides
@@ -608,7 +607,7 @@ def journey_after():
     xs, w, ys, h = [24, 241, 458, 675], 201, [188, 326, 464], 100
     a = [N(xs[0], ys[0], w, h, "off", "Second clone in 22 s", ["possible only because it", "reused another clone's files"], "withdrawn 22 Dec"),
          N(xs[0], ys[1], w, h, "done", "Without the bug", ["about 9 min: two Aurora build", "scripts write the clone's folder"], "corrected 22 Dec"),
-         N(xs[0], ys[2], w, h, "wait", "With our Aurora patch", ["14 to 16 s on the laptop;", "plain Cargo 10 min 20 s"], ["in review: ", L("#7093", apr(7093))])]
+         N(xs[0], ys[2], w, h, "wait", "With our Aurora patch", ["14 s on the laptop;", "plain Cargo 11 min 2 s"], ["in review: ", L("#7093", apr(7093))])]
     b = [N(xs[1], ys[0], w, h, "done", "Wrong file restored", [[L("#1306", mis(1306)), " \u00b7 Windows: another"], "clone's translation list"], ["fixed in ", L("#1320", mpr(1320))], mis(1306)),
          N(xs[1], ys[1], w, h, "done", "Short names, left over", ["aws-lc-sys still got the first", "clone's folder (MYPROJ~1)"], ["fixed in ", L("#1333", mpr(1333))], mpr(1333)),
          N(xs[1], ys[2], w, h, "done", "Checked on our PC", ["small project, 2 drives, 19", "builds: every path was right"], "passed 23 Dec")]
@@ -700,7 +699,7 @@ def journey_left():
          N(xs[0], ys[1], w, h, "done", [L("#1360", mpr(1360)), " \u00b7 build after a commit"], [["for ", L("#1357", mis(1357)), ": keeps the state in"], "programs with harmless assembly"], "in 2.6.0", mpr(1360)),
          N(xs[0], ys[2], w, h, "done", [L("#1353", mpr(1353)), " \u00b7 first edits"], ["the state is stored once, with", "the unedited build"], "in 2.6.0", mpr(1353))]
     o = [N(xs[1], ys[0], w, h, "done", "The install command", ["downloads the official release 2.6.0,", "nothing to compile"], "ready"),
-         N(xs[1], ys[2], w, h, "wait", "Time Aurora again", ["with 2.6.0, and the newest sccache, kache;", "small edits in three rounds"], "running, on the laptop"),
+         N(xs[1], ys[2], w, h, "wait", "Time Aurora again", ["build times with 2.6.0: done; next:", "tests, disk, newest sccache, kache"], "running, on the laptop"),
          N(xs[1], ys[1], w, h, "wait", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["behind the fast clone: two build", "scripts stop writing the clone's folder"], "waiting for a review slot", apr(7093))]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed"], "needs a moderator", WINGET),
          N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "waiting for a review slot", apr(6988)),

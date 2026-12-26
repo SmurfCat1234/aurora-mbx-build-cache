@@ -1671,6 +1671,465 @@
    "aurora": "fb41c9d61",
    "date": "2026-12-26",
    "note": "warm, fanless machine; in the clone that was built first"
+  },
+  "laptop260-cargo.first-build": {
+   "runs": [730.6],
+   "what": "Very first build, empty cache",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo)",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 6.7 %"
+  },
+  "laptop260-cargo.new-clone": {
+   "runs": [665.84, 657.67],
+   "what": "New clone of the same commit: build",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo)",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 3.4 %, 2.0 %"
+  },
+  "laptop260-cargo.first-edit": {
+   "runs": [41.85],
+   "what": "New clone of the same commit: first edit",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo)",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 5.3 %"
+  },
+  "laptop260-cargo.newer-clone": {
+   "runs": [640.0],
+   "what": "New clone, 10 commits newer: build",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo)",
+   "aurora": "126d76aed with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %"
+  },
+  "laptop260-off.first-build": {
+   "runs": [702.18],
+   "what": "Very first build, empty cache",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %"
+  },
+  "laptop260-off.new-clone": {
+   "runs": [395.89, 399.8],
+   "what": "New clone of the same commit: build",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %, 0.9 %"
+  },
+  "laptop260-off.first-edit": {
+   "runs": [43.29],
+   "what": "New clone of the same commit: first edit",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %"
+  },
+  "laptop260-off.newer-clone": {
+   "runs": [414.1],
+   "what": "New clone, 10 commits newer: build",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "126d76aed with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %"
+  },
+  "laptop260-on.first-build": {
+   "runs": [703.85],
+   "what": "Very first build, empty cache",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.8 %"
+  },
+  "laptop260-on.new-clone": {
+   "runs": [14.21, 14.55],
+   "what": "New clone of the same commit: build",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 1.0 %, 0.7 %"
+  },
+  "laptop260-on.first-edit": {
+   "runs": [51.3],
+   "what": "New clone of the same commit: first edit",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %"
+  },
+  "laptop260-on.newer-clone": {
+   "runs": [416.61],
+   "what": "New clone, 10 commits newer: build",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "126d76aed with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %"
+  },
+  "laptop260-cargo.edit-bars": {
+   "runs": [53.77, 44.59, 47.33],
+   "what": "Later edit, bars.rs",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo)",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 1.0 %, 0.9 %, 1.6 %"
+  },
+  "laptop260-off.edit-bars": {
+   "runs": [60.43, 44.4, 44.18],
+   "what": "Later edit, bars.rs",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %, 0.9 %, 0.9 %"
+  },
+  "laptop260-on.edit-bars": {
+   "runs": [49.93, 44.84, 43.98],
+   "what": "Later edit, bars.rs",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 1.1 %, 0.9 %, 0.9 %"
+  },
+  "laptop260-off.edit-places": {
+   "runs": [44.33, 43.39, 43.26],
+   "what": "Later edit, places.rs",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %, 0.9 %, 0.9 %"
+  },
+  "laptop260-on.edit-places": {
+   "runs": [44.03, 43.94, 43.17],
+   "what": "Later edit, places.rs",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %, 1.0 %, 0.9 %"
+  },
+  "laptop260-cargo.edit-places": {
+   "runs": [41.22, 41.05, 40.71],
+   "what": "Later edit, places.rs",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo)",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.2 %, 1.0 %, 0.9 %"
+  },
+  "laptop260-on.edit-people": {
+   "runs": [80.54, 80.22, 79.32],
+   "what": "Later edit, people.rs",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 1.0 %, 1.0 %, 0.9 %"
+  },
+  "laptop260-cargo.edit-people": {
+   "runs": [76.92, 76.96, 76.54],
+   "what": "Later edit, people.rs",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo)",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %, 1.0 %, 1.0 %"
+  },
+  "laptop260-off.edit-people": {
+   "runs": [79.93, 80.13, 80.19],
+   "what": "Later edit, people.rs",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %, 1.0 %, 0.9 %"
+  },
+  "laptop260-cargo.undo-last": {
+   "runs": [74.75, 75.13],
+   "what": "Undo the last edit",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo)",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 1.0 %, 1.0 %"
+  },
+  "laptop260-off.undo-last": {
+   "runs": [77.93, 77.99],
+   "what": "Undo the last edit",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 1.4 %, 0.9 %"
+  },
+  "laptop260-on.undo-last": {
+   "runs": [78.37, 78.11],
+   "what": "Undo the last edit",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %, 0.9 %"
+  },
+  "laptop260-off.undo-all": {
+   "runs": [3.95, 3.54],
+   "what": "Undo all edits",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.1 %, 0.1 %"
+  },
+  "laptop260-on.undo-all": {
+   "runs": [3.78, 3.58],
+   "what": "Undo all edits",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 1.4 %, 1.3 %"
+  },
+  "laptop260-cargo.undo-all": {
+   "runs": [47.25, 46.9],
+   "what": "Undo all edits",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo)",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %, 1.0 %"
+  },
+  "laptop260-on.no-change": {
+   "runs": [1.56, 1.65],
+   "what": "Nothing changed",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.2 %, 0.1 %"
+  },
+  "laptop260-cargo.no-change": {
+   "runs": [1.19, 1.24],
+   "what": "Nothing changed",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo)",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.2 %, 2.3 %"
+  },
+  "laptop260-off.no-change": {
+   "runs": [1.53, 1.64],
+   "what": "Nothing changed",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.0 %, 2.7 %"
+  },
+  "laptop260-cargo.commit-edit": {
+   "runs": [48.4, 44.86],
+   "what": "Commit, then edit",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo)",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 1.0 %, 1.0 %"
+  },
+  "laptop260-off.commit-edit": {
+   "runs": [136.79, 47.52],
+   "what": "Commit, then edit",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %, 1.0 %"
+  },
+  "laptop260-on.commit-edit": {
+   "runs": [52.15, 48.35],
+   "what": "Commit, then edit",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %, 1.0 %"
+  },
+  "laptop260-off.edit-net": {
+   "runs": [44.16, 44.06],
+   "what": "Edit in the crate aurora-net",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %, 1.0 %"
+  },
+  "laptop260-on.edit-net": {
+   "runs": [44.17, 59.04],
+   "what": "Edit in the crate aurora-net",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 1.0 %, 0.9 %"
+  },
+  "laptop260-cargo.edit-net": {
+   "runs": [42.06, 42.58],
+   "what": "Edit in the crate aurora-net",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo)",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 1.0 %, 1.1 %"
+  },
+  "laptop260-on.edit-render": {
+   "runs": [47.06, 46.09],
+   "what": "Edit in the crate aurora-render",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 1.0 %, 1.0 %"
+  },
+  "laptop260-cargo.edit-render": {
+   "runs": [42.9, 42.2],
+   "what": "Edit in the crate aurora-render",
+   "machine": "laptop",
+   "mbx": "none (plain Cargo)",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 1.0 %, 1.0 %"
+  },
+  "laptop260-off.edit-render": {
+   "runs": [159.17, 49.52],
+   "what": "Edit in the crate aurora-render",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e with #7093, our patch",
+   "date": "2026-12-26",
+   "note": "background CPU 1.0 %, 1.1 %"
+  },
+  "laptop260-today-off.first-build": {
+   "runs": [725.52],
+   "what": "Very first build, empty cache",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e",
+   "date": "2026-12-26",
+   "note": "background CPU 1.4 %"
+  },
+  "laptop260-today-off.new-clone": {
+   "runs": [421.08, 403.58],
+   "what": "New clone of the same commit: build",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e",
+   "date": "2026-12-26",
+   "note": "background CPU 2.1 %, 0.9 %"
+  },
+  "laptop260-today-off.first-edit": {
+   "runs": [45.18],
+   "what": "New clone of the same commit: first edit",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e",
+   "date": "2026-12-26",
+   "note": "background CPU 2.6 %"
+  },
+  "laptop260-today-off.edit-bars": {
+   "runs": [48.39],
+   "what": "Later edit, bars.rs",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e",
+   "date": "2026-12-26",
+   "note": "background CPU 1.0 %"
+  },
+  "laptop260-today-off.edit-places": {
+   "runs": [42.9],
+   "what": "Later edit, places.rs",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %"
+  },
+  "laptop260-today-off.edit-people": {
+   "runs": [78.9],
+   "what": "Later edit, people.rs",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path off",
+   "aurora": "4ee3f799e",
+   "date": "2026-12-26",
+   "note": "background CPU 1.0 %"
+  },
+  "laptop260-today-on.first-build": {
+   "runs": [701.17, 692.02],
+   "what": "Very first build, empty cache",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e",
+   "date": "2026-12-26",
+   "note": "background CPU 0.9 %, 0.2 %"
+  },
+  "laptop260-today-on.first-edit": {
+   "runs": [43.07],
+   "what": "New clone of the same commit: first edit",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e",
+   "date": "2026-12-26",
+   "note": "background CPU 0.2 %"
+  },
+  "laptop260-today-on.new-clone": {
+   "runs": [387.46],
+   "what": "New clone of the same commit: build",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e",
+   "date": "2026-12-26",
+   "note": "background CPU 0.2 %"
+  },
+  "laptop260-today-on.edit-bars": {
+   "runs": [47.76],
+   "what": "Later edit, bars.rs",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e",
+   "date": "2026-12-26",
+   "note": "background CPU 0.1 %"
+  },
+  "laptop260-today-on.edit-places": {
+   "runs": [42.9],
+   "what": "Later edit, places.rs",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e",
+   "date": "2026-12-26",
+   "note": "background CPU 0.2 %"
+  },
+  "laptop260-today-on.edit-people": {
+   "runs": [78.12],
+   "what": "Later edit, people.rs",
+   "machine": "laptop",
+   "mbx": "2.6.0, share_workspace_root and shared_incremental_any_path on",
+   "aurora": "4ee3f799e",
+   "date": "2026-12-26",
+   "note": "background CPU 0.2 %"
   }
  },
  "tool_test": [
@@ -1748,16 +2207,21 @@
    "| *for comparison: nothing killed* | | *14–16 s* |"
   ],
   "main-vs-cargo": [
-   "| Aurora Viewer, laptop | Plain Cargo | mbx, `shared_incremental_any_path` off | mbx, as our script sets it up |",
+   "| Aurora Viewer on the laptop, mbx 2.6.0 | Plain Cargo | mbx, today's Aurora | mbx, needs Aurora #7093 (not merged yet) |",
    "|---|---|---|---|",
-   "| **Build a new clone of a built commit** | {laptop-cargo.new-clone} ({laptop-cargo.new-clone|m}) | **{laptop-default.new-clone|r}** (2 runs) | **{laptop-main.new-clone|r}** (3 runs) |",
-   "| First edit in that clone | {laptop-cargo.first-edit} | {laptop-default.first-edit} | **{laptop-main.first-edit}** |",
-   "| Later edits, three different files | {laptop-cargo.edit-1}, {laptop-cargo.edit-2}, {laptop-cargo.edit-3} | {laptop-default.edit-1}, {laptop-default.edit-2}, {laptop-default.edit-3} | {laptop-main.edit-1}, {laptop-main.edit-2}, {laptop-main.edit-3} |",
-   "| Undo the last of these edits | {laptop-cargo.undo-last} | {laptop-default.undo-last|r} (2 runs) | {laptop-main.undo-last|r} (2 runs) |",
-   "| Undo all edits | no valid time | {laptop-default.undo-all|d} | {laptop-main.undo-all|d} |",
-   "| First edit after a commit | {laptop-cargo.commit-edit} | {laptop-default.commit-edit} | **{laptop-main.commit-edit}** |",
-   "| **Build a new clone, 11 commits newer** | {laptop-cargo.newer-clone} ({laptop-cargo.newer-clone|m}) | **{laptop-default.newer-clone}** ({laptop-default.newer-clone|m}) | **{laptop-main.newer-clone}** ({laptop-main.newer-clone|m}) |",
-   "| Very first build, empty cache | {laptop-cargo.first-build} ({laptop-cargo.first-build|m}) | {laptop-default.first-build} ({laptop-default.first-build|m}) | {laptop-main.first-build|r} (2 runs, up to 11 min 46 s) |"
+   "| **Build a new clone of a built commit** | {laptop260-cargo.new-clone|r} | **{laptop260-today-on.new-clone|r}** | **{laptop260-on.new-clone|r}** |",
+   "| First edit in that clone | {laptop260-cargo.first-edit|r} | {laptop260-today-on.first-edit|r} | {laptop260-on.first-edit|r} |",
+   "| **Build a new clone, 10 commits newer** | {laptop260-cargo.newer-clone|r} | not run | **{laptop260-on.newer-clone|r}** |",
+   "| Later edit, file A (`bars.rs`) | {laptop260-cargo.edit-bars|r} | {laptop260-today-on.edit-bars|r} | {laptop260-on.edit-bars|r} |",
+   "| Later edit, file B (`places.rs`) | {laptop260-cargo.edit-places|r} | {laptop260-today-on.edit-places|r} | {laptop260-on.edit-places|r} |",
+   "| Later edit, file C (`people.rs`) | {laptop260-cargo.edit-people|r} | {laptop260-today-on.edit-people|r} | {laptop260-on.edit-people|r} |",
+   "| Undo the last of these edits | {laptop260-cargo.undo-last|r} | not run | {laptop260-on.undo-last|r} |",
+   "| Undo all edits | {laptop260-cargo.undo-all|r} | not run | **{laptop260-on.undo-all|r}** |",
+   "| Build again, nothing changed | {laptop260-cargo.no-change|r} | not run | {laptop260-on.no-change|r} |",
+   "| First edit after a commit | {laptop260-cargo.commit-edit|r} | not run | {laptop260-on.commit-edit|r} |",
+   "| Edit in a lower crate, `aurora-net` | {laptop260-cargo.edit-net|r} | not run | {laptop260-on.edit-net|r} |",
+   "| Edit in a lower crate, `aurora-render` | {laptop260-cargo.edit-render|r} | not run | {laptop260-on.edit-render|r} |",
+   "| Very first build, empty cache | {laptop260-cargo.first-build|r} | {laptop260-today-on.first-build|r} | {laptop260-on.first-build|r} |"
   ],
   "second-clone": [
    "| Setup | Second clone | Cached / rebuilt | Can you use it? |",
@@ -1855,6 +2319,36 @@
    "| Later edit | {mac260-today-cargo.edit|r} | {mac260-today-on.edit|r} | {mac260-today-off.edit|r} | {mac260-on.edit} | {mac260-off.edit} |",
    "| Commit, then edit | {mac260-today-cargo.commit-edit|r} | {mac260-today-on.commit-edit|r} | {mac260-today-off.commit-edit|r} | **{mac260-on.commit-edit}** | {mac260-off.commit-edit} |",
    "| Very first build, empty cache | {mac260-today-cargo.first-build} ({mac260-today-cargo.first-build|m}) | {mac260-today-on.first-build|r} | {mac260-today-off.first-build|r} | {mac260-on.first-build} | {mac260-off.first-build} |"
+  ],
+  "laptop-24-dec": [
+   "| Aurora Viewer, laptop, 24 Dec | Plain Cargo | mbx, `shared_incremental_any_path` off | mbx, as our script sets it up |",
+   "|---|---|---|---|",
+   "| **Build a new clone of a built commit** | {laptop-cargo.new-clone} ({laptop-cargo.new-clone|m}) | **{laptop-default.new-clone|r}** (2 runs) | **{laptop-main.new-clone|r}** (3 runs) |",
+   "| First edit in that clone | {laptop-cargo.first-edit} | {laptop-default.first-edit} | **{laptop-main.first-edit}** |",
+   "| Later edits, three different files | {laptop-cargo.edit-1}, {laptop-cargo.edit-2}, {laptop-cargo.edit-3} | {laptop-default.edit-1}, {laptop-default.edit-2}, {laptop-default.edit-3} | {laptop-main.edit-1}, {laptop-main.edit-2}, {laptop-main.edit-3} |",
+   "| Undo the last of these edits | {laptop-cargo.undo-last} | {laptop-default.undo-last|r} (2 runs) | {laptop-main.undo-last|r} (2 runs) |",
+   "| Undo all edits | no valid time | {laptop-default.undo-all|d} | {laptop-main.undo-all|d} |",
+   "| First edit after a commit | {laptop-cargo.commit-edit} | {laptop-default.commit-edit} | **{laptop-main.commit-edit}** |",
+   "| **Build a new clone, 11 commits newer** | {laptop-cargo.newer-clone} ({laptop-cargo.newer-clone|m}) | **{laptop-default.newer-clone}** ({laptop-default.newer-clone|m}) | **{laptop-main.newer-clone}** ({laptop-main.newer-clone|m}) |",
+   "| Very first build, empty cache | {laptop-cargo.first-build} ({laptop-cargo.first-build|m}) | {laptop-default.first-build} ({laptop-default.first-build|m}) | {laptop-main.first-build|r} (2 runs, up to 11 min 46 s) |"
+  ],
+  "small-edits": [
+   "| Laptop, mbx 2.6.0, three rounds in turn | Plain Cargo | mbx, both settings off | mbx, as our script sets it up |",
+   "|---|---|---|---|",
+   "| File A (`bars.rs`) | {laptop260-cargo.edit-bars|list} | {laptop260-off.edit-bars|list} | {laptop260-on.edit-bars|list} |",
+   "| File B (`places.rs`) | {laptop260-cargo.edit-places|list} | {laptop260-off.edit-places|list} | {laptop260-on.edit-places|list} |",
+   "| File C (`people.rs`) | {laptop260-cargo.edit-people|list} | {laptop260-off.edit-people|list} | {laptop260-on.edit-people|list} |"
+  ],
+  "setting-on-off": [
+   "| Needs Aurora #7093, not merged yet | Both settings off | Both on, as our script sets it up | Plain Cargo |",
+   "|---|---|---|---|",
+   "| **Build a new clone, Windows laptop** | {laptop260-off.new-clone|r} | **{laptop260-on.new-clone|r}** | {laptop260-cargo.new-clone|r} |",
+   "| First edit in that clone | {laptop260-off.first-edit|r} | {laptop260-on.first-edit|r} | {laptop260-cargo.first-edit|r} |",
+   "| First edit after a commit: the first time in a clone, then again | {laptop260-off.commit-edit|list} | **{laptop260-on.commit-edit|list}** | {laptop260-cargo.commit-edit|list} |",
+   "| Edit in the lower crate `aurora-render`: the first time, then again | {laptop260-off.edit-render|list} | **{laptop260-on.edit-render|list}** | {laptop260-cargo.edit-render|list} |",
+   "| **Build a new clone, Mac (M4)** | {mac260-off.new-clone|r} | **{mac260-on.new-clone|r}** | not run |",
+   "| First edit in that clone, Mac | {mac260-off.first-edit} | {mac260-on.first-edit} | not run |",
+   "| First edit after a commit in that clone, Mac | {mac260-off.commit-edit} | **{mac260-on.commit-edit}** | not run |"
   ]
  }
 }

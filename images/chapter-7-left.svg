@@ -45,8 +45,8 @@
 <g class="node">
 <rect class="box" x="316" y="402" width="268" height="100" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/>
 <text x="329.0" y="425.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>Time Aurora again</tspan></text>
-<text x="329.0" y="444.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>with 2.6.0, and the newest sccache, kache;</tspan></text>
-<text x="329.0" y="460.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>small edits in three rounds</tspan></text>
+<text x="329.0" y="444.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>build times with 2.6.0: done; next:</tspan></text>
+<text x="329.0" y="460.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>tests, disk, newest sccache, kache</tspan></text>
 <g transform="translate(336.0 486.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
 <text x="348.0" y="490.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>running, on the laptop</tspan></text>
 </g>

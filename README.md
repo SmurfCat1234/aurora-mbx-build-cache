@@ -504,8 +504,11 @@ Then open a **new** terminal and build as usual. **The same command installs, up
 
 **mbx does not make small edits faster. These two things are about Aurora's own build, and work with or without mbx:**
 
-1. **Use a current Aurora: nothing to set up.** Since 21 Dec its normal `cargo build` skips a slow optimisation step (link-time optimisation, [#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879)). According to Aurora's own measurements a one-line edit went from 139–152 s to 42 s on a 6-core Ryzen, and from 70 s to 25 s on an Apple M2. If your branch is older, merge Aurora's `main` into it.
-2. **Optional: switch off the optimisation of the app itself.** Aurora does not do this by default; it builds its own code lightly optimised (`opt-level = 1`). This command changes that for your build only, without editing any file:
+1. **Use a current Aurora: nothing to set up.** Its normal `cargo build` now skips a slow optimisation step (link-time optimisation, `lto = "off"`).
+   - **Where it comes from:** Aurora pull request [#6879](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6879), opened on 20 Dec by another Aurora contributor and merged on 21 Dec. It is not our change; we tested it on Windows before the merge.
+   - **What it brought for a one-line edit:** 70 s → 25 s on an Apple M2 (measured by its author), and 139–152 s → 42 s on our 6-core Ryzen desktop. The viewer from such a build runs 5 to 7 % slower; releases are not affected.
+   - **Is your branch from before 21 Dec?** Merge Aurora's `main` into it.
+2. **Optional: switch off the optimisation of the app itself.** Aurora does not do this by default, and no pull request we know of proposes it: at least since 27 Nov it builds its own code lightly optimised (`opt-level = 1`). This command changes that for your build only, without editing any file:
 
 ```sh
 cargo build -p aurora-viewer --config "profile.dev.package.aurora-viewer.opt-level=0"

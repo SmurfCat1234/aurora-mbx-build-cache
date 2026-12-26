@@ -741,7 +741,7 @@ jobs:
           sh install/unix.sh --with-fixes --no-fast-first-edit; [ "$(both)" = "false false" ]
           sh install/unix.sh --with-fixes; [ "$(both)" = "false false" ]
           sh install/unix.sh --with-fixes --fast-first-edit; [ "$(both)" = "true true" ]
-          mkdir old-rust; printf '#!/bin/sh\necho "rustc 1.99.0 (test)"\n' > old-rust/rustc; chmod +x old-rust/rustc
+          mkdir old-rust; printf '#!/bin/sh\n[ "$1" != --version ] || { echo "rustc 1.99.0 (test)"; exit; }\nexec "%s" "$@"\n' "$(command -v rustc)" > old-rust/rustc; chmod +x old-rust/rustc
           off; PATH=$PWD/old-rust:$PATH sh install/unix.sh --with-fixes | tee out.txt; grep -q "need Rust 1.100" out.txt
           case "$(both)" in *true*) echo "on with an old Rust"; exit 1 ;; esac
       - name: --btrfs-volume - a systemd unit, fstab untouched, clones share blocks, and --remove-btrfs-volume leaves nothing

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 612" width="900" height="612" role="img" aria-label="1 · Choosing a cache tool (18 Dec)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 590" width="900" height="590" role="img" aria-label="1 · Choosing a cache tool (18 Dec)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>1 · Choosing a cache tool (18 Dec)</title>
 <style>a{cursor:pointer}.lk{text-decoration:underline dotted #a3aec4}a:hover .lk,.lk:hover{fill:#bcd7ff;text-decoration:underline solid #bcd7ff}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:stroke-width .15s}.node:hover .box{stroke-width:3}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
-<rect x="0.5" y="0.5" width="899" height="611" rx="6" fill="#3a4358" stroke="#566180"/>
+<rect x="0.5" y="0.5" width="899" height="589" rx="6" fill="#3a4358" stroke="#566180"/>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a3aec4"/></marker></defs>
 <text x="24.0" y="36.0" font-size="17" fill="#f6f8fc" font-weight="600" text-anchor="start">1 · Choosing a cache tool (18 Dec)</text>
 <text x="24.0" y="58.0" font-size="12.5" fill="#c0c9d9" font-weight="400" text-anchor="start">Eight candidates; installing the chosen one turned up three small things to fix. Underlined words are links.</text>
@@ -23,24 +23,24 @@
 <g class="node">
 <a href="https://github.com/mozilla/sccache" xlink:href="https://github.com/mozilla/sccache" target="_blank" rel="noopener"><title>https://github.com/mozilla/sccache</title><rect class="box" x="24" y="186" width="160" height="106" rx="10" fill="#4d282d" stroke="#efaaa5" stroke-width="1.5" stroke-dasharray="5 4"/></a>
 <text x="37.0" y="209.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><a href="https://github.com/mozilla/sccache" xlink:href="https://github.com/mozilla/sccache" target="_blank" rel="noopener"><tspan class="lk">sccache</tspan></a></text>
-<text x="37.0" y="228.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>2nd clone 52 min</tspan></text>
-<text x="37.0" y="244.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>vs 49 min no cache</tspan></text>
+<text x="37.0" y="228.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>reused nothing in</tspan></text>
+<text x="37.0" y="244.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>a second clone</tspan></text>
 <g transform="translate(44.0 276.0)"><circle r="7" fill="#efaaa5"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-2.5 -2.5L2.5 2.5M2.5 -2.5L-2.5 2.5"/></g></g>
-<text x="56.0" y="280.0" font-size="12" fill="#efaaa5" font-weight="600" text-anchor="start"><tspan>little gain</tspan></text>
+<text x="56.0" y="280.0" font-size="12" fill="#efaaa5" font-weight="600" text-anchor="start"><tspan>no gain</tspan></text>
 </g>
 <g class="node">
 <a href="https://github.com/kunobi-ninja/kache" xlink:href="https://github.com/kunobi-ninja/kache" target="_blank" rel="noopener"><title>https://github.com/kunobi-ninja/kache</title><rect class="box" x="194" y="186" width="160" height="106" rx="10" fill="#4d282d" stroke="#efaaa5" stroke-width="1.5" stroke-dasharray="5 4"/></a>
 <text x="207.0" y="209.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><a href="https://github.com/kunobi-ninja/kache" xlink:href="https://github.com/kunobi-ninja/kache" target="_blank" rel="noopener"><tspan class="lk">kache</tspan></a></text>
-<text x="207.0" y="228.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>2nd clone 26 min</tspan></text>
+<text x="207.0" y="228.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>faster second clone,</tspan></text>
 <text x="207.0" y="244.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>no-change rebuild 2 min</tspan></text>
 <g transform="translate(214.0 276.0)"><circle r="7" fill="#efaaa5"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-2.5 -2.5L2.5 2.5M2.5 -2.5L-2.5 2.5"/></g></g>
 <text x="226.0" y="280.0" font-size="12" fill="#efaaa5" font-weight="600" text-anchor="start"><tspan>slower rebuilds</tspan></text>
 </g>
 <g class="node">
 <a href="https://github.com/jdx/mr-boxington" xlink:href="https://github.com/jdx/mr-boxington" target="_blank" rel="noopener"><title>https://github.com/jdx/mr-boxington</title><rect class="box" x="364" y="186" width="160" height="106" rx="10" fill="#154a2c" stroke="#6fdc93" stroke-width="1.5"/></a>
-<text x="377.0" y="209.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington" xlink:href="https://github.com/jdx/mr-boxington" target="_blank" rel="noopener"><tspan class="lk">mbx</tspan></a><tspan> 2.2.0</tspan></text>
-<text x="377.0" y="228.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>2nd clone 40 min</tspan></text>
-<text x="377.0" y="244.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>no-change rebuild 24 s</tspan></text>
+<text x="377.0" y="209.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><a href="https://github.com/jdx/mr-boxington" xlink:href="https://github.com/jdx/mr-boxington" target="_blank" rel="noopener"><tspan class="lk">mbx</tspan></a></text>
+<text x="377.0" y="228.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>all systems, C and C++,</tspan></text>
+<text x="377.0" y="244.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>keeps edits incremental</tspan></text>
 <g transform="translate(384.0 276.0)"><circle r="7" fill="#6fdc93"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
 <text x="396.0" y="280.0" font-size="12" fill="#6fdc93" font-weight="600" text-anchor="start"><tspan>chosen</tspan></text>
 </g>
@@ -83,10 +83,9 @@
 </g>
 <g class="node">
 <rect class="box" x="194" y="484" width="500" height="66" rx="10" fill="#154a2c" stroke="#6fdc93" stroke-width="1.5"/>
-<text x="207.0" y="507.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>mbx after that: 2.2.0 → 2.5.1 by 21 Dec</tspan></text>
-<text x="207.0" y="526.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>10 changes in it come from our reports; 2nd clone then </tspan><tspan>9 to 11.5 min</tspan></text>
+<text x="207.0" y="507.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>mbx today: 2.6.0 and newer</tspan></text>
+<text x="207.0" y="526.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>has the fixes for our reports; the next chapters show how they came about</tspan></text>
 </g>
-<text x="24.0" y="592.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">Minutes on 18 Dec are from a busy PC and an older Aurora commit: compare them with each other, not with the later numbers.</text>
 <g transform="translate(31.0 566.0)"><circle r="7" fill="#6fdc93"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
 <text x="44.0" y="570.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">done</text>
 <g transform="translate(100.6 566.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>

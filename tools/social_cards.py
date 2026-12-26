@@ -11,7 +11,7 @@ import art
 import data
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CLONE, PLAIN = f'{max(data.runs("laptop-main.new-clone")):.0f} s', data.show('laptop-cargo.new-clone', 'm')
+CLONE, PLAIN = f'{sum(data.runs("laptop-main.new-clone")) / len(data.runs("laptop-main.new-clone")):.0f} s', data.show('laptop-cargo.new-clone', 'm')
 NEWER, PNEWER = data.show('laptop-main.newer-clone', 'm'), data.show('laptop-cargo.newer-clone', 'm')
 PROMISE = f'In testing: a new clone builds in {CLONE}, not {PLAIN}; a clone 11 commits newer in {NEWER}, not {PNEWER}.'
 # page: (big text, small line on the picture, description under the title, scene, accent)
@@ -29,6 +29,8 @@ CARDS = {
                     'Set up the mbx build cache on macOS with one command, or by hand. Tested on one Mac (M4), with Aurora build times.', 8, '#f4b676'),
     'platform-support': ('Windows, Linux<br>and macOS', 'What works where, and what differs',
                          'Which mbx features work on Windows, Linux and macOS, and what is still different between them.', 3, '#5488cf'),
+    'older-results': ('Older results', 'With earlier versions of mbx, 18 to 24 Dec',
+                      'Earlier build times of Aurora Viewer with older versions of the mbx build cache, and how the bugs behind them were found.', 4, '#7d86dd'),
     'timeline': ('Timeline of<br>the mbx work', 'Every report, fix and idea, with its status',
                  'Every bug report, fix and idea from our mbx work for Aurora Viewer, in order, with links and the current status.', 5, '#7d86dd'),
 }

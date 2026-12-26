@@ -13,7 +13,7 @@
 <path d="M450.0 534V548.0H450.0V577" fill="none" stroke="#6b778e" stroke-width="1.4" marker-end="url(#arr)"/>
 <g class="node">
 <rect class="box" x="200" y="80" width="500" height="64" rx="10" fill="#fac1bd" stroke="#a9221a" stroke-width="1.5"/>
-<text x="213.0" y="103.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>mbx 2.2.0 cached nothing for Aurora</tspan></text>
+<text x="213.0" y="103.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>At first mbx cached nothing for Aurora</tspan></text>
 <text x="213.0" y="122.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>Aurora&#x27;s build gate is a rustc wrapper, and mbx stepped aside for wrappers</tspan></text>
 </g>
 <g class="node">

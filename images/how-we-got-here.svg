@@ -78,7 +78,7 @@
 <g class="node">
 <rect class="box" x="315" y="912" width="270" height="88" rx="10" fill="#232a38" stroke="#a9b4c8" stroke-width="1.5"/>
 <text x="328.0" y="935.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>7 · What is left</tspan></text>
-<text x="328.0" y="954.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>one Aurora patch, timing 2.6.0</tspan></text>
+<text x="328.0" y="954.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>one Aurora patch, new timings</tspan></text>
 
 <text x="328.0" y="988.0" font-size="12" fill="#a9b4c8" font-weight="600" text-anchor="start"><tspan>today</tspan></text>
 </g>
@@ -138,9 +138,9 @@
 <rect class="box" x="630" y="564" width="246" height="88" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/>
 <text x="643.0" y="587.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>The 22 s second clone</tspan></text>
 <text x="643.0" y="606.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>it needed the bug </tspan><a href="https://github.com/jdx/mr-boxington/issues/1306" xlink:href="https://github.com/jdx/mr-boxington/issues/1306" target="_blank" rel="noopener"><tspan class="lk">#1306</tspan></a></text>
-<text x="643.0" y="622.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>without the bug: 38 to 43 s</tspan></text>
+<text x="643.0" y="622.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>and is withdrawn</tspan></text>
 <g transform="translate(650.0 636.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="662.0" y="640.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>main of 24 Dec, laptop: 14 to 16 s</tspan></text>
+<text x="662.0" y="640.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>honest: 14 to 16 s, laptop</tspan></text>
 </g>
 <g class="node">
 <rect class="box" x="24" y="680" width="246" height="88" rx="10" fill="#154a2c" stroke="#6fdc93" stroke-width="1.5"/>
@@ -186,7 +186,7 @@
 <rect class="box" x="630" y="912" width="246" height="88" rx="10" fill="#5a410b" stroke="#f7c851" stroke-width="1.5"/>
 <text x="643.0" y="935.0" font-size="13.5" fill="#f6f8fc" font-weight="600" text-anchor="start"><tspan>In Aurora</tspan></text>
 <text x="643.0" y="954.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>our patch </tspan><a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" target="_blank" rel="noopener"><tspan class="lk">#7093</tspan></a></text>
-<text x="643.0" y="970.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>then time the 2.6.0 release</tspan></text>
+<text x="643.0" y="970.0" font-size="12" fill="#dbe1ec" font-weight="400" text-anchor="start"><tspan>then time the newest mbx</tspan></text>
 <g transform="translate(650.0 984.0)"><circle r="7" fill="#f7c851"/><g fill="none" stroke="#10151f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
 <text x="662.0" y="988.0" font-size="12" fill="#f7c851" font-weight="600" text-anchor="start"><tspan>waiting for a review slot</tspan></text>
 </g>

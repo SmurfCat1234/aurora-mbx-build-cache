@@ -64,6 +64,6 @@
 <rect class="vbar" x="627.1" y="482" width="7.8" height="16" rx="2" fill="none" stroke="#7db4ff" stroke-width="1.5" stroke-dasharray="4 3"><title>slower round: 5 min 27 s</title></rect>
 <text x="642.9" y="495.0" font-size="12.5" fill="#f6f8fc" font-weight="600" text-anchor="start">5 min 20 s to 5 min 27 s</text>
 <line x1="262" x2="262" y1="104" y2="508" stroke="#a3aec4"/>
-<text x="24.0" y="530.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">Dashed: from the faster to the slower round. In round 2 the owner&#x27;s programs were open, so compare within a round (section 8.4).</text>
+<text x="24.0" y="530.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">Dashed: from the faster to the slower round. In round 2 the owner&#x27;s programs were open, so compare within a round (section 8.3).</text>
 <text x="24.0" y="548.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">mbx main 476479e; Aurora with our patch (#7093) everywhere.</text>
 </svg>

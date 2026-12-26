@@ -36,19 +36,19 @@
 </g>
 <g class="node">
 <rect class="box" x="316" y="122" width="268" height="100" rx="10" fill="#bfe8ca" stroke="#1a6330" stroke-width="1.5"/>
-<text x="329.0" y="145.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>The installer went back</tspan></text>
-<text x="329.0" y="164.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>it built mbx main for a while and now</tspan></text>
-<text x="329.0" y="180.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>takes the release again</tspan></text>
+<text x="329.0" y="145.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>The install command</tspan></text>
+<text x="329.0" y="164.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>builds mbx&#x27;s newest main, or takes</tspan></text>
+<text x="329.0" y="180.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>the release with -Release</tspan></text>
 <g transform="translate(336.0 206.0)"><circle r="7" fill="#1a6330"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 .2L-1 2.7L3.6 -2.5"/></g></g>
-<text x="348.0" y="210.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><tspan>since 2.6.0</tspan></text>
+<text x="348.0" y="210.0" font-size="12" fill="#1a6330" font-weight="600" text-anchor="start"><tspan>ready</tspan></text>
 </g>
 <g class="node">
 <rect class="box" x="316" y="402" width="268" height="100" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/>
 <text x="329.0" y="425.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>Time Aurora again</tspan></text>
-<text x="329.0" y="444.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>main of 24 Dec: a new clone in 14 to 16 s,</tspan></text>
-<text x="329.0" y="460.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>plain Cargo 10 min 20 s (laptop)</tspan></text>
+<text x="329.0" y="444.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>with the newest mbx, sccache and kache,</tspan></text>
+<text x="329.0" y="460.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>small edits in three rounds</tspan></text>
 <g transform="translate(336.0 486.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
-<text x="348.0" y="490.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>next: the 2.6.0 release</tspan></text>
+<text x="348.0" y="490.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>next, on the laptop</tspan></text>
 </g>
 <g class="node">
 <a href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" xlink:href="https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093" target="_blank" rel="noopener"><title>https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093</title><rect class="box" x="316" y="262" width="268" height="100" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/></a>
@@ -61,7 +61,7 @@
 <g class="node">
 <a href="https://github.com/microsoft/winget-pkgs/pull/510776" xlink:href="https://github.com/microsoft/winget-pkgs/pull/510776" target="_blank" rel="noopener"><title>https://github.com/microsoft/winget-pkgs/pull/510776</title><rect class="box" x="608" y="122" width="268" height="100" rx="10" fill="#fbe09a" stroke="#6f4b00" stroke-width="1.5"/></a>
 <text x="621.0" y="145.0" font-size="13.5" fill="#141a26" font-weight="600" text-anchor="start"><tspan>WinGet package </tspan><a href="https://github.com/microsoft/winget-pkgs/pull/510776" xlink:href="https://github.com/microsoft/winget-pkgs/pull/510776" target="_blank" rel="noopener"><tspan class="lk">#510776</tspan></a></text>
-<text x="621.0" y="164.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>validation passed, version 2.2.0</tspan></text>
+<text x="621.0" y="164.0" font-size="12" fill="#2f3848" font-weight="400" text-anchor="start"><tspan>validation passed</tspan></text>
 <g transform="translate(628.0 206.0)"><circle r="7" fill="#6f4b00"/><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -3.4V.3L2.6 1.9"/></g></g>
 <text x="640.0" y="210.0" font-size="12" fill="#6f4b00" font-weight="600" text-anchor="start"><tspan>needs a moderator</tspan></text>
 </g>

@@ -1,5 +1,5 @@
 {
- "about": "The numbers in the result tables and bar charts of the report. runs: seconds (one value per run, or the median where the text says so), or GB where the text says so. Written into README.md by tools/data.py, drawn by tools/make_charts.py.",
+ "about": "The numbers in the result tables and bar charts of the report. runs: seconds (one value per run, or the median where the text says so), or GB where the text says so. Written into README.md and docs/older-results.md by tools/data.py, drawn by tools/make_charts.py.",
  "machines": {
   "desktop": "Windows 11 PC, AMD Ryzen 5 5600X, 64 GB RAM, ReFS Dev Drive, Rust 1.100.0",
   "laptop": "Windows 11 laptop, Intel Core i7-10870H, 40 GB RAM, ReFS Dev Drive, Rust 1.100.0",
@@ -1469,15 +1469,13 @@
  "tool_test": [
   {"name": "No cache", "when": "18 Dec", "first": 100, "clone": 100, "same": 1, "same_label": "1 s"},
   {"name": "sccache", "when": "18 Dec", "first": 80, "clone": 106, "same": 188, "same_label": "188 s"},
-  {"name": "kache", "when": "18 Dec", "first": null, "clone": 53, "same": 122, "same_label": "122 s"},
-  {"name": "mbx 2.2.0", "when": "18 Dec", "first": 86, "clone": 82, "same": 24, "same_label": "24 s"},
-  {"name": "mbx 2.5.1", "when": "20-22 Dec, safe setting", "first": 126, "clone": 92, "same": 11.5, "same_label": "3-12 s"}
+  {"name": "kache", "when": "18 Dec", "first": null, "clone": 53, "same": 122, "same_label": "122 s"}
  ],
  "hits_and_misses": {"Run 4": [14, 10], "Run 5": [16, 44], "Run 6": [51, 10], "Run 7": [59, 1], "20 Dec": [60, 1]},
  "own_disk": {"before": 1130, "after": 234, "separate": 160.5, "shared": 16.4},
  "tables": {
   "tests-clippy": [
-   "| Aurora Viewer, PC 2, one run each | Plain Cargo | mbx main with `shared_incremental_any_path` | |",
+   "| Aurora Viewer, laptop, one run each | Plain Cargo | mbx with `shared_incremental_any_path` | |",
    "|---|---|---|---|",
    "| First clone: compile the tests | {laptop-cargo.tests-first} | {laptop-main.tests-first} | +11 % |",
    "| First clone: clippy after that | {laptop-cargo.clippy-first} | {laptop-main.clippy-first} | +15 % |",
@@ -1496,7 +1494,7 @@
    "| *for comparison: nothing killed* | | *14–16 s* |"
   ],
   "main-vs-cargo": [
-   "| Aurora Viewer, second PC | Plain Cargo | mbx main | mbx main with `shared_incremental_any_path` |",
+   "| Aurora Viewer, laptop | Plain Cargo | mbx | mbx with `shared_incremental_any_path` |",
    "|---|---|---|---|",
    "| **Build a new clone of a built commit** | {laptop-cargo.new-clone} ({laptop-cargo.new-clone|m}) | **{laptop-default.new-clone|r}** (2 runs) | **{laptop-main.new-clone|r}** (3 runs) |",
    "| First edit in that clone | {laptop-cargo.first-edit} | {laptop-default.first-edit} | **{laptop-main.first-edit}** |",
@@ -1517,7 +1515,7 @@
    "| mbx with our own versions of both Windows fixes ([our fork](https://github.com/SmurfCat1234/mr-boxington), now retired), Dev Drive | {fork.second-clone} | 310 / 6 | no, the official fixes replace it |",
    "| The same, clone on a normal NTFS drive | {fork.second-clone-ntfs|list} | 293 / 23 | no, the same |",
    "| The same on a Dev Drive, plus the first version of our Aurora patch ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), open) | {fork-patch.second-clone|list}; {fork-patch.second-clone-busy|list} on a busy PC | 315 / 1 | not yet |",
-   "| **mbx's main branch of 22 Dec, Aurora unchanged**, Dev Drive, `share_workspace_root` on | **{main.second-clone}** ({main-shared.second-clone} with incremental state shared) | 56 / 6 | **nearly: [our script](#7-install-and-use) installs 2.6.0,** which has these fixes, and turns that setting on with `-FastFirstEdit` |",
+   "| **mbx's main branch of 22 Dec, Aurora unchanged**, Dev Drive, `share_workspace_root` on | **{main.second-clone}** ({main-shared.second-clone} with incremental state shared) | 56 / 6 | yes: [our script](../README.md#7-install-and-use) installs an mbx with these fixes and turns that setting on with `-FastFirstEdit` |",
    "| The same, clone on a normal NTFS drive | {main-shared.second-clone-ntfs} with incremental state shared; no valid time without | 56 / 6 | yes, the same |",
    "| **mbx's main branch of 22 Dec, plus our Aurora patch**, Dev Drive | **{patch.second-clone|list}** | 61 / 1 | not yet, [in testing](#the-road-back-to-22-seconds) |",
    "| The same, clones on a normal NTFS drive | {patch.second-clone-ntfs|list}; {patch.second-clone-ntfs-slow} once | 61 / 1 | not yet |",
@@ -1578,11 +1576,10 @@
    "| **Commit, then edit** | **{fix1352.commit-edit|d}** | **{ourfix.commit-edit|d}** |"
   ],
   "extra-disk": [
-   "| Extra disk for a second clone, before any edit | Used | Against plain Cargo |",
+   "| Extra disk for a new clone, before any edit | Used | Against plain Cargo |",
    "|---|---|---|",
    "| Plain Cargo | {plain.extra-disk|gb} | |",
-   "| Safe Windows setting (measured with a test build) | {safe.extra-disk|gb} | −27 to −35 % |",
-   "| **mbx main + our Aurora patch (in testing)** | **{patch.extra-disk|gb}** | **−95 % or more** |"
+   "| **mbx with our Aurora patch** | **{patch.extra-disk|gb}** | **−95 % or more** |"
   ],
   "mac": [
    "| Aurora Viewer on a Mac (M4), two rounds | Plain Cargo | mbx, as the script sets it up | mbx with `--fast-first-edit` |",

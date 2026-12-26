@@ -14,7 +14,7 @@ The steps below are what it does, for doing it by hand.
 
 ## Steps
 
-1. **Install mbx.** Take the newest official release, 2.6.0 or later ([why](../README.md#which-mbx-you-get)). **Microsoft Defender may block mbx** (seen on our own PC on 24 Dec with self-built files, and by another user with an older release, [details](../README.md#62-known-problems)). A release probably has a lower risk, not none. With Scoop (its package can lag behind a new release):
+1. **Install mbx.** The script builds the newest official main ([why](../README.md#which-mbx-you-get)); by hand that is `cargo install --git https://github.com/jdx/mr-boxington --branch main --locked mbx`. Or take the newest release, 2.6.0 or later, as shown below. **Microsoft Defender may block mbx** (seen on our own PC on 24 Dec with self-built files, and by another user with an older release, [details](../README.md#62-known-problems)). A release probably has a lower risk, not none. With Scoop (its package can lag behind a new release):
    ```powershell
    scoop install mr-boxington
    ```
@@ -38,7 +38,6 @@ The steps below are what it does, for doing it by hand.
    ```toml
    cache_dir = 'R:\mbx'
    wrap_existing_wrapper = true
-   # build_script_execution = false   # remove the first # ONLY with 2.5.1 or older (#1306), not with 2.6.0
    [gc]
    max_total_size = "200GiB"
    [target]
@@ -77,14 +76,13 @@ max_total_size = "200GiB"
 max_age = "14d"
 ```
 
-Two more, which our desktop PC has had on since 24 Dec: `share_workspace_root = true` and `shared_incremental_any_path = true`. They pay off once Aurora has our patch, and the second one needs mbx 2.6.0 ([what they do](../README.md#fast-first-edits-in-new-clones)). With 2.5.1 or older leave both off.
+Two more, which our desktop PC has had on since 24 Dec: `share_workspace_root = true` and `shared_incremental_any_path = true`. They pay off once Aurora has our patch, and the second one needs mbx 2.6.0 ([what they do](../README.md#fast-first-edits-in-new-clones)).
 
 The same settings can be set from the command line instead of editing the file:
 
 ```sh
 mbx settings set cache_dir "<path>"
 mbx settings set wrap_existing_wrapper true
-# Windows, only with 2.5.1 or older (#1306), not with 2.6.0:  mbx settings set build_script_execution false
 mbx settings set gc.max_total_size 200GiB
 mbx settings set target.max_age 14d
 ```
@@ -98,7 +96,7 @@ mbx setup --status
 
 After the first build: `mbx stats` and `mbx explain --last` show hits and misses.
 
-Notes on three settings (on Windows with 2.5.1 or older you do need the first one, with 2.6.0 you do not):
+Notes on three settings (with mbx 2.6.0 or newer and current Aurora you do not need the first two; Developer Mode is optional, but we have only tested with it on):
 
 | Setting | What it is for | Who needs it |
 |---|---|---|

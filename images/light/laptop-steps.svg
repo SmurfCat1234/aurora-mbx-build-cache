@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 648" width="900" height="648" role="img" aria-label="Aurora Viewer on a laptop: plain Cargo against mbx" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Aurora Viewer on a laptop: plain Cargo against mbx</title>
+<style>a{cursor:pointer}.lk{text-decoration:underline dotted #6b778e}a:hover .lk,.lk:hover{fill:#0c428c;text-decoration:underline solid #0c428c}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:stroke-width .15s}.node:hover .box{stroke-width:3}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
+<rect x="0.5" y="0.5" width="899" height="647" rx="6" fill="#e6ebf4" stroke="#bcc7d9"/>
+<text x="24.0" y="36.0" font-size="18" fill="#141a26" font-weight="600" text-anchor="start">All steps on the laptop, with and without the extra setting</text>
+<text x="24.0" y="58.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">Aurora Viewer, Windows 11, 24 Dec 2026. Shorter is better; each group has its own scale.</text>
+<rect x="24" y="76" width="12" height="12" rx="2" fill="#8d98ab"/>
+<text x="42.0" y="87.0" font-size="12.5" fill="#141a26" font-weight="400" text-anchor="start">Plain Cargo</text>
+<rect x="147" y="76" width="12" height="12" rx="2" fill="#dc9d0a"/>
+<text x="165.0" y="87.0" font-size="12.5" fill="#141a26" font-weight="400" text-anchor="start">mbx</text>
+<rect x="214" y="76" width="12" height="12" rx="2" fill="#2563d9"/>
+<text x="232.0" y="87.0" font-size="12.5" fill="#141a26" font-weight="400" text-anchor="start">mbx with shared_incremental_any_path</text>
+<text x="24.0" y="130.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">Build a new clone</text>
+<text x="24.0" y="148.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">of a commit built before</text>
+<rect class="vbar" x="262.0" y="112" width="470.0" height="16" rx="2" fill="#8d98ab"><title>Plain Cargo: 10 min 20 s</title></rect>
+<text x="740.0" y="125.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">10 min 20 s</text>
+<rect class="vbar" x="262.0" y="133" width="10.7" height="16" rx="2" fill="#dc9d0a"><title>mbx: 14 s</title></rect>
+<text x="280.7" y="146.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">14 s</text>
+<rect class="vbar" x="262.0" y="154" width="11.1" height="16" rx="2" fill="#2563d9"><title>mbx with shared_incremental_any_path: 15 s</title></rect>
+<text x="281.1" y="167.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">15 s</text>
+<text x="24.0" y="212.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">First edit in that clone</text>
+<text x="24.0" y="230.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">here the setting matters</text>
+<rect class="vbar" x="262.0" y="194" width="91.8" height="16" rx="2" fill="#8d98ab"><title>Plain Cargo: 1 min 8 s</title></rect>
+<text x="361.8" y="207.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">1 min 8 s</text>
+<rect class="vbar" x="262.0" y="215" width="470.0" height="16" rx="2" fill="#dc9d0a"><title>mbx: 5 min 51 s</title></rect>
+<text x="740.0" y="228.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">5 min 51 s</text>
+<rect class="vbar" x="262.0" y="236" width="92.8" height="16" rx="2" fill="#2563d9"><title>mbx with shared_incremental_any_path: 1 min 9 s</title></rect>
+<text x="362.8" y="249.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">1 min 9 s</text>
+<text x="24.0" y="294.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">Later small edits</text>
+<text x="24.0" y="312.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">average of three files</text>
+<rect class="vbar" x="262.0" y="276" width="400.8" height="16" rx="2" fill="#8d98ab"><title>Plain Cargo: 41 s</title></rect>
+<text x="670.8" y="289.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">41 s</text>
+<rect class="vbar" x="262.0" y="297" width="429.6" height="16" rx="2" fill="#dc9d0a"><title>mbx: 44 s</title></rect>
+<text x="699.6" y="310.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">44 s</text>
+<rect class="vbar" x="262.0" y="318" width="470.0" height="16" rx="2" fill="#2563d9"><title>mbx with shared_incremental_any_path: 49 s</title></rect>
+<text x="740.0" y="331.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">49 s</text>
+<text x="24.0" y="376.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">Commit, then edit</text>
+<text x="24.0" y="394.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">one changed file</text>
+<rect class="vbar" x="262.0" y="358" width="470.0" height="16" rx="2" fill="#8d98ab"><title>Plain Cargo: 1 min 17 s</title></rect>
+<text x="740.0" y="371.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">1 min 17 s</text>
+<rect class="vbar" x="262.0" y="379" width="408.5" height="16" rx="2" fill="#dc9d0a"><title>mbx: 1 min 7 s</title></rect>
+<text x="678.5" y="392.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">1 min 7 s</text>
+<rect class="vbar" x="262.0" y="400" width="285.2" height="16" rx="2" fill="#2563d9"><title>mbx with shared_incremental_any_path: 47 s</title></rect>
+<text x="555.2" y="413.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">47 s</text>
+<text x="24.0" y="458.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">A clone 11 commits newer</text>
+<text x="24.0" y="476.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start"></text>
+<rect class="vbar" x="262.0" y="440" width="470.0" height="16" rx="2" fill="#8d98ab"><title>Plain Cargo: 11 min 0 s</title></rect>
+<text x="740.0" y="453.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">11 min 0 s</text>
+<rect class="vbar" x="262.0" y="461" width="280.3" height="16" rx="2" fill="#dc9d0a"><title>mbx: 6 min 34 s</title></rect>
+<text x="550.3" y="474.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">6 min 34 s</text>
+<rect class="vbar" x="262.0" y="482" width="285.5" height="16" rx="2" fill="#2563d9"><title>mbx with shared_incremental_any_path: 6 min 41 s</title></rect>
+<text x="555.5" y="495.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">6 min 41 s</text>
+<text x="24.0" y="540.0" font-size="14.5" fill="#141a26" font-weight="600" text-anchor="start">Very first build</text>
+<text x="24.0" y="558.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">empty cache</text>
+<rect class="vbar" x="262.0" y="522" width="417.2" height="16" rx="2" fill="#8d98ab"><title>Plain Cargo: 10 min 21 s</title></rect>
+<text x="687.2" y="535.0" font-size="12.5" fill="#4a566b" font-weight="400" text-anchor="start">10 min 21 s</text>
+<rect class="vbar" x="262.0" y="543" width="462.2" height="16" rx="2" fill="#dc9d0a"><title>mbx: 11 min 28 s</title></rect>
+<text x="732.2" y="556.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">11 min 28 s</text>
+<rect class="vbar" x="262.0" y="564" width="470.0" height="16" rx="2" fill="#2563d9"><title>mbx with shared_incremental_any_path: 11 min 39 s</title></rect>
+<text x="740.0" y="577.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">11 min 39 s</text>
+<line x1="262" x2="262" y1="104" y2="590" stroke="#6b778e"/>
+<text x="24.0" y="612.0" font-size="11.5" fill="#4a566b" font-weight="400" text-anchor="start">Mostly one run per number; where there are two or three, their mean. The table below has every run.</text>
+<text x="24.0" y="630.0" font-size="11.5" fill="#4a566b" font-weight="400" text-anchor="start">mbx main 476479e, 22 commits before 2.6.0; Aurora with our patch (#7093) everywhere.</text>
+</svg>

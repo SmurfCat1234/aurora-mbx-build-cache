@@ -1,7 +1,7 @@
 """All measured numbers come from data/measurements.json: the charts, the tables in README.md, the home page and the share card.
 
-Usage:  python tools/data.py          write the tables into README.md
-        python tools/data.py --check  only say whether README.md is up to date
+Usage:  python tools/data.py          write the tables into README.md and docs/older-results.md
+        python tools/data.py --check  only say whether both are up to date
 
 A table cell may hold {name} or {name|format}. Formats: s (default) seconds, d with one decimal, m minutes and seconds, list every run, r lowest to highest, gb, mb (from GB).
 """
@@ -60,19 +60,25 @@ def fill(text):
 def tables(md):
     for name, rows in DATA['tables'].items():
         a, z = f'<!-- table:{name} -->\n', '<!-- /table -->'
-        assert md.count(a) == 1, name
+        if a not in md:
+            continue
         i = md.index(a) + len(a)
         md = md[:i] + fill('\n'.join(rows)) + '\n' + md[md.index(z, i):]
     return md
 
 
 if __name__ == '__main__':
-    f = ROOT / 'README.md'
-    old = f.read_bytes().decode('utf-8')
-    new = tables(old.replace('\r\n', '\n'))
-    if '\r\n' in old:
-        new = new.replace('\n', '\r\n')
-    if '--check' in sys.argv:
-        sys.exit(0 if new == old else 'README.md is not up to date: run python tools/data.py')
-    f.write_bytes(new.encode('utf-8'))
-    print('tables written:', len(DATA['tables']))
+    pages = [ROOT / 'README.md', ROOT / 'docs' / 'older-results.md']
+    olds = [f.read_bytes().decode('utf-8') for f in pages]
+    for name in DATA['tables']:
+        assert sum(o.replace('\r\n', '\n').count(f'<!-- table:{name} -->\n') for o in olds) == 1, name
+    for f, old in zip(pages, olds):
+        new = tables(old.replace('\r\n', '\n'))
+        if '\r\n' in old:
+            new = new.replace('\n', '\r\n')
+        if '--check' in sys.argv:
+            if new != old:
+                sys.exit(f'{f.name} is not up to date: run python tools/data.py')
+        else:
+            f.write_bytes(new.encode('utf-8'))
+    print('tables', 'checked:' if '--check' in sys.argv else 'written:', len(DATA['tables']))

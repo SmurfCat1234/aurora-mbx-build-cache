@@ -305,10 +305,10 @@ HERO = """<header class="hero sky"><canvas class="au" aria-hidden="true"></canva
 <svg class="ridge" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path class="far" d="M0 92 130 40 250 78 392 18 520 74 640 46 790 92 930 30 1060 76 1200 26 1330 70 1440 38V150H0z"/><path class="mid" d="M0 112 170 74 300 104 470 58 650 108 820 80 980 112 1150 66 1310 104 1440 80V150H0z"/></svg>
 <div class="top"><div><p class="eye">Aurora Viewer &times; mbx build cache</p>
 <h1>Faster new clones<br>of Aurora Viewer.</h1>
-<p class="lead">mbx is a build cache for Cargo: code compiled in one clone is reused in the next one. In testing, a new clone of Aurora Viewer builds in <b>@CLONE@</b> instead of @PLAIN@. Later edits and the very first build are a little slower.</p>
+<p class="lead">mbx is a build cache for Cargo: code compiled in one clone is reused in the next one. With a small patch to Aurora, a new clone builds in <b>@CLONE@</b> instead of @PLAIN@. Small edits and the very first build are a little slower.</p>
 <div class="cta"><a class="btn pri" href="#7-install-and-use"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16"/></svg>Install it</a><a class="btn res" href="#4-results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>See the results</a><a class="btn how" href="#how-mbx-works">How it works<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
 <div class="scene"><a class="mr" href="https://mr-boxington.jdx.dev" title="mbx (Mr Boxington), the build cache" target="_blank" rel="noopener"><img src="images/mbx-logo.svg" alt="Mr Boxington, the mbx logo: a cardboard box with a monocle and a mustache"></a><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 2</div><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 3</div><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 4</div></div></div></header>"""
-HERO = (HERO.replace('@CLONE@', f'{max(data.runs("laptop-main.new-clone")):.0f} s').replace('@PLAIN@', data.show('laptop-cargo.new-clone', 'm')))
+HERO = (HERO.replace('@CLONE@', social_cards.CLONE).replace('@PLAIN@', data.show('laptop-cargo.new-clone', 'm')))
 
 CLOCK = '''<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2h5"/></svg>'''
 DISKS = '''<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>'''
@@ -332,20 +332,21 @@ def numbers():
     d = data
     whole = lambda v: d.minutes(round(v))
     gb = lambda v: f'{v:.1f}'.removesuffix('.0') + ' GB'
-    c, m, top = 'laptop-cargo.', 'laptop-main.', 'mbx-main-of-24-dec-against-plain-cargo'
+    c, m, top = 'laptop-cargo.', 'laptop-main.', 'mbx-against-plain-cargo'
     mean = lambda who: sum(d.one(who + k) for k in ('edit-1', 'edit-2', 'edit-3')) / 3
-    speed = (number_row(top, 'Build a new clone', '', d.one(c + 'new-clone'), *d.span(m + 'new-clone'), whole)
-             + number_row(top, 'First edit in that clone', '', d.one(c + 'first-edit'), *d.span(m + 'first-edit'), whole)
-             + number_row(top, 'Later edits, on average', '', mean(c), mean(m), mean(m), whole)
-             + number_row(top, 'Very first build', '', d.one(c + 'first-build'), *d.span(m + 'first-build'), whole, 'a little slower'))
-    space = (number_row('43-disk-space', 'Extra disk for a new clone', 'in testing', d.one('plain.extra-disk'), *d.span('patch.extra-disk'), gb)
-             + number_row('43-disk-space', 'Two clones together', 'in testing', d.one('plain.two-clones-disk'), *[d.one('patch.two-clones-disk')] * 2, gb)
-             + number_row('43-disk-space', 'Two clones, safe setting', 'test build', d.one('plain.two-clones-disk'), *d.span('safe.two-clones-disk'), gb))
-    return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Speed</h2><p class="sub">mbx main of 24 Dec, in testing. Laptop.</p>{speed}</div>'
-            f'<div class="c"><h2>{DISKS}Storage</h2><p class="sub">Desktop PC, 20 to 22 Dec, with the mbx main of 22 Dec.</p>{space}'
+    avg = lambda k: (lambda r: (sum(r) / len(r),) * 2)(d.runs(m + k))  # one value per step: the mean of its runs
+    speed = (number_row(top, 'Build a new clone', '', d.one(c + 'new-clone'), *avg('new-clone'), whole)
+             + number_row(top, 'First edit in that clone', '', d.one(c + 'first-edit'), *avg('first-edit'), whole)
+             + number_row('does-it-make-small-edits-faster', 'Later small edits', '', mean(c), mean(m), mean(m), whole, 'a little slower')
+             + number_row('commit-then-edit', 'Commit, then edit', '', d.one(c + 'commit-edit'), *avg('commit-edit'), whole)
+             + number_row('the-very-first-build', 'Very first build', '', d.one(c + 'first-build'), *avg('first-build'), whole, 'a little slower'))
+    space = (number_row('disk-space', 'Extra disk for a new clone', '', d.one('plain.extra-disk'), *[sum(d.span('patch.extra-disk')) / 2] * 2, gb)
+             + number_row('disk-space', 'Two clones together', '', d.one('plain.two-clones-disk'), *[d.one('patch.two-clones-disk')] * 2, gb))
+    return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Speed</h2><p class="sub">Aurora Viewer on a Windows laptop, 24 Dec.</p>{speed}</div>'
+            f'<div class="c"><h2>{DISKS}Storage</h2><p class="sub">Windows desktop with a Dev Drive, 20 to 22 Dec.</p>{space}'
             '<p class="sub end-sub">Free space on a Dev Drive, before any edit. The first edit in a clone adds about 4 GB. By plain file size mbx is not smaller; the clones share disk blocks.</p></div></div>'
-            '<p class="note"><b>In testing</b> means mbx\'s main branch from shortly before release 2.6.0, two optional settings and a small patch to Aurora that is still in review. Most numbers are single runs, so differences of a few seconds are not certain. '
-            f'<b>The released 2.6.0 has not been timed yet. With the older release 2.5.1 the gain was small:</b> on the desktop PC a second clone took {d.minutes(d.one("safe.second-clone"))} instead of {d.minutes(d.one("plain.second-clone"))}. '
+            '<p class="note"><b>What this needs:</b> mbx with two optional settings, and a small <a href="#our-aurora-patch">patch to Aurora</a> that is still in review. Without the patch a new clone takes minutes. '
+            'The times were measured with mbx\'s main branch 22 commits before release 2.6.0, the disk space with the main branch of 22 Dec; the same tests with the newest mbx are next. Most numbers are single runs, so differences of a few seconds are not certain. '
             '<a href="#4-results">All results, with their limits</a>.</p>')
 
 
@@ -373,7 +374,7 @@ def toc_pictures(ol):
 
 
 # the banner picture of the other pages
-PAGE_SCENE = {'setup-windows': 7, 'setup-linux': 2, 'setup-macos': 8, 'platform-support': 3, 'timeline': 5, 'tracker': 6}
+PAGE_SCENE = {'setup-windows': 7, 'setup-linux': 2, 'setup-macos': 8, 'platform-support': 3, 'timeline': 5, 'tracker': 6, 'older-results': 4}
 TRACK = (ROOT / 'tools' / 'tracker.js').read_text(encoding='utf-8')
 SKY = (ROOT / 'tools' / 'sky.js').read_text(encoding='utf-8')
 FOOT = ('An independent report, not an official mbx or Aurora Viewer page. Mr Boxington logo, also used inside our drawings: '

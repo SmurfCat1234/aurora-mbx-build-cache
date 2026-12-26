@@ -186,14 +186,14 @@ def at_a_glance():
 
 # 0a. The same laptop, three ways: with and without the extra setting.
 def laptop_steps():
-    ways = [("laptop-cargo.", "Plain Cargo", GREY), ("laptop-default.", "mbx", GOLD), ("laptop-main.", "mbx with shared_incremental_any_path", ACC)]
+    ways = [("laptop-cargo.", "Plain Cargo", GREY), ("laptop-default.", "mbx, setting off", GOLD), ("laptop-main.", "mbx, as our script sets it up", ACC)]
     rows = [("Build a new clone", "of a commit built before", ["new-clone"]), ("First edit in that clone", "here the setting matters", ["first-edit"]),
             ("Later small edits", "average of three files", ["edit-1", "edit-2", "edit-3"]), ("Commit, then edit", "one changed file", ["commit-edit"]),
             ("A clone 11 commits newer", "", ["newer-clone"]), ("Very first build", "empty cache", ["first-build"])]
     runs = lambda w, keys: [v for k in keys for v in DATA["measurements"][w + k]["runs"]]
     mean = lambda w, keys: sum(runs(w, keys)) / len(runs(w, keys))
     W, left, maxw, y0, bh = 900, 262, 470, 112, 16
-    b = [text(24, 36, "All steps on the laptop, with and without the extra setting", 18, INK, 600),
+    b = [text(24, 36, "All steps on the laptop, with fast first edits off and on", 18, INK, 600),
          text(24, 58, "Aurora Viewer, Windows 11, 24 Dec 2026. Shorter is better; each group has its own scale.", 12.5, QUIET)]
     x = 24
     for _, name, col in ways:
@@ -217,7 +217,7 @@ def laptop_steps():
 
 # 0b. The same on a Mac: two rounds, three ways. Each bar ends at the slower round.
 def on_a_mac():
-    ways = [("mac-cargo.", "Plain Cargo", GREY), ("mac-mbx.", "mbx, as the script sets it up", GOLD), ("mac-fast.", "mbx with --fast-first-edit", ACC)]
+    ways = [("mac-cargo.", "Plain Cargo", GREY), ("mac-mbx.", "mbx, setting off", GOLD), ("mac-fast.", "mbx, as our script sets it up", ACC)]
     rows = [("Build a new clone", "of a commit built before", "new-clone"), ("First edit in that clone", "one changed file", "first-edit"),
             ("Later edit", "another file", "edit-1"), ("Commit, then edit", "with mbx, the setting matters here", "commit-edit"), ("Very first build", "empty cache", "first-build")]
     W, left, maxw, y0, bh = 900, 262, 430, 112, 16
@@ -696,7 +696,7 @@ def journey_left():
     ys = [122, 262, 402]
     m = [N(xs[0], ys[0], w, h, "done", "mbx 2.6.0", ["with the fixes of chapters 4 to 6"], "released 25 Dec", rel("v2.6.0")),
          N(xs[0], ys[1], w, h, "done", [L("#1360", mpr(1360)), " \u00b7 build after a commit"], [["for ", L("#1357", mis(1357)), ": keeps the state in"], "programs with harmless assembly"], "in 2.6.0", mpr(1360)),
-         N(xs[0], ys[2], w, h, "done", [L("#1353", mpr(1353)), " \u00b7 first edits"], ["the state is stored once, with", "the unedited build (optional)"], "in 2.6.0", mpr(1353))]
+         N(xs[0], ys[2], w, h, "done", [L("#1353", mpr(1353)), " \u00b7 first edits"], ["the state is stored once, with", "the unedited build"], "in 2.6.0", mpr(1353))]
     o = [N(xs[1], ys[0], w, h, "done", "The install command", ["downloads the official release 2.6.0,", "nothing to compile"], "ready"),
          N(xs[1], ys[2], w, h, "wait", "Time Aurora again", ["with 2.6.0, and the newest sccache, kache;", "small edits in three rounds"], "next, on the laptop"),
          N(xs[1], ys[1], w, h, "wait", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["behind the fast clone: two build", "scripts stop writing the clone's folder"], "waiting for a review slot", apr(7093))]

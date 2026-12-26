@@ -67,7 +67,7 @@ On 20 Dec a second clone took 21.6 s. It reused 60 of 61 steps, the app included
 - **Settings in this test:** `share_workspace_root` on, build scripts cached, clones on a Dev Drive.
 - **On a normal NTFS drive** (cache still on the Dev Drive), state not shared: two clones took 45 s each, the first edit 468 s and later edits 46–47 s. With the state shared it was slower: 131 and 48 s for the clones, 222 s for the first edit and 103–123 s for later ones. One run each.
 - **Without our Aurora patch** the same mbx took 520 s for a second clone (8 min 40 s; six steps are compiled again, the app is one of them). Because the app is compiled there, the first edit after it is a normal one: 50 s. So the patch saves about 8 minutes on a clone that is only built or run, but only a little over a minute on a clone that is edited next (clone plus first edit: 493 s against 570 s), unless the incremental state is shared too (3.5 min).
-- **What has to happen:** mbx 2.6.0 is out, so that part is done. Now Aurora has to accept the patch ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093)), and `share_workspace_root` has to be turned on. Do not turn it on with 2.5.1.
+- **What has to happen:** mbx 2.6.0 is out, so that part is done. Now Aurora has to accept the patch ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093)), and `share_workspace_root` has to be on, which our script does by default. Do not turn it on with 2.5.1.
 
 ## Benchmark of 20 Dec
 

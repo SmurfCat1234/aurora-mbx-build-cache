@@ -35,7 +35,8 @@ What it does. Every step checks first and is skipped when it is already done:
      cannot be made (old Windows, too little space), it warns and carries on without one.
   4. Writes mbx settings with `mbx settings set`: cache on the Dev Drive, cache inside a
      project's own rustc wrapper (Aurora's build gate), a size budget (80 % of the Dev Drive),
-     and, only for releases before 2.6.0, the Windows workaround for mbx #1306 (build scripts not
+     fast first edits in new clones (share_workspace_root and shared_incremental_any_path; needs
+     Rust 1.100, -NoFastFirstEdit leaves them off), and, only for releases before 2.6.0, the Windows workaround for mbx #1306 (build scripts not
      cached; removed again when this script moves you to mbx main or 2.6.0). Values you set
      yourself stay, except where Aurora would not be cached or files could get mixed up: those
      are set, and it says so. -UseOurSettings takes all of ours. config.toml is copied first, and
@@ -78,9 +79,11 @@ param(
     [string]$VhdFolder = "",
     # Drive letter for a new Dev Drive. Default: the first free one of R M X Y Z Q P O.
     [string]$DriveLetter = "",
-    # Also make the first edit in a new clone fast (needs mbx main or 2.6.0, and Rust 1.100). Only helps when the clone
-    # gets the app from the cache, which Aurora does not do yet without our patch. Costs about 1 GB per commit you build.
+    # Fast first edits in new clones and after a commit are on by default from mbx 2.6.0 and Rust 1.100 on, unless you
+    # set share_workspace_root or shared_incremental_any_path yourself. They cost about 1 GB per commit you build.
+    # -NoFastFirstEdit turns both settings off, -FastFirstEdit turns them on again, also over your own values.
     [switch]$FastFirstEdit,
+    [switch]$NoFastFirstEdit,
     # Stay on the mbx that is already installed. Also turns automatic updates off.
     [switch]$KeepVersion,
     # Also replace the settings that are a matter of taste (default: keep yours and list the differences).
@@ -111,6 +114,7 @@ $script:oldPreference = $ErrorActionPreference
 $script:notOfficial = $false
 $script:builtHere = ""
 $startStamp = Get-Date -Format "yyyyMMdd-HHmmss"
+if ($FastFirstEdit -and $NoFastFirstEdit) { throw "Use either -FastFirstEdit or -NoFastFirstEdit." }
 $ErrorActionPreference = "Stop"
 # This block goes to the end of the file. PowerShell reads all of it before it runs any of it, so a download that was
 # cut in the middle does nothing.
@@ -1113,7 +1117,7 @@ $searchOld = $null -ne $answer -and $answer -notmatch '^\s*n'
 # ---------------------------------------------------------------- 1. mbx itself
 Say "Step 1 of 7: mbx itself"
 $mbx = $null
-# Releases before 2.6.0 do not know this setting (-FastFirstEdit) and would stop at every build. Take it out first.
+# Releases before 2.6.0 do not know this setting (fast first edits) and would stop at every build. Take it out first.
 if (-not $buildMain -and $latest -and $latest -lt [version]"2.6.0" -and $config["shared_incremental_any_path"] -and
     (-not $have -or ($early -and $Release -and -not $KeepVersion) -or "$(Get-ConfigError $found[0])" -match "shared_incremental_any_path")) {   # an mbx that stays is asked whether it knows it
     Act "Remove shared_incremental_any_path from ${configFile}: mbx $(if ($have) { $have } else { $latest }) does not know it" {
@@ -1406,11 +1410,14 @@ elseif (-not $fixed) { $settings["build_script_execution"] = "false" }
 if ($budget) { $settings["gc.max_total_size"] = "${budget}GiB" }     # cache + build output budget
 $settings["target.max_age"] = "14d"                                  # drop a clone's build output after 14 idle days
 
-if ($FastFirstEdit) {
+if ($NoFastFirstEdit) { if ($fixed) { $settings["share_workspace_root"] = "false"; $settings["shared_incremental_any_path"] = "false" } }
+else {
     $rust = try { "$(Run { & rustc --version })" } catch { "" }
     $rust = if ($rust -match '(\d+\.\d+\.\d+)') { [version]$Matches[1] }
-    if (-not $fixed) { Write-Warning "-FastFirstEdit needs mbx main or 2.6.0: not set." }
-    elseif (-not $rust -or $rust -lt [version]"1.100.0") { Write-Warning "-FastFirstEdit needs Rust 1.100 or later$(if ($rust) { " (this is $rust)" }): not set." }
+    if (-not $fixed) { if ($FastFirstEdit) { Write-Warning "-FastFirstEdit needs mbx main or 2.6.0: not set." } }
+    elseif (-not $rust -or $rust -lt [version]"1.100.0") {
+        Note "Fast first edits in new clones need Rust 1.100 or later$(if ($rust) { " (this is $rust)" } else { ", and Rust was not found" }): not turned on. Update Rust (rustup update), then run this again."
+    }
     else { $settings["share_workspace_root"] = "true"; $settings["shared_incremental_any_path"] = "true" }
 }
 
@@ -1435,7 +1442,7 @@ $needed = @{
     "wrap_existing_wrapper"  = "without it Aurora builds are not cached at all"
     "build_script_execution" = "mbx $now can mix up files between clones on Windows, #1306"
 }
-if ($FastFirstEdit) { $needed["share_workspace_root"] = $needed["shared_incremental_any_path"] = "you asked for it with -FastFirstEdit" }
+if ($FastFirstEdit -or $NoFastFirstEdit) { $needed["share_workspace_root"] = $needed["shared_incremental_any_path"] = "you asked for it with -$(if ($NoFastFirstEdit) { "No" })FastFirstEdit" }
 $script:replaced = @()
 foreach ($k in $settings.Keys) {
     $v = $settings[$k]; $yours = $config[$k]

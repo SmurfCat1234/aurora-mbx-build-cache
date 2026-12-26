@@ -24,9 +24,9 @@
 #       --old-builds=move|delete|keep   only that step, without asking; keep just lists them
 #       --old-builds-in=DIR             only that step, and search DIR instead of all disks
 #   ... | sh -s -- --switch-off-other-cache   switch sccache, kache and the like off for Rust without asking
-#   ... | sh -s -- --fast-first-edit    also make the first edit in a new clone fast (needs mbx main or 2.6.0, and
-#       Rust 1.100). Only helps when the clone gets the app from the cache, which Aurora does not do yet without our
-#       patch. Costs about 1 GB per commit you build.
+#   ... | sh -s -- --no-fast-first-edit turn off share_workspace_root and shared_incremental_any_path. They make first
+#       edits in new clones and after a commit fast, cost about 1 GB per commit you build, and are on by default from
+#       mbx 2.6.0 and Rust 1.100 on, unless you set them yourself. --fast-first-edit: on, also over your own values
 #   ... | sh -s -- --btrfs-volume       Linux with systemd: put mbx's cache on a btrfs volume in a file (needs sudo and
 #       --btrfs-volume=100G             btrfs-progs), so that clones can share file blocks on an ext4 computer. Without a
 #                                       size: half the free space (needs 40 GiB), 20 to 200, on WSL at most 50. At least 10G.
@@ -92,7 +92,7 @@ OLD=ask
 OLD_IN=
 ONLY_OLD=0
 SWITCH_OFF=0
-FAST=0
+FAST=auto
 VOL_WANT=ask
 VOL_SIZE=
 REMOVE_VOL=
@@ -110,6 +110,7 @@ for arg in "$@"; do
     --old-builds-in=?*) OLD_IN=${arg#*=}; ONLY_OLD=1 ;;
     --switch-off-other-cache) SWITCH_OFF=1 ;;
     --fast-first-edit) FAST=1 ;;
+    --no-fast-first-edit) FAST=0 ;;
     --btrfs-volume|--btrfs-volume=*)
       [ "$VOL_WANT" != no ] || { echo "Use either --btrfs-volume or --no-btrfs-volume." >&2; exit 2; }
       VOL_WANT=yes
@@ -1347,7 +1348,7 @@ build_mbx() {  # build_mbx "what" cargo arguments: build in a folder of its own,
 [ -z "$HINT" ] || note "NOTE: $HINT"
 will=$HAVE   # the version that will be there after this step, for a preview; empty: mbx main or not looked up
 COPIED=0     # 1: config.toml was copied in this run
-# Releases before 2.6.0 do not know this setting (--fast-first-edit) and would stop at every build. Take it out first.
+# Releases before 2.6.0 do not know this setting (fast first edits) and would stop at every build. Take it out first.
 drop_key() {
   copy=$CONFIG.before-$(date +%Y%m%d-%H%M%S); cp -p "$CONFIG" "$copy"; COPIED=1; note "(your settings file was copied to $copy first)"
   rest=$(sed '/^[[:space:]]*shared_incremental_any_path[[:space:]]*=/d' "$CONFIG"); printf '%s\n' "$rest" > "$CONFIG"   # it may be a link: write through it
@@ -1570,22 +1571,27 @@ if [ "$OURS" = 0 ]; then
 fi
 fi
 setting target.max_age 14d "drop a clone's build output after 14 idle days"
-if [ "$FAST" = 1 ]; then
+if true; then   # fast first edits in new clones
+  want=true; opt=--fast-first-edit; [ "$FAST" != 0 ] || { want=false; opt=--no-fast-first-edit; }
   is_main=$MAIN; [ "$EARLY" = 0 ] || [ "$swapped" = 1 ] || [ "$name" != "mbx main" ] || is_main=1
   rustc=$(command -v rustc || echo "$CARGO_BIN/rustc")
   rust=$(version_of "$rustc" </dev/null)
-  if [ "$is_main" = 0 ] && { [ -z "$now" ] || newer 2.6.0 "$now"; }; then note "WARNING: --fast-first-edit needs mbx main or 2.6.0: not set."
-  elif [ -z "$rust" ] || newer 1.100.0 "$rust"; then note "WARNING: --fast-first-edit needs Rust 1.100 or later${rust:+ (this is $rust)}: not set."
+  if [ "$is_main" = 0 ] && { [ -z "$now" ] || newer 2.6.0 "$now"; }; then [ "$FAST" != 1 ] || note "WARNING: --fast-first-edit needs mbx main or 2.6.0: not set."
+  elif [ "$want" = true ] && { [ -z "$rust" ] || newer 1.100.0 "$rust"; }; then
+    note "Fast first edits in new clones need Rust 1.100 or later${rust:+ (this is $rust)}: not turned on. Update Rust (rustup update), then run this again."
+  elif [ "$FAST" = auto ]; then
+    setting share_workspace_root true "new clones can reuse more, and first edits in them are fast"
+    setting shared_incremental_any_path true "first edits in new clones and after a commit are fast"
   else
     for key in share_workspace_root shared_incremental_any_path; do   # asked for, so also over your own value
       yours=$(configured "$key")
-      if [ "$yours" = true ]; then note "$key = true: already set."
+      if [ "$yours" = "$want" ]; then note "$key = $want: already set."
       else
-        set_mbx "$key" true "you asked for it with --fast-first-edit${yours:+; was $yours}"
-        [ -z "$yours" ] || REPLACED="$REPLACED $key: $yours -> true;"
+        set_mbx "$key" "$want" "you asked for it with $opt${yours:+; was $yours}"
+        [ -z "$yours" ] || REPLACED="$REPLACED $key: $yours -> $want;"
       fi
-      if [ "$DRY" = 0 ] && [ "$("$MBX" settings get "$key")" != true ]; then
-        note "WARNING: $key is still not true. Probably the environment variable MBX_$(echo "$key" | tr '[:lower:]' '[:upper:]') sets it. Remove that variable."
+      if [ "$DRY" = 0 ] && [ "$("$MBX" settings get "$key")" != "$want" ]; then
+        note "WARNING: $key is still not $want. Probably the environment variable MBX_$(echo "$key" | tr '[:lower:]' '[:upper:]') sets it. Remove that variable."
       fi
     done
   fi

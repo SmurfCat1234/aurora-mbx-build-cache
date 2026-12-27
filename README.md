@@ -4,7 +4,7 @@
 
 **mbx is a build cache for Cargo: code compiled in one clone is reused in the next one.** This report compares it with plain Cargo on [Aurora Viewer](https://github.com/Aurora-Viewer/Aurora-Viewer), a large Rust app. With mbx 2.6.0 a new clone of today's Aurora builds in **6 min 34 s instead of 10 min 32 s**. With a small patch to Aurora that is not merged yet, it takes **14 s**. **It does not make everything faster:** small edits take about 2 to 4 seconds longer than with plain Cargo. [All steps side by side](#mbx-against-plain-cargo).
 
-*As of 26 Dec 2026. **Newest mbx release: [2.6.0](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0),** out since 25 Dec. Build times, tests and clippy, killed builds, disk space and the other tools were measured with it on 25 and 26 Dec, on a Windows laptop and, for the build times, on [a Mac](#on-a-mac). Never compare seconds of two computers.*
+*As of 27 Dec 2026. **Newest mbx release: [2.6.1](https://github.com/jdx/mr-boxington/releases/tag/v2.6.1),** out since 27 Dec. Build times, tests and clippy, killed builds, disk space and the other tools were measured with the release before it, 2.6.0, on 25 and 26 Dec, on a Windows laptop and, for the build times, on [a Mac](#on-a-mac). Never compare seconds of two computers.*
 
 **Earlier results,** with older versions of mbx, are on [their own page](docs/older-results.md). An early version of this report promised a new clone in 22 seconds; that number came from a bug and is [withdrawn](docs/older-results.md#the-road-back-to-22-seconds).
 
@@ -85,7 +85,7 @@ Also with 2.6.0, the patch and our script's settings, one run each: tests and cl
 - **It pays off if you often make new clones or worktrees.** One new clone with its first edit takes about 7 minutes today and about 1 minute with the patch, instead of 11.
 - **If you stay in one clone and only make small edits, mbx does not make them faster.** [What helps instead](#faster-small-edits): use a current Aurora, and one optional build setting.
 - **Nothing changes in how you build:** after a one-time setup you keep typing `cargo build`.
-- **On a Mac, with 2.6.0 and today's Aurora,** a new clone took 4 min 30 s; a build from zero with plain Cargo took 10 min 56 s. With our patch, not merged yet, it took 5 s, but then the first edit took 4 minutes ([numbers](#on-a-mac)).
+- **On a Mac, with 2.6.0 and today's Aurora,** a new clone took 4 min 30 s; a build from zero with plain Cargo took 10 min 56 s. With our patch, not merged yet, it took 5 s, but then the first edit took 4 minutes ([numbers](#on-a-mac)). 2.6.1 has a fix for that first edit; we have not timed it.
 - **If the very first build is killed, new clones can stay slow:** about 7 minutes instead of 14 seconds in our test ([details](#when-a-build-is-killed-midway)).
 - **Many of these numbers are single runs,** so differences of a few seconds are not certain.
 
@@ -99,7 +99,7 @@ Also with 2.6.0, the patch and our script's settings, one run each: tests and cl
 
 - **We chose mbx because it covers all four things we need:** it runs on stable Rust on Windows, Linux and macOS, works inside Aurora's build gate, reuses C/C++ objects across clones, and keeps incremental compilation. kache's documentation lists much of the same; we tested it only once, on Windows.
 - **The others:** sccache and kache were timed again on 26 Dec, next to mbx. A second clone took 90 % of plain Cargo's time with sccache, 61 % with kache (as much as mbx with its two extra settings off) and 2 % with mbx as our script sets it up and our Aurora patch. Cargo's shared `build-dir` reused a stale crate across clones; Cargo's nightly shared storage only saves disk (−9 %); Forge, Relax, Blaze and Flint do not work on Windows or with Aurora's build gate (tried on 18 Dec).
-- **An active maintainer:** 6 releases from 16 to 25 Dec. Every bug we reported up to 24 Dec is fixed in the newest one, 2.6.0; five of those fixes were made on 24 Dec alone. Ten changes in earlier releases also come from our reports (fixes 1–5 and 7, two small ones in v2.3.0, plus [#1240](https://github.com/jdx/mr-boxington/pull/1240) and [#1241](https://github.com/jdx/mr-boxington/pull/1241)).
+- **An active maintainer:** 7 releases from 16 to 27 Dec. Every bug we reported up to 26 Dec is fixed in the newest one, 2.6.1; five of those fixes were made on 24 Dec alone. Ten changes in releases before 2.6.0 also come from our reports (fixes 1–5 and 7, two small ones in v2.3.0, plus [#1240](https://github.com/jdx/mr-boxington/pull/1240) and [#1241](https://github.com/jdx/mr-boxington/pull/1241)).
 
 ### How mbx works
 
@@ -134,7 +134,7 @@ Also with 2.6.0, the patch and our script's settings, one run each: tests and cl
 
 | Tool | What we found |
 |---|---|
-| **mbx** | **Chosen.** Works inside the build gate. Reuses Rust crates, C and C++ code and, since 2.6.0, build scripts on Windows across clones. With [our Aurora patch](#our-aurora-patch) a new clone compiled nothing big again (61 of 62 steps came from the cache). In today's Aurora three crates still compile in each clone, because Aurora's own build scripts write the clone's folder. Not reused: the app compiled for its tests. Very active: 6 releases 16–25 Dec. |
+| **mbx** | **Chosen.** Works inside the build gate. Reuses Rust crates, C and C++ code and, since 2.6.0, build scripts on Windows across clones. With [our Aurora patch](#our-aurora-patch) a new clone compiled nothing big again (61 of 62 steps came from the cache). In today's Aurora three crates still compile in each clone, because Aurora's own build scripts write the clone's folder. Not reused: the app compiled for its tests. Very active: 7 releases 16–27 Dec. |
 | sccache | **Not chosen.** A second clone was only about 10 % faster than plain Cargo (583 s against 649 s). sccache's own counters were empty afterwards, so we cannot say how many steps it reused. Small edits took as long as with plain Cargo. |
 | kache | **Not chosen.** A second clone took 399 s, as much as mbx without its extra settings. Its first build and a rebuild without changes were about as fast as plain Cargo's (on 18 Dec, on a busy PC, the first build had timed out). But an edit in `bars.rs` took 75 s; plain Cargo took 45 to 54 s. Its own report: 25 % of crates came from its cache. |
 | Cargo `build-dir` | **Not safe across clones.** One shared build folder: builds take turns, and a clone reused a stale crate (error E0432). |
@@ -281,13 +281,9 @@ Measured on 26 Dec with the released mbx 2.6.0 on a Mac with an Apple M4 and 16 
 
 #### The first edit on a Mac
 
-**Why it was slow is known, and the fix is in mbx's main branch** ([#1389](https://github.com/jdx/mr-boxington/issues/1389) → [#1390](https://github.com/jdx/mr-boxington/pull/1390), merged 26 Dec). It is not in the release 2.6.0; it should come with 2.6.1. We have not timed it on Aurora yet. The cause: mbx keeps the build folder outside the clone by default. On macOS that folder's path, which differs for each clone, gets into the saved state, so the compiler makes all 256 parts of the app again. With the build folder inside the clone it reused 255 of them: the first edit took 28 to 30 s instead of 198 s, and a new clone still 5 to 6 s (26 Dec, mbx 2.6.0, Aurora with our patch, one or two runs).
+**Why it was slow is known, and [2.6.1](https://github.com/jdx/mr-boxington/releases/tag/v2.6.1) has the fix** ([#1389](https://github.com/jdx/mr-boxington/issues/1389) → [#1390](https://github.com/jdx/mr-boxington/pull/1390), released 27 Dec). We have not timed 2.6.1 on Aurora yet. The cause: mbx keeps the build folder outside the clone by default. With 2.6.0 on macOS, that folder's path, which differs for each clone, got into the saved state, so the compiler made all 256 parts of the app again. With the build folder inside the clone it reused 255 of them: the first edit took 28 to 30 s instead of 198 s, and a new clone still 5 to 6 s (26 Dec, mbx 2.6.0, Aurora with our patch, one or two runs).
 
-**Until 2.6.1 is out, a tip for Macs with many clones, not something our script sets:** put the environment variable `MBX_TARGET_VIEWS=0` in your shell profile, so that it is there for every build from the very first one on. The price:
-
-- These build folders no longer count toward mbx's size limit, and mbx never deletes them as a whole. You have to do that yourself.
-- `cargo clippy` waits again while a `cargo build` runs.
-- Not tested with it: the first edit after a commit, mbx's clean-up, and debuggers.
+**Update to 2.6.1:** run our command again. The numbers above are from 2.6.0.
 
 ### Disk space
 
@@ -323,7 +319,7 @@ The chart is a snapshot of our own PC on 19 Dec, not a benchmark: the 1.13 TB bu
 - **Chapter 4, the benchmark and two Windows bugs (20–23 Dec):** daily use turned up [#1306](https://github.com/jdx/mr-boxington/issues/1306) and [#1307](https://github.com/jdx/mr-boxington/issues/1307). Both are fixed in mbx 2.6.0. Fixing the first one also showed that our best number, 22 seconds, depended on the bug; the honest number on that PC was about 40 seconds.
 - **Chapter 5, five ideas (21–23 Dec):** the maintainer built all five. Testing them on Aurora led to three more reports, and a fourth came up on the way; all four are fixed.
 - **Chapter 6, five reports in one day (24 Dec):** we found five more things in daily use and testing. The maintainer merged fixes for all five the same day; the last one, for slow builds after a commit, took two tries.
-- **Chapter 7, what is left:** mbx 2.6.0 is out. Still open is our patch to Aurora, which waits for review.
+- **Chapter 7, what is left:** mbx 2.6.0 and 2.6.1 are out. Still open is our patch to Aurora, which waits for review.
 
 <p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#5-how-we-got-here" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/how-we-got-here.svg"><img src="images/how-we-got-here.svg" alt="Seven steps from top to bottom: choose a cache tool, get past the build gate, remove the misses, benchmark and two Windows bugs, five ideas for mbx, five reports in one day, what is left. On the left what changed in mbx, on the right Aurora and our tests" width="900"></picture></a></p>
 
@@ -398,16 +394,17 @@ All of this happened on 24 Dec (UTC). The fixes are in [2.6.0](https://github.co
 
 ### Chapter 7: What is left
 
-<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#chapter-7-what-is-left" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/chapter-7-left.svg"><img src="images/chapter-7-left.svg" alt="In mbx: release 2.6.0 is out, with 1360 and 1353. On our side: the install command downloads the release 2.6.0; Aurora timed again with the released 2.6.0, next to sccache and kache; our patch that removes clone paths from two Aurora build scripts is open as 7093. Elsewhere: WinGet package, Aurora 6988; a Mac is timed, Linux is not planned for now" width="900"></picture></a></p>
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#chapter-7-what-is-left" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/chapter-7-left.svg"><img src="images/chapter-7-left.svg" alt="In mbx: releases 2.6.0 and 2.6.1 are out, with 1360 and 1353. On our side: the install command downloads the newest release, 2.6.1; Aurora timed again with the released 2.6.0, next to sccache and kache; our patch that removes clone paths from two Aurora build scripts is open as 7093. Elsewhere: WinGet package, Aurora 6988; a Mac is timed, Linux is not planned for now" width="900"></picture></a></p>
 
 | What | Who | State |
 |---|---|---|
 | Release mbx 2.6.0 ([#1310](https://github.com/jdx/mr-boxington/pull/1310)) | mbx maintainer | ✅ released on 25 Dec ([notes](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0)) |
+| Release mbx 2.6.1 ([#1388](https://github.com/jdx/mr-boxington/pull/1388)) | mbx maintainer | ✅ released on 27 Dec ([notes](https://github.com/jdx/mr-boxington/releases/tag/v2.6.1)) |
 | Faster first edit in a fresh clone, with `shared_incremental` turned on ([#1337](https://github.com/jdx/mr-boxington/pull/1337)) | mbx maintainer | ✅ released in v2.6.0 |
 | Faster first edit in a fresh clone with little cost for later edits ([#1351](https://github.com/jdx/mr-boxington/discussions/1351), [#1353](https://github.com/jdx/mr-boxington/pull/1353)) | mbx maintainer | ✅ released in v2.6.0; setting `shared_incremental_any_path`, off in mbx, on with our script; on Aurora [69 s instead of 351 s](docs/older-results.md#the-laptop-on-24-dec) (24 Dec) |
 | Fast first edit in a fresh clone with only `share_workspace_root` on, without `shared_incremental_any_path` | open | ⏳ 351 s on 24 Dec, with an mbx from before 2.6.0; not timed again with 2.6.0: the app came from the cache without its incremental state |
 | Memory of first-time release builds ([#1340](https://github.com/jdx/mr-boxington/pull/1340), for [#1339](https://github.com/jdx/mr-boxington/issues/1339)) | mbx maintainer | ✅ released in v2.6.0, with the follow-up [#1341](https://github.com/jdx/mr-boxington/pull/1341) |
-| Installer | us | ✅ the command downloads the newest official release, now 2.6.0 ([why](#which-mbx-you-get)) |
+| Installer | us | ✅ the command downloads the newest official release, now 2.6.1 ([why](#which-mbx-you-get)) |
 | Time Aurora with the official fixes | us | ✅ 2.6.0 on the laptop: a new clone in [6 min 34 s, and in 14 s with our Aurora patch](#mbx-against-plain-cargo), with tests, disk space, sccache and kache; ✅ 2.6.0 [on a Mac](#on-a-mac) |
 | Small edits as fast as plain Cargo, or faster | us | ⏳ [a few seconds slower today](#does-it-make-small-edits-faster); next we measure where they go; a lighter debug setting and a faster linker showed no clear gain in one round |
 | Aurora build scripts without clone paths, the patch behind the fast second clone | Aurora review | ⏳ open as [#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093) since 23 Dec, waits for a review slot |
@@ -427,7 +424,7 @@ Every item with its cause and follow-up: [docs/timeline.md](docs/timeline.md).
 
 - **Works today** with [2.6.0](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0) or newer: caching inside Aurora's build gate, dependencies, C and C++ code reused in new clones, build scripts cached on Windows without mixing up clones, and incremental builds.
 - **Our install command downloads that official release** and sets it up; nothing has to be compiled. If the command built mbx's main branch for you before, run it once more and it changes to the release. [Which mbx you get](#which-mbx-you-get).
-- **Every bug we reported up to 25 Dec is fixed.** All of them up to 24 Dec in 2.6.0; one from 25 Dec only after that release ([below](#62-known-problems)). One from 26 Dec, the slow first edit on a Mac, is fixed in mbx main too ([#1390](https://github.com/jdx/mr-boxington/pull/1390)).
+- **Every bug we reported up to 26 Dec is fixed in [2.6.1](https://github.com/jdx/mr-boxington/releases/tag/v2.6.1).** What we found ourselves and have not solved is under [known problems](#62-known-problems).
 - **Waiting for Aurora:** new clones in seconds need [our small patch](#our-aurora-patch), which waits for a review slot. Until then the app compiles in every clone. The settings for it are already on with our script.
 - **Next on our side:** find out where the few extra seconds of small edits go, and test the likely cause of slow new clones after a killed first build.
 
@@ -457,6 +454,8 @@ Also in 2.6.0, not from our reports: builds that run at the same time no longer 
 
 **After you update from a version before 2.6.0,** the first build in each clone takes longer: every build script runs once more, and some other steps miss the cache once too. That is expected. The [release notes](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0) list everything, including what to know when several mbx versions share one cache.
 
+**Then fixed in 2.6.1,** released on 27 Dec ([release notes](https://github.com/jdx/mr-boxington/releases/tag/v2.6.1)): on a Mac and on Linux the slow first edit in a new clone ([#1390](https://github.com/jdx/mr-boxington/pull/1390), [#1391](https://github.com/jdx/mr-boxington/pull/1391); on Linux the build folder and the mbx cache must be on the same filesystem; it concerns builds with `shared_incremental_any_path`, which our script turns on), and on Windows `mbx run` reporting success for a program that ends with an exit code like 256 ([#1387](https://github.com/jdx/mr-boxington/pull/1387)). It also fixes several ways to get a stale result, and security problems. After the update each cached build script runs once more, and on Windows each input file is read again once. We have not measured anything with 2.6.1.
+
 ### 6.2 Known problems
 
 **On Windows, Microsoft Defender may block mbx, a build of your own or a release.** On 24 Dec it blocked two of our own builds on our desktop PC, one of them the unchanged official main at `476479e`, shortly after they were installed. It named them `Trojan:Win32/Bearfoos.A!ml`; the ending `!ml` means that a machine-learning model flagged it. Two later builds of the same commit, installed on the same PC that afternoon, were not blocked; the last one had been installed for 18 hours without an alert when we looked on 25 Dec. So builds of one commit can be judged differently, and an alert can still come later.
@@ -472,14 +471,10 @@ Also in 2.6.0, not from our reports: builds that run at the same time no longer 
 
 **Build output of clones you deleted before 2.6.0 can stay on the disk** when the cache is on another drive than the clone, which is the normal case with a Dev Drive. 2.6.0 cleans up only after clones that were built at least once with it ([#1326](https://github.com/jdx/mr-boxington/pull/1326), reported by someone else). To be sure, run `mbx clean` before you delete a clone.
 
-**On a Mac the first edit in a new clone can take minutes,** when the clone came from the cache ([#1389](https://github.com/jdx/mr-boxington/issues/1389), [why, and a tip](#the-first-edit-on-a-mac)). The fix ([#1390](https://github.com/jdx/mr-boxington/pull/1390)) is in mbx main, not in the release 2.6.0.
-
-**In the release 2.6.0 on Windows, `mbx run` reports success for some failed programs:** when the program ends with an exit code like 256, it returns 0 ([#1386](https://github.com/jdx/mr-boxington/issues/1386)). `cargo build` errors and normal test failures are reported correctly. The fix ([#1387](https://github.com/jdx/mr-boxington/pull/1387)) is merged; the next release, 2.6.1 ([#1388](https://github.com/jdx/mr-boxington/pull/1388)), should bring it.
-
 ### 6.3 What we are testing
 
 - **Small edits:** where mbx's extra seconds go.
-- **The first edit on a Mac and on Linux** with mbx 2.6.1, once it is out.
+- **The first edit on a Mac and on Linux** with mbx 2.6.1.
 - **Slow new clones after a killed first build:** whether our likely cause is right, and what repairs it.
 
 Experiments from before 24 Dec, for example the older way of carrying the incremental state along, are on the page with [older results](docs/older-results.md#the-road-back-to-22-seconds).
@@ -500,7 +495,7 @@ Experiments from before 24 Dec, for example the older way of carrying the increm
 
 The command downloads the newest official mbx release, a ready-made file of about 8 MB, checks it and sets it up. Nothing has to be compiled. You need [Rust](https://rustup.rs) only to build your projects, as before. [Which mbx you get](#which-mbx-you-get).
 
-**Already using an older mbx? Update it:** 2.6.0 also fixes security problems, see the [release notes](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0).
+**Already using an older mbx? Update it:** 2.6.0 and 2.6.1 also fix security problems, see the release notes of [2.6.0](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0) and [2.6.1](https://github.com/jdx/mr-boxington/releases/tag/v2.6.1).
 
 **Windows 11:** open PowerShell **as Administrator** (Start › type `PowerShell` › right-click › *Run as administrator*), paste this line and press Enter:
 
@@ -575,8 +570,8 @@ cargo build -p aurora-viewer --config "profile.dev.package.aurora-viewer.opt-lev
 <!-- /table -->
 
 - **What it costs:** about 1 GB more cache for each commit you build (measured on 24 Dec). In our tests with 2.6.0 later edits took as long as with the settings off, and the first build 2 and 10 s longer. The first edit in a new clone took 50 to 51 s instead of 42 to 43 s, but the clone itself was ready 6 minutes earlier.
-- **On a Mac "fast first edits" is not true yet:** the first edit in such a clone took 3 to 4 minutes with 2.6.0, with the settings on or off, because of [a problem in mbx](#the-first-edit-on-a-mac) that is fixed in its main branch, not in 2.6.0. They do help there after a commit in that clone, and no other step got clearly slower ([numbers](#on-a-mac)).
-- **On Linux** mbx has a similar problem: a program built with debug info is compiled in full at the first edit in another clone. The maintainer's fix ([#1391](https://github.com/jdx/mr-boxington/pull/1391)) is in mbx's main branch since 26 Dec, not in the release 2.6.0; it should come with 2.6.1. We have not timed Aurora on Linux.
+- **On a Mac "fast first edits" was not true with 2.6.0:** the first edit in such a clone took 3 to 4 minutes, with the settings on or off, because of [a problem in mbx](#the-first-edit-on-a-mac) that 2.6.1 fixes. We have not timed it with 2.6.1. They do help there after a commit in that clone, and no other step got clearly slower ([numbers](#on-a-mac)).
+- **On Linux** 2.6.0 had a similar problem: a program built with debug info was compiled in full at the first edit in another clone. 2.6.1 has the maintainer's fix ([#1391](https://github.com/jdx/mr-boxington/pull/1391)); the build folder and the mbx cache must be on the same filesystem. We have not timed Aurora on Linux.
 - **With today's Aurora, without our patch,** the app is compiled in each new clone anyway, so the settings bring little there: a new clone took 387 to 407 s with them on and 401 to 421 s with them off on the laptop, and the first edit about 45 s either way. The big gain comes once the patch is in, and then without changing anything.
 - **What it needs:** mbx 2.6.0 or newer (our command installs it) and Rust 1.100 or later. With an older Rust the script leaves both settings alone and says so.
 - **Do you use a debugger?** With `share_workspace_root`, source paths in the debug information begin with `${workspace}`, so the debugger may ask where your source folder is.
@@ -613,7 +608,7 @@ On ext4 files cannot share blocks, so each clone takes nearly the full space. **
 
 #### Automatic updates
 
-**They only install releases.** If you still have an mbx main that this script built, the daily check changes it to 2.6.0 once that release is 3 days old. Run the command again if you want it now.
+**They only install releases.** If you still have an mbx main that this script built, the daily check changes it to a release once that release is 3 days old. Run the command again if you want 2.6.1 now.
 
 mbx has no update function of its own, so the script offers one. It asks **"Keep mbx up to date automatically?"** each time you run it, until you say yes. If you say no, it sets up no updates.
 
@@ -651,9 +646,11 @@ Click your system below to see what the script does, step by step.
 
 #### Which mbx you get
 
-**The newest official release, now [2.6.0](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0).** It is the ready-made file from mbx's own release page (under *Assets* there), checked against the release's `SHA256SUMS` before use. That takes seconds, and it is the same file everybody else uses. When a newer release comes out, the same command installs that one.
+**The newest official release, now [2.6.1](https://github.com/jdx/mr-boxington/releases/tag/v2.6.1).** It is the ready-made file from mbx's own release page (under *Assets* there), checked against the release's `SHA256SUMS` before use. That takes seconds, and it is the same file everybody else uses. When a newer release comes out, the same command installs that one.
 
-**What 2.6.0 brings, compared with older versions:**
+**What 2.6.1 adds:** fixes, see [above](#61-fixed-in-mbx-260) and its [release notes](https://github.com/jdx/mr-boxington/releases/tag/v2.6.1).
+
+**What 2.6.0 brought, compared with older versions:**
 
 - **On Windows, clones no longer mix up generated files,** and more is cached ([#1320](https://github.com/jdx/mr-boxington/pull/1320), [#1327](https://github.com/jdx/mr-boxington/pull/1327), [#1333](https://github.com/jdx/mr-boxington/pull/1333)).
 - **Several links at once no longer use up all memory** ([#1340](https://github.com/jdx/mr-boxington/pull/1340), [#1341](https://github.com/jdx/mr-boxington/pull/1341)).
@@ -664,7 +661,7 @@ Click your system below to see what the script does, step by step.
 
 **Did our script build mbx main for you before?** Run the same command again, or turn on [automatic updates](#automatic-updates), and you move to the release.
 
-**Want mbx's main branch, with changes that are not released yet?** Add `-WithFixes` (Windows) or `--with-fixes` (Linux, macOS). On 26 Dec that was two fixes: exit codes on Windows ([#1387](https://github.com/jdx/mr-boxington/pull/1387)) and the first edit in a new clone on a Mac ([#1390](https://github.com/jdx/mr-boxington/pull/1390)).
+**Want mbx's main branch, with changes that are not released yet?** Add `-WithFixes` (Windows) or `--with-fixes` (Linux, macOS). On 27 Dec it had no mbx fix beyond 2.6.1.
 
 - **It is not a release,** and nobody may have tried the newest commit yet. It needs Rust and takes several minutes to build. It also turns automatic updates off, because they only install releases. If the build fails, or the new mbx does not start or is blocked by a virus scanner within the first 3 minutes (Windows), you keep the mbx you had.
 - **On Windows, Microsoft Defender may block a self-built mbx:** it did on our own PC on 24 Dec ([what we know](#62-known-problems)). A release probably has a lower risk, not none.
@@ -1057,8 +1054,8 @@ Optional settings we use: `[gc] max_total_size = "200GiB"` (the cache, every clo
 | [#1351](https://github.com/jdx/mr-boxington/discussions/1351) → [#1353](https://github.com/jdx/mr-boxington/pull/1353) | Carry incremental state to a new clone without storing it on every edit | ✅ released in v2.6.0 |
 | [#1349](https://github.com/jdx/mr-boxington/issues/1349) → [#1352](https://github.com/jdx/mr-boxington/pull/1352) | When a build script writes something new, such as a version, the app loses its incremental state and compiles from scratch | ✅ released in v2.6.0 |
 | [#1357](https://github.com/jdx/mr-boxington/issues/1357) → [#1360](https://github.com/jdx/mr-boxington/pull/1360) | The same in a program with inline assembly, such as Aurora's app: the first fix skips it | ✅ released in v2.6.0 |
-| [#1389](https://github.com/jdx/mr-boxington/issues/1389) → [#1390](https://github.com/jdx/mr-boxington/pull/1390) | macOS: with `shared_incremental_any_path`, the first edit in a new clone makes every part of the app again: 198 s instead of 28 to 30 s ([details](#the-first-edit-on-a-mac)) | ✅ merged 26 Dec: in mbx main, not in the release 2.6.0; should come with 2.6.1; not timed on Aurora yet |
-| [#1386](https://github.com/jdx/mr-boxington/issues/1386) → [#1387](https://github.com/jdx/mr-boxington/pull/1387) | On Windows `mbx run` returns 0 when the program exits with 256 | ✅ merged 26 Dec: in mbx main, not in the release 2.6.0; should come with 2.6.1 |
+| [#1389](https://github.com/jdx/mr-boxington/issues/1389) → [#1390](https://github.com/jdx/mr-boxington/pull/1390) | macOS: with `shared_incremental_any_path`, the first edit in a new clone makes every part of the app again: 198 s instead of 28 to 30 s ([details](#the-first-edit-on-a-mac)) | ✅ released in v2.6.1; not timed on Aurora yet |
+| [#1386](https://github.com/jdx/mr-boxington/issues/1386) → [#1387](https://github.com/jdx/mr-boxington/pull/1387) | On Windows `mbx run` returns 0 when the program exits with 256 | ✅ released in v2.6.1 |
 | Aurora [#6988](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988) | Edge cases of the two folder lookups from fixes 6 and 8 | ⏳ open, waits for a review slot; no effect on build time |
 | [cargo#17453](https://github.com/rust-lang/cargo/issues/17453) | Windows data for `-Zshared-object-storage`: −9 % disk, −16 % with trim-paths | prepared, not posted |
 | [winget-pkgs#510776](https://github.com/microsoft/winget-pkgs/pull/510776) | WinGet package for mbx | ⏳ checks passed, waiting for a moderator; still holds an old version |

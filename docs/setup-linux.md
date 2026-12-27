@@ -1,6 +1,6 @@
 # mbx setup on Linux
 
-*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-25: newest release mbx v2.6.0.*
+*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-27: newest release mbx v2.6.1.*
 
 **The whole of Aurora is not tested on Linux yet.** The steps follow mbx's own documentation; we tried the script in WSL2 with small projects (24 Dec). Of Aurora itself we have one check: on 21 Dec, in WSL2 Ubuntu 24.04 with GCC 13.3, Aurora's C++ part (`aurora-assets`) hit the cache in every further clone with `share_workspace_root` (4 hits / 0 misses, 1–4 s).
 

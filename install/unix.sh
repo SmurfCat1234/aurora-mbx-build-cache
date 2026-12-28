@@ -828,15 +828,35 @@ VOL_NEW=0   # 1: this run moved the cache there
 VOL_SET=0   # 1: and set the size budget to what fits on it
 
 is_wsl() { [ "$OS" = Linux ] && grep -qi microsoft /proc/version 2>/dev/null; }
-c_free() { df -Pk /mnt/c 2>/dev/null | awk 'NR==2 && $6 == "/mnt/c" { printf "%d", $4 / 1048576 }'; }   # GiB free on C:, seen from WSL
-half_gib() {  # half_gib FREE_GIB: half of it, 20 to 200; on WSL at most 50 and at most half of what C: has, but 10 or more
+wsl_disks() {  # the registry list of WSL distributions, as Windows prints it. stdin closed: with "curl | sh" it would eat the script
+  reg=$(command -v reg.exe) || reg=/mnt/c/Windows/System32/reg.exe
+  "$reg" query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Lxss' /s </dev/null 2>/dev/null
+}
+win_drive() {  # the Windows drive letter under this WSL disk; nothing when it cannot be told
+  d=$([ -z "${WSL_DISTRO_NAME:-}" ] || wsl_disks | WANT=$WSL_DISTRO_NAME awk '
+    { sub(/\r$/, "") }
+    /^HKEY_/ { name = ""; path = "" }
+    $1 == "DistributionName" { sub(/^[ \t]*DistributionName[ \t]+REG_SZ[ \t]+/, ""); name = $0 }
+    $1 == "BasePath" { sub(/^[ \t]*BasePath[ \t]+REG(_EXPAND)?_SZ[ \t]+/, ""); path = $0; sub(/^\\\\\?\\/, "", path) }
+    name == ENVIRON["WANT"] && path ~ /^[A-Za-z]:/ { print toupper(substr(path, 1, 1)); exit }') || d=
+  echo "$d"
+}
+WIN=C; WIN_SAID="normally C:"   # WIN: the drive to measure. WIN_SAID: how to name it
+if is_wsl; then d=$(win_drive); [ -z "$d" ] || { WIN=$d; WIN_SAID="$d:"; }; fi
+win_free() {   # GiB free on that drive, seen from WSL
+  wdir=$(wslpath -u "$WIN:\\" 2>/dev/null) || wdir=/mnt/$(echo "$WIN" | tr 'A-Z' 'a-z')
+  wdir=${wdir%/}
+  df -Pk "$wdir" 2>/dev/null | awk -v at="$wdir" 'NR==2 && $6 == at { printf "%d", $4 / 1048576 }'
+}
+half_gib() {  # half_gib FREE_GIB: half of it, 20 to 200; on WSL at most 50 and at most half of what that Windows drive has, but 10 or more
   half=$(($1 / 2))
   [ "$half" -ge 20 ] || half=20
   [ "$half" -le 200 ] || half=200
   if is_wsl; then
     [ "$half" -le 50 ] || half=50
-    c_gib=$(c_free) || c_gib=
+    c_gib=$(win_free) || c_gib=
     if [ -n "$c_gib" ] && [ "$((c_gib / 2))" -lt "$half" ]; then half=$((c_gib / 2)); [ "$half" -ge 10 ] || half=10; fi
+    if [ -z "$c_gib" ] && [ "$WIN" != C ] && [ "$half" -gt 20 ]; then half=20; fi   # that drive is not mounted: stay small
   fi
   echo "$half"
 }
@@ -1080,7 +1100,7 @@ vol_new() {
   free=$(df -Pk "$(existing_dir "$SETUP_DIR")" | awk 'NR==2 { printf "%d", $4 / 1048576 }')
   VOL_GIB=${VOL_SIZE:-$(half_gib "$free")}
   if [ "$VOL_WANT" != yes ]; then   # ask only on ext2/3/4, with room, and before mbx has anything to lose
-    [ "$VOL_WANT" = ask ] && [ -z "$own" ] && [ "$HAD_CACHE" = 0 ] && [ "$free" -ge 40 ] && [ "$VOL_GIB" -ge 20 ] || return 0   # WSL: C: can make it small
+    [ "$VOL_WANT" = ask ] && [ -z "$own" ] && [ "$HAD_CACHE" = 0 ] && [ "$free" -ge 40 ] && [ "$VOL_GIB" -ge 20 ] || return 0   # WSL: the Windows drive can make it small
     case $fs in ext*) ;; *) return 0 ;; esac
     [ "$DRY" = 1 ] || can_ask || return 0
   fi
@@ -1093,8 +1113,8 @@ vol_new() {
   [ "$VOL_GIB" -le "$free" ] || { skip "$VOL_GIB GiB is more than the $free GiB free where its file would go."; return 0; }
   mkfs=$(find_mkfs) || { note "No btrfs volume: mkfs.btrfs was not found. Install it (Debian/Ubuntu: sudo apt install btrfs-progs. Fedora: sudo dnf install btrfs-progs. Arch: sudo pacman -S btrfs-progs), then run this again with --btrfs-volume."; return 0; }
   if is_wsl; then
-    c_gib=$(c_free) || c_gib=
-    [ -z "$c_gib" ] || [ "$VOL_GIB" -le "$c_gib" ] || note "WARNING: WSL: C: has only $c_gib GiB free, less than the $VOL_GIB GiB the volume may grow to. When C: is full, builds fail."
+    c_gib=$(win_free) || c_gib=
+    [ -z "$c_gib" ] || [ "$VOL_GIB" -le "$c_gib" ] || note "WARNING: WSL: $WIN: has only $c_gib GiB free, less than the $VOL_GIB GiB the volume may grow to. When $WIN: is full, builds fail."
   fi
   if [ "$VOL_WANT" != yes ]; then
     if [ "$DRY" = 1 ]; then note "[dry run] With a terminal it asks whether to put the cache on a btrfs volume (at most $VOL_GIB GiB); this preview goes on as if you said no."; return 0; fi
@@ -1518,9 +1538,9 @@ elif [ -n "$VOL" ]; then
   budget=$((VOL_GIB * 80 / 100))
   note "The cache is on the btrfs volume $VOL (at most $VOL_GIB GiB): budget ${budget} GiB for cache + build output."
   if is_wsl; then
-    c_gib=$(c_free) || c_gib=
-    note "WSL: the volume's file is inside the Linux disk, itself a file on a Windows drive (normally C:) that grows and does not shrink by itself."
-    [ "${c_gib:-99}" -ge 20 ] || note "WARNING: C: has only $c_gib GiB free. Builds need several GiB: free some space there first."
+    c_gib=$(win_free) || c_gib=
+    note "WSL: the volume's file is inside the Linux disk, itself a file on a Windows drive ($WIN_SAID) that grows and does not shrink by itself."
+    [ "${c_gib:-99}" -ge 20 ] || note "WARNING: $WIN: has only $c_gib GiB free. Builds need several GiB: free some space there first."
   fi
 else
   if [ -n "$own" ]; then CACHE_PARENT=$(existing_dir "$own"); note "mbx already uses the cache folder $own: keeping it."; fi
@@ -1531,11 +1551,12 @@ else
   budget=$(half_gib "$free_gib")
   note "$free_gib GiB free where the cache lives ($CACHE_PARENT): budget ${budget} GiB for cache + build output."
   if is_wsl; then
-    c_gib=$(c_free) || c_gib=
+    c_gib=$(win_free) || c_gib=
     yours=$(configured gc.max_total_size)
     if [ -z "$yours" ] || [ "$yours" = "${budget}GiB" ] || [ "$OURS" = 1 ]; then
-      note "WSL: the Linux disk is a file on a Windows drive (normally C:) that grows and does not shrink by itself, so the budget is at most 50 GiB${c_gib:+, and at most half of what is free on C:, which has $c_gib GiB free}."
-      [ "${c_gib:-99}" -ge 20 ] || note "WARNING: C: has only $c_gib GiB free. Builds need several GiB: free some space there first."
+      note "WSL: the Linux disk is a file on a Windows drive ($WIN_SAID) that grows and does not shrink by itself, so the budget is at most 50 GiB${c_gib:+, and at most half of what is free on $WIN:, which has $c_gib GiB free}."
+      [ -n "$c_gib" ] || [ "$WIN" = C ] || note "The free space on $WIN: could not be read (not mounted in WSL?), so the budget stays at 20 GiB or less."
+      [ "${c_gib:-99}" -ge 20 ] || note "WARNING: $WIN: has only $c_gib GiB free. Builds need several GiB: free some space there first."
     fi
   fi
 fi

@@ -5,27 +5,27 @@
 <text x="24.0" y="36.0" font-size="18" fill="#f6f8fc" font-weight="600" text-anchor="start">mbx 2.6.0 against plain Cargo</text>
 <text x="24.0" y="58.0" font-size="12.5" fill="#c0c9d9" font-weight="400" text-anchor="start">Aurora Viewer on one Windows 11 laptop, 25 and 26 Dec 2026. Shorter is better; each pair of bars has its own scale.</text>
 <rect x="24" y="76" width="12" height="12" rx="2" fill="#7db4ff"/>
-<text x="42.0" y="87.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">mbx, today&#x27;s Aurora</text>
-<rect x="199" y="76" width="12" height="12" rx="2" fill="#ffd166"/>
-<text x="217.0" y="87.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">mbx, with our Aurora patch</text>
-<rect x="423" y="76" width="12" height="12" rx="2" fill="#949fb6"/>
-<text x="441.0" y="87.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">Plain Cargo</text>
+<text x="42.0" y="87.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">mbx, before our patch</text>
+<rect x="213" y="76" width="12" height="12" rx="2" fill="#ffd166"/>
+<text x="231.0" y="87.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">mbx, with our Aurora patch</text>
+<rect x="437" y="76" width="12" height="12" rx="2" fill="#949fb6"/>
+<text x="455.0" y="87.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">Plain Cargo</text>
 <text x="24.0" y="128.0" font-size="14.5" fill="#f6f8fc" font-weight="600" text-anchor="start">Build a new clone</text>
-<text x="24.0" y="146.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">today&#x27;s Aurora</text>
+<text x="24.0" y="146.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">before our patch</text>
 <rect class="vbar" x="280.0" y="112" width="217.9" height="22" rx="2" fill="#7db4ff"><title>mbx: 6 min 34 s</title></rect>
 <text x="505.9" y="128.0" font-size="12.5" fill="#f6f8fc" font-weight="600" text-anchor="start">6 min 34 s</text>
 <rect class="vbar" x="280.0" y="138" width="350.0" height="12" rx="2" fill="#949fb6"><title>Plain Cargo: 10 min 32 s</title></rect>
 <text x="638.0" y="148.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">10 min 32 s</text>
 <text x="876.0" y="128.0" font-size="14" fill="#6fdc93" font-weight="700" text-anchor="end">−38 %</text>
 <text x="24.0" y="188.0" font-size="14.5" fill="#f6f8fc" font-weight="600" text-anchor="start">Build a new clone</text>
-<text x="24.0" y="206.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">needs Aurora #7093, not merged yet</text>
+<text x="24.0" y="206.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">with #7093, now in Aurora</text>
 <rect class="vbar" x="280.0" y="172" width="7.7" height="22" rx="2" fill="#ffd166"><title>mbx: 14 s</title></rect>
 <text x="295.7" y="188.0" font-size="12.5" fill="#f6f8fc" font-weight="600" text-anchor="start">14 s</text>
 <rect class="vbar" x="280.0" y="198" width="350.0" height="12" rx="2" fill="#949fb6"><title>Plain Cargo: 10 min 49 s</title></rect>
 <text x="638.0" y="208.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">10 min 49 s</text>
 <text x="876.0" y="188.0" font-size="14" fill="#6fdc93" font-weight="700" text-anchor="end">−98 %</text>
 <text x="24.0" y="248.0" font-size="14.5" fill="#f6f8fc" font-weight="600" text-anchor="start">First edit in that clone</text>
-<text x="24.0" y="266.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">today&#x27;s Aurora</text>
+<text x="24.0" y="266.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">before our patch</text>
 <rect class="vbar" x="280.0" y="232" width="350.0" height="22" rx="2" fill="#7db4ff"><title>mbx: 45 s</title></rect>
 <text x="638.0" y="248.0" font-size="12.5" fill="#f6f8fc" font-weight="600" text-anchor="start">45 s</text>
 <rect class="vbar" x="280.0" y="258" width="307.2" height="12" rx="2" fill="#949fb6"><title>Plain Cargo: 39 s</title></rect>
@@ -39,7 +39,7 @@
 <text x="621.2" y="328.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">59 s</text>
 <text x="876.0" y="308.0" font-size="14" fill="#f7c851" font-weight="700" text-anchor="end">2 to 4 s more</text>
 <text x="24.0" y="368.0" font-size="14.5" fill="#f6f8fc" font-weight="600" text-anchor="start">Very first build</text>
-<text x="24.0" y="386.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">today&#x27;s Aurora, empty cache</text>
+<text x="24.0" y="386.0" font-size="12" fill="#c0c9d9" font-weight="400" text-anchor="start">before our patch, empty cache</text>
 <rect class="vbar" x="280.0" y="352" width="350.0" height="22" rx="2" fill="#7db4ff"><title>mbx: 11 min 32 s</title></rect>
 <text x="638.0" y="368.0" font-size="12.5" fill="#f6f8fc" font-weight="600" text-anchor="start">11 min 32 s</text>
 <rect class="vbar" x="280.0" y="378" width="321.3" height="12" rx="2" fill="#949fb6"><title>Plain Cargo: 10 min 35 s</title></rect>

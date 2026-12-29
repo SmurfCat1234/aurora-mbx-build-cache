@@ -2635,7 +2635,7 @@
    "| *for comparison: nothing killed* | *{laptop260-off.new-clone|r}* | *{laptop260-on.new-clone|r}* |"
   ],
   "main-vs-cargo": [
-   "| Aurora Viewer on the laptop, mbx 2.6.0 | Plain Cargo | mbx, today's Aurora | mbx, needs Aurora #7093 (not merged yet) |",
+   "| Aurora Viewer on the laptop, mbx 2.6.0 | Plain Cargo | mbx, Aurora before #7093 | mbx, Aurora with #7093 (now in main) |",
    "|---|---|---|---|",
    "| **Build a new clone of a built commit** | {laptop260-cargo.new-clone|r} | **{laptop260-today-on.new-clone|r}** | **{laptop260-on.new-clone|r}** |",
    "| First edit in that clone | {laptop260-cargo.first-edit|r} | {laptop260-today-on.first-edit|r} | {laptop260-on.first-edit|r} |",
@@ -2660,11 +2660,11 @@
    "| mbx 2.5.1, default settings | {r251.second-clone} | 56 / 6 | not on Windows ([#1306](https://github.com/jdx/mr-boxington/issues/1306)) |",
    "| mbx with our own versions of both Windows fixes ([our fork](https://github.com/SmurfCat1234/mr-boxington), now retired), Dev Drive | {fork.second-clone} | 310 / 6 | no, the official fixes replace it |",
    "| The same, clone on a normal NTFS drive | {fork.second-clone-ntfs|list} | 293 / 23 | no, the same |",
-   "| The same on a Dev Drive, plus the first version of our Aurora patch ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), open) | {fork-patch.second-clone|list}; {fork-patch.second-clone-busy|list} on a busy PC | 315 / 1 | not yet |",
+   "| The same on a Dev Drive, plus the first version of our Aurora patch ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), merged on 29 Dec) | {fork-patch.second-clone|list}; {fork-patch.second-clone-busy|list} on a busy PC | 315 / 1 | now: patch merged 29 Dec, fixes in mbx 2.6.0 |",
    "| **mbx's main branch of 22 Dec, Aurora unchanged**, Dev Drive, `share_workspace_root` on | **{main.second-clone}** ({main-shared.second-clone} with incremental state shared) | 56 / 6 | yes: [our script](../README.md#7-install-and-use) installs an mbx with these fixes and turns that setting on |",
    "| The same, clone on a normal NTFS drive | {main-shared.second-clone-ntfs} with incremental state shared; no valid time without | 56 / 6 | yes, the same |",
-   "| **mbx's main branch of 22 Dec, plus our Aurora patch**, Dev Drive | **{patch.second-clone|list}** | 61 / 1 | not yet, [in testing](#the-road-back-to-22-seconds) |",
-   "| The same, clones on a normal NTFS drive | {patch.second-clone-ntfs|list}; {patch.second-clone-ntfs-slow} once | 61 / 1 | not yet |",
+   "| **mbx's main branch of 22 Dec, plus our Aurora patch**, Dev Drive | **{patch.second-clone|list}** | 61 / 1 | now: patch merged 29 Dec, fixes in mbx 2.6.0 ([measured in testing](#the-road-back-to-22-seconds)) |",
+   "| The same, clones on a normal NTFS drive | {patch.second-clone-ntfs|list}; {patch.second-clone-ntfs-slow} once | 61 / 1 | now, as above |",
    "| ~~mbx 2.5.1 + `share_workspace_root`~~ | ~~{withdrawn.second-clone}~~ | ~~60 / 1~~ | **withdrawn**, depended on the bug |"
   ],
   "road-back": [
@@ -2726,8 +2726,8 @@
    "|---|---|---|",
    "| Plain Cargo | {laptop260-cargo.extra-disk|gb} | |",
    "| mbx, both settings off, with our Aurora patch | {laptop260-off.extra-disk|gb} | −47 % |",
-   "| mbx, both settings off, today's Aurora | {laptop260-today-off.extra-disk|gb} | −46 % |",
-   "| mbx as our script sets it, today's Aurora | {laptop260-today-on.extra-disk|gb} | −32 % |",
+   "| mbx, both settings off, before #7093 | {laptop260-today-off.extra-disk|gb} | −46 % |",
+   "| mbx as our script sets it, before #7093 | {laptop260-today-on.extra-disk|gb} | −32 % |",
    "| **mbx as our script sets it, with our Aurora patch** | **{laptop260-on.extra-disk|gb}** | **−92 %** |"
   ],
   "mac-24-dec": [
@@ -2743,7 +2743,7 @@
    "| **Disk space the new clone takes** | {mac-cargo.extra-disk|gb} | **{mac-mbx.extra-disk|mb}** | **{mac-fast.extra-disk|mb}** |"
   ],
   "mac": [
-   "| Aurora Viewer on a Mac (M4), mbx 2.6.0 | Plain Cargo, today's Aurora | **mbx, today's Aurora** | the same, setting off | mbx, needs Aurora #7093 (not merged yet) | the same, setting off |",
+   "| Aurora Viewer on a Mac (M4), mbx 2.6.0 | Plain Cargo, before #7093 | **mbx, before #7093** | the same, setting off | mbx, with #7093 (now in main) | the same, setting off |",
    "|---|---|---|---|---|---|",
    "| **Build a new clone of a built commit** | not run | **{mac260-today-on.new-clone}** ({mac260-today-on.new-clone|m}) | {mac260-today-off.new-clone} | **{mac260-on.new-clone|r}** | {mac260-off.new-clone|r} |",
    "| First edit in that clone | not run | **{mac260-today-on.first-edit}** | {mac260-today-off.first-edit} | {mac260-on.first-edit} | {mac260-off.first-edit} |",
@@ -2771,7 +2771,7 @@
    "| File C (`people.rs`) | {laptop260-cargo.edit-people|list} | {laptop260-off.edit-people|list} | {laptop260-on.edit-people|list} |"
   ],
   "setting-on-off": [
-   "| Needs Aurora #7093, not merged yet | Both settings off | Both on, as our script sets it up | Plain Cargo |",
+   "| Aurora with #7093 (now in main) | Both settings off | Both on, as our script sets it up | Plain Cargo |",
    "|---|---|---|---|",
    "| **Build a new clone, Windows laptop** | {laptop260-off.new-clone|r} | **{laptop260-on.new-clone|r}** | {laptop260-cargo.new-clone|r} |",
    "| First edit in that clone | {laptop260-off.first-edit|r} | {laptop260-on.first-edit|r} | {laptop260-cargo.first-edit|r} |",

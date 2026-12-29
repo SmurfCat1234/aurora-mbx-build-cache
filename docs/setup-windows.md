@@ -1,8 +1,8 @@
 # mbx setup on Windows 11 (tested)
 
-*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-27: newest release mbx v2.6.1.*
+*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-29: newest release mbx v2.6.1.*
 
-> **2.6.1 and Aurora:** 2.6.1 compiles Aurora's app from scratch after every edit until the fix is released. [What to do](../README.md#62-known-problems).
+> **2.6.1 and Aurora:** 2.6.1 does not cache Aurora's app (every edit and every new clone compiles it) until the fix is released. [What to do](../README.md#62-known-problems).
 
 **One command does all of this** (in PowerShell as Administrator; it checks each step first, and you can read it first: [install/windows.ps1](../install/windows.ps1)):
 

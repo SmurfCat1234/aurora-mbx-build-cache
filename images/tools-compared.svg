@@ -34,6 +34,6 @@
 <text x="468.0" y="216.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">2%</text>
 <rect class="vbar" x="690" y="200" width="2.0" height="22" rx="2" fill="#7db4ff"><title>mbx 2.6.0: 1.6 s</title></rect>
 <text x="698.0" y="216.0" font-size="12.5" fill="#f6f8fc" font-weight="400" text-anchor="start">1.6 s</text>
-<text x="24.0" y="260.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">One laptop, the same Aurora commit with our patch (#7093, not merged yet). First build: against the quiet plain run.</text>
+<text x="24.0" y="260.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">One laptop, the same Aurora commit with our patch (#7093). First build: against the quiet plain run.</text>
 <text x="24.0" y="278.0" font-size="11.5" fill="#c0c9d9" font-weight="400" text-anchor="start">mbx as our script sets it up. Without the patch its second clone took 62%; the other two were not timed without it.</text>
 </svg>

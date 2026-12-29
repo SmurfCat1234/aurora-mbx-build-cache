@@ -1,10 +1,10 @@
 # mbx setup on macOS
 
-*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-27: newest release mbx v2.6.1.*
+*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-29: newest release mbx v2.6.1.*
 
-> **2.6.1 and Aurora:** 2.6.1 compiles Aurora's app from scratch after every edit until the fix is released. [What to do](../README.md#62-known-problems).
+> **2.6.1 and Aurora:** 2.6.1 does not cache Aurora's app (every edit and every new clone compiles it) until the fix is released. [What to do](../README.md#62-known-problems).
 
-**Tested on one Mac** (M4, macOS 27): the installer works. With mbx 2.6.0 and today's Aurora a new clone built in 4 min 30 s, and the first edit in it took 20 s. With our Aurora patch, not merged yet, the clone took 5 to 7 seconds, but the first edit about 4 minutes, because of [a problem in mbx](../README.md#the-first-edit-on-a-mac) that 2.6.1 fixes (we have not timed 2.6.1): [all numbers](../README.md#on-a-mac).
+**Tested on one Mac** (M4, macOS 27): the installer works. With mbx 2.6.0 and Aurora before #7093 a new clone built in 4 min 30 s, and the first edit in it took 20 s. With our Aurora patch (merged on 29 Dec) the clone took 5 to 7 seconds, but the first edit about 4 minutes, because of [a problem in mbx](../README.md#the-first-edit-on-a-mac) that 2.6.1 fixes (we have not timed 2.6.1): [all numbers](../README.md#on-a-mac).
 
 **One command does all of this** (in a terminal; it checks each step first, and you can read it first: [install/unix.sh](../install/unix.sh)):
 

@@ -385,21 +385,20 @@ def misses_by_run():
 
 # 6. How one compile goes through mbx (explanation, no data).
 def how_mbx_works():
-    W, H = 900, 520
+    W, H = 900, 396
     title = "How mbx works: compile a step once, copy it everywhere else"
     logo = (OUT / "mbx-logo.svg").read_text(encoding="utf-8")
     logo = "".join(l for l in logo.split("\n")[1:-2] if "<title" not in l and "<desc" not in l)
-    a = N(24, 96, 236, 92, "wait", "Clone 1: cargo build", ["nothing is cached yet, so all", "~1,060 steps are compiled"], "compiled once")
-    e = N(24, 268, 236, 92, "wait", "You change some code", ["only the steps that depend on it", "are compiled again"], "compiled once")
-    c1 = N(640, 96, 236, 92, "done", "Clone 2: cargo build", ["most steps were done before,", "so their files are put in place"], "copied, not compiled")
-    c2 = N(640, 268, 236, 92, "done", "You undo the change", ["those files are still in the cache,", "so nothing has to be compiled"], "copied, not compiled")
+    a = N(24, 96, 236, 92, "wait", "Clone 1: cargo build", ["everything is compiled", "and stored"], "compiled once")
+    e = N(24, 268, 236, 92, "wait", "You change some code", ["only what depends on it", "is compiled again"], "compiled once")
+    c1 = N(640, 96, 236, 92, "done", "Clone 2: cargo build", ["already compiled files", "are put in place"], "copied, not compiled")
+    c2 = N(640, 268, 236, 92, "done", "You undo the change", ["still in the cache:", "nothing to compile"], "copied, not compiled")
     b = [ARROW, text(24, 36, title, 17, INK, 600),
-         text(24, 58, "You keep typing cargo build. mbx sits between Cargo and the compiler, also inside Aurora's build gate.", 12.5, QUIET),
+         text(24, 58, "You keep typing cargo build.", 14, QUIET),
          f'<rect x="340" y="84" width="220" height="288" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.5"/>',
          f'<svg x="400" y="104" width="100" height="100" viewBox="0 0 128 128">{logo}</svg>',
          text(450, 232, "The mbx cache", 15, INK, 600, "middle"), text(450, 254, "one folder for all clones", 12.5, LINE, anchor="middle"),
-         text(450, 288, "Each step has a key made from:", 12.5, LINE, anchor="middle"), text(450, 308, "source files, compiler,", 12.5, INK, 600, "middle"),
-         text(450, 326, "flags, environment, inputs", 12.5, INK, 600, "middle"), text(450, 352, "same key = same result", 12.5, STATUS["done"], 600, "middle")]
+         text(450, 322, "same input =", 15, STATUS["done"], 700, "middle"), text(450, 344, "same result", 15, STATUS["done"], 700, "middle")]
     for n, lab in ((a, "store"), (e, "store")):
         y = n.y + 46
         b += [f'<path d="M260 {y}H335" fill="none" stroke="{AXIS}" stroke-width="2" marker-end="url(#arr)"/>', text(298, y - 9, lab, 12, QUIET, anchor="middle")]
@@ -408,11 +407,6 @@ def how_mbx_works():
         b += [f'<path d="M560 {y}H635" fill="none" stroke="{AXIS}" stroke-width="2" marker-end="url(#arr)"/>', text(598, y - 9, "reuse", 12, QUIET, anchor="middle")]
     for n in (a, e, c1, c2):
         b += n.draw()
-    b += [f'<rect x="24" y="396" width="852" height="100" rx="12" fill="{FILL["step"]}" stroke="{STATUS["step"]}" stroke-width="1.25"/>',
-          text(44, 422, "Why it also saves disk space", 13.5, INK, 600),
-          text(44, 444, "On a Dev Drive (Windows), APFS (macOS), btrfs or XFS (Linux) a copied file shares the disk blocks of the original.", 12.5, LINE),
-          text(44, 464, "In our test with our Aurora patch, a second clone took 0.6 GB more, instead of 7.0 GB with plain Cargo.", 12.5, LINE),
-          text(44, 484, "On ext4 (Linux) and NTFS (Windows) files cannot share blocks: most are really copied, so little or no space is saved.", 12.5, LINE)]
     save("how-mbx-works.svg", svg(W, H, b, title))
 
 
@@ -712,14 +706,14 @@ def journey_left():
 def extra_disk_boxes():
     """The extra disk of a second clone, drawn to scale: one box is 0.3 GB."""
     import art
-    title = "Extra disk for a second clone, one box = 0.3 GB"
-    b = [text(24, 36, title, 17, INK, 600), text(24, 58, "Before any edit. mbx 2.6.0 with our Aurora patch, laptop with a Dev Drive, 26 Dec.", 12.5, QUIET)]
+    title = "Extra disk for a second clone"
+    b = [text(24, 36, title, 17, INK, 600), text(24, 58, "One box = 0.3 GB. mbx 2.6.0 on a Dev Drive, before any edit.", 14, QUIET)]
     for j in range(2):
         for i in range(11 + (j == 0)):
             b.append(art.crate(46 + 43 * i + (j == 0) * 4, 126 + 46 * j, 34, art.OLD))
-    b += [text(24, 206, "Plain Cargo: 7.0 GB", 15, INK, 600), text(24, 226, "23 boxes, for every new clone", 12.5, QUIET),
+    b += [text(24, 214, "Plain Cargo: 7.0 GB", 20, INK, 700),
           f'<path d="M580 84V228" stroke="{BORDER}" stroke-width="1.5"/>', art.crate(636, 172, 34), art.crate(680, 172, 34),
-          text(616, 206, "mbx: 0.6 GB", 15, INK, 600), text(616, 226, "2 boxes; the rest is shared", 12.5, QUIET)]
+          text(616, 214, "mbx: 0.6 GB", 20, INK, 700)]
     save("extra-disk-boxes.svg", svg(900, 248, b, title))
 
 
@@ -747,6 +741,31 @@ def disk_history():
     save("disk-history.svg", svg(W, y + 4, b, title))
 
 
+# The front page's tool comparison: few words, mbx stands out.
+def front_tools():
+    rows = [("Plain Cargo", "laptop260-cargo.", GREY), ("sccache", "laptop260-sccache.", GREY), ("kache", "laptop260-kache.", GREY), ("mbx", "laptop260-on.", GOLD)]
+    W, left, maxw, y0, step = 900, 190, 560, 104, 62
+    title = "A second clone of Aurora Viewer: which tool is fastest?"
+    b = [text(28, 42, title, 22, INK, 600), text(28, 70, "Build time, same commit. Shorter is better.", 15, QUIET)]
+    top = max(MEAN(w, ["new-clone"]) for _, w, _ in rows)
+    for i, (name, w, col) in enumerate(rows):
+        y = y0 + i * step
+        v = MEAN(w, ["new-clone"])
+        me = name == "mbx"
+        if me:
+            b.append(f'<rect x="14" y="{y - 12}" width="{W - 28}" height="{step - 4}" rx="12" fill="{FILL["done"]}" stroke="{STATUS["done"]}" stroke-width="2"/>')
+        url = MBX if me else TOOL.get(name)
+        b.append(rich(28, y + 25, [L(name, url)] if url else name, 24 if me else 19, INK, 700 if me else 500))
+        bw = max(6, v / top * maxw)
+        b.append(hbar(left, y + 2, bw, 34, col, f"{name}: {mins(round(v))}"))
+        b.append(text(left + bw + 14, y + 27, mins(round(v)), 26 if me else 19, INK, 700 if me else 500))
+        if me:
+            b.append(text(W - 34, y + 27, "✓ the one we use", 17, STATUS["done"], 700, anchor="end"))
+    y = y0 + len(rows) * step
+    b.append(text(28, y + 16, "One Windows laptop, 25 and 26 Dec 2026. mbx 2.6.0 with our settings; the others with their default settings.", 12.5, QUIET))
+    save("front-tools.svg", svg(W, y + 34, b, title))
+
+
 if __name__ == "__main__":
     at_a_glance()
     laptop_steps()
@@ -766,3 +785,4 @@ if __name__ == "__main__":
     journey_left()
     extra_disk_boxes()
     disk_history()
+    front_tools()

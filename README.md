@@ -19,6 +19,20 @@
 Both columns are current Aurora (since 29 Dec), measured with mbx 2.6.0 on one Windows laptop. Newer releases have not been timed yet.
 <!-- /github-only -->
 
+## Disk space
+
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/docs/details.html#disk-space" title="Open the full report"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/extra-disk-boxes.svg"><img src="images/extra-disk-boxes.svg" alt="Extra disk for a second clone: 7.0 GB with plain Cargo, 0.6 GB with mbx." width="900"></picture></a></p>
+
+## mbx against other tools
+
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/docs/details.html#3-compared-with-other-tools" title="Open the full report"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/front-tools.svg"><img src="images/front-tools.svg" alt="A second clone of Aurora Viewer: plain Cargo 10 min 49 s, sccache 9 min 43 s, kache 6 min 39 s, mbx 14 s." width="900"></picture></a></p>
+
+[All tools and features compared](docs/details.md#3-compared-with-other-tools)
+
+## How it works
+
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/docs/details.html#how-mbx-works" title="Open the full report"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/how-mbx-works.svg"><img src="images/how-mbx-works.svg" alt="mbx stores what one clone compiles; the next clone gets the files from the cache instead of compiling them." width="900"></picture></a></p>
+
 ## Install
 
 One command installs the newest mbx release and sets it up for Aurora. Run it again any time to update.
@@ -41,10 +55,11 @@ Then open a **new** terminal and build as before: `cargo build`.
 - **Already have an older mbx?** Run the command: newer releases also fix security problems ([release notes](https://github.com/jdx/mr-boxington/releases)).
 - ⚠️ **Microsoft Defender may block mbx** ([what we saw](docs/details.md#62-known-problems)).
 
-## Good to know
+## When it helps
 
-- **The big win is a commit you have built before.** A clone of a newer commit takes about 7 minutes instead of 10 and a half.
-- **Small edits are not faster.** They take a few seconds longer ([what helps instead](docs/details.md#faster-small-edits)).
+- ✅ **Building the same code again**, in a new clone or worktree: seconds instead of minutes.
+- ⚠️ **A newer commit:** about 7 minutes instead of 10 and a half.
+- ⚠️ **Small edits:** a few seconds slower ([what helps](docs/details.md#faster-small-edits)).
 
 ## More
 

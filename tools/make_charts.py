@@ -601,7 +601,7 @@ def journey_misses():
 
 
 def journey_after():
-    p = N(200, 80, 500, 64, "step", "Benchmark on Aurora, 20 Dec", ["undoing an edit 57 s \u2192 6 s; a second clone in 22 s"])
+    p = N(200, 80, 500, 64, "step", "Benchmark on Aurora, 20 Dec", ["undoing an edit 57 s \u2192 6 s; a second clone in 22 s (withdrawn 22 Dec)"])
     xs, w, ys, h = [24, 241, 458, 675], 201, [188, 326, 464], 100
     a = [N(xs[0], ys[0], w, h, "off", "Second clone in 22 s", ["possible only because it", "reused another clone's files"], "withdrawn 22 Dec"),
          N(xs[0], ys[1], w, h, "done", "Without the bug", ["about 9 min: two Aurora build", "scripts write the clone's folder"], "corrected 22 Dec"),

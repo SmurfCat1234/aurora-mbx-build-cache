@@ -1,6 +1,6 @@
 # mbx on Windows, Linux and macOS: what differs
 
-*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-27: newest release mbx v2.6.1. The marks and archive names were read in v2.5.1.*
+*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-29: newest release mbx v2.7.1. The marks and archive names were read in v2.5.1.*
 
 Marks: **[V]** read in mbx v2.5.1 source or docs on 2026-12-21; **[2]** documentation claim, not checked further; **[I]** our inference. The whole of Aurora was tested on Windows and on one Mac ([M4](../README.md#on-a-mac)); on Linux so far only its C++ part (WSL2).
 

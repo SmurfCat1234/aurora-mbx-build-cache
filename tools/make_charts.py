@@ -539,7 +539,7 @@ def journey_overview():
             (5, Lx, "done", "All five fixed in mbx 2.6.0",
              [[L("#1346", mpr(1346)), ", ", L("#1347", mpr(1347)), ", ", L("#1350", mpr(1350)), ","], [L("#1352", mpr(1352)), ", ", L("#1353", mpr(1353)), ", ", L("#1360", mpr(1360))]], [L("released in v2.6.0", rel("v2.6.0"))]),
             (5, R, "done", "Build after a commit", ["371 s before the fixes,", ["about 50 s now, with ", L("#1353", mpr(1353)), " on"]], "timed with 2.6.0, laptop"),
-            (6, Lx, "done", "In mbx", ["release 2.6.1 is out, with the", "fixes for our reports to 26 Dec"], [L("released in v2.6.1", rel("v2.6.1"))]),
+            (6, Lx, "done", "In mbx", ["release 2.7.1 is out, with the", "fixes for our public reports"], [L("released in v2.7.1", rel("v2.7.1"))]),
             (6, R, "done", "In Aurora", [["our patch ", L("#7093", apr(7093))], "new clones in 14 s with it"], "merged 29 Dec")]
     sides = [(trunk[k], N(x, y0 + k * step, sw, h, st, hd, ln, tg)) for k, x, st, hd, ln, tg in side]
     heads = [text(Lx, 196, "In mbx", 13, QUIET, 600), text(R, 196, "In Aurora, and our own tests", 13, QUIET, 600)]
@@ -695,10 +695,10 @@ def journey_day():
 def journey_left():
     xs, w, h = [24, 316, 608], 268, 100
     ys = [122, 262, 402]
-    m = [N(xs[0], ys[0], w, h, "done", "mbx 2.6.0 and 2.6.1", ["fixes of chapters 4 to 6; then", "Mac first edit and exit codes"], "newest: 27 Dec", rel("v2.6.1")),
+    m = [N(xs[0], ys[0], w, h, "done", "mbx 2.6.0 to 2.7.1", ["fixes of chapters 4 to 6; then", "Mac first edit, 2.6.1's problem"], "newest: 29 Dec", rel("v2.7.1")),
          N(xs[0], ys[1], w, h, "done", [L("#1360", mpr(1360)), " \u00b7 build after a commit"], [["for ", L("#1357", mis(1357)), ": keeps the state in"], "programs with harmless assembly"], "in 2.6.0", mpr(1360)),
          N(xs[0], ys[2], w, h, "done", [L("#1353", mpr(1353)), " \u00b7 first edits"], ["the state is stored once, with", "the unedited build"], "in 2.6.0", mpr(1353))]
-    o = [N(xs[1], ys[0], w, h, "done", "The install command", ["downloads the newest release, 2.6.1,", "nothing to compile"], "ready"),
+    o = [N(xs[1], ys[0], w, h, "done", "The install command", ["downloads the newest release, 2.7.1,", "nothing to compile"], "ready"),
          N(xs[1], ys[2], w, h, "done", "Aurora timed again", ["with 2.6.0: build, tests, disk,", "next to sccache and kache"], "done 26 Dec"),
          N(xs[1], ys[1], w, h, "done", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["behind the fast clone: two build", "scripts stop writing the clone's folder"], "merged 29 Dec", apr(7093))]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed"], "needs a moderator", WINGET),

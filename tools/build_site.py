@@ -323,7 +323,7 @@ def number_row(link, name, tag, base, lo, hi, fmt, say=None):
     change = 'same' if near else sign(p[1]) if hi < base and p[1] - p[0] < 3 or p[0] == p[1] else f'{sign(p[0])} to {sign(p[1])}'
     change, near = say or change, near or say == 'about the same'
     value = fmt(lo) if fmt(lo) == fmt(hi) else (fmt(lo).rsplit(' ', 1)[0] if fmt(lo)[-1] == fmt(hi)[-1] and 'min' not in fmt(hi) else fmt(lo)) + ' to ' + fmt(hi)
-    return (f'<a class="row" href="#{link}"><span class="l"><b>{name}</b>' + (f'<span class="tag{" now" if tag == "released" else ""}">{tag}</span>' if tag else '')
+    return (f'<a class="row" href="{link}"><span class="l"><b>{name}</b>' + (f'<span class="tag{" now" if tag == "released" else ""}">{tag}</span>' if tag else '')
             + f'<span class="pc{" eq" if near else " up" if hi > base else ""}">{change}</span></span><span class="v t"><i style="--w:{hi / k:.3f}"></i>{value}</span>'
             + f'<span class="v p"><i style="--w:{base / k:.3f}"></i>plain Cargo {fmt(base)}</span></a>')
 
@@ -336,11 +336,13 @@ def numbers():
     mean = lambda w, *keys: (lambda r: sum(r) / len(r))([v for k in keys for v in d.runs(w + k)])
     def row(link, name, keys, fmt=whole, say=None):
         m = mean('laptop260-on.', *keys)
-        return number_row('docs/details.html#' + link, name, '', mean('laptop260-cargo.', *keys), m, m, fmt, say)
+        # very first build: plain Cargo's run on the quiet PC (its other run was disturbed)
+        p = min(d.runs('laptop260-cargo.first-build')) if keys == ['first-build'] else mean('laptop260-cargo.', *keys)
+        return number_row('docs/details.html#' + link, name, '', p, m, m, fmt, say)
     top = 'mbx-against-plain-cargo'
     good = row(top, 'Build a new clone', ['new-clone']) + row(top, 'Undo all your edits and build', ['undo-all']) + row('disk-space', 'Extra disk for a second clone', ['extra-disk'], gb)
     bad = (row(top, 'First edit in a new clone', ['first-edit'], say='a little slower')
-           + row('does-it-make-small-edits-faster', 'Later small edits', ['edit-places', 'edit-people'], say='2 to 4 s more')
+           + row('does-it-make-small-edits-faster', 'Later small edits (average of two files)', ['edit-places', 'edit-people'], say='2 to 4 s more')
            + row('the-very-first-build', 'Very first build', ['first-build'], say='a little slower'))
     return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Much better</h2><p class="sub">Code that was built before.</p>{good}</div>'
             f'<div class="c"><h2>{CLOCK}A little slower</h2><p class="sub">Everything you change or build for the first time.</p>{bad}</div></div>'

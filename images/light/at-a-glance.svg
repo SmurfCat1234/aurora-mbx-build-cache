@@ -33,8 +33,8 @@
 <text x="24.0" y="326.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">empty cache</text>
 <rect class="vbar" x="280.0" y="292" width="350.0" height="22" rx="2" fill="#dc9d0a"><title>mbx: 11 min 35 s</title></rect>
 <text x="638.0" y="308.0" font-size="12.5" fill="#141a26" font-weight="600" text-anchor="start">11 min 35 s</text>
-<rect class="vbar" x="280.0" y="318" width="342.9" height="12" rx="2" fill="#8d98ab"><title>Plain Cargo: 11 min 21 s</title></rect>
-<text x="630.9" y="328.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">11 min 21 s</text>
+<rect class="vbar" x="280.0" y="318" width="318.1" height="12" rx="2" fill="#8d98ab"><title>Plain Cargo: 10 min 32 s</title></rect>
+<text x="606.1" y="328.0" font-size="12" fill="#4a566b" font-weight="400" text-anchor="start">10 min 32 s</text>
 <text x="876.0" y="308.0" font-size="14" fill="#6f4b00" font-weight="700" text-anchor="end">a little slower</text>
 <line x1="280" x2="280" y1="104" y2="336" stroke="#6b778e"/>
 <text x="24.0" y="360.0" font-size="11.5" fill="#4a566b" font-weight="400" text-anchor="start">One to three runs per number. mbx as our script sets it up. A third file varied too much to compare (section 4).</text>

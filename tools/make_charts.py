@@ -164,7 +164,7 @@ def at_a_glance():
         b.append(text(x + 18, 87, name, 12.5, INK)); x += 18 + len(name) * 7 + 24
     y = y0
     for name, sub, keys, who, col, say in rows:
-        plain, v = MEAN(P, keys), MEAN(who, keys)
+        plain, v = min(DATA['measurements'][P + keys[0]]['runs']) if keys == ('first-build',) else MEAN(P, keys), MEAN(who, keys)
         b.append(text(24, y + 16, name, 14.5, INK, 600)); b.append(text(24, y + 34, sub, 12, QUIET))
         k = maxw / max(plain, v)
         b.append(hbar(left, y, max(3, v * k), bh, col, f"mbx: {show(v)}"))

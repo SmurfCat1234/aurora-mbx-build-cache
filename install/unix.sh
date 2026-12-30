@@ -126,7 +126,7 @@ for arg in "$@"; do
     --remove-btrfs-volume=yes) REMOVE_VOL=yes ;;
     -h|--help)
       if [ -f "$0" ] && grep -q "^# Set up the mbx (Mr Boxington) Rust build cache" "$0"; then sed -n "2,/^set -eu/p" "$0"   # from a pipe, $0 is the shell
-      else echo "All options: https://github.com/SmurfCat1234/aurora-mbx-build-cache#7-install-and-use (or save this script to a file and run it with --help)"; fi
+      else echo "All options: https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/docs/details.md#7-install-and-use (or save this script to a file and run it with --help)"; fi
       exit 0 ;;
     *) echo "unknown option: $arg (see the top of the script for the options)" >&2; exit 2 ;;
   esac

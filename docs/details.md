@@ -105,7 +105,9 @@ Also with 2.6.0, the patch and our script's settings, one run each: tests and cl
 
 ### How mbx works
 
-<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#how-mbx-works" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="../images/light/how-mbx-works.svg"><img src="../images/how-mbx-works.svg" alt="How mbx works. Clone 1 and code changes are compiled once and stored in one cache; clone 2 and an undone change reuse the stored files. A step is reused when source files, compiler, flags and build-script inputs are the same. On a Dev Drive, APFS, btrfs or XFS the copies share disk blocks." width="860"></picture></a></p>
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#how-mbx-works" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="../images/light/how-mbx-works.svg"><img src="../images/how-mbx-works.svg" alt="How mbx works: what the first clone compiles, and what you change, is compiled and stored in the mbx cache; a second clone, or an undone change, gets the files back from the cache. Same input, same result." width="860"></picture></a></p>
+
+On a Dev Drive (Windows), APFS (macOS), btrfs or XFS (Linux) the copied files share disk blocks with the originals. On ext4 and NTFS they are real copies, so little or no space is saved.
 
 - **Before every step mbx asks: did I compile exactly this before?** If the source files, the compiler, the flags, the relevant environment variables and the inputs of build scripts are the same, it puts the finished files in place. If anything differs, the step is compiled, and stored if it can be reused.
 - **One cache serves all clones,** also of other projects on the PC.
@@ -301,7 +303,7 @@ Measured on the laptop on 26 Dec with mbx 2.6.0, on a Dev Drive: the free space 
 | **mbx as our script sets it, with our Aurora patch** | **0.6 GB** | **−92 %** |
 <!-- /table -->
 
-<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#disk-space" title="Open the website version"><picture><source media="(prefers-color-scheme: light)" srcset="../images/light/extra-disk-boxes.svg"><img src="../images/extra-disk-boxes.svg" alt="Extra disk for a second clone, drawn to scale with boxes of 0.3 GB: plain Cargo needs 23 boxes (7.0 GB), mbx with our Aurora patch 2 boxes (0.6 GB)" width="820"></picture></a></p>
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/docs/details.html#disk-space" title="Open the website version"><picture><source media="(prefers-color-scheme: light)" srcset="../images/light/extra-disk-boxes.svg"><img src="../images/extra-disk-boxes.svg" alt="Extra disk for a second clone, drawn to scale with boxes of 0.3 GB: plain Cargo needs 23 boxes (7.0 GB), mbx with our Aurora patch 2 boxes (0.6 GB)" width="820"></picture></a></p>
 
 - **No total for two clones:** the readings of the whole amount were not stable enough to quote; the differences in the table were the same in every run.
 - **What is not smaller: the sum of the file sizes.** mbx's cache with the build output of two clones came to 16.5 GB (18.5 GB with both settings off), two plain `target` folders to 14.9 GB. The saving comes only from files that share the same disk blocks, so it needs a Dev Drive.
@@ -309,7 +311,7 @@ Measured on the laptop on 26 Dec with mbx 2.6.0, on a Dev Drive: the free space 
 - **This needs a [Dev Drive](https://learn.microsoft.com/en-us/windows/dev-drive/) on Windows,** where files can share the same disk blocks. If the cache is on a normal NTFS drive, every clone gets full copies. Clones on NTFS still share when the cache is on a Dev Drive.
 - **A Dev Drive file grows but does not shrink** when files inside are deleted; `diskpart` › `compact vdisk` gives space back ([details](setup-windows.md)).
 
-<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#disk-space" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="../images/light/disk-history.svg"><img src="../images/disk-history.svg" alt="Our own PC: about 1,130 GB of build folders on three drives before; 234 GB on one Dev Drive after; cache 160.5 GiB if every project kept its own vs 16.4 GiB shared" width="860"></picture></a></p>
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/docs/details.html#disk-space" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="../images/light/disk-history.svg"><img src="../images/disk-history.svg" alt="Our own PC: about 1,130 GB of build folders on three drives before; 234 GB on one Dev Drive after; cache 160.5 GiB if every project kept its own vs 16.4 GiB shared" width="860"></picture></a></p>
 
 The chart is a snapshot of our own PC on 19 Dec, not a benchmark: the 1.13 TB built up over weeks of many projects. Most of the drop is our own clean-up: we deleted 102 old build folders on 17–18 Dec. The shared place has a size limit, which should keep it from growing back.
 

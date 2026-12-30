@@ -57,7 +57,7 @@ Then open a **new** terminal and build as before: `cargo build`.
 
 ## When it helps
 
-- ✅ **Building the same code again**, in a new clone or worktree: seconds instead of minutes.
+- ✅ **`cargo build` of the same commit** in a new clone or worktree: seconds instead of minutes. Tests and clippy there still take minutes, about 40 % less than with plain Cargo.
 - ⚠️ **A newer commit:** about 7 minutes instead of 10 and a half.
 - ⚠️ **Small edits:** a few seconds slower ([what helps](docs/details.md#faster-small-edits)).
 

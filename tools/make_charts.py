@@ -707,7 +707,7 @@ def extra_disk_boxes():
     """The extra disk of a second clone, drawn to scale: one box is 0.3 GB."""
     import art
     title = "Extra disk for a second clone"
-    b = [text(24, 36, title, 17, INK, 600), text(24, 58, "One box = 0.3 GB. mbx 2.6.0 on a Dev Drive, before any edit.", 14, QUIET)]
+    b = [text(24, 36, title, 17, INK, 600), text(24, 58, "One box = 0.3 GB. mbx 2.6.0, Dev Drive. Before any edit; the first edit then adds about 2.7 GB.", 14, QUIET)]
     for j in range(2):
         for i in range(11 + (j == 0)):
             b.append(art.crate(46 + 43 * i + (j == 0) * 4, 126 + 46 * j, 34, art.OLD))

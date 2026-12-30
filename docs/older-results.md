@@ -20,7 +20,7 @@
 | mbx with our own versions of both Windows fixes ([our fork](https://github.com/SmurfCat1234/mr-boxington), now retired), Dev Drive | 538 s | 310 / 6 | no, the official fixes replace it |
 | The same, clone on a normal NTFS drive | 566 and 632 s | 293 / 23 | no, the same |
 | The same on a Dev Drive, plus the first version of our Aurora patch ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093), merged on 29 Dec) | 56 and 63 s; 115 and 121 s on a busy PC | 315 / 1 | now: patch merged 29 Dec, fixes in mbx 2.6.0 |
-| **mbx's main branch of 22 Dec, Aurora unchanged**, Dev Drive, `share_workspace_root` on | **520 s** (484 s with incremental state shared) | 56 / 6 | yes: [our script](details.md#7-install-and-use) installs an mbx with these fixes and turns that setting on |
+| **mbx's main branch of 22 Dec, Aurora unchanged**, Dev Drive, `share_workspace_root` on | **520 s** (484 s with incremental state shared) | 56 / 6 | yes: [our script](../README.md#7-install-and-use) installs an mbx with these fixes and turns that setting on |
 | The same, clone on a normal NTFS drive | 506 s with incremental state shared; no valid time without | 56 / 6 | yes, the same |
 | **mbx's main branch of 22 Dec, plus our Aurora patch**, Dev Drive | **38, 39, 40, 42, 43 and 43 s** | 61 / 1 | now: patch merged 29 Dec, fixes in mbx 2.6.0 ([measured in testing](#the-road-back-to-22-seconds)) |
 | The same, clones on a normal NTFS drive | 45, 45 and 48 s; 131 s once | 61 / 1 | now, as above |

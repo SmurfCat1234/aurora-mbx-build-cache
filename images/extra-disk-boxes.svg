@@ -3,7 +3,7 @@
 <style>a{cursor:pointer}.lk{text-decoration:underline dotted #a3aec4}a:hover .lk,.lk:hover{fill:#bcd7ff;text-decoration:underline solid #bcd7ff}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:stroke-width .15s}.node:hover .box{stroke-width:3}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
 <rect x="0.5" y="0.5" width="899" height="247" rx="6" fill="#3a4358" stroke="#566180"/>
 <text x="24.0" y="36.0" font-size="17" fill="#f6f8fc" font-weight="600" text-anchor="start">Extra disk for a second clone</text>
-<text x="24.0" y="58.0" font-size="14" fill="#c0c9d9" font-weight="400" text-anchor="start">One box = 0.3 GB. mbx 2.6.0 on a Dev Drive, before any edit.</text>
+<text x="24.0" y="58.0" font-size="14" fill="#c0c9d9" font-weight="400" text-anchor="start">One box = 0.3 GB. mbx 2.6.0, Dev Drive. Before any edit; the first edit then adds about 2.7 GB.</text>
 <path d="M50 91.5 67.0 99.2 50 107.0 33.0 99.2z" fill="#b9a3c4"/><path d="M33.0 99.2 50 107.0V126L33.0 118.3z" fill="#8f7aa3"/><path d="M67.0 99.2 50 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
 <path d="M93 91.5 110.0 99.2 93 107.0 76.0 99.2z" fill="#b9a3c4"/><path d="M76.0 99.2 93 107.0V126L76.0 118.3z" fill="#8f7aa3"/><path d="M110.0 99.2 93 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
 <path d="M136 91.5 153.0 99.2 136 107.0 119.0 99.2z" fill="#b9a3c4"/><path d="M119.0 99.2 136 107.0V126L119.0 118.3z" fill="#8f7aa3"/><path d="M153.0 99.2 136 107.0V126l17.0 -7.7z" fill="#6f5c86"/>

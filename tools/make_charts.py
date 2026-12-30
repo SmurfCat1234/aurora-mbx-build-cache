@@ -116,6 +116,11 @@ LIGHT = {
 LIGHT_RE = __import__("re").compile("|".join(LIGHT), __import__("re").I)
 
 
+def bigger(content, k=1.12):
+    """The front page's pictures: their text a little larger, to sit well beside the page's own text."""
+    return __import__("re").sub(r'font-size="([\d.]+)"', lambda m: f'font-size="{float(m.group(1)) * k:.1f}"', content)
+
+
 def save(name, content):
     (OUT / name).write_text(content, encoding="utf-8", newline="\n")
     (OUT / "light").mkdir(exist_ok=True)
@@ -407,7 +412,7 @@ def how_mbx_works():
         b += [f'<path d="M560 {y}H635" fill="none" stroke="{AXIS}" stroke-width="2" marker-end="url(#arr)"/>', text(598, y - 9, "reuse", 12, QUIET, anchor="middle")]
     for n in (a, e, c1, c2):
         b += n.draw()
-    save("how-mbx-works.svg", svg(W, H, b, title))
+    save("how-mbx-works.svg", bigger(svg(W, H, b, title)))
 
 
 # 7. How we got here: one overview and five chapter diagrams, drawn as branching flows.
@@ -711,10 +716,10 @@ def extra_disk_boxes():
     for j in range(2):
         for i in range(11 + (j == 0)):
             b.append(art.crate(46 + 43 * i + (j == 0) * 4, 126 + 46 * j, 34, art.OLD))
-    b += [text(24, 214, "Plain Cargo: 7.0 GB", 20, INK, 700),
+    b += [text(24, 214, "Plain Cargo: 7.0 GB", 14, INK, 600),
           f'<path d="M580 84V228" stroke="{BORDER}" stroke-width="1.5"/>', art.crate(636, 172, 34), art.crate(680, 172, 34),
-          text(616, 214, "mbx: 0.6 GB", 20, INK, 700)]
-    save("extra-disk-boxes.svg", svg(900, 248, b, title))
+          text(616, 214, "mbx: 0.6 GB", 14, INK, 600)]
+    save("extra-disk-boxes.svg", bigger(svg(900, 248, b, title)))
 
 
 def disk_history():
@@ -743,27 +748,23 @@ def disk_history():
 
 # The front page's tool comparison: few words, mbx stands out.
 def front_tools():
-    rows = [("Plain Cargo", "laptop260-cargo.", GREY), ("sccache", "laptop260-sccache.", GREY), ("kache", "laptop260-kache.", GREY), ("mbx", "laptop260-on.", GOLD)]
-    W, left, maxw, y0, step = 900, 190, 560, 104, 62
-    title = "A second clone of Aurora Viewer: which tool is fastest?"
-    b = [text(28, 42, title, 22, INK, 600), text(28, 70, "Build time, same commit. Shorter is better.", 15, QUIET)]
+    rows = [("Plain Cargo", "laptop260-cargo.", GREY), ("sccache", "laptop260-sccache.", GREY), ("kache", "laptop260-kache.", GREY), ("mbx (we use it)", "laptop260-on.", GOLD)]
+    W, left, maxw, y0, step = 900, 190, 600, 82, 34
+    title = "A second clone of Aurora Viewer: build time"
+    b = [text(24, 36, title, 17, INK, 600), text(24, 58, "Same commit. Shorter is better.", 13, QUIET)]
     top = max(MEAN(w, ["new-clone"]) for _, w, _ in rows)
     for i, (name, w, col) in enumerate(rows):
         y = y0 + i * step
         v = MEAN(w, ["new-clone"])
-        me = name == "mbx"
-        if me:
-            b.append(f'<rect x="14" y="{y - 12}" width="{W - 28}" height="{step - 4}" rx="12" fill="{FILL["done"]}" stroke="{STATUS["done"]}" stroke-width="2"/>')
+        me = w == "laptop260-on."
         url = MBX if me else TOOL.get(name)
-        b.append(rich(28, y + 25, [L(name, url)] if url else name, 24 if me else 19, INK, 700 if me else 500))
+        b.append(rich(24, y + 15, [L(name, url)] if url else name, 14, INK, 700 if me else 400))
         bw = max(6, v / top * maxw)
-        b.append(hbar(left, y + 2, bw, 34, col, f"{name}: {mins(round(v))}"))
-        b.append(text(left + bw + 14, y + 27, mins(round(v)), 26 if me else 19, INK, 700 if me else 500))
-        if me:
-            b.append(text(W - 34, y + 27, "✓ the one we use", 17, STATUS["done"], 700, anchor="end"))
+        b.append(hbar(left, y, bw, 20, col, f"{name}: {mins(round(v))}"))
+        b.append(text(left + bw + 10, y + 15, mins(round(v)), 14, INK, 700 if me else 400))
     y = y0 + len(rows) * step
-    b.append(text(28, y + 16, "One Windows laptop, 25 and 26 Dec 2026. mbx 2.6.0 with our settings; the others with their default settings.", 12.5, QUIET))
-    save("front-tools.svg", svg(W, y + 34, b, title))
+    b.append(text(24, y + 14, "One Windows laptop, 25 and 26 Dec 2026. mbx 2.6.0 with our settings; the others with their default settings.", 11.5, QUIET))
+    save("front-tools.svg", bigger(svg(W, y + 30, b, title)))
 
 
 if __name__ == "__main__":

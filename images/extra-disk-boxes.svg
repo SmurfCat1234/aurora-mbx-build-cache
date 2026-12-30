@@ -2,8 +2,8 @@
 <title>Extra disk for a second clone</title>
 <style>a{cursor:pointer}.lk{text-decoration:underline dotted #a3aec4}a:hover .lk,.lk:hover{fill:#bcd7ff;text-decoration:underline solid #bcd7ff}.node text{pointer-events:none}.node .lk,.node a text{pointer-events:auto}.box{transition:stroke-width .15s}.node:hover .box{stroke-width:3}.vbar{transition:opacity .15s}.vbar:hover{opacity:.75}</style>
 <rect x="0.5" y="0.5" width="899" height="247" rx="6" fill="#3a4358" stroke="#566180"/>
-<text x="24.0" y="36.0" font-size="17" fill="#f6f8fc" font-weight="600" text-anchor="start">Extra disk for a second clone</text>
-<text x="24.0" y="58.0" font-size="14" fill="#c0c9d9" font-weight="400" text-anchor="start">One box = 0.3 GB. mbx 2.6.0, Dev Drive. Before any edit; the first edit then adds about 2.7 GB.</text>
+<text x="24.0" y="36.0" font-size="19.0" fill="#f6f8fc" font-weight="600" text-anchor="start">Extra disk for a second clone</text>
+<text x="24.0" y="58.0" font-size="15.7" fill="#c0c9d9" font-weight="400" text-anchor="start">One box = 0.3 GB. mbx 2.6.0, Dev Drive. Before any edit; the first edit then adds about 2.7 GB.</text>
 <path d="M50 91.5 67.0 99.2 50 107.0 33.0 99.2z" fill="#b9a3c4"/><path d="M33.0 99.2 50 107.0V126L33.0 118.3z" fill="#8f7aa3"/><path d="M67.0 99.2 50 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
 <path d="M93 91.5 110.0 99.2 93 107.0 76.0 99.2z" fill="#b9a3c4"/><path d="M76.0 99.2 93 107.0V126L76.0 118.3z" fill="#8f7aa3"/><path d="M110.0 99.2 93 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
 <path d="M136 91.5 153.0 99.2 136 107.0 119.0 99.2z" fill="#b9a3c4"/><path d="M119.0 99.2 136 107.0V126L119.0 118.3z" fill="#8f7aa3"/><path d="M153.0 99.2 136 107.0V126l17.0 -7.7z" fill="#6f5c86"/>
@@ -27,9 +27,9 @@
 <path d="M390 137.5 407.0 145.2 390 153.0 373.0 145.2z" fill="#b9a3c4"/><path d="M373.0 145.2 390 153.0V172L373.0 164.3z" fill="#8f7aa3"/><path d="M407.0 145.2 390 153.0V172l17.0 -7.7z" fill="#6f5c86"/>
 <path d="M433 137.5 450.0 145.2 433 153.0 416.0 145.2z" fill="#b9a3c4"/><path d="M416.0 145.2 433 153.0V172L416.0 164.3z" fill="#8f7aa3"/><path d="M450.0 145.2 433 153.0V172l17.0 -7.7z" fill="#6f5c86"/>
 <path d="M476 137.5 493.0 145.2 476 153.0 459.0 145.2z" fill="#b9a3c4"/><path d="M459.0 145.2 476 153.0V172L459.0 164.3z" fill="#8f7aa3"/><path d="M493.0 145.2 476 153.0V172l17.0 -7.7z" fill="#6f5c86"/>
-<text x="24.0" y="214.0" font-size="20" fill="#f6f8fc" font-weight="700" text-anchor="start">Plain Cargo: 7.0 GB</text>
+<text x="24.0" y="214.0" font-size="15.7" fill="#f6f8fc" font-weight="600" text-anchor="start">Plain Cargo: 7.0 GB</text>
 <path d="M580 84V228" stroke="#566180" stroke-width="1.5"/>
 <path d="M636 137.5 653.0 145.2 636 153.0 619.0 145.2z" fill="#ffdf9e"/><path d="M619.0 145.2 636 153.0V172L619.0 164.3z" fill="#e6ad54"/><path d="M653.0 145.2 636 153.0V172l17.0 -7.7z" fill="#cf8f35"/>
 <path d="M680 137.5 697.0 145.2 680 153.0 663.0 145.2z" fill="#ffdf9e"/><path d="M663.0 145.2 680 153.0V172L663.0 164.3z" fill="#e6ad54"/><path d="M697.0 145.2 680 153.0V172l17.0 -7.7z" fill="#cf8f35"/>
-<text x="616.0" y="214.0" font-size="20" fill="#f6f8fc" font-weight="700" text-anchor="start">mbx: 0.6 GB</text>
+<text x="616.0" y="214.0" font-size="15.7" fill="#f6f8fc" font-weight="600" text-anchor="start">mbx: 0.6 GB</text>
 </svg>

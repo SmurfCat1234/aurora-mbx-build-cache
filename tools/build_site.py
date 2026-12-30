@@ -48,7 +48,7 @@ body{font:16px/1.65 'Segoe UI Variable Text',-apple-system,'Segoe UI',Helvetica,
 footer{max-width:1040px;margin:0 auto;padding:0 22px 40px;font-size:.86em;color:var(--quiet);text-align:center}
 .wrap{max-width:1040px;margin:0 auto;padding:0 22px 90px}
 h1,h2,h3,h4{font-family:'Segoe UI Variable Display',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:650;line-height:1.25;margin:26px 0 14px;color:var(--ink);scroll-margin-top:92px}
-main.home{font-size:1.14em}main.home .sec p,main.home .sec li{line-height:1.7}h1{font-size:2.1em}h2{font-size:1.6em;margin-top:4px}h3{font-size:1.25em;padding-top:6px}h4{font-size:1.07em}
+main.home{font-size:1.04em}main.home .sec p,main.home .sec li{line-height:1.7}h1{font-size:2.1em}h2{font-size:1.6em;margin-top:4px}h3{font-size:1.25em;padding-top:6px}h4{font-size:1.07em}
 h2{display:flex;align-items:center;gap:12px}h2 .num{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;font-size:.72em;color:var(--acc1);background:color-mix(in srgb,var(--acc1) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc1) 45%,transparent);box-sizing:border-box}
 a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 strong{color:var(--ink)}sub{font-size:.72em;font-weight:500;color:var(--quiet)}

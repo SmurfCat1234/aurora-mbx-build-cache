@@ -609,7 +609,7 @@ write_updater() {
 # Usage: update-mbx.sh MBX TRIPLE [MIN_AGE_DAYS] [WAIT_MINUTES] [any-major | any-release | check]
 # any-release: leave a build of mbx main for the newest release, also when that is older.
 # check: change nothing; exit code 0 = an official build, 3 = not.
-# MIN_AGE_DAYS (3): skip younger releases, so that a bad one can be noticed first.
+# MIN_AGE_DAYS (0): 0 takes the newest release at once; a higher number skips younger releases.
 # Exit code: 0 = updated or nothing to do, 1 = failed (the old mbx is still there), 2 = a build is running,
 # 3 = left alone because this mbx is not an official build.
 set -u
@@ -676,7 +676,7 @@ new=$(tr ',{' '\n\n' < "$tmp/list" | awk -v have="$have" -v limit="$limit" -v an
   END { print best " " big }')
 big=${new#* } new=${new%% *}
 [ -z "$big" ] || say "mbx $big is a new major version: not installed automatically. Run the setup script again to take it."
-[ -n "$new" ] || { if [ "$main" = 1 ]; then say "This is a build of mbx main: no release that is at least as new (2.6.0 or later) is old enough yet."; else say "mbx $have is up to date."; fi; finish 0; }
+[ -n "$new" ] || { if [ "$main" = 1 ]; then say "This is a build of mbx main: no release that is at least as new (2.6.0 or later) is out yet."; else say "mbx $have is up to date."; fi; finish 0; }
 
 [ "$main" = 1 ] || is_official || { say "mbx $new is out, but this mbx $have is not the official build of that version (your own build?): left alone."; finish 3; }
 official "$new" "$tmp/new"; fresh=$file
@@ -1704,6 +1704,10 @@ elif [ "$WITH_FIXES" = 1 ] || [ -z "$TRIPLE" ] || [ "$MBX" != "$BIN_DIR/mbx" ] |
   [ ! -f "$JOB" ] || act "turn automatic updates off: they would switch cargo back to another mbx" remove_job
   note "Automatic updates only work for the release that this script installs. Your mbx is $MBX: run this script again to update it, or update it where you got it."
 elif [ "$OS" = Linux ] && ! systemctl --user show-environment >/dev/null 2>&1; then
+  # A job from an earlier run may still be there: give it the new updater, without the old 3-day wait.
+  svc=${TIMER%.timer}.service
+  renew_job() { write_updater && sed 's/ 3 60$/ 0 60/' "$svc" > "$svc.new" && mv "$svc.new" "$svc"; }
+  [ ! -f "$svc" ] || act "let the existing daily job take the newest release at once ($svc)" renew_job
   note "This system has no systemd user session (common in containers and some WSL setups), so there is no daily job. Run this script again to update."
 else
   if [ "$OS" = Darwin ]; then add=add_agent; else add=add_timer; fi

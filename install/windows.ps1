@@ -927,7 +927,7 @@ try {
     if ($newer -and $newer[0].Major -ne $have.Major -and -not $AllowMajor) {
         Log "mbx $($newer[0]) is a new major version: not installed automatically. Run the setup script again to take it."
     }
-    if (-not $new) { Log $(if ($isMain) { "This is a build of mbx main: no release that is at least as new (2.6.0 or later) is old enough yet." } else { "mbx $have is up to date." }); exit 0 }
+    if (-not $new) { Log $(if ($isMain) { "This is a build of mbx main: no release that is at least as new (2.6.0 or later) is out yet." } else { "mbx $have is up to date." }); exit 0 }
 
     if (-not $isMain -and -not (Test-Official)) { Log "mbx $new is out, but this mbx $have is not the official build of that version (your own build?): left alone."; exit 3 }
     $fresh = Get-Official $new "$tmp\new"

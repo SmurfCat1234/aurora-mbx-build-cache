@@ -1413,7 +1413,8 @@ elif [ -n "$MBX" ]; then
   elif [ "$KEEP" = 1 ]; then note "Keeping mbx $HAVE (--keep-version); $LATEST is out."
   elif [ "$ORIGIN" = script ] && [ -n "$TRIPLE" ]; then
     will=$LATEST swapped=1
-    act "update mbx $HAVE to $LATEST (keeps the old one as mbx.previous)" update_release
+    own_note=; [ "$DRY" = 0 ] || own_note="; not if it is your own build: that stays, and this preview does not check it"
+    act "update mbx $HAVE to $LATEST (keeps the old one as mbx.previous)$own_note" update_release
   elif [ "$ORIGIN" = cargo ]; then
     case $entry in
       "") note "Keeping mbx $HAVE: cargo does not know where it came from. $LATEST is out." ;;

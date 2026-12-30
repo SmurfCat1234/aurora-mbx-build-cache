@@ -1228,7 +1228,7 @@ if ($buildMain) {
         } elseif ($have -eq $latest -and -not ($early -and $Release)) { Note "mbx $have is already installed, the same version as the newest release: nothing to install."
         } elseif ($KeepVersion) { Note "Keeping mbx $have (-KeepVersion); $latest is out."
         } elseif ($origin -eq "script") {
-            Act "Update mbx $have to $latest (keeps the old one as mbx.exe.previous)" {
+            Act "Update mbx $have to $latest (keeps the old one as mbx.exe.previous)$(if ($DryRun) { '; not if it is your own build: that stays, and this preview does not check it' })" {
                 Write-Updater
                 Run { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $updater -Exe $mbx -MinAgeDays 0 -AllowMajor }
                 if ($LASTEXITCODE -eq 3) { $script:notOfficial = $true; return }

@@ -23,6 +23,12 @@
 Both columns: Aurora as of 29 Dec on one Windows laptop; mbx is version 2.6.0. Newer releases have not been timed yet.
 <!-- /github-only -->
 
+## When it helps
+
+- ✅ **`cargo build` of the same commit** in a new clone or worktree: seconds instead of minutes. Tests and clippy there still take about 10 minutes instead of 18.
+- ✅ **A newer commit:** about 7 minutes instead of 10 and a half.
+- ⏳ **Small edits:** a few seconds slower ([what helps](docs/details.md#faster-small-edits)).
+
 ## Disk space
 
 <p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/docs/details.html#disk-space" title="Open the full report"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/extra-disk-boxes.svg"><img src="images/extra-disk-boxes.svg" alt="Extra disk for a second clone: 7.0 GB with plain Cargo, 0.6 GB with mbx." width="900"></picture></a></p>
@@ -96,14 +102,10 @@ On Linux without a disk that can share files (such as ext4), it may offer a btrf
 - **Already have an older mbx?** Run the command: newer releases also fix security problems ([release notes](https://github.com/jdx/mr-boxington/releases)).
 - **Microsoft Defender may block mbx** ([what we saw](docs/details.md#62-known-problems)).
 
-## When it helps
-
-- ✅ **`cargo build` of the same commit** in a new clone or worktree: seconds instead of minutes. Tests and clippy there still take about 10 minutes instead of 18.
-- ✅ **A newer commit:** about 7 minutes instead of 10 and a half.
-- ⏳ **Small edits:** a few seconds slower ([what helps](docs/details.md#faster-small-edits)).
-
+<!-- github-only -->
 ## More
 
 - **[Full report](docs/details.md):** all results, Mac, disk space, other tools, how we got here, manual setup.
 - Setup by hand: [Windows](docs/setup-windows.md) · [Linux](docs/setup-linux.md) · [macOS](docs/setup-macos.md)
 - [What is happening in mbx right now](docs/tracker.md) · [Timeline](docs/timeline.md)
+<!-- /github-only -->

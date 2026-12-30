@@ -11,12 +11,12 @@
 | **Build a new clone** (same commit) | 10 min 49 s | **14 s** | ✅ much faster |
 | Undo all your edits and build | 47 s | **3.6–3.8 s** | ✅ much faster |
 | Extra disk for a second clone | 7.0 GB | **0.6 GB** | ✅ much less |
-| First edit in a new clone | 39–42 s | 50–51 s | ⚠️ slower |
-| Later small edits, two files | 41 s and 77 s | 43–44 s and 79–81 s | ⚠️ 2 to 4 s slower |
-| Very first build, empty cache | 10 min 32 s to 12 min 11 s | 11 min 27 s to 11 min 44 s | ⚠️ up to 1 min slower |
+| First edit in a new clone | 39–42 s | 50–51 s | ⏳ slower |
+| Later small edits, two files | 41 s and 77 s | 43–44 s and 79–81 s | ⏳ 2 to 4 s slower |
+| Very first build, empty cache | 10 min 32 s to 12 min 11 s | 11 min 27 s to 11 min 44 s | ⏳ about 1 min slower |
 <!-- /table -->
 
-Both columns are current Aurora (since 29 Dec), measured with mbx 2.6.0 on one Windows laptop. Newer releases have not been timed yet.
+Both columns: Aurora as of 29 Dec on one Windows laptop; mbx is version 2.6.0. Newer releases have not been timed yet.
 <!-- /github-only -->
 
 ## Disk space
@@ -51,15 +51,30 @@ curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache
 
 Then open a **new** terminal and build as before: `cargo build`.
 
+**Nothing hidden:** read the script before you run it ([Windows](https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/install/windows.ps1) · [Linux and macOS](https://github.com/SmurfCat1234/aurora-mbx-build-cache/blob/main/install/unix.sh)), or do it by hand, step by step ([Windows](docs/setup-windows.md) · [Linux](docs/setup-linux.md) · [macOS](docs/setup-macos.md)).
+
+<details>
+<summary><b>What the script does</b></summary>
+
+1. Looks at what is already on your computer.
+2. Downloads mbx from its official release page and checks its SHA-256 (on Intel Macs it builds mbx from source instead).
+3. On Windows: turns on Developer Mode and creates a Dev Drive (a virtual disk file), with a task that attaches it at startup.
+4. Writes mbx's settings and puts mbx first on your `PATH`, so `cargo` goes through mbx for every Rust project on this computer. If sccache or kache is set up, it asks whether to switch it off.
+5. Asks what to do with old build folders, and whether to update automatically.
+
+On Linux without a disk that can share files (such as ext4), it may offer a btrfs volume for the cache; it uses `sudo` only if you say yes. In your projects it touches only old `target` folders, and only if you say so. [Preview mode, what it sends and how to undo it](docs/details.md#check-it-before-you-run-it).
+
+</details>
+
 - **It asks before turning on automatic updates.** They install the newest release once a day.
 - **Already have an older mbx?** Run the command: newer releases also fix security problems ([release notes](https://github.com/jdx/mr-boxington/releases)).
-- ⚠️ **Microsoft Defender may block mbx** ([what we saw](docs/details.md#62-known-problems)).
+- **Microsoft Defender may block mbx** ([what we saw](docs/details.md#62-known-problems)).
 
 ## When it helps
 
-- ✅ **`cargo build` of the same commit** in a new clone or worktree: seconds instead of minutes. Tests and clippy there still take minutes, about 40 % less than with plain Cargo.
-- ⚠️ **A newer commit:** about 7 minutes instead of 10 and a half.
-- ⚠️ **Small edits:** a few seconds slower ([what helps](docs/details.md#faster-small-edits)).
+- ✅ **`cargo build` of the same commit** in a new clone or worktree: seconds instead of minutes. Tests and clippy there still take about 10 minutes instead of 18.
+- ✅ **A newer commit:** about 7 minutes instead of 10 and a half.
+- ⏳ **Small edits:** a few seconds slower ([what helps](docs/details.md#faster-small-edits)).
 
 ## More
 

@@ -305,12 +305,15 @@ HERO = """<header class="hero sky"><canvas class="au" aria-hidden="true"></canva
 <svg class="ridge" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path class="far" d="M0 92 130 40 250 78 392 18 520 74 640 46 790 92 930 30 1060 76 1200 26 1330 70 1440 38V150H0z"/><path class="mid" d="M0 112 170 74 300 104 470 58 650 108 820 80 980 112 1150 66 1310 104 1440 80V150H0z"/></svg>
 <div class="top"><div><p class="eye">Aurora Viewer &times; mbx build cache</p>
 <h1>Faster new clones<br>of Aurora Viewer.</h1>
-<p class="lead">A new clone builds in <b>@CLONE@</b> instead of @PLAIN@. The mbx build cache reuses what another clone has already compiled.</p>
+<p class="lead">A new clone of code you have built before takes <b>@CLONE@</b> instead of @PLAIN@. The mbx build cache reuses what another clone has already compiled.</p>
 <div class="cta"><a class="btn pri" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16"/></svg>Install it</a><a class="btn res" href="docs/details.html#4-results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>See the results</a><a class="btn how" href="docs/details.html#how-mbx-works">How it works<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
 <div class="scene"><a class="mr" href="https://mr-boxington.jdx.dev" title="mbx (Mr Boxington), the build cache" target="_blank" rel="noopener"><img src="images/mbx-logo.svg" alt="Mr Boxington, the mbx logo: a cardboard box with a monocle and a mustache"></a><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 2</div><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 3</div><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 4</div></div></div></header>"""
 HERO = (HERO.replace('@CLONE@', social_cards.CLONE).replace('@PLAIN@', social_cards.PLAIN).replace('@TODAY@', social_cards.TODAY))
 
 CLOCK = '''<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2h5"/></svg>'''
+CLOCK_HEAD = '''<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'''
+CHECK = CLOCK_HEAD + '<path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+HOURGLASS = CLOCK_HEAD + '<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></svg>'
 DISKS = '''<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>'''
 
 
@@ -344,8 +347,8 @@ def numbers():
     bad = (row(top, 'First edit in a new clone', ['first-edit'], say='a little slower')
            + row('does-it-make-small-edits-faster', 'Later small edits (average of two files)', ['edit-places', 'edit-people'], say='2 to 4 s more')
            + row('the-very-first-build', 'Very first build', ['first-build'], say='a little slower'))
-    return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Much better</h2><p class="sub">Code that was built before.</p>{good}</div>'
-            f'<div class="c"><h2>{CLOCK}A little slower</h2><p class="sub">Everything you change or build for the first time.</p>{bad}</div></div>'
+    return (f'<div class="cmp"><div class="c"><h2>{CHECK}Much better</h2><p class="sub">Code that was built before.</p>{good}</div>'
+            f'<div class="c"><h2>{HOURGLASS}A little slower</h2><p class="sub">Everything you change or build for the first time.</p>{bad}</div></div>'
             '<p class="note">Current Aurora, mbx 2.6.0, one Windows laptop. <a href="docs/details.html">Full report</a>.</p>')
 
 

@@ -1,8 +1,8 @@
 # mbx on Windows, Linux and macOS: what differs
 
-*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-29: newest release mbx v2.7.1. The marks and archive names were read in v2.5.1.*
+*Part of [Faster new clones of Aurora Viewer](details.md). As of 2026-12-29: newest release mbx v2.7.1. The marks and archive names were read in v2.5.1.*
 
-Marks: **[V]** read in mbx v2.5.1 source or docs on 2026-12-21; **[2]** documentation claim, not checked further; **[I]** our inference. The whole of Aurora was tested on Windows and on one Mac ([M4](../README.md#on-a-mac)); on Linux so far only its C++ part (WSL2).
+Marks: **[V]** read in mbx v2.5.1 source or docs on 2026-12-21; **[2]** documentation claim, not checked further; **[I]** our inference. The whole of Aurora was tested on Windows and on one Mac ([M4](details.md#on-a-mac)); on Linux so far only its C++ part (WSL2).
 
 ## Support matrix
 
@@ -21,7 +21,7 @@ Marks: **[V]** read in mbx v2.5.1 source or docs on 2026-12-21; **[2]** document
 | NFS cache/target | not checked [V docs] | refused [V docs] | refused [V docs] |
 | Native link caching | link.exe / lld-link, keyed on MSVC + SDK + CRT [V docs] | cc driver + linker + startup objects/libc [V docs] | cc driver + linker + SDK (needs `xcrun`) [V docs] |
 | C/C++ caching (cc / cmake crates) | yes, cl.exe adapter [V docs] | yes, gcc/clang [V docs] | yes, clang [V docs] |
-| Aurora tested by us | **yes** (most of our numbers) | C++ part only (WSL2, 21 Dec) | **yes**, [timed on an M4](../README.md#on-a-mac) (26 Dec, mbx 2.6.0) |
+| Aurora tested by us | **yes** (most of our numbers) | C++ part only (WSL2, 21 Dec) | **yes**, [timed on an M4](details.md#on-a-mac) (26 Dec, mbx 2.6.0) |
 
 Key rule for space saving, all three OSes [V docs + source]: the cache store and the target directory must be on **the same filesystem/volume**. Managed targets live under `<cache_dir>/targets/` by default, so where the **checkout** lives does not matter: only `cache_dir` (and `target.root`, if you set it) must sit on a clone-capable filesystem. A `target.root` on another volume gets plain copies; moving managed targets across volumes deletes the old outputs instead of copying them (they are restored from the cache on the next build).
 

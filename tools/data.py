@@ -68,7 +68,7 @@ def tables(md):
 
 
 if __name__ == '__main__':
-    pages = [ROOT / 'README.md', ROOT / 'docs' / 'older-results.md']
+    pages = [ROOT / 'README.md', ROOT / 'docs' / 'details.md', ROOT / 'docs' / 'older-results.md']
     olds = [f.read_bytes().decode('utf-8') for f in pages]
     for name in DATA['tables']:
         assert sum(o.replace('\r\n', '\n').count(f'<!-- table:{name} -->\n') for o in olds) == 1, name

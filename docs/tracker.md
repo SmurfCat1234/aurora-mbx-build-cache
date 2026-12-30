@@ -1,6 +1,6 @@
 # Live tracker: what is happening in mbx
 
-*Part of [Faster new clones of Aurora Viewer](../README.md).*
+*Part of [Faster new clones of Aurora Viewer](details.md).*
 
 The newest activity in [mbx's GitHub repository](https://github.com/jdx/mr-boxington), read live from GitHub. Click an item to see what it is about and who replied last.
 
@@ -19,4 +19,4 @@ The newest activity in [mbx's GitHub repository](https://github.com/jdx/mr-boxin
 
 This is an independent page, not an official mbx page.
 
-For our own work, step by step, see the [timeline](timeline.md) and [the status section of the report](../README.md#6-status-today).
+For our own work, step by step, see the [timeline](timeline.md) and [the status section of the report](details.md#6-status-today).

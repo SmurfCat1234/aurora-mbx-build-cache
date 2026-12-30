@@ -149,23 +149,22 @@ MEAN = lambda w, keys: (lambda r: sum(r) / len(r))([v for k in keys for v in DAT
 def at_a_glance():
     P, M, N = "laptop260-cargo.", "laptop260-on.", "laptop260-today-on."
     rows = [  # name, sub, keys, whose mbx numbers, colour, words instead of a percentage
-        ("Build a new clone", "before our patch", ("new-clone",), N, ACC, None),
-        ("Build a new clone", "with #7093, now in Aurora", ("new-clone",), M, GOLD, None),
-        ("First edit in that clone", "before our patch", ("first-edit",), N, ACC, "a little slower"),
-        ("Later small edits", "with our patch, two files, three rounds", ("edit-places", "edit-people"), M, GOLD, "2 to 4 s more"),
-        ("Very first build", "before our patch, empty cache", ("first-build",), N, ACC, "a little slower"),
+        ("Build a new clone", "of a commit built before", ("new-clone",), M, GOLD, None),
+        ("First edit in that clone", "one changed file", ("first-edit",), M, GOLD, "a little slower"),
+        ("Later small edits", "two files, three rounds", ("edit-places", "edit-people"), M, GOLD, "2 to 4 s more"),
+        ("Very first build", "empty cache", ("first-build",), M, GOLD, "a little slower"),
     ]
     W, left, maxw, y0, bh = 900, 280, 350, 112, 22
     show = lambda v: mins(round(v))
     b = [text(24, 36, "mbx 2.6.0 against plain Cargo", 18, INK, 600),
          text(24, 58, "Aurora Viewer on one Windows 11 laptop, 25 and 26 Dec 2026. Shorter is better; each pair of bars has its own scale.", 12.5, QUIET)]
     x = 24
-    for name, col in [("mbx, before our patch", ACC), ("mbx, with our Aurora patch", GOLD), ("Plain Cargo", GREY)]:
+    for name, col in [("mbx", GOLD), ("Plain Cargo", GREY)]:
         b.append(f'<rect x="{x}" y="76" width="12" height="12" rx="2" fill="{col}"/>')
         b.append(text(x + 18, 87, name, 12.5, INK)); x += 18 + len(name) * 7 + 24
     y = y0
     for name, sub, keys, who, col, say in rows:
-        plain, v = MEAN('laptop260-today-cargo.' if who == N else P, keys), MEAN(who, keys)  # before the patch, against plain Cargo before the patch
+        plain, v = MEAN(P, keys), MEAN(who, keys)
         b.append(text(24, y + 16, name, 14.5, INK, 600)); b.append(text(24, y + 34, sub, 12, QUIET))
         k = maxw / max(plain, v)
         b.append(hbar(left, y, max(3, v * k), bh, col, f"mbx: {show(v)}"))
@@ -183,7 +182,7 @@ def at_a_glance():
 
 # 0a. The same laptop: today's Aurora, and Aurora with our patch.
 def laptop_steps():
-    ways = [("laptop260-cargo.", "Plain Cargo", GREY), ("laptop260-today-on.", "mbx, before #7093", ACC), ("laptop260-on.", "mbx, with #7093 (now in Aurora)", GOLD)]
+    ways = [("laptop260-cargo.", "Plain Cargo", GREY), ("laptop260-on.", "mbx", GOLD)]
     rows = [("Build a new clone", "of a commit built before", ["new-clone"]), ("First edit in that clone", "one changed file", ["first-edit"]),
             ("Later small edits", "files B and C of the table", ("edit-places", "edit-people")), ("Commit, then edit", "one changed file", ["commit-edit"]),
             ("A clone 10 commits newer", "", ["newer-clone"]), ("Very first build", "empty cache", ["first-build"])]
@@ -216,7 +215,7 @@ def laptop_steps():
 
 # 0b. On a Mac with mbx 2.6.0: today's Aurora, and Aurora with our patch. Two runs: the bar ends at the slower one.
 def on_a_mac():
-    ways = [("mac260-today-cargo.", "Plain Cargo, before #7093", GREY), ("mac260-today-on.", "mbx, before #7093", ACC), ("mac260-on.", "mbx, with #7093 (now in Aurora)", GOLD)]
+    ways = [("mac260-today-cargo.", "Plain Cargo (older Aurora)", GREY), ("mac260-on.", "mbx", GOLD)]
     rows = [("Build a new clone", "of a commit built before", "new-clone"), ("First edit in that clone", "one changed file", "first-edit"),
             ("Later edit", "one changed file", "edit"), ("Commit, then edit", "one changed file", "commit-edit"), ("Very first build", "empty cache", "first-build")]
     W, left, maxw, y0, bh = 900, 262, 430, 112, 16
@@ -662,19 +661,19 @@ def journey_fixes():
 def journey_day():
     xs, w, h, y0, step = [24, 241, 458, 675], 201, 88, 112, 108
     rows = [
-        [("done", "First builds", [[L("#1344", mis(1344)), ": PATH read 2,000"], "times per C file"], "reported 04:13"),
-         ("done", [L("#1347", mpr(1347))], ["looks up each folder", "only once"], "merged 14:13"),
+        [("done", "First builds", [[L("#1344", mis(1344)), ": PATH read 2,000"], "times per C file"], "reported"),
+         ("done", [L("#1347", mpr(1347))], ["looks up each folder", "only once"], "merged"),
          ("done", "Tested: works", ["one C-heavy crate:", "40.5 \u2192 36.9 s"], "second PC")],
-        [("done", "Edits, optional setting", [[L("#1345", mis(1345)), ": lost state,"], "ripgrep 1.6 \u2192 3.1 s"], "reported 04:21"),
-         ("done", [L("#1346", mpr(1346))], ["keeps the clone's", "own state"], "merged 14:12")],
-        [("done", "Builds standing still", [[L("#1348", mis(1348)), ": waiting for mbx's"], "clean-up, once 10 minutes"], "reported 09:20"),
-         ("done", [L("#1350", mpr(1350))], ["the clean-up goes on", "in the background"], "merged 14:54")],
-        [("done", "First build after a commit", [[L("#1349", mis(1349)), ": 6 minutes"], "instead of 41 s"], "reported 13:25"),
-         ("done", [L("#1352", mpr(1352))], ["keeps the state when only", "the version text changes"], "merged 16:09"),
-         ("problem", ["Tested: ", L("#1357", mis(1357))], ["no help for Aurora, which", "has inline assembly"], "reported 16:22"),
-         ("done", [L("#1360", mpr(1360))], ["allows harmless assembly;", "Aurora: 371 \u2192 67 s"], "merged 19:42")],
+        [("done", "Edits, optional setting", [[L("#1345", mis(1345)), ": lost state,"], "ripgrep 1.6 \u2192 3.1 s"], "reported"),
+         ("done", [L("#1346", mpr(1346))], ["keeps the clone's", "own state"], "merged")],
+        [("done", "Builds standing still", [[L("#1348", mis(1348)), ": waiting for mbx's"], "clean-up, once 10 minutes"], "reported"),
+         ("done", [L("#1350", mpr(1350))], ["the clean-up goes on", "in the background"], "merged")],
+        [("done", "First build after a commit", [[L("#1349", mis(1349)), ": 6 minutes"], "instead of 41 s"], "reported"),
+         ("done", [L("#1352", mpr(1352))], ["keeps the state when only", "the version text changes"], "merged"),
+         ("problem", ["Tested: ", L("#1357", mis(1357))], ["no help for Aurora, which", "has inline assembly"], "reported"),
+         ("done", [L("#1360", mpr(1360))], ["allows harmless assembly;", "Aurora: 371 \u2192 67 s"], "merged")],
         [("done", "First edit in a new clone", [[L("#1351", mdi(1351)), ": store the state"], "once, not on every edit"], "our idea"),
-         ("done", [L("#1353", mpr(1353))], ["optional setting; Linux", "test 32.3 \u2192 4.0 s"], "merged 15:02"),
+         ("done", [L("#1353", mpr(1353))], ["optional setting; Linux", "test 32.3 \u2192 4.0 s"], "merged"),
          ("done", "Works on Aurora", ["first edit 351 \u2192 69 s,", "laptop"], "tested 24 Dec")],
     ]
     items, links = [], []
@@ -688,8 +687,8 @@ def journey_day():
             prev = n
     heads = [text(x, 98, t, 13, QUIET, 600) for x, t in zip(xs, ["What we reported", "What the maintainer built", "What our test showed", "Follow-up"])]
     flow("chapter-6-reports.svg", "6 \u00b7 Five reports in one day (24 Dec)",
-         "One row per report, left to right. All of it is in mbx 2.6.0. Underlined words are links.",
-         items, links, y0 + 5 * step + 48, legend=["done", "problem", "todo"], foot="Times are UTC, 24 Dec.", extra=heads)
+         "One row per report, left to right, all on 24 Dec. All of it is in mbx 2.6.0. Underlined words are links.",
+         items, links, y0 + 5 * step + 48, legend=["done", "problem", "todo"], extra=heads)
 
 
 def journey_left():

@@ -1,10 +1,10 @@
 # mbx setup on macOS
 
-*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-29: newest release mbx v2.7.1.*
+*Part of [Faster new clones of Aurora Viewer](details.md). As of 2026-12-29: newest release mbx v2.7.1.*
 
-> **Have 2.6.1?** It does not cache Aurora's app: update to 2.7.0 or newer ([why](../README.md#62-known-problems)).
+> **Have 2.6.1?** It does not cache Aurora's app: update to 2.7.0 or newer ([why](details.md#62-known-problems)).
 
-**Tested on one Mac** (M4, macOS 27): the installer works. With mbx 2.6.0 and Aurora before #7093 a new clone built in 4 min 30 s, and the first edit in it took 20 s. With our Aurora patch (merged on 29 Dec) the clone took 5 to 7 seconds, but the first edit about 4 minutes, because of [a problem in mbx](../README.md#the-first-edit-on-a-mac) that 2.6.1 and newer fix (we have not timed them): [all numbers](../README.md#on-a-mac).
+**Tested on one Mac** (M4, macOS 27): the installer works. With mbx 2.6.0 and Aurora before #7093 a new clone built in 4 min 30 s, and the first edit in it took 20 s. With our Aurora patch (merged on 29 Dec) the clone took 5 to 7 seconds, but the first edit about 4 minutes, because of [a problem in mbx](details.md#the-first-edit-on-a-mac) that 2.6.1 and newer fix (we have not timed them): [all numbers](details.md#on-a-mac).
 
 **One command does all of this** (in a terminal; it checks each step first, and you can read it first: [install/unix.sh](../install/unix.sh)):
 
@@ -12,13 +12,13 @@
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh
 ```
 
-It also works when mbx is already installed: it updates it, changes a setting of yours only when Aurora needs it, and can keep mbx up to date for you ([which case are you?](../README.md#which-case-are-you)).
+It also works when mbx is already installed: it updates it, changes a setting of yours only when Aurora needs it, and can keep mbx up to date for you ([which case are you?](details.md#which-case-are-you)).
 
 The steps below are what it does, for doing it by hand.
 
 ## Steps
 
-1. **Install mbx.** Take the newest official release, 2.6.0 or later ([why](../README.md#which-mbx-you-get)):
+1. **Install mbx.** Take the newest official release, 2.6.0 or later ([why](details.md#which-mbx-you-get)):
    - Apple Silicon, prebuilt:
      ```sh
      mkdir -p ~/.local/bin
@@ -45,7 +45,7 @@ The steps below are what it does, for doing it by hand.
    ```
    Then `cache_dir = "/Volumes/RustDev/mbx"` in `~/Library/Application Support/mbx/config.toml`. Clones work only **within** a volume, so the cache and the targets must both be on it (they are, by default, when `cache_dir` is there).
 5. Config: put the settings from [Settings we use](#settings-we-use-all-systems) below into `~/Library/Application Support/mbx/config.toml` (only `cache_dir` if you moved it; `wrap_existing_wrapper`, `[gc]`, `[target]` as above). Do not set `build_script_execution = false` (Windows-only workaround).
-6. **Old `target` folders** from plain Cargo: delete them, or move them into mbx with `mbx adopt -r ~/code` (add `--dry-run` to look first; works only on the same volume as the cache). The script lists them all and asks ([details](../README.md#old-build-folders-and-other-caches)).
+6. **Old `target` folders** from plain Cargo: delete them, or move them into mbx with `mbx adopt -r ~/code` (add `--dry-run` to look first; works only on the same volume as the cache). The script lists them all and asks ([details](details.md#old-build-folders-and-other-caches)).
 7. **Using sccache, kache or another compiler cache?** Remove it from `RUSTC_WRAPPER` and from `rustc-wrapper` in `~/.cargo/config.toml`; mbx cannot work together with it.
 
 ## Settings we use (all systems)
@@ -72,7 +72,7 @@ max_total_size = "200GiB"
 max_age = "14d"
 ```
 
-Two more, which our script also sets: `share_workspace_root = true` and `shared_incremental_any_path = true`, for fast first edits in new clones and after a commit. They need mbx 2.6.0 and Rust 1.100 ([what they do and cost](../README.md#fast-first-edits-in-new-clones)).
+Two more, which our script also sets: `share_workspace_root = true` and `shared_incremental_any_path = true`, for fast first edits in new clones and after a commit. They need mbx 2.6.0 and Rust 1.100 ([what they do and cost](details.md#fast-first-edits-in-new-clones)).
 
 The same settings can be set from the command line instead of editing the file:
 

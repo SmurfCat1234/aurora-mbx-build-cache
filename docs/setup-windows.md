@@ -1,8 +1,8 @@
 # mbx setup on Windows 11 (tested)
 
-*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-29: newest release mbx v2.7.1.*
+*Part of [Faster new clones of Aurora Viewer](details.md). As of 2026-12-29: newest release mbx v2.7.1.*
 
-> **Have 2.6.1?** It does not cache Aurora's app: update to 2.7.0 or newer ([why](../README.md#62-known-problems)).
+> **Have 2.6.1?** It does not cache Aurora's app: update to 2.7.0 or newer ([why](details.md#62-known-problems)).
 
 **One command does all of this** (in PowerShell as Administrator; it checks each step first, and you can read it first: [install/windows.ps1](../install/windows.ps1)):
 
@@ -10,13 +10,13 @@
 irm https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/windows.ps1 | iex
 ```
 
-It also works when mbx is already installed: it updates it, changes a setting of yours only when Aurora needs it, and can keep mbx up to date for you ([which case are you?](../README.md#which-case-are-you)).
+It also works when mbx is already installed: it updates it, changes a setting of yours only when Aurora needs it, and can keep mbx up to date for you ([which case are you?](details.md#which-case-are-you)).
 
 The steps below are what it does, for doing it by hand.
 
 ## Steps
 
-1. **Install mbx.** Take the newest official release, 2.6.0 or later ([why](../README.md#which-mbx-you-get)). **Microsoft Defender may block mbx** (seen on our own PC on 24 Dec with self-built files, and by another user with an older release, [details](../README.md#62-known-problems)). A release probably has a lower risk, not none. With Scoop (its package can lag behind a new release):
+1. **Install mbx.** Take the newest official release, 2.6.0 or later ([why](details.md#which-mbx-you-get)). **Microsoft Defender may block mbx** (seen on our own PC on 24 Dec with self-built files, and by another user with an older release, [details](details.md#62-known-problems)). A release probably has a lower risk, not none. With Scoop (its package can lag behind a new release):
    ```powershell
    scoop install mr-boxington
    ```
@@ -51,7 +51,7 @@ The steps below are what it does, for doing it by hand.
    ```
    Open a new terminal; `(Get-Command cargo).Path` should be the shim in `%LOCALAPPDATA%\mbx\bin`.
 6. `mbx doctor` should report **reflink** for the managed target root.
-7. **Old `target` folders** from plain Cargo: delete them, or move those on the Dev Drive into mbx with `mbx adopt -r <folder>` (add `--dry-run` to look first). The script lists them all and asks ([details](../README.md#old-build-folders-and-other-caches)).
+7. **Old `target` folders** from plain Cargo: delete them, or move those on the Dev Drive into mbx with `mbx adopt -r <folder>` (add `--dry-run` to look first). The script lists them all and asks ([details](details.md#old-build-folders-and-other-caches)).
 8. **Using sccache, kache or another compiler cache?** Remove it from `RUSTC_WRAPPER` and from `rustc-wrapper` in Cargo's `config.toml`; mbx cannot work together with it.
 
 Windows notes:
@@ -82,7 +82,7 @@ max_total_size = "200GiB"
 max_age = "14d"
 ```
 
-Two more, which our script also sets: `share_workspace_root = true` and `shared_incremental_any_path = true`, for fast first edits in new clones and after a commit. They need mbx 2.6.0 and Rust 1.100 ([what they do and cost](../README.md#fast-first-edits-in-new-clones)).
+Two more, which our script also sets: `share_workspace_root = true` and `shared_incremental_any_path = true`, for fast first edits in new clones and after a commit. They need mbx 2.6.0 and Rust 1.100 ([what they do and cost](details.md#fast-first-edits-in-new-clones)).
 
 The same settings can be set from the command line instead of editing the file:
 

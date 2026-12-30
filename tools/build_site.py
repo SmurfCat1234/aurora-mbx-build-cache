@@ -305,8 +305,8 @@ HERO = """<header class="hero sky"><canvas class="au" aria-hidden="true"></canva
 <svg class="ridge" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path class="far" d="M0 92 130 40 250 78 392 18 520 74 640 46 790 92 930 30 1060 76 1200 26 1330 70 1440 38V150H0z"/><path class="mid" d="M0 112 170 74 300 104 470 58 650 108 820 80 980 112 1150 66 1310 104 1440 80V150H0z"/></svg>
 <div class="top"><div><p class="eye">Aurora Viewer &times; mbx build cache</p>
 <h1>Faster new clones<br>of Aurora Viewer.</h1>
-<p class="lead">mbx is a build cache for Cargo: code compiled in one clone is reused in the next one. A new clone of an already built commit of Aurora builds in <b>@CLONE@</b> instead of @PLAIN@ with plain Cargo (measured with mbx 2.6.0; @PLAIN@ is Aurora without our patch). Small edits take about 2 to 4 seconds longer.</p>
-<div class="cta"><a class="btn pri" href="#7-install-and-use"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16"/></svg>Install it</a><a class="btn res" href="#4-results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>See the results</a><a class="btn how" href="#how-mbx-works">How it works<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
+<p class="lead">A new clone builds in <b>@CLONE@</b> instead of @PLAIN@. The mbx build cache reuses what another clone has already compiled.</p>
+<div class="cta"><a class="btn pri" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16"/></svg>Install it</a><a class="btn res" href="docs/details.html#4-results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>See the results</a><a class="btn how" href="docs/details.html#how-mbx-works">How it works<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
 <div class="scene"><a class="mr" href="https://mr-boxington.jdx.dev" title="mbx (Mr Boxington), the build cache" target="_blank" rel="noopener"><img src="images/mbx-logo.svg" alt="Mr Boxington, the mbx logo: a cardboard box with a monocle and a mustache"></a><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 2</div><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 3</div><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 4</div></div></div></header>"""
 HERO = (HERO.replace('@CLONE@', social_cards.CLONE).replace('@PLAIN@', social_cards.PLAIN).replace('@TODAY@', social_cards.TODAY))
 
@@ -329,27 +329,22 @@ def number_row(link, name, tag, base, lo, hi, fmt, say=None):
 
 
 def numbers():
+    """The home page: what gets better and what gets a little worse, on current Aurora."""
     d = data
     whole = lambda v: d.minutes(round(v))
     gb = lambda v: f'{v:.1f}'.removesuffix('.0') + ' GB'
-    c, m, n, top = 'laptop260-cargo.', 'laptop260-on.', 'laptop260-today-on.', 'mbx-against-plain-cargo'
-    mean = lambda w, *keys: (lambda r: sum(r) / len(r))([v for k in keys for v in d.runs(w + k)])  # one value per step: the mean of its runs
-    row = lambda link, name, tag, w, *keys, say=None: number_row(link, name, tag, mean('laptop260-today-cargo.' if w == n else c, *keys), *[mean(w, *keys)] * 2, whole, say)
-    speed = (row(top, 'New clone, before our Aurora patch', '', n, 'new-clone')
-             + row('our-aurora-patch', 'New clone, with our Aurora patch', 'merged', m, 'new-clone')
-             + row(top, 'First edit in a new clone', '', n, 'first-edit', say='a little slower')
-             + row('does-it-make-small-edits-faster', 'Later small edits', '', m, 'edit-places', 'edit-people', say='2 to 4 s more')
-             + row('the-very-first-build', 'Very first build', '', n, 'first-build', say='a little slower'))
-    disk = lambda name, tag, w, key: number_row('disk-space', name, tag, mean('laptop260-today-cargo.' if w == n else c, key), *[mean(w, key)] * 2, gb)
-    space = (disk('Extra disk for a second clone, before our patch', '', n, 'extra-disk')
-             + disk('Extra disk for a second clone, with our Aurora patch', 'merged', m, 'extra-disk'))
-    return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Speed</h2><p class="sub">Aurora Viewer on a Windows laptop, mbx 2.6.0, 25 and 26 Dec.</p>{speed}</div>'
-            f'<div class="c"><h2>{DISKS}Storage</h2><p class="sub">The same laptop, a Dev Drive, mbx 2.6.0, 26 Dec.</p>{space}'
-            '<p class="sub end-sub">Free space on a Dev Drive, before any edit. With our patch, the first edit in that clone then adds about 2.7 GB. By plain file size mbx is not smaller; the clones share disk blocks.</p></div></div>'
-            '<p class="note"><b>What this needs:</b> only mbx, as <a href="#7-install-and-use">our script</a> sets it up. The 14 seconds also need <a href="#our-aurora-patch">our small patch</a> (in Aurora since 29 Dec), the same commit, and mbx 2.6.0 or newer, but not 2.6.1. '
-            '<b>Mostly making small edits?</b> <a href="#faster-small-edits">Two things that help there</a>, with or without mbx. '
-            'Many numbers are single runs, so differences of a few seconds are not certain. '
-            '<a href="#4-results">All results, with their limits</a>.</p>')
+    mean = lambda w, *keys: (lambda r: sum(r) / len(r))([v for k in keys for v in d.runs(w + k)])
+    def row(link, name, keys, fmt=whole, say=None):
+        m = mean('laptop260-on.', *keys)
+        return number_row('docs/details.html#' + link, name, '', mean('laptop260-cargo.', *keys), m, m, fmt, say)
+    top = 'mbx-against-plain-cargo'
+    good = row(top, 'Build a new clone', ['new-clone']) + row(top, 'Undo all your edits and build', ['undo-all']) + row('disk-space', 'Extra disk for a second clone', ['extra-disk'], gb)
+    bad = (row(top, 'First edit in a new clone', ['first-edit'], say='a little slower')
+           + row('does-it-make-small-edits-faster', 'Later small edits', ['edit-places', 'edit-people'], say='2 to 4 s more')
+           + row('the-very-first-build', 'Very first build', ['first-build'], say='a little slower'))
+    return (f'<div class="cmp"><div class="c"><h2>{CLOCK}Much better</h2><p class="sub">Code that was built before.</p>{good}</div>'
+            f'<div class="c"><h2>{CLOCK}A little slower</h2><p class="sub">Everything you change or build for the first time.</p>{bad}</div></div>'
+            '<p class="note">Current Aurora, mbx 2.6.0, one Windows laptop. <a href="docs/details.html">Full report</a>.</p>')
 
 
 NUMBERS = numbers()
@@ -376,7 +371,7 @@ def toc_pictures(ol):
 
 
 # the banner picture of the other pages
-PAGE_SCENE = {'setup-windows': 7, 'setup-linux': 2, 'setup-macos': 8, 'platform-support': 3, 'timeline': 5, 'tracker': 6, 'older-results': 4}
+PAGE_SCENE = {'details': 4, 'setup-windows': 7, 'setup-linux': 2, 'setup-macos': 8, 'platform-support': 3, 'timeline': 5, 'tracker': 6, 'older-results': 4}
 TRACK = (ROOT / 'tools' / 'tracker.js').read_text(encoding='utf-8')
 SKY = (ROOT / 'tools' / 'sky.js').read_text(encoding='utf-8')
 FOOT = ('An independent report, not an official mbx or Aurora Viewer page. Mr Boxington logo, also used inside our drawings: '
@@ -394,7 +389,7 @@ function name(t){
   if(!a)return'';
   var u;try{u=new URL(a.getAttribute('href')||a.getAttribute('xlink:href')||'',document.baseURI)}catch(e){return''}  // also right for links inside the SVG pictures
   var h=u.href;
-  if(a.matches('.go')||(a.matches('.btn')&&/#7-install-and-use$/.test(h)))return'button: install';
+  if(a.matches('.go')||(a.matches('.btn')&&/#install$/.test(h)))return'button: install';
   if(/\.pdf($|[?#])/.test(h))return'link: PDF';
   if(u.host===location.host)return'';
   if(h.replace(/\/$/,'')==='@REPO@')return'link: our GitHub repo';
@@ -626,6 +621,7 @@ def build():
                       body, count=1, flags=re.S)
         hero = ''
         if md.parent == ROOT:
+            body = re.sub(r'<!-- github-only -->.*?<!-- /github-only -->', '', body, flags=re.S)
             body = re.sub(r'<h1 id="[^"]*">.*?</h1>\n?', '', body, count=1)
             hero, body = HERO, NUMBERS + '\n@@' + body
         nums, sep, body = body.partition('\n@@')
@@ -635,7 +631,8 @@ def build():
         intro = parts[0].strip()
         live = ''
         if hero:
-            nums += tracker(snap, False)
+            # links into the old one-page report go on working
+            nums += '<script>if(location.hash&&!document.getElementById(location.hash.slice(1)))location.replace("docs/details.html"+location.hash)</script>'
         elif '<!-- tracker -->' in intro:
             intro, live = intro.replace('<!-- tracker -->', ''), tracker(snap, True)
         if not hero:
@@ -643,7 +640,7 @@ def build():
         parts = [re.sub(r'<h2 [^>]*><span class="num">(\d)</span>.*?</h2>', lambda m: band(int(m.group(1)), m.group(0)), x, count=1, flags=re.S) for x in parts]
         body = (f'<div class="intro">{intro}</div>' if intro else '') + live + ''.join(f'<section class="sec">{x}</section>' for x in parts[1:])
         side = '' if live and not hero else side_menu(body)
-        nav = [('index.html', 'Report', 'report'), ('docs/tracker.html', 'Tracker', 'tracker'), ('docs/setup-windows.html', 'Windows', 'windows'), ('docs/setup-linux.html', 'Linux', 'linux'),
+        nav = [('index.html', 'Home', 'report'), ('docs/details.html', 'Details', 'report'), ('docs/tracker.html', 'Tracker', 'tracker'), ('docs/setup-windows.html', 'Windows', 'windows'), ('docs/setup-linux.html', 'Linux', 'linux'),
                ('docs/setup-macos.html', 'macOS', 'macos'), ('docs/platform-support.html', 'Platforms', 'platforms'), ('docs/timeline.html', 'Timeline', 'timeline')]
         sun = '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>'
         moon = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2z"/></svg>'
@@ -651,8 +648,8 @@ def build():
                + ''.join(f'<a href="{up}{h}"' + (' class="here"' if h == page else '') + f'>{art.ICON[i]}{t}' + ('<i class="pulse"></i>' if i == 'tracker' else '') + '</a>' for h, t, i in nav)
                + f'</nav><a class="x mbx" href="https://mr-boxington.jdx.dev" title="mbx website" target="_blank" rel="noopener"><img src="{up}images/mbx-logo.svg" alt="" width="18" height="18"><span>mbx</span></a><a class="x" href="{up}Faster-Rust-builds-Aurora-mbx.pdf" title="PDF">{art.ICON["pdf"]}<span>PDF</span></a><a class="x" href="{REPO}" title="The repository on GitHub">{art.ICON["github"]}<span>GitHub</span></a>'
                + f'<button id="tt" class="theme" onclick="toggleTheme()" title="Switch dark / light">{sun}{moon}</button>'
-               + f'<a class="btn pri go" href="{up}index.html#7-install-and-use">Install</a><div class="prog"><i></i></div></div>')
-        end = (f'<div class="end"><b>Next steps</b><div class="cta"><a class="btn" href="{up}index.html#7-install-and-use">{art.ICON["install"]}How to install mbx</a>'
+               + f'<a class="btn pri go" href="{up}index.html#install">Install</a><div class="prog"><i></i></div></div>')
+        end = (f'<div class="end"><b>Next steps</b><div class="cta"><a class="btn" href="{up}index.html#install">{art.ICON["install"]}How to install mbx</a>'
                f'<a class="btn" href="{up}docs/tracker.html">{art.ICON["tracker"]}Open the live tracker</a></div>{art.SCENES[8]}</div>')
         doc = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
                f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>'

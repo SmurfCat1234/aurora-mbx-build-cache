@@ -1,8 +1,8 @@
 # Older results
 
-*Part of [Faster new clones of Aurora Viewer](../README.md). Measured from 18 to 24 Dec 2026 with older versions of mbx, older Aurora commits and mostly on another PC.*
+*Part of [Faster new clones of Aurora Viewer](details.md). Measured from 18 to 24 Dec 2026 with older versions of mbx, older Aurora commits and mostly on another PC.*
 
-**Use the [newest comparison](../README.md#mbx-against-plain-cargo) for decisions, not this page.** It is kept because it shows how we found the bugs, and because some details were measured only here. Unless another PC is named, the numbers are from PC 1, a desktop (Ryzen 5 5600X). PC 2, also called the second PC, is the laptop of the newest comparison (Intel i7-10870H). Never compare seconds of two computers.
+**Use the [newest comparison](details.md#mbx-against-plain-cargo) for decisions, not this page.** It is kept because it shows how we found the bugs, and because some details were measured only here. Unless another PC is named, the numbers are from PC 1, a desktop (Ryzen 5 5600X). PC 2, also called the second PC, is the laptop of the newest comparison (Intel i7-10870H). Never compare seconds of two computers.
 
 **Contents:** [Second clone](#second-clone-20-to-22-dec) · [The road back to 22 seconds](#the-road-back-to-22-seconds) · [Benchmark of 20 Dec](#benchmark-of-20-dec) · [The first build](#the-first-build) · [The first build after a commit](#the-first-build-after-a-commit) · [The laptop on 24 Dec](#the-laptop-on-24-dec) · [The Mac on 24 Dec](#the-mac-on-24-dec) · [Tool test of 18 Dec](#tool-test-of-18-dec) · [Runs of 18 to 20 Dec](#runs-of-18-to-20-dec) · [How these were measured](#how-these-were-measured)
 
@@ -87,7 +87,7 @@ One clean run on a quiet PC, every mbx variant starting from an empty cache, Aur
 <!-- /table -->
 
 - **A fourth column was removed.** It had `share_workspace_root` on and showed a 21.6 s second clone and 7.1 GB for two clones. Both depended on bug [#1306](https://github.com/jdx/mr-boxington/issues/1306).
-- **When the app itself comes from the cache, the first edit after it is slow:** 396 s in that run, because the app arrives without its incremental state. Without our Aurora patch the app is compiled in each clone, so the first edit there is a normal one (50 s on this PC). With the patch the app comes from the cache, and the first edit is fast only with `shared_incremental_any_path` ([numbers](../README.md#mbx-against-plain-cargo)).
+- **When the app itself comes from the cache, the first edit after it is slow:** 396 s in that run, because the app arrives without its incremental state. Without our Aurora patch the app is compiled in each clone, so the first edit there is a normal one (50 s on this PC). With the patch the app comes from the cache, and the first edit is fast only with `shared_incremental_any_path` ([numbers](details.md#mbx-against-plain-cargo)).
 - **One sample per cell.** Two fully cold plain builds of the same commit differed by 8 %.
 
 ## The first build
@@ -150,11 +150,11 @@ With the mbx main builds up to 24 Dec, the first build after you commit compiled
 - **In a small test project the first merged fix works** (11.3 s), until the program contains one harmless line of assembly (72.5 s).
 - **The second fix is merged** (24 Dec 19:42 UTC): [#1360](https://github.com/jdx/mr-boxington/pull/1360) keeps the state when the assembly cannot read a file. In our test of an early version it worked for Aurora: the build after a commit took 150.7 s, no longer than a normal edit in the same run (175.0 s). The PC was much busier in that run than for the table above, so do not compare the seconds; what counts is that the app no longer compiles from scratch, which took 687 s in the same run. That was one run. The merged version is stricter; the two lines in Aurora's app still qualify.
 - **Timed on 24 Dec, one run each (PC 2):** the first edit after a commit took 371 s with a test build of main from before the two fixes, 67 s with the main branch of 24 Dec, and 47 s with `shared_incremental_any_path` as well. Plain Cargo took 77 s.
-- **What to do now:** use mbx 2.6.0 or newer ([install](../README.md#one-command-does-all-the-steps)); it has both fixes. Our own version, used in the tables, was only for testing and has weaker safeguards.
+- **What to do now:** use mbx 2.6.0 or newer ([install](details.md#one-command-does-all-the-steps)); it has both fixes. Our own version, used in the tables, was only for testing and has weaker safeguards.
 
 ## The laptop on 24 Dec
 
-PC 2, with mbx's main branch at `476479e`, 22 commits before release 2.6.0. In both mbx columns `share_workspace_root` is on. Aurora is `fdc789d87` with our patch. **Newer numbers, with 2.6.0 and also without the patch, are [in the report](../README.md#mbx-against-plain-cargo).**
+PC 2, with mbx's main branch at `476479e`, 22 commits before release 2.6.0. In both mbx columns `share_workspace_root` is on. Aurora is `fdc789d87` with our patch. **Newer numbers, with 2.6.0 and also without the patch, are [in the report](details.md#mbx-against-plain-cargo).**
 
 <!-- table:laptop-24-dec -->
 | Aurora Viewer, laptop, 24 Dec | Plain Cargo | mbx, `shared_incremental_any_path` off | mbx, as our script sets it up |
@@ -176,7 +176,7 @@ PC 2, with mbx's main branch at `476479e`, 22 commits before release 2.6.0. In b
 
 ## The Mac on 24 Dec
 
-The Mac is an Apple M4 with 16 GB. mbx is the main branch at `476479e`, 22 commits before release 2.6.0, and Aurora `fdc789d87` has our patch. Two rounds; in round 2 the owner's programs were open, and almost everything was slower. **Newer numbers, with 2.6.0 and also without the patch, are [in the report](../README.md#on-a-mac).** Do not mix the two: the machine was in a different state.
+The Mac is an Apple M4 with 16 GB. mbx is the main branch at `476479e`, 22 commits before release 2.6.0, and Aurora `fdc789d87` has our patch. Two rounds; in round 2 the owner's programs were open, and almost everything was slower. **Newer numbers, with 2.6.0 and also without the patch, are [in the report](details.md#on-a-mac).** Do not mix the two: the machine was in a different state.
 
 <!-- table:mac-24-dec -->
 | Aurora Viewer on a Mac (M4), 24 Dec, two rounds | Plain Cargo | mbx, `shared_incremental_any_path` off | mbx, as our script sets it up |

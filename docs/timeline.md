@@ -1,6 +1,6 @@
 # Timeline of the mbx work
 
-*Part of [Faster new clones of Aurora Viewer](../README.md). Status as of 2026-12-29, open items checked on GitHub.*
+*Part of [Faster new clones of Aurora Viewer](details.md). Status as of 2026-12-29, open items checked on GitHub.*
 
 Status: ✅ released or merged · 🔬 our own test or workaround · ⏳ still open · ❗ problem. Words: **released vX** = in an official mbx release · **merged** = in mbx's main branch · **local** = our own research, test or tool (not posted).
 
@@ -72,5 +72,5 @@ Status: ✅ released or merged · 🔬 our own test or workaround · ⏳ still o
 | [#1386](https://github.com/jdx/mr-boxington/issues/1386) | On Windows `mbx run` returns 0 when the program ends with an exit code like 256 | [#1386](https://github.com/jdx/mr-boxington/issues/1386) → [#1387](https://github.com/jdx/mr-boxington/pull/1387) | ✅ reported 26 Dec 00:04 UTC, fix merged 00:41 UTC; released in v2.6.1 | — | — |
 | [#1389](https://github.com/jdx/mr-boxington/issues/1389) | On a Mac the first edit in a new clone makes every part of the app again, because the path of the build folder gets into the saved state: 198 s instead of 28 to 30 s with the folder inside the clone (Aurora with our patch, one or two runs) | [#1389](https://github.com/jdx/mr-boxington/issues/1389) → [#1390](https://github.com/jdx/mr-boxington/pull/1390) | ✅ reported 26 Dec 11:14 UTC, fix merged 14:07 UTC; released in v2.6.1; not timed on Aurora yet | — | — |
 | [#1411](https://github.com/jdx/mr-boxington/issues/1411) | 2.6.1 takes a field named `include` in a crate with inline assembly for a directive: Aurora's app compiles from scratch after every edit (M4: 344 s instead of 24 s, one run each) | [#1411](https://github.com/jdx/mr-boxington/issues/1411) → [#1412](https://github.com/jdx/mr-boxington/pull/1412) | ✅ reported 27 Dec 20:05 UTC, fix merged 21:17 UTC; released in v2.7.0 | — | — |
-| Killed first build | After a very first build that was ended by force, new clones took 401 to 426 s instead of 14 to 16 s, with and without `shared_incremental_any_path` (one run each, second PC); no wrong result seen | [details](../README.md#when-a-build-is-killed-midway) | 🔬 24 Dec; likely cause read in the code, not proven; not reported yet | tests of the newest main | — |
+| Killed first build | After a very first build that was ended by force, new clones took 401 to 426 s instead of 14 to 16 s, with and without `shared_incremental_any_path` (one run each, second PC); no wrong result seen | [details](details.md#when-a-build-is-killed-midway) | 🔬 24 Dec; likely cause read in the code, not proven; not reported yet | tests of the newest main | — |
 | Rebuild scope | Why one edit rebuilds so much: `aurora_viewer` is 81 % of Aurora's code, one bin crate, 94 of 143 top-level modules in one cycle | — | local | build-speed study | [#1304](https://github.com/jdx/mr-boxington/discussions/1304) |

@@ -1,8 +1,8 @@
 # mbx setup on Linux
 
-*Part of [Faster new clones of Aurora Viewer](../README.md). As of 2026-12-29: newest release mbx v2.7.1.*
+*Part of [Faster new clones of Aurora Viewer](details.md). As of 2026-12-29: newest release mbx v2.7.1.*
 
-> **Have 2.6.1?** It does not cache Aurora's app: update to 2.7.0 or newer ([why](../README.md#62-known-problems)).
+> **Have 2.6.1?** It does not cache Aurora's app: update to 2.7.0 or newer ([why](details.md#62-known-problems)).
 
 **The whole of Aurora is not tested on Linux yet.** The steps follow mbx's own documentation; we tried the script in WSL2 with small projects (24 Dec). Of Aurora itself we have one check: on 21 Dec, in WSL2 Ubuntu 24.04 with GCC 13.3, Aurora's C++ part (`aurora-assets`) hit the cache in every further clone with `share_workspace_root` (4 hits / 0 misses, 1–4 s).
 
@@ -12,13 +12,13 @@
 curl -fsSL https://raw.githubusercontent.com/SmurfCat1234/aurora-mbx-build-cache/main/install/unix.sh | sh
 ```
 
-It also works when mbx is already installed: it updates it, changes a setting of yours only when Aurora needs it, and can keep mbx up to date for you ([which case are you?](../README.md#which-case-are-you)).
+It also works when mbx is already installed: it updates it, changes a setting of yours only when Aurora needs it, and can keep mbx up to date for you ([which case are you?](details.md#which-case-are-you)).
 
 The steps below are what it does, for doing it by hand.
 
 ## Steps
 
-1. **Install mbx.** Take the newest official release, 2.6.0 or later ([why](../README.md#which-mbx-you-get)):
+1. **Install mbx.** Take the newest official release, 2.6.0 or later ([why](details.md#which-mbx-you-get)):
    ```sh
    # prebuilt, x86-64 (use aarch64-unknown-linux-gnu on ARM64, or -musl for a static binary)
    mkdir -p ~/.local/bin
@@ -94,7 +94,7 @@ The steps below are what it does, for doing it by hand.
    - Then in `~/.config/mbx/config.toml`: `cache_dir = "/mnt/rustdev/mbx"`. Your checkouts can stay where they are; their `target` links point into the cache directory.
    - Test cloning first: `cd /mnt/rustdev && head -c 1M /dev/urandom > a && cp --reflink=always a b && echo clones-ok; rm -f a b`.
 5. Do not put `cache_dir` on NFS: mbx refuses to build there on Linux and macOS.
-6. **Old `target` folders** from plain Cargo: delete them, or move them into mbx with `mbx adopt -r ~/code` (add `--dry-run` to look first; works only on the same filesystem as the cache, and frees no space). The script lists them all and asks ([details](../README.md#old-build-folders-and-other-caches)).
+6. **Old `target` folders** from plain Cargo: delete them, or move them into mbx with `mbx adopt -r ~/code` (add `--dry-run` to look first; works only on the same filesystem as the cache, and frees no space). The script lists them all and asks ([details](details.md#old-build-folders-and-other-caches)).
 7. **Using sccache, kache or another compiler cache?** Remove it from `RUSTC_WRAPPER` and from `rustc-wrapper` in `~/.cargo/config.toml`; mbx cannot work together with it.
 
 ## Settings we use (all systems)
@@ -121,7 +121,7 @@ max_total_size = "200GiB"
 max_age = "14d"
 ```
 
-Two more, which our script also sets: `share_workspace_root = true` and `shared_incremental_any_path = true`, for fast first edits in new clones and after a commit. They need mbx 2.6.0 and Rust 1.100 ([what they do and cost](../README.md#fast-first-edits-in-new-clones)).
+Two more, which our script also sets: `share_workspace_root = true` and `shared_incremental_any_path = true`, for fast first edits in new clones and after a commit. They need mbx 2.6.0 and Rust 1.100 ([what they do and cost](details.md#fast-first-edits-in-new-clones)).
 
 The same settings can be set from the command line instead of editing the file:
 

@@ -12,13 +12,15 @@ import data
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MEAN = lambda name: data.minutes(round(sum(data.runs(name)) / len(data.runs(name))))
-CLONE, TODAY, PLAIN = MEAN('laptop260-on.new-clone'), MEAN('laptop260-today-on.new-clone'), MEAN('laptop260-today-cargo.new-clone')
+CLONE, TODAY, PLAIN = MEAN('laptop260-on.new-clone'), MEAN('laptop260-today-on.new-clone'), MEAN('laptop260-cargo.new-clone')
 PROMISE = f"A new clone of an already built Aurora commit builds in {CLONE} instead of {PLAIN} (mbx 2.6.0)."
 # page: (big text, small line on the picture, description under the title, scene, accent)
 CARDS = {
     'index': ('Faster new clones<br>of Aurora Viewer', 'The mbx build cache, measured on Aurora Viewer',
               'The mbx build cache against plain Cargo on Aurora Viewer: measured build times and disk space, what is still open, and a one-command setup.\n'
               + PROMISE + ' Small edits take about 2 to 4 seconds longer.', 0, '#a78bfa'),
+    'details': ('The full report', 'All results, and how we got there',
+                'All build times and disk numbers of Aurora Viewer with the mbx build cache, the other tools, the bugs found, and manual setup.', 4, '#7d86dd'),
     'tracker': ('What is happening<br>in mbx right now', 'Issues, pull requests and discussions, live',
                 'Open issues, pull requests with their checks, and the 10 latest discussions of the mbx build cache, read live from GitHub.', 6, '#a678cf'),
     'setup-windows': ('mbx setup<br>on Windows 11', 'One command, or step by step',
@@ -67,8 +69,8 @@ def page(name):
     hills = ('<svg class="pic" viewBox="0 0 1200 437"><path d="M0 437V300L120 210 230 285 380 175 520 280 680 190 830 285 980 165 1200 300V437z" fill="#43357a"/>'
              '<path d="M0 437V350L200 300 420 365 640 305 860 372 1060 318 1200 350V437z" fill="#2c2358"/>'
              + ''.join(art.crate(x, 408, 78) for x in (1144,)) + art.mr(816, 126, 284) + '</svg>')
-    nums = ('<div class="tag">Build a new clone with mbx 2.6.0. Plain Cargo: ' + PLAIN + '</div><div class="g"><div class="c"><div class="k">Before our patch</div><div class="n" style="font-size:52px;line-height:81px">' + TODAY + '</div><div class="t">same commit</div></div>'
-            '<div class="c"><div class="k">With our patch</div><div class="n">' + CLONE + '</div><div class="t">merged 29 Dec</div></div></div>')
+    nums = ('<div class="tag">Build a new clone</div><div class="g"><div class="c"><div class="k">mbx</div><div class="n">' + CLONE + '</div><div class="t">same commit</div></div>'
+            '<div class="c"><div class="k">Plain Cargo</div><div class="n" style="font-size:52px;line-height:81px">' + PLAIN + '</div><div class="t">same commit</div></div></div>')
     return (f'<!DOCTYPE html><meta charset="utf-8"><style>{CSS}h1{{font-size:78px;margin-top:16px}}</style><div class="sky" style="background:linear-gradient(#171336,#2b2360 45%,#6a4690 78%,#b0688f)">'
             f'<canvas class="au"></canvas><canvas class="st"></canvas>{brand}{hills}{nums}</div><script>{(ROOT / "tools/sky.js").read_text(encoding="utf-8")}</script>')
 

@@ -3,7 +3,11 @@
 <p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/" title="Open the website version"><img src="images/social-card.png" alt="Faster new clones of Aurora Viewer. Building a new clone: 14 s with mbx, 10 min 49 s with plain Cargo." width="820"></a></p> <!-- site:skip -->
 
 <!-- github-only -->
-**mbx is a build cache for Cargo: what one clone of [Aurora Viewer](https://github.com/Aurora-Viewer/Aurora-Viewer) has compiled, the next one reuses.**
+**mbx is a build cache for Cargo with one cache for your whole computer. For [Aurora Viewer](https://github.com/Aurora-Viewer/Aurora-Viewer):**
+
+- **Reuses builds:** what one clone has compiled, the next one does not compile again.
+- **Saves disk:** a second clone takes 0.6 GB instead of 7 GB (on a disk that can share files, such as a Dev Drive or APFS, before any edit).
+- **Saves time:** code built before is ready in 14 s instead of 10 min 49 s.
 
 <!-- table:front -->
 | | Plain Cargo | mbx | |

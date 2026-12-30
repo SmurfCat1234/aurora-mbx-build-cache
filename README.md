@@ -1,43 +1,42 @@
 # Faster new clones of Aurora Viewer
 
-<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/" title="Open the website version"><img src="images/social-card.png" alt="Faster new clones of Aurora Viewer. Building a new clone: 14 s with mbx, 10 min 49 s with plain Cargo." width="820"></a></p> <!-- site:skip -->
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/" title="Open the website version"><img src="images/social-card.png" alt="Faster new clones of Aurora Viewer. Building a new clone: 18 s with mbx, 11 min 27 s with plain Cargo." width="820"></a></p> <!-- site:skip -->
 
 <!-- github-only -->
 **mbx is a build cache for Cargo with one cache for your whole computer. For [Aurora Viewer](https://github.com/Aurora-Viewer/Aurora-Viewer):**
 
 - **Reuses builds:** what one clone has compiled, the next one does not compile again.
-- **Saves disk:** a second clone takes 0.6 GB instead of 7 GB (on a disk that can share files, such as a Dev Drive or APFS, before any edit).
-- **Saves time:** code built before is ready in 14 s instead of 10 min 49 s.
+- **Saves disk:** one more clone takes 0.12 GB instead of 7.2 GB (on a disk that can share files, such as a Dev Drive or APFS, before any edit).
+- **Saves time:** code built before is ready in 18 s instead of 11 min 27 s.
 
 <!-- table:front -->
-| | Plain Cargo | mbx | |
+| | Plain Cargo | mbx 2.7.1 | |
 |---|---|---|---|
-| **Build a new clone** (same commit) | 10 min 49 s | **14 s** | ✅ much faster |
-| Undo all your edits and build | 47 s | **3.6–3.8 s** | ✅ much faster |
-| Extra disk for a second clone | 7.0 GB | **0.6 GB** | ✅ much less |
-| First edit in a new clone | 39–42 s | 50–51 s | ⏳ slower |
-| Later small edits, two files | 41 s and 77 s | 43–44 s and 79–81 s | ⏳ 2 to 4 s slower |
-| Very first build, empty cache | 10 min 32 s to 12 min 11 s | 11 min 27 s to 11 min 44 s | ⏳ about 1 min slower |
+| **Build a new clone** (same commit) | 11 min 27 s | **18 s** | ✅ much faster |
+| Extra disk for one more clone | 7.2 GB | **0.12 GB** | ✅ much less |
+| First edit in a new clone | 43–45 s | 56–62 s | ⏳ about 15 s slower |
+| Later small edits, average of three files | 67 s | 69 s | ⏳ about the same |
+| Very first build, empty cache (one run) | 11 min 9 s | 12 min 58 s | ⏳ about 2 min slower |
 <!-- /table -->
 
-Both columns: Aurora as of 29 Dec on one Windows laptop; mbx is version 2.6.0. Newer releases have not been timed yet.
+Measured on 30 Dec on one Windows laptop, the same Aurora commit on both sides. The very first build was timed once, and Windows was installing something during the plain run. Single small edits vary a lot between runs.
 <!-- /github-only -->
 
 ## When it helps
 
-- ✅ **`cargo build` of the same commit** in a new clone or worktree: seconds instead of minutes. Tests and clippy there still take about 10 minutes instead of 18.
-- ✅ **A newer commit:** about 7 minutes instead of 10 and a half.
-- ⏳ **Small edits:** a few seconds slower ([what helps](docs/details.md#faster-small-edits)).
+- ✅ **`cargo build` of the same commit** in a new clone or worktree: seconds instead of minutes. Tests and clippy there still take about 10 minutes instead of 18 (timed with mbx 2.6.0).
+- ✅ **A newer commit:** about 7 minutes instead of 10 and a half (timed with mbx 2.6.0).
+- ⏳ **Small edits:** the first one in a new clone is about 15 s slower, later ones about the same ([what helps](docs/details.md#faster-small-edits)).
 
 ## Disk space
 
-<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/docs/details.html#disk-space" title="Open the full report"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/extra-disk-boxes.svg"><img src="images/extra-disk-boxes.svg" alt="Extra disk for a second clone: 7.0 GB with plain Cargo, 0.6 GB with mbx." width="900"></picture></a></p>
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/docs/details.html#mbx-271-30-dec" title="Open the full report"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/extra-disk-boxes-271.svg"><img src="images/extra-disk-boxes-271.svg" alt="Extra disk for one more clone: 7.2 GB with plain Cargo, 0.12 GB with mbx 2.7.1." width="900"></picture></a></p>
 
 ## mbx against other tools
 
 <p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/docs/details.html#3-compared-with-other-tools" title="Open the full report"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/front-tools.svg"><img src="images/front-tools.svg" alt="A second clone of Aurora Viewer: plain Cargo 10 min 49 s, sccache 9 min 43 s, kache 6 min 39 s, mbx 14 s." width="900"></picture></a></p>
 
-[All tools and features compared](docs/details.md#3-compared-with-other-tools)
+These four tools were timed earlier, together, with mbx 2.6.0, so do not compare these seconds with the cards at the top. [All tools and features compared](docs/details.md#3-compared-with-other-tools)
 
 ## How it works
 

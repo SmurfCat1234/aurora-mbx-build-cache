@@ -12,13 +12,13 @@ import data
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MEAN = lambda name: data.minutes(round(sum(data.runs(name)) / len(data.runs(name))))
-CLONE, TODAY, PLAIN = MEAN('laptop260-on.new-clone'), MEAN('laptop260-today-on.new-clone'), MEAN('laptop260-cargo.new-clone')
-PROMISE = f"A new clone of an already built Aurora commit builds in {CLONE} instead of {PLAIN} (mbx 2.6.0)."
+CLONE, TODAY, PLAIN = MEAN('laptop271-mbx.new-clone'), MEAN('laptop260-today-on.new-clone'), MEAN('laptop271-cargo.new-clone')
+PROMISE = f"A new clone of an already built Aurora commit builds in {CLONE} instead of {PLAIN} (mbx 2.7.1)."
 # page: (big text, small line on the picture, description under the title, scene, accent)
 CARDS = {
     'index': ('Faster new clones<br>of Aurora Viewer', 'The mbx build cache, measured on Aurora Viewer',
               'The mbx build cache against plain Cargo on Aurora Viewer: measured build times and disk space, what is still open, and a one-command setup.\n'
-              + PROMISE + ' Small edits take about 2 to 4 seconds longer.', 0, '#a78bfa'),
+              + PROMISE + ' The very first build and the first edit are slower.', 0, '#a78bfa'),
     'details': ('The full report', 'All results, and how we got there',
                 'All build times and disk numbers of Aurora Viewer with the mbx build cache, the other tools, the bugs found, and manual setup.', 4, '#7d86dd'),
     'tracker': ('What is happening<br>in mbx right now', 'Issues, pull requests and discussions, live',

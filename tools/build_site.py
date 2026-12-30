@@ -339,18 +339,18 @@ def numbers():
     gb = lambda v: f'{v:.1f}'.removesuffix('.0') + ' GB'
     mean = lambda w, *keys: (lambda r: sum(r) / len(r))([v for k in keys for v in d.runs(w + k)])
     def row(link, name, keys, fmt=whole, say=None):
-        m = mean('laptop260-on.', *keys)
+        m = mean('laptop271-mbx.', *keys)
         # very first build: plain Cargo's run on the quiet PC (its other run was disturbed)
-        p = min(d.runs('laptop260-cargo.first-build')) if keys == ['first-build'] else mean('laptop260-cargo.', *keys)
-        return number_row('docs/details.html#' + link, name, '', p, m, m, fmt, say)
+        p = min(d.runs('laptop271-cargo.first-build')) if keys == ['first-build'] else mean('laptop271-cargo.', *keys)
+        return number_row('docs/details.html#mbx-271-30-dec', name, '', p, m, m, fmt, say)
     top = 'mbx-against-plain-cargo'
-    good = row(top, 'Build a new clone', ['new-clone']) + row(top, 'Undo all your edits and build', ['undo-all']) + row('disk-space', 'Extra disk for a second clone', ['extra-disk'], gb)
-    bad = (row(top, 'First edit in a new clone', ['first-edit'], say='a little slower')
-           + row('does-it-make-small-edits-faster', 'Later small edits (average of two files)', ['edit-places', 'edit-people'], say='2 to 4 s more')
-           + row('the-very-first-build', 'Very first build', ['first-build'], say='a little slower'))
+    good = row(top, 'Build a new clone', ['new-clone']) + row('disk-space', 'Extra disk for one more clone', ['extra-disk'], gb)
+    bad = (row(top, 'First edit in a new clone', ['first-edit'], say='about 15 s more')
+           + row('does-it-make-small-edits-faster', 'Later small edits (average of three files)', ['edit-bars', 'edit-places', 'edit-people'], say='about the same')
+           + row('the-very-first-build', 'Very first build', ['first-build'], say='about 2 min more'))
     return (f'<div class="cmp"><div class="c"><h2>{CHECK}Much better</h2><p class="sub">Code that was built before.</p>{good}</div>'
             f'<div class="c"><h2>{HOURGLASS}A little slower</h2><p class="sub">Everything you change or build for the first time.</p>{bad}</div></div>'
-            '<p class="note">Current Aurora, mbx 2.6.0, one Windows laptop. <a href="docs/details.html">Full report</a>.</p>')
+            '<p class="note">Current Aurora, mbx 2.7.1, one Windows laptop, 30 Dec. The very first build was timed once, while Windows was installing something during the plain run. <a href="docs/details.html">Full report</a>.</p>')
 
 
 NUMBERS = numbers()

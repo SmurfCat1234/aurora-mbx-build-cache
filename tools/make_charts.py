@@ -722,6 +722,20 @@ def extra_disk_boxes():
     save("extra-disk-boxes.svg", bigger(svg(900, 248, b, title)))
 
 
+def extra_disk_boxes_271():
+    """The extra disk of one more clone with mbx 2.7.1, drawn to scale: one box is 0.3 GB."""
+    import art
+    title = "Extra disk for one more clone"
+    b = [text(24, 36, title, 17, INK, 600), text(24, 58, "One box = 0.3 GB. mbx 2.7.1, Dev Drive, before any edit.", 14, QUIET)]
+    for j in range(2):
+        for i in range(12):
+            b.append(art.crate(46 + 43 * i + 0, 126 + 46 * j, 34, art.OLD))
+    b += [text(24, 214, "Plain Cargo: 7.2 GB", 14, INK, 600),
+          f'<path d="M580 84V228" stroke="{BORDER}" stroke-width="1.5"/>', art.crate(640, 182, 22),
+          text(616, 214, "mbx: 0.12 GB", 14, INK, 600)]
+    save("extra-disk-boxes-271.svg", bigger(svg(900, 248, b, title)))
+
+
 def disk_history():
     rows = [
         ("All Rust build data on our PC", [("Before: per-clone folders on 3 drives", DATA["own_disk"]["before"], "~1,130 GB (102 folders, deleted)", GREY),
@@ -785,5 +799,6 @@ if __name__ == "__main__":
     journey_day()
     journey_left()
     extra_disk_boxes()
+    extra_disk_boxes_271()
     disk_history()
     front_tools()

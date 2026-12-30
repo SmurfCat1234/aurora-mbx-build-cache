@@ -2,7 +2,7 @@
 
 **mbx is a build cache for Cargo: code compiled in one clone is reused in the next one.** This report compares it with plain Cargo on [Aurora Viewer](https://github.com/Aurora-Viewer/Aurora-Viewer), a large Rust app. With mbx 2.6.0 and our small patch to Aurora ([merged on 29 Dec](#our-aurora-patch)), a new clone of a commit you have built before takes **14 s instead of 10 min 49 s with plain Cargo**. **It does not make everything faster:** small edits take about 2 to 4 seconds longer than with plain Cargo. [All steps side by side](#mbx-against-plain-cargo).
 
-*As of 29 Dec 2026. **Newest mbx release: [2.7.1](https://github.com/jdx/mr-boxington/releases/tag/v2.7.1),** out since 29 Dec. Build times, tests and clippy, killed builds, disk space and the other tools were measured with 2.6.0, on 25 and 26 Dec, on a Windows laptop and, for the build times, on [a Mac](#on-a-mac); we have not measured 2.7.1. Never compare seconds of two computers.*
+*As of 30 Dec 2026. **Newest mbx release: [2.7.1](https://github.com/jdx/mr-boxington/releases/tag/v2.7.1),** out since 29 Dec. [Build times and disk space with 2.7.1](#mbx-271-30-dec) were measured on 30 Dec. The rest of this report (tests and clippy, killed builds, the other tools, [the Mac](#on-a-mac)) was measured with 2.6.0, on 25 and 26 Dec. Never compare seconds of two computers.*
 
 > **New on 29 Dec: [our Aurora patch](#our-aurora-patch) is merged.** A new clone of a commit you have built before can now take seconds. It does not help with a newer commit (about 7 minutes).
 >
@@ -93,7 +93,7 @@ Also with 2.6.0, the patch and our script's settings, one run each: tests and cl
 
 **Words used below.** *Build script:* a crate's `build.rs`, which can generate files. *`share_workspace_root`:* an mbx setting, which our script turns on, that writes a placeholder instead of the clone's folder into compiled files, so that more of them can be shared between clones. *`shared_incremental_any_path`:* an mbx setting, which our script turns on too, that also brings along the saved state that makes small edits fast. *Hit / miss:* a step taken from the cache / compiled again. *Build gate:* Aurora's own `rustc-wrapper`, which limits heavy compiles. *Dev Drive:* a Windows drive type where identical files can share disk space.
 
-**What you need for these times:** an Aurora commit from 29 Dec or later (it has [the patch](#our-aurora-patch)), our script's settings, a commit that was built once before, and mbx 2.6.0 or newer, but not 2.6.1 ([why](#62-known-problems)). The times were measured with 2.6.0 only.
+**What you need for these times:** an Aurora commit from 29 Dec or later (it has [the patch](#our-aurora-patch)), our script's settings, a commit that was built once before, and mbx 2.6.0 or newer, but not 2.6.1 ([why](#62-known-problems)). The times above were measured with 2.6.0; [the 2.7.1 times are in chapter 4](#mbx-271-30-dec).
 
 <p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#2-summary-what-mbx-changes" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="../images/light/at-a-glance.svg"><img src="../images/at-a-glance.svg" alt="mbx 2.6.0 against plain Cargo on one laptop, current Aurora. Build a new clone: 14 s against 10 min 49 s. First edit in it: 51 s against 40 s. Later small edits take about 2 to 4 seconds longer. The very first build is a little slower." width="900"></picture></a></p>
 
@@ -149,6 +149,22 @@ On a Dev Drive (Windows), APFS (macOS), btrfs or XFS (Linux) the copied files sh
 | Flint | **Rejected.** Does not build on Windows, and needs nightly Rust. |
 
 ## 4. Results
+
+### mbx 2.7.1 (30 Dec)
+
+The official 2.7.1 release with our script's settings against plain Cargo, on the same laptop, Aurora main `f589ef2d1` (with [#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093)), `cargo build -p aurora-viewer`. Do not compare these seconds with the 2.6.0 ones below: the Aurora commit is newer.
+
+| Step | Plain Cargo | mbx 2.7.1 |
+|---|---|---|
+| Very first build, empty cache (one run) | 11 min 9 s | 12 min 58 s |
+| New clone of a built commit (two runs) | 690 and 685 s | **17.5 and 19.2 s** |
+| First edit in that clone (two runs) | 43 and 45 s | 56 and 62 s |
+| Later edit, `bars.rs` (three runs) | 88, 80, 80 s | 84, 82, 61 s |
+| Later edit, `places.rs` (three runs) | 45, 46, 52 s | 52, 51, 63 s |
+| Later edit, `people.rs` (three runs) | 86, 84, 43 s | 90, 91, 50 s |
+| Extra disk for one more clone, before any edit (two runs) | 7.15 and 7.17 GB | **0.12 and 0.13 GB** |
+
+**Limits:** one very first build on each side, and Windows' component installer ran beside the plain one, so mbx may look better there than it is. Later edits vary a lot between runs on both sides; do not read small differences. The times are of mbx.exe called directly, not through the `cargo` shim.
 
 ### mbx against plain Cargo
 
@@ -290,6 +306,8 @@ Measured on 26 Dec with the released mbx 2.6.0 on a Mac with an Apple M4 and 16 
 **For Aurora, use 2.7.0 or newer,** not 2.6.1 ([why](#62-known-problems)). The numbers above are from 2.6.0.
 
 ### Disk space
+
+**With 2.7.1 (30 Dec):** one more clone took 0.12 GB against 7.2 GB with plain Cargo ([all 2.7.1 numbers](#mbx-271-30-dec)). The numbers below are from 2.6.0.
 
 Measured on the laptop on 26 Dec with mbx 2.6.0, on a Dev Drive: the free space of the drive before and after a second clone was built. Plain Cargo and mbx, two or three runs; the runs of one setup differ by less than 0.05 GB.
 
@@ -435,7 +453,7 @@ Every item with its cause and follow-up: [docs/timeline.md](timeline.md).
 
 **Following along?** The [live tracker](https://smurfcat1234.github.io/aurora-mbx-build-cache/docs/tracker.html) on the website shows the open issues, pull requests and newest discussions of mbx, read from GitHub when you open it.
 
-- **Works with** [2.6.0](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0), tested by us, and by its release notes with [2.7.1](https://github.com/jdx/mr-boxington/releases/tag/v2.7.1), which we have not measured: caching inside Aurora's build gate, dependencies, C and C++ code reused in new clones, build scripts cached on Windows without mixing up clones, and incremental builds. 2.6.1 is the exception: it does not cache Aurora's app ([why](#62-known-problems)).
+- **Works with** [2.7.1](https://github.com/jdx/mr-boxington/releases/tag/v2.7.1) (build times and disk space measured on 30 Dec) and [2.6.0](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0) (the other tests): caching inside Aurora's build gate, dependencies, C and C++ code reused in new clones, build scripts cached on Windows without mixing up clones, and incremental builds. 2.6.1 is the exception: it does not cache Aurora's app ([why](#62-known-problems)).
 - **Our install command downloads that official release** and sets it up; nothing has to be compiled. If the command built mbx's main branch for you before, run it once more and it changes to the release. [Which mbx you get](#which-mbx-you-get).
 - **Every bug we reported in mbx's public issues is fixed in [2.7.1](https://github.com/jdx/mr-boxington/releases/tag/v2.7.1).** What we have not solved is under [known problems](#62-known-problems).
 - **In Aurora:** [our small patch](#our-aurora-patch) is merged (29 Dec). With it, a new clone of an already built commit can take seconds; the settings for it are already on with our script.
@@ -470,7 +488,7 @@ Also in 2.6.0, not from our reports: builds that run at the same time no longer 
 
 **Then fixed in 2.6.1,** released on 27 Dec ([release notes](https://github.com/jdx/mr-boxington/releases/tag/v2.6.1)): on a Mac and on Linux the slow first edit in a new clone ([#1390](https://github.com/jdx/mr-boxington/pull/1390), [#1391](https://github.com/jdx/mr-boxington/pull/1391); on Linux the build folder and the mbx cache must be on the same filesystem; it concerns builds with `shared_incremental_any_path`, which our script turns on), and on Windows `mbx run` reporting success for a program that ends with an exit code like 256 ([#1387](https://github.com/jdx/mr-boxington/pull/1387)). It also fixes several ways to get a stale result, and security problems. After the update each cached build script runs once more, and on Windows each input file is read again once. We have not measured anything with 2.6.1.
 
-**Then fixed in 2.7.0 and 2.7.1,** released on 29 Dec ([release notes](https://github.com/jdx/mr-boxington/releases/tag/v2.7.0)): the problem of 2.6.1 with Aurora's app ([#1412](https://github.com/jdx/mr-boxington/pull/1412)), worktrees that failed because generated files were missing ([#1419](https://github.com/jdx/mr-boxington/pull/1419)), more ways to get a stale result, and security problems. After the update each cached build script runs once more. We have not measured anything with 2.7.1.
+**Then fixed in 2.7.0 and 2.7.1,** released on 29 Dec ([release notes](https://github.com/jdx/mr-boxington/releases/tag/v2.7.0)): the problem of 2.6.1 with Aurora's app ([#1412](https://github.com/jdx/mr-boxington/pull/1412)), worktrees that failed because generated files were missing ([#1419](https://github.com/jdx/mr-boxington/pull/1419)), more ways to get a stale result, and security problems. After the update each cached build script runs once more. We measured build times and disk space with 2.7.1 on Windows on 30 Dec ([chapter 4](#mbx-271-30-dec)).
 
 ### 6.2 Known problems
 
@@ -493,7 +511,7 @@ Also in 2.6.0, not from our reports: builds that run at the same time no longer 
 ### 6.3 What we are testing
 
 - **Small edits:** where mbx's extra seconds go.
-- **The first edit on a Mac and on Linux** with 2.7.1, and Aurora's new clones with it.
+- **On a Mac and on Linux with 2.7.1:** the first edit and Aurora's new clones.
 - **Slow new clones after a killed first build:** whether our likely cause is right, and what repairs it.
 
 Experiments from before 24 Dec, for example the older way of carrying the incremental state along, are on the page with [older results](older-results.md#the-road-back-to-22-seconds).
@@ -679,7 +697,7 @@ Click your system below to see what the script does, step by step.
 - **The first edit after a commit is fast again** ([#1352](https://github.com/jdx/mr-boxington/pull/1352), [#1360](https://github.com/jdx/mr-boxington/pull/1360)).
 - **The first edit in a new clone can be faster,** with [`shared_incremental_any_path`](#fast-first-edits-in-new-clones), which our script turns on ([#1353](https://github.com/jdx/mr-boxington/pull/1353)).
 
-**For new clones in seconds** you need an Aurora commit with [our patch](#our-aurora-patch) (main since 29 Dec) and mbx 2.6.0 or newer, but not 2.6.1 (times measured with 2.6.0 only). The settings for it are already on with our script.
+**For new clones in seconds** you need an Aurora commit with [our patch](#our-aurora-patch) (main since 29 Dec) and mbx 2.6.0 or newer, but not 2.6.1 (measured with 2.6.0 and 2.7.1). The settings for it are already on with our script.
 
 **Did our script build mbx main for you before?** Run the same command again, or turn on [automatic updates](#automatic-updates), and you move to the release.
 

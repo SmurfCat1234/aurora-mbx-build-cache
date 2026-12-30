@@ -6,6 +6,20 @@
   "mac": "Mac, Apple M4 (10 cores), 16 GB RAM, macOS 27.2.1, APFS, Rust 1.100.0"
  },
  "measurements": {
+  "laptop271-cargo.first-build": {"runs": [669.2], "what": "Very first build, empty cache", "machine": "laptop", "mbx": "none (plain Cargo 1.100.0)", "aurora": "f589ef2d1 (with #7093)", "date": "2026-12-30", "note": "the plain run had tiworker.exe running beside it"},
+  "laptop271-cargo.new-clone": {"runs": [689.53, 685], "what": "New clone of the same commit: build", "machine": "laptop", "mbx": "none (plain Cargo 1.100.0)", "aurora": "f589ef2d1 (with #7093)", "date": "2026-12-30", "note": ""},
+  "laptop271-cargo.first-edit": {"runs": [43, 45], "what": "First edit in that clone (appearance.rs)", "machine": "laptop", "mbx": "none (plain Cargo 1.100.0)", "aurora": "f589ef2d1 (with #7093)", "date": "2026-12-30", "note": ""},
+  "laptop271-cargo.edit-bars": {"runs": [88, 80, 80], "what": "Later edit, bars.rs", "machine": "laptop", "mbx": "none (plain Cargo 1.100.0)", "aurora": "f589ef2d1 (with #7093)", "date": "2026-12-30", "note": ""},
+  "laptop271-cargo.edit-places": {"runs": [45, 46, 52], "what": "Later edit, places.rs", "machine": "laptop", "mbx": "none (plain Cargo 1.100.0)", "aurora": "f589ef2d1 (with #7093)", "date": "2026-12-30", "note": ""},
+  "laptop271-cargo.edit-people": {"runs": [86, 84, 43], "what": "Later edit, people.rs", "machine": "laptop", "mbx": "none (plain Cargo 1.100.0)", "aurora": "f589ef2d1 (with #7093)", "date": "2026-12-30", "note": ""},
+  "laptop271-cargo.extra-disk": {"runs": [7.15, 7.17], "what": "Extra disk for one more clone, GB, before any edit", "machine": "laptop", "mbx": "none (plain Cargo 1.100.0)", "aurora": "f589ef2d1 (with #7093)", "date": "2026-12-30", "note": ""},
+  "laptop271-mbx.first-build": {"runs": [777.81], "what": "Very first build, empty cache", "machine": "laptop", "mbx": "2.7.1, the install script's settings", "aurora": "f589ef2d1 (with #7093)", "date": "2026-12-30", "note": ""},
+  "laptop271-mbx.new-clone": {"runs": [17.5, 19.2], "what": "New clone of the same commit: build", "machine": "laptop", "mbx": "2.7.1, the install script's settings", "aurora": "f589ef2d1 (with #7093)", "date": "2026-12-30", "note": ""},
+  "laptop271-mbx.first-edit": {"runs": [56, 62], "what": "First edit in that clone (appearance.rs)", "machine": "laptop", "mbx": "2.7.1, the install script's settings", "aurora": "f589ef2d1 (with #7093)", "date": "2026-12-30", "note": ""},
+  "laptop271-mbx.edit-bars": {"runs": [84, 82, 61], "what": "Later edit, bars.rs", "machine": "laptop", "mbx": "2.7.1, the install script's settings", "aurora": "f589ef2d1 (with #7093)", "date": "2026-12-30", "note": ""},
+  "laptop271-mbx.edit-places": {"runs": [52, 51, 63], "what": "Later edit, places.rs", "machine": "laptop", "mbx": "2.7.1, the install script's settings", "aurora": "f589ef2d1 (with #7093)", "date": "2026-12-30", "note": ""},
+  "laptop271-mbx.edit-people": {"runs": [90, 91, 50], "what": "Later edit, people.rs", "machine": "laptop", "mbx": "2.7.1, the install script's settings", "aurora": "f589ef2d1 (with #7093)", "date": "2026-12-30", "note": ""},
+  "laptop271-mbx.extra-disk": {"runs": [0.12, 0.13], "what": "Extra disk for one more clone, GB, before any edit", "machine": "laptop", "mbx": "2.7.1, the install script's settings", "aurora": "f589ef2d1 (with #7093)", "date": "2026-12-30", "note": ""},
   "laptop-cargo.first-build": {
    "runs": [620.82],
    "what": "Very first build, empty cache",
@@ -2618,7 +2632,7 @@
   "shared": 16.4
  },
  "tables": {
-    "front": ["| | Plain Cargo | mbx | |", "|---|---|---|---|", "| **Build a new clone** (same commit) | 10 min 49 s | **14 s** | ✅ much faster |", "| Undo all your edits and build | {laptop260-cargo.undo-all|r} | **{laptop260-on.undo-all|r}** | ✅ much faster |", "| Extra disk for a second clone | {laptop260-cargo.extra-disk|gb} | **{laptop260-on.extra-disk|gb}** | ✅ much less |", "| First edit in a new clone | {laptop260-cargo.first-edit|r} | {laptop260-on.first-edit|r} | ⏳ slower |", "| Later small edits, two files | {laptop260-cargo.edit-places|r} and {laptop260-cargo.edit-people|r} | {laptop260-on.edit-places|r} and {laptop260-on.edit-people|r} | ⏳ 2 to 4 s slower |", "| Very first build, empty cache | 10 min 32 s to 12 min 11 s | 11 min 27 s to 11 min 44 s | ⏳ about 1 min slower |"],
+    "front": ["| | Plain Cargo | mbx 2.7.1 | |", "|---|---|---|---|", "| **Build a new clone** (same commit) | 11 min 27 s | **18 s** | ✅ much faster |", "| Extra disk for one more clone | 7.2 GB | **0.12 GB** | ✅ much less |", "| First edit in a new clone | 43–45 s | 56–62 s | ⏳ about 15 s slower |", "| Later small edits, average of three files | 67 s | 69 s | ⏳ about the same |", "| Very first build, empty cache (one run) | 11 min 9 s | 12 min 58 s | ⏳ about 2 min slower |"],
   "tests-clippy": [
    "| Laptop, mbx 2.6.0, one run each | Plain Cargo | mbx, both settings off | mbx, as our script sets it up |",
    "|---|---|---|---|",

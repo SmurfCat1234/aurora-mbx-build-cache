@@ -97,7 +97,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .hero .top{position:relative;z-index:2;max-width:1040px;margin:0 auto;display:grid;grid-template-columns:1.12fr .88fr;gap:30px;align-items:end}
 .hero .eye{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#ffd98a;margin:0 0 12px}
 .hero h1{font-size:clamp(1.95em,4.3vw,3.1em);font-weight:700;letter-spacing:-.022em;margin:0 0 16px;line-height:1.08;text-wrap:balance;color:#fff}
-.hero .lead{font-size:1.1em;margin:0 0 14px;max-width:33em}.hero .adv{list-style:none;margin:0 0 6px;padding:0;max-width:34em}.hero .adv li{display:flex;gap:12px;align-items:baseline;margin:0 0 7px}.hero .adv b{flex:0 0 8.2em;color:#ffd166}.hero .fine{font-size:.78em;opacity:.75;margin:0 0 20px}@media (max-width:560px){.hero .adv li{display:block}.hero .adv b{display:block}}
+.hero .lead{font-size:1.1em;margin:0 0 14px;max-width:33em}.hero .adv{list-style:none;margin:6px 0 26px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:38em}.hero .adv li{position:relative;overflow:hidden;margin:0;padding:18px 10px 16px;text-align:center;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--c) 70%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#14163099),#14163099 75%);box-shadow:0 10px 30px color-mix(in srgb,var(--c) 28%,transparent);animation:advin .7s cubic-bezier(.2,1.3,.4,1) both}.hero .adv li::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,#ffffff3d 50%,transparent 62%);transform:translateX(-100%);animation:advshine 5s ease-in-out infinite}.hero .adv svg{width:46px;height:46px;color:var(--c);display:block;margin:0 auto 8px;filter:drop-shadow(0 0 9px var(--c))}.hero .adv b{display:block;font-size:1.28em;line-height:1.2;color:#fff;letter-spacing:.01em}.hero .adv .a1{--c:#5fe0c8}.hero .adv .a2{--c:#c3a6ff;animation-delay:.18s}.hero .adv .a3{--c:#ffd166;animation-delay:.36s}.hero .adv .a2::after{animation-delay:.5s}.hero .adv .a3::after{animation-delay:1s}.hero .adv .spin{transform-origin:24px 24px;animation:advspin 5s ease-in-out infinite}.hero .adv .drop{animation:advdrop 2s ease-in-out infinite}.hero .adv .bolt{fill:color-mix(in srgb,var(--c) 35%,transparent);animation:advbolt 2.4s ease-in-out infinite}@keyframes advin{from{opacity:0;transform:translateY(26px) scale(.9)}}@keyframes advshine{0%,55%{transform:translateX(-100%)}80%,100%{transform:translateX(100%)}}@keyframes advspin{0%,50%{transform:none}80%,100%{transform:rotate(360deg)}}@keyframes advdrop{50%{transform:translateY(4px)}}@keyframes advbolt{50%{opacity:.55}}@media (max-width:560px){.hero .adv{grid-template-columns:1fr;gap:9px}.hero .adv li{display:flex;align-items:center;gap:14px;padding:11px 16px;text-align:left}.hero .adv svg{width:34px;height:34px;margin:0}}.tbl-tools{overflow-x:auto;border:1px solid var(--border);border-radius:16px;background:var(--card);margin:14px 0 10px}.tbl-tools table{border-collapse:separate;border-spacing:0;width:100%;margin:0;font-size:.92em;display:table}.tbl-tools th,.tbl-tools td{padding:11px 6px;text-align:center;border:0;border-bottom:1px solid var(--border);background:none;min-width:0!important}.tbl-tools th{font-size:.8em;line-height:1.25;color:var(--quiet);vertical-align:bottom;background:var(--soft)}.tbl-tools tbody tr:last-child td{border-bottom:0}.tbl-tools tr>:first-child{position:sticky;left:0;text-align:left;padding-left:14px;white-space:nowrap;background:var(--card);z-index:1}.tbl-tools th:first-child{background:var(--soft)}.tbl-tools .key{background:color-mix(in srgb,#5fe0c8 12%,transparent)}.tbl-tools tr.us td{background:color-mix(in srgb,#ffd166 20%,var(--card));border-bottom:2px solid #e9b33c;border-top:2px solid #e9b33c;font-weight:700}.mk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;vertical-align:middle;font-weight:800}.mk svg{width:15px;height:15px}.mk.y{background:#2fbf7a;color:#fff}.mk.p{background:#f0b13a33;color:#e0a02c;border:1.5px solid #e0a02c}.mk.n{background:#e8606026;color:#e86a6a}.mk.q{color:var(--quiet);opacity:.6}.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.85em;color:var(--quiet);margin:0 0 6px}.legend span{display:inline-flex;gap:7px;align-items:center}.legend .mk{width:19px;height:19px}.legend .mk svg{width:11px;height:11px}
 .scene{display:flex;align-items:flex-end;justify-content:flex-end;gap:16px;margin-bottom:-52px}.scene .mr{display:block;width:138px;transition:transform .3s}.scene .mr:hover{transform:rotate(-3deg) translateY(-4px)}.scene .mr img{display:block;width:100%}
 .clone{width:62px;text-align:center;font-size:12.5px;font-weight:600;color:#fff}.clone svg{display:block;width:100%;overflow:visible}.clone .f{fill:#7a5f38;transition:fill .5s}.clone .g{fill:#5f4929;transition:fill .5s}.clone .t{fill:#94764a;transition:fill .5s}.clone .ok{opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
 .clone.lit .f{fill:#e6ad54}.clone.lit .g{fill:#cf8f35}.clone.lit .t{fill:#ffdf9e}.clone.lit .ok{opacity:1;transform:none}
@@ -305,9 +305,8 @@ HERO = """<header class="hero sky"><canvas class="au" aria-hidden="true"></canva
 <svg class="ridge" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path class="far" d="M0 92 130 40 250 78 392 18 520 74 640 46 790 92 930 30 1060 76 1200 26 1330 70 1440 38V150H0z"/><path class="mid" d="M0 112 170 74 300 104 470 58 650 108 820 80 980 112 1150 66 1310 104 1440 80V150H0z"/></svg>
 <div class="top"><div><p class="eye">Aurora Viewer &times; mbx build cache</p>
 <h1>Build Aurora once.<br>Reuse it everywhere.</h1>
-<p class="lead">The mbx build cache keeps one cache for your whole computer, shared by every clone.</p>
-<ul class="adv"><li><b>Reuses builds</b><span>Compiled in one clone, not compiled again in the next.</span></li><li><b>Saves disk</b><span>A second clone takes 0.6 GB instead of 7 GB.*</span></li><li><b>Saves time</b><span>Code built before: @CLONE@ instead of @PLAIN@.</span></li></ul>
-<p class="fine">*On a disk that can share files, such as a Dev Drive or APFS, before any edit.</p>
+<p class="lead">mbx is a build cache: one cache for your whole computer. What one clone of Aurora compiles, the next one reuses.</p>
+<ul class="adv"><li class="a1"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="spin"><path d="M38 20a15 15 0 0 0-27-4M10 28a15 15 0 0 0 27 4"/><path d="M11 8v9h9M37 40v-9h-9"/></g></svg><b>Reuses builds</b></li><li class="a2"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="drop"><path d="M24 6v13M18 14l6 6 6-6"/></g><path d="M8 27h32v13H8z"/><path d="M15 33.5h2M22 33.5h2"/></svg><b>Saves disk</b></li><li class="a3"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bolt" d="M27 5 12 27h11l-2 16 15-23H25z"/></svg><b>Saves time</b></li></ul>
 <div class="cta"><a class="btn pri" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16"/></svg>Install it</a><a class="btn res" href="docs/details.html#4-results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>See the results</a><a class="btn how" href="docs/details.html#how-mbx-works">How it works<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
 <div class="scene"><a class="mr" href="https://mr-boxington.jdx.dev" title="mbx (Mr Boxington), the build cache" target="_blank" rel="noopener"><img src="images/mbx-logo.svg" alt="Mr Boxington, the mbx logo: a cardboard box with a monocle and a mustache"></a><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 2</div><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 3</div><div class="clone"><svg viewBox="0 0 24 30" aria-hidden="true"><g class="ok"><circle cx="12" cy="4" r="4" fill="#5fd083"/><path d="M10.2 4l1.3 1.4 2.4-2.7" fill="none" stroke="#0f2a18" stroke-width="1.2" stroke-linecap="round"/></g><path class="t" d="M12 9.5 22 14 12 18.5 2 14z"/><path class="f" d="M2 14 12 18.5V29L2 24.5z"/><path class="g" d="M22 14 12 18.5V29l10-4.5z"/></svg>clone 4</div></div></div></header>"""
 HERO = (HERO.replace('@CLONE@', social_cards.CLONE).replace('@PLAIN@', social_cards.PLAIN).replace('@TODAY@', social_cards.TODAY))
@@ -596,6 +595,35 @@ def embed(md_dir, m):
     return out
 
 
+def mark(kind):
+    """A drawn yes / partly / no mark in place of the emoji of the plain table."""
+    path = {'y': 'M5 12.5l4.5 4.5L19 7.5', 'p': 'M5 12h14', 'n': 'M7 7l10 10M17 7L7 17'}.get(kind)
+    word = {'y': 'yes', 'p': 'partly', 'n': 'no', 'q': 'not checked'}[kind]
+    inner = (f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg>'
+             if path else '&middot;')
+    return f'<span class="mk {kind}" role="img" aria-label="{word}" title="{word}">{inner}</span>'
+
+
+def tools_table(block):
+    """The front page's feature table, drawn from the markdown table between the tools-table marks."""
+    rows = [[c.strip() for c in l.strip().strip('|').split('|')] for l in block.split('\n') if l.startswith('|')]
+    head, rows = rows[0], rows[2:]
+    names = {'Build gate': "Aurora's build gate", 'Reuse across clones': 'Reuses across clones', 'Incremental': 'Keeps incremental'}
+    kinds = {'\u2705': 'y', '\u26a0\ufe0f': 'p', '\u274c': 'n', '\u2013': 'q'}
+    key = head.index('Reuse across clones')
+    order = [0, key] + [i for i in range(1, len(head)) if i != key]
+    cls = lambda i: ' class="key"' if i == key else ''
+    out = ['<div class="tbl-tools"><table><thead><tr>'] + [f'<th{cls(i)}>{html.escape(names.get(head[i], head[i]))}</th>' for i in order] + ['</tr></thead><tbody>']
+    for r in rows:
+        us = 'mbx' in r[0]
+        out.append('<tr class="us">' if us else '<tr>')
+        for i in order:
+            out.append(f'<td{cls(i)}>{inline(r[i].replace("**", "")) if i == 0 else mark(kinds[r[i]])}</td>')
+        out.append('</tr>')
+    legend = ''.join(f'<span>{mark(k)}{w}</span>' for k, w in (('y', 'yes'), ('p', 'partly or with limits'), ('n', 'no'), ('q', 'not checked')))
+    return ''.join(out) + f'</tbody></table></div><div class="legend">{legend}</div>'
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -612,6 +640,8 @@ def build():
     for md in pages:
         text = md.read_text(encoding='utf-8')
         text = '\n'.join(l for l in text.split('\n') if '<!-- site:skip -->' not in l and not re.match(r'<!-- /?table\b', l))
+        drawn = [tools_table(m) for m in re.findall(r'<!-- tools-table -->(.*?)<!-- /tools-table -->', text, flags=re.S)]
+        text = re.sub(r'<!-- tools-table -->.*?<!-- /tools-table -->', 'TOOLSTABLE', text, flags=re.S)
         body = convert(text)
         body = re.sub(r'<a href="[^"]*github\.io[^"]*"[^>]*>\s*(<picture>.*?</picture>)\s*</a>', r'\1', body, flags=re.S)
         body = re.sub(r'<picture>.*?</picture>|<img [^>]*src="[^"]+\.svg"[^>]*>',
@@ -645,6 +675,8 @@ def build():
         if not hero:
             intro = re.sub(r'<h1 .*?</h1>', lambda m: band(PAGE_SCENE.get(md.stem, 6), m.group(0)), intro, count=1, flags=re.S)
         parts = [re.sub(r'<h2 [^>]*><span class="num">(\d)</span>.*?</h2>', lambda m: band(int(m.group(1)), m.group(0)), x, count=1, flags=re.S) for x in parts]
+        if hero and drawn:
+            parts = [x.replace('<p>TOOLSTABLE</p>', drawn[0]) for x in parts]
         body = (f'<div class="intro">{intro}</div>' if intro else '') + live + ''.join(f'<section class="sec">{x}</section>' for x in parts[1:]) + (tracker(snap, False) if hero else '')
         side = '' if live and not hero else side_menu(body)
         nav = [('index.html', 'Home', 'report'), ('docs/details.html', 'Details', 'report'), ('docs/tracker.html', 'Tracker', 'tracker'), ('docs/setup-windows.html', 'Windows', 'windows'), ('docs/setup-linux.html', 'Linux', 'linux'),

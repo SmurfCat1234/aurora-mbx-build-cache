@@ -37,6 +37,28 @@ Both columns: Aurora as of 29 Dec on one Windows laptop; mbx is version 2.6.0. N
 
 <p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/docs/details.html#how-mbx-works" title="Open the full report"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/how-mbx-works.svg"><img src="images/how-mbx-works.svg" alt="mbx stores what one clone compiles; the next clone gets the files from the cache instead of compiling them." width="900"></picture></a></p>
 
+## Feature by feature
+
+What each tool can do for Aurora. The column that matters most is **reuse across clones**: does a second clone get the work of the first?
+
+<!-- tools-table -->
+| Tool | Windows | Linux | macOS | Stable Rust | Build gate | Reuse across clones | C/C++ | Incremental |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **[mbx](https://github.com/jdx/mr-boxington)** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [sccache](https://github.com/mozilla/sccache) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
+| [kache](https://github.com/kunobi-ninja/kache) | ✅ | ✅ | ✅ | ✅ | ⚠️ | ⚠️ | ✅ | ✅ |
+| Cargo [`build-dir`](https://doc.rust-lang.org/cargo/reference/build-cache.html) | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ | ✅ |
+| Cargo [shared objects](https://github.com/rust-lang/cargo/issues/17453) | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| [Forge](https://github.com/0xtlt/forge) | ⚠️ | ✅ | ✅ | ⚠️ | ❌ | ✅ | – | – |
+| [Relax](https://github.com/makepad/relax) | ⚠️ | ✅ | ✅ | ✅ | ❌ | ⚠️ | ❌ | – |
+| [Blaze](https://github.com/indexable-inc/blaze) | ❌ | ✅ | ✅ | ❌ | ❌ | – | – | – |
+| [Flint](https://github.com/Ataraxy-Labs/flint) | ❌ | ✅ | ✅ | ❌ | – | – | ❌ | – |
+
+✅ yes · ⚠️ partly or with limits · ❌ no · a dash means not checked
+<!-- /tools-table -->
+
+[What we found, tool by tool](docs/details.md#3-compared-with-other-tools)
+
 ## Install
 
 One command installs the newest mbx release and sets it up for Aurora. Run it again any time to update.

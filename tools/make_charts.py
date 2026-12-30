@@ -698,7 +698,7 @@ def journey_left():
     m = [N(xs[0], ys[0], w, h, "done", "mbx 2.6.0 to 2.7.1", ["fixes of chapters 4 to 6; then", "Mac first edit, 2.6.1's problem"], "newest: 29 Dec", rel("v2.7.1")),
          N(xs[0], ys[1], w, h, "done", [L("#1360", mpr(1360)), " \u00b7 build after a commit"], [["for ", L("#1357", mis(1357)), ": keeps the state in"], "programs with harmless assembly"], "in 2.6.0", mpr(1360)),
          N(xs[0], ys[2], w, h, "done", [L("#1353", mpr(1353)), " \u00b7 first edits"], ["the state is stored once, with", "the unedited build"], "in 2.6.0", mpr(1353))]
-    o = [N(xs[1], ys[0], w, h, "done", "The install command", ["downloads the newest release, 2.7.1,", "nothing to compile"], "ready"),
+    o = [N(xs[1], ys[0], w, h, "done", "The install command", ["always downloads the newest", "release, nothing to compile"], "ready"),
          N(xs[1], ys[2], w, h, "done", "Aurora timed again", ["with 2.6.0: build, tests, disk,", "next to sccache and kache"], "done 26 Dec"),
          N(xs[1], ys[1], w, h, "done", ["Aurora ", L("#7093", apr(7093)), ": no clone paths"], ["behind the fast clone: two build", "scripts stop writing the clone's folder"], "merged 29 Dec", apr(7093))]
     e = [N(xs[2], ys[0], w, h, "wait", ["WinGet package ", L("#510776", WINGET)], ["validation passed"], "needs a moderator", WINGET),

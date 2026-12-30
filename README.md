@@ -398,7 +398,7 @@ All of this happened on 24 Dec (UTC). The fixes are in [2.6.0](https://github.co
 
 ### Chapter 7: What is left
 
-<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#chapter-7-what-is-left" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/chapter-7-left.svg"><img src="images/chapter-7-left.svg" alt="In mbx: releases 2.6.0 to 2.7.1 are out, with 1360 and 1353. On our side: the install command downloads the newest release, 2.7.1; Aurora timed again with the released 2.6.0, next to sccache and kache; our patch that removes clone paths from two Aurora build scripts was merged on 29 Dec as 7093. Elsewhere: WinGet package, Aurora 6988; a Mac is timed, Linux is not planned for now" width="900"></picture></a></p>
+<p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#chapter-7-what-is-left" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/chapter-7-left.svg"><img src="images/chapter-7-left.svg" alt="In mbx: releases 2.6.0 to 2.7.1 are out, with 1360 and 1353. On our side: the install command downloads the newest release; Aurora timed again with the released 2.6.0, next to sccache and kache; our patch that removes clone paths from two Aurora build scripts was merged on 29 Dec as 7093. Elsewhere: WinGet package, Aurora 6988; a Mac is timed, Linux is not planned for now" width="900"></picture></a></p>
 
 | What | Who | State |
 |---|---|---|
@@ -409,7 +409,7 @@ All of this happened on 24 Dec (UTC). The fixes are in [2.6.0](https://github.co
 | Faster first edit in a fresh clone with little cost for later edits ([#1351](https://github.com/jdx/mr-boxington/discussions/1351), [#1353](https://github.com/jdx/mr-boxington/pull/1353)) | mbx maintainer | ✅ released in v2.6.0; setting `shared_incremental_any_path`, off in mbx, on with our script; on Aurora [69 s instead of 351 s](docs/older-results.md#the-laptop-on-24-dec) (24 Dec) |
 | Fast first edit in a fresh clone with only `share_workspace_root` on, without `shared_incremental_any_path` | open | ⏳ 351 s on 24 Dec, with an mbx from before 2.6.0; not timed again with 2.6.0: the app came from the cache without its incremental state |
 | Memory of first-time release builds ([#1340](https://github.com/jdx/mr-boxington/pull/1340), for [#1339](https://github.com/jdx/mr-boxington/issues/1339)) | mbx maintainer | ✅ released in v2.6.0, with the follow-up [#1341](https://github.com/jdx/mr-boxington/pull/1341) |
-| Installer | us | ✅ the command downloads the newest official release, now 2.7.1 ([why](#which-mbx-you-get)) |
+| Installer | us | ✅ the command always downloads the newest official release ([why](#which-mbx-you-get)) |
 | Time Aurora with the official fixes | us | ✅ 2.6.0 on the laptop: a new clone in [6 min 34 s, and in 14 s with our Aurora patch](#mbx-against-plain-cargo), with tests, disk space, sccache and kache; ✅ 2.6.0 [on a Mac](#on-a-mac) |
 | Small edits as fast as plain Cargo, or faster | us | ⏳ [a few seconds slower today](#does-it-make-small-edits-faster); next we measure where they go; a lighter debug setting and a faster linker showed no clear gain in one round |
 | Aurora build scripts without clone paths, the patch behind the fast second clone | Aurora review | ✅ merged on 29 Dec ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093)) |
@@ -660,7 +660,7 @@ Click your system below to see what the script does, step by step.
 
 #### Which mbx you get
 
-**The newest official release, now [2.7.1](https://github.com/jdx/mr-boxington/releases/tag/v2.7.1).** It is the ready-made file from mbx's own release page (under *Assets* there), checked against the release's `SHA256SUMS` before use. That takes seconds, and it is the same file everybody else uses. When a newer release comes out, the same command installs that one.
+**Always the [newest official release](https://github.com/jdx/mr-boxington/releases/latest),** on Windows, Linux and macOS. It is the ready-made file from mbx's own release page (under *Assets* there), checked against the release's `SHA256SUMS` before use. That takes seconds, and it is the same file everybody else uses. When a newer release comes out, the same command installs that one.
 
 **What 2.7 adds over 2.6:** Aurora's app is cached again (2.6.1 did not), fixes for several ways to get a stale result, security fixes, and an option to run tests and lints on a second Linux or macOS machine (off unless you set it up). See the [2.7.0 release notes](https://github.com/jdx/mr-boxington/releases/tag/v2.7.0). 2.7.1 only repairs the ready-made files for Linux. Building mbx from source now needs Rust 1.95 (`rustup update`); that matters where there is no ready-made file, such as Intel Macs, and if you installed mbx with `cargo install`.
 

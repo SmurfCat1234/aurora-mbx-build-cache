@@ -47,8 +47,8 @@ What it does. Every step checks first and is skipped when it is already done:
      plain Cargo left, lists them with size and age, and asks whether to move them into mbx (only
      on the same drive as mbx's cache), delete them or leave them.
   7. Automatic updates, only if you say yes (it asks; -AutoUpdate says yes in advance,
-     -NoAutoUpdate only turns them off): a daily task for your user that installs new official mbx releases once they are
-     3 days old. It runs a small script stored on this PC, never code from the report's repository.
+     -NoAutoUpdate only turns them off): a daily task for your user that installs the newest official mbx release
+     as soon as it sees it. It runs a small script stored on this PC, never code from the report's repository.
      It does nothing while a build runs, checks the SHA-256, never jumps to a new major version,
      and goes back to the old mbx when the new one does not work.
 
@@ -838,7 +838,7 @@ $updaterText = @'
 # 3 = left alone because this mbx is not an official build.
 param(
     [Parameter(Mandatory)][string]$Exe,
-    [int]$MinAgeDays = 3,      # skip releases younger than this, so that a bad one can be noticed first
+    [int]$MinAgeDays = 0,      # 0: take the newest release at once. Higher: skip releases younger than this
     [switch]$AllowMajor,       # also go from 2.x to 3.x
     [int]$WaitMinutes = 0,     # how long to wait for running builds to end
     [switch]$AnyRelease,       # leave a build of mbx main for the newest release, also when that is older
@@ -1061,7 +1061,7 @@ if ($buildMain -and -not (Get-RealCargo)) {
 
 $wantUpdates = [bool]$AutoUpdate
 if (-not ($AutoUpdate -or $KeepVersion -or $task -or $WithFixes -or $DryRun -or $NoSystemChanges -or $env:CI) -and (-not $found -or ($origin -eq "script" -and -not $ownBuild) -or ($buildMain -and $origin -eq "cargo"))) {
-    $answer = Ask "Keep mbx up to date automatically? Once a day, official releases only, 3 days after they come out [Y/n]"
+    $answer = Ask "Keep mbx up to date automatically? Once a day, the newest official release [Y/n]"
     $wantUpdates = $null -ne $answer -and $answer -notmatch '^\s*n'
     if ($null -eq $answer) { Note "No answer possible here: automatic updates stay off (-AutoUpdate turns them on)." }
 }
@@ -1527,7 +1527,7 @@ if ($NoSystemChanges) {
     if ($task) { Remove-UpdateTask "Remove the scheduled task '$taskName': it would switch cargo back to another mbx" }
     Write-Warning "Automatic updates only work for the release that this script installs. $(if ($WithFixes) { 'With -WithFixes you stay on mbx main: run this again to update it.' } else { "Your mbx came from somewhere else ($mbx): update it there, or run this script again." })"
 } else {
-    Act "$(if ($task) { 'Refresh' } else { 'Add' }) the scheduled task '$taskName': once a day, new official releases that are at least 3 days old" {
+    Act "$(if ($task) { 'Refresh' } else { 'Add' }) the scheduled task '$taskName': once a day, install the newest official release" {
         Write-Updater
         $run = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$updater`" -Exe `"$mbx`" -WaitMinutes 60"
         $when = New-ScheduledTaskTrigger -Daily -At "12:30" -RandomDelay (New-TimeSpan -Hours 1)

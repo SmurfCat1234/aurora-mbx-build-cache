@@ -137,8 +137,8 @@ jobs:
           if ($task.Principal.RunLevel -ne "Limited") { throw "the task must not run as administrator" }
 
           $releases = Invoke-RestMethod "https://api.github.com/repos/jdx/mr-boxington/releases?per_page=30" -Headers @{ Authorization = "Bearer $env:GITHUB_TOKEN" }
-          $aged = @($releases | Where-Object { -not $_.prerelease -and $_.tag_name -match '^v2\.\d+\.\d+$' -and ([datetime]$_.published_at).ToUniversalTime() -le (Get-Date).ToUniversalTime().AddDays(-3) } | ForEach-Object { [version]$_.tag_name.Substring(1) } | Sort-Object -Descending)[0]
-          Old; if ((Update) -ne 0 -or (Ver) -ne "$aged") { throw "expected $aged (3 days old), got $(Ver)" }
+          $aged = @($releases | Where-Object { -not $_.prerelease -and $_.tag_name -match '^v2\.\d+\.\d+$' } | ForEach-Object { [version]$_.tag_name.Substring(1) } | Sort-Object -Descending)[0]
+          Old; if ((Update) -ne 0 -or (Ver) -ne "$aged") { throw "expected the newest release $aged, got $(Ver)" }
 
           Old; Copy-Item "$env:SystemRoot\System32\ping.exe" cargo.exe
           $busy = Start-Process .\cargo.exe "-n 120 127.0.0.1" -PassThru -WindowStyle Hidden
@@ -976,7 +976,7 @@ jobs:
           if [ "$(uname -s)" = Darwin ]; then launchctl print "gui/$(id -u)/io.github.smurfcat1234.mbx-update" | head -20
           else systemctl --user list-timers mbx-update.timer; fi
 
-          aged=$(gh api 'repos/jdx/mr-boxington/releases?per_page=30' --jq '[.[]|select((.prerelease|not) and (.tag_name|test("^v2\\.[0-9]+\\.[0-9]+$")) and (.published_at|fromdate) <= now-259200)|.tag_name[1:]]|sort_by(split(".")|map(tonumber))|last')
+          aged=$(gh api 'repos/jdx/mr-boxington/releases?per_page=30' --jq '[.[]|select((.prerelease|not) and (.tag_name|test("^v2\\.[0-9]+\\.[0-9]+$")))|.tag_name[1:]]|sort_by(split(".")|map(tonumber))|last')
           old; update; [ "$rc" = 0 ]; [ "$(ver)" = "$aged" ]
           old; update 36500; [ "$rc" = 0 ]; [ "$(ver)" = 2.4.0 ]
 

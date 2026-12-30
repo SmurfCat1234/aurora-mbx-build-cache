@@ -467,7 +467,7 @@ Also in 2.6.0, not from our reports: builds that run at the same time no longer 
 
 ### 6.2 Known problems
 
-**Only 2.6.1: it does not cache Aurora's app** ([#1411](https://github.com/jdx/mr-boxington/issues/1411)). The app has inline assembly in one file and fields named `include` in others, and 2.6.1 takes such a field for the assembler's `.include` directive, so every edit and every new clone compiles the app from scratch. On our Mac (M4, one run each) the first edit in a second clone took 344 s and a later edit 301 s; in a copy with the field renamed, both took 24 s. The maintainer's fix ([#1412](https://github.com/jdx/mr-boxington/pull/1412)) is in [2.7.0](https://github.com/jdx/mr-boxington/releases/tag/v2.7.0) and newer, by its release notes; we have not measured it. **If you have 2.6.1, [run our command again](#one-command-does-all-the-steps).** Our automatic updates would also move you, three days after the release. **With automatic updates on 2.6.0:** they may move you to 2.6.1 between 30 Dec and 1 Jan, before 2.7.1 is three days old; running the command again takes 2.7.1 at once.
+**Only 2.6.1: it does not cache Aurora's app** ([#1411](https://github.com/jdx/mr-boxington/issues/1411)). The app has inline assembly in one file and fields named `include` in others, and 2.6.1 takes such a field for the assembler's `.include` directive, so every edit and every new clone compiles the app from scratch. On our Mac (M4, one run each) the first edit in a second clone took 344 s and a later edit 301 s; in a copy with the field renamed, both took 24 s. The maintainer's fix ([#1412](https://github.com/jdx/mr-boxington/pull/1412)) is in [2.7.0](https://github.com/jdx/mr-boxington/releases/tag/v2.7.0) and newer, by its release notes; we have not measured it. **If you have 2.6.1, [run our command again](#one-command-does-all-the-steps).** **If you turned on automatic updates before 30 Dec,** run the command once more too: the old updater waits 3 days and could move you from 2.6.0 to 2.6.1.
 
 
 **On Windows, Microsoft Defender may block mbx, a build of your own or a release.** On 24 Dec it blocked two of our own builds on our desktop PC, one of them the unchanged official main at `476479e`, shortly after they were installed. It named them `Trojan:Win32/Bearfoos.A!ml`; the ending `!ml` means that a machine-learning model flagged it. Two later builds of the same commit, installed on the same PC that afternoon, were not blocked; the last one had been installed for 18 hours without an alert when we looked on 25 Dec. So builds of one commit can be judged differently, and an alert can still come later.
@@ -621,12 +621,13 @@ On ext4 files cannot share blocks, so each clone takes nearly the full space. **
 
 #### Automatic updates
 
-**They only install releases.** If you still have an mbx main that this script built, the daily check changes it to a release once that release is 3 days old. Run the command again if you want 2.7.1 now.
+**They only install releases.** If you still have an mbx main that this script built, the daily check changes it to the newest release.
 
 mbx has no update function of its own, so the script offers one. It asks **"Keep mbx up to date automatically?"** each time you run it, until you say yes. If you say no, it sets up no updates.
 
 - **What it does:** once a day it looks for a new official mbx release and installs it, checked against `SHA256SUMS`.
-- **It waits 3 days after a release,** so that a bad one can be noticed first. You can always get the newest one at once by running the command above.
+- **It always takes the newest release,** as soon as the daily check sees it, and never a release that is already replaced by a newer one. A new release has had little use by then: if you would rather choose yourself, say no and run the command when you like.
+- **Installed before 30 Dec?** Your computer has the older updater, which waited 3 days and could take an older release than the newest. Run the command once more to replace it.
 - **It never gets in the way:** nothing is swapped while a build runs, and if the new version does not start or cannot read your settings, the old one comes back.
 - **It never jumps to a new major version** (2.x to 3.x) by itself. That may change how mbx behaves, so it is your decision.
 - **It runs a small script stored on your computer,** not code from this website. What it did is in `update.log` next to it (`%LOCALAPPDATA%\mbx-setup` on Windows, `~/.local/share/mbx-setup` on Linux and macOS).

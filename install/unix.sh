@@ -66,7 +66,7 @@
 #      folders that plain Cargo left there (no time limit, hidden folders too), lists them and asks whether
 #      to move them into mbx, delete them or leave them.
 #   6. Automatic updates, only if you say yes: a daily systemd user timer (Linux) or LaunchAgent
-#      (macOS) that installs new official mbx releases once they are 3 days old. It runs a small
+#      (macOS) that installs the newest official mbx release as soon as it sees it. It runs a small
 #      script stored on this computer, never code from the report's repository. It does nothing
 #      while a build runs, checks the SHA-256, never jumps to a new major version, and goes back
 #      to the old mbx when the new one does not work.
@@ -613,7 +613,7 @@ write_updater() {
 # Exit code: 0 = updated or nothing to do, 1 = failed (the old mbx is still there), 2 = a build is running,
 # 3 = left alone because this mbx is not an official build.
 set -u
-EXE=$1 TRIPLE=$2 AGE=${3:-3} WAIT=${4:-0} MAJOR=${5:-same-major}
+EXE=$1 TRIPLE=$2 AGE=${3:-0} WAIT=${4:-0} MAJOR=${5:-same-major}
 HERE=$(cd "$(dirname "$0")" && pwd) || exit 1
 LOG=$HERE/update.log
 tmp=
@@ -1284,7 +1284,7 @@ if [ "$AUTO" = ask ]; then
     [ ! -f "$JOB" ] || act "turn automatic updates off, because you want to keep this version" remove_job
   elif [ -f "$JOB" ]; then AUTO=yes
   elif [ "$DRY" = 0 ] && [ "$WITH_FIXES" = 0 ] && [ -z "${CI:-}" ] && [ -n "$TRIPLE" ] && [ -t 1 ] && { [ -z "$MBX" ] || [ "$ORIGIN" = script ] || { [ "$MAIN" = 1 ] && [ "$ORIGIN" = cargo ]; }; } && (: </dev/tty) 2>/dev/null; then
-    printf '    Keep mbx up to date automatically? Once a day, official releases only, 3 days after they come out [Y/n] '
+    printf '    Keep mbx up to date automatically? Once a day, the newest official release [Y/n] '
     read -r answer </dev/tty || answer=n
     case $answer in [Nn]*) AUTO=off ;; *) AUTO=yes ;; esac
   else AUTO=off; fi
@@ -1665,7 +1665,7 @@ Description=Update mbx to a new official release
 [Service]
 Type=oneshot
 $(job_env | while IFS= read -r l; do printf 'Environment="%s"\n' "$(unit "$l")"; done)
-ExecStart=/bin/sh "$(unit "$UPDATER")" "$(unit "$MBX")" $TRIPLE 3 60
+ExecStart=/bin/sh "$(unit "$UPDATER")" "$(unit "$MBX")" $TRIPLE 0 60
 EOF
   cat > "$TIMER" <<EOF
 [Unit]
@@ -1688,7 +1688,7 @@ add_agent() {
 <plist version="1.0"><dict>
   <key>Label</key><string>$AGENT_ID</string>
   <key>ProgramArguments</key><array>
-    <string>/bin/sh</string><string>$(xml "$UPDATER")</string><string>$(xml "$MBX")</string><string>$TRIPLE</string><string>3</string><string>60</string>
+    <string>/bin/sh</string><string>$(xml "$UPDATER")</string><string>$(xml "$MBX")</string><string>$TRIPLE</string><string>0</string><string>60</string>
   </array>
   <key>EnvironmentVariables</key><dict>$(job_env | while IFS= read -r l; do printf '<key>%s</key><string>%s</string>' "${l%%=*}" "$(xml "${l#*=}")"; done)</dict>
   <key>StartCalendarInterval</key><dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>30</integer></dict>
@@ -1707,7 +1707,7 @@ elif [ "$OS" = Linux ] && ! systemctl --user show-environment >/dev/null 2>&1; t
   note "This system has no systemd user session (common in containers and some WSL setups), so there is no daily job. Run this script again to update."
 else
   if [ "$OS" = Darwin ]; then add=add_agent; else add=add_timer; fi
-  if act "once a day, install new official releases that are at least 3 days old ($JOB)" "$add"; then
+  if act "once a day, install the newest official release ($JOB)" "$add"; then
     if [ "$MAIN" = 1 ]; then note "It only installs releases: mbx main is replaced by the next release that is at least as new (2.6.0 or later)."; fi
     note "What it did: $SETUP_DIR/update.log. To turn it off: run this script with --no-auto-update."
   else note "WARNING: the daily job could not be started. mbx itself is installed; run this script again to update."; fi

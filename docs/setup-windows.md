@@ -45,7 +45,11 @@ The steps below are what it does, for doing it by hand.
    [target]
    max_age = "14d"
    ```
-5. **Make plain `cargo` use mbx**: `mbx setup`, then open a new terminal; `(Get-Command cargo).Path` should be the shim in `%LOCALAPPDATA%\mbx\bin`.
+5. **Make plain `cargo` use mbx**: `mbx setup`, then put its shim folder first on your user PATH (mbx does not do that itself):
+   ```powershell
+   [Environment]::SetEnvironmentVariable("Path", "$env:LOCALAPPDATA\mbx\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
+   ```
+   Open a new terminal; `(Get-Command cargo).Path` should be the shim in `%LOCALAPPDATA%\mbx\bin`.
 6. `mbx doctor` should report **reflink** for the managed target root.
 7. **Old `target` folders** from plain Cargo: delete them, or move those on the Dev Drive into mbx with `mbx adopt -r <folder>` (add `--dry-run` to look first). The script lists them all and asks ([details](../README.md#old-build-folders-and-other-caches)).
 8. **Using sccache, kache or another compiler cache?** Remove it from `RUSTC_WRAPPER` and from `rustc-wrapper` in Cargo's `config.toml`; mbx cannot work together with it.

@@ -517,7 +517,7 @@ def journey_overview():
         ("4 \u00b7 Benchmark, then two Windows bugs", ["undoing an edit: 57 s \u2192 6 s"], "20\u201323 Dec"),
         ("5 \u00b7 Five ideas for mbx", ["memory, parallel builds, first edits"], "21\u201323 Dec"),
         ("6 \u00b7 Five reports in one day", ["builds after a commit, first edits"], "24 Dec"),
-        ("7 \u00b7 What is left", ["one Aurora patch, new timings"], "today")])]
+        ("7 \u00b7 What is left", ["patch merged, two follow-ups open"], "today")])]
     side = [(0, R, "off", "Other tools",
              [[L("sccache", TOOL["sccache"]), ", ", L("kache", TOOL["kache"]), ", ", L("Forge", TOOL["Forge"]), ","],
               [L("Relax", TOOL["Relax"]), ", ", L("Blaze", TOOL["Blaze"]), ", ", L("Flint", TOOL["Flint"])]], "did not fit"),
@@ -705,7 +705,7 @@ def journey_left():
          N(xs[2], ys[1], w, h, "wait", ["Aurora ", L("#6988", apr(6988))], ["the shader and skin search stops", "at the nearest clone"], "waiting for a review slot", apr(6988)),
          N(xs[2], ys[2], w, h, "done", "macOS and Linux", ["Mac: timed with 2.6.0;", "Linux: not planned for now"], "Mac timed on 26 Dec")]
     heads = [text(x, 104, t, 13, QUIET, 600) for x, t in zip(xs, ["In mbx", "On our side", "Elsewhere"])]
-    flow("chapter-7-left.svg", "7 \u00b7 What is left (as of 27 Dec)", "Left: what is done in mbx. Middle: what we do with it. Underlined words are links.",
+    flow("chapter-7-left.svg", "7 \u00b7 What is left (as of 29 Dec)", "Left: what is done in mbx. Middle: what we do with it. Underlined words are links.",
          [*m, *o, *e], [(m[0], o[0]), (m[2], o[1]), (o[2], o[1])], 556, legend=["done", "wait"], extra=heads)
 
 

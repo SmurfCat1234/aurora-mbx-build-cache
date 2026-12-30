@@ -30,11 +30,11 @@ The steps below are what it does, for doing it by hand.
        tar -xzf "$archive" -C ~/.local/bin
      ```
      (make sure `~/.local/bin` is on `PATH`)
-   - Intel Mac: no prebuilt binary; `cargo install mbx --locked` (Rust 1.91+). Aurora's macOS build itself targets Apple Silicon.
+   - Intel Mac: no prebuilt binary; `cargo install mbx --locked` (Rust 1.95+: `rustup update`). Aurora's macOS build itself targets Apple Silicon.
    - Or mise (2026.9.2+): `mise use --global --tool-option mr_boxington=true rust mr-boxington`.
 2. **Make plain `cargo` use mbx**: `mbx setup`, then add to `~/.zshenv` **and** `~/.zprofile` (macOS puts its own folders in front between the two):
    ```sh
-   export PATH="$HOME/Library/Application Support/mbx/bin:$PATH"
+   export PATH="$HOME/Library/Application Support/mbx/bin:$HOME/.local/bin:$PATH"
    ```
    Open a new terminal; `command -v cargo` should point at that shim.
 3. **Space saving needs no extra setup.** APFS clones files (`clonefile`), and the default cache (`~/Library/Caches/mbx`) and the managed targets under it are on the same APFS volume. `mbx doctor` should say reflink.

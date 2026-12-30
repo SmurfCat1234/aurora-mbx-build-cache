@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/" title="Open the website version"><img src="images/social-card.png" alt="Faster new clones of Aurora Viewer. Building a new clone: 14 s with our Aurora patch, merged on 29 Dec (measured with mbx 2.6.0), 6 min 34 s before it, with plain Cargo 10 min 32 s." width="820"></a></p> <!-- site:skip -->
 
-**mbx is a build cache for Cargo: code compiled in one clone is reused in the next one.** This report compares it with plain Cargo on [Aurora Viewer](https://github.com/Aurora-Viewer/Aurora-Viewer), a large Rust app. With mbx 2.6.0 and our small patch to Aurora ([merged on 29 Dec](#our-aurora-patch)), a new clone of a commit you have built before takes **14 s instead of 10 min 32 s** (6 min 34 s before the patch). **It does not make everything faster:** small edits take about 2 to 4 seconds longer than with plain Cargo. [All steps side by side](#mbx-against-plain-cargo).
+**mbx is a build cache for Cargo: code compiled in one clone is reused in the next one.** This report compares it with plain Cargo on [Aurora Viewer](https://github.com/Aurora-Viewer/Aurora-Viewer), a large Rust app. With mbx 2.6.0 and our small patch to Aurora ([merged on 29 Dec](#our-aurora-patch)), a new clone of a commit you have built before takes **14 s instead of 10 min 32 s with plain Cargo on Aurora without the patch** (mbx alone, without the patch: 6 min 34 s). **It does not make everything faster:** small edits take about 2 to 4 seconds longer than with plain Cargo. [All steps side by side](#mbx-against-plain-cargo).
 
 *As of 29 Dec 2026. **Newest mbx release: [2.7.1](https://github.com/jdx/mr-boxington/releases/tag/v2.7.1),** out since 29 Dec. Build times, tests and clippy, killed builds, disk space and the other tools were measured with 2.6.0, on 25 and 26 Dec, on a Windows laptop and, for the build times, on [a Mac](#on-a-mac); we have not measured 2.7.1. Never compare seconds of two computers.*
 
@@ -95,7 +95,7 @@ Also with 2.6.0, the patch and our script's settings, one run each: tests and cl
 
 **Words used below.** *Build script:* a crate's `build.rs`, which can generate files. *`share_workspace_root`:* an mbx setting, which our script turns on, that writes a placeholder instead of the clone's folder into compiled files, so that more of them can be shared between clones. *`shared_incremental_any_path`:* an mbx setting, which our script turns on too, that also brings along the saved state that makes small edits fast. *Hit / miss:* a step taken from the cache / compiled again. *Build gate:* Aurora's own `rustc-wrapper`, which limits heavy compiles. *Dev Drive:* a Windows drive type where identical files can share disk space.
 
-**What you need for these times:** an Aurora commit from 29 Dec or later (it has [the patch](#our-aurora-patch)), our script's settings, a commit that was built once before, and mbx 2.6.0 or newer, but not 2.6.1 ([why](#62-known-problems)).
+**What you need for these times:** an Aurora commit from 29 Dec or later (it has [the patch](#our-aurora-patch)), our script's settings, a commit that was built once before, and mbx 2.6.0 or newer, but not 2.6.1 ([why](#62-known-problems)). The times were measured with 2.6.0 only.
 
 <p align="center"><a href="https://smurfcat1234.github.io/aurora-mbx-build-cache/#2-summary-what-mbx-changes" title="Open the clickable version"><picture><source media="(prefers-color-scheme: light)" srcset="images/light/at-a-glance.svg"><img src="images/at-a-glance.svg" alt="mbx 2.6.0 against plain Cargo on one laptop. Build a new clone: 6 min 34 s with Aurora before our patch against 10 min 32 s with plain Cargo, 14 s with the patch, merged on 29 Dec. Later small edits take about 2 to 4 seconds longer than with plain Cargo. The very first build is a little slower." width="900"></picture></a></p>
 
@@ -414,7 +414,7 @@ All of this happened on 24 Dec (UTC). The fixes are in [2.6.0](https://github.co
 | Small edits as fast as plain Cargo, or faster | us | ⏳ [a few seconds slower today](#does-it-make-small-edits-faster); next we measure where they go; a lighter debug setting and a faster linker showed no clear gain in one round |
 | Aurora build scripts without clone paths, the patch behind the fast second clone | Aurora review | ✅ merged on 29 Dec ([#7093](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7093)) |
 | Clones inside other clones (Aurora [#6988](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6988)) | us, then Aurora review | ⏳ open, waits for a review slot; does not change build times |
-| Tests that do not contain the clone's folder, so that a second clone can reuse them (Aurora [#7615](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7615)) | us, then Aurora review | ⏳ open, waits for a review slot; in its own test (mbx 2.6.1 with the fix #1412 added, one run each) compiling the tests in a second clone took 37 s instead of 469 s |
+| Tests that do not contain the clone's folder, so that a second clone can reuse them (Aurora [#7615](https://github.com/Aurora-Viewer/Aurora-Viewer/pull/7615)) | us, then Aurora review | ⏳ open, waits for a review slot; in its own test (a build of mbx main after 2.6.1, which has the fix #1412; one run each) compiling the tests in a second clone took 37 s instead of 469 s |
 | WinGet package ([#510776](https://github.com/microsoft/winget-pkgs/pull/510776)) | WinGet moderators | ⏳ validation passed, waiting for a moderator |
 | Repeated `PATH` lookups before every C file on Windows ([#1344](https://github.com/jdx/mr-boxington/issues/1344)) | mbx maintainer | ✅ released in v2.6.0 ([#1347](https://github.com/jdx/mr-boxington/pull/1347)); in our test 4 to 6 s faster on a C-heavy crate |
 | Edits got slower with `shared_incremental` on, in a crate that mbx cannot cache ([#1345](https://github.com/jdx/mr-boxington/issues/1345)) | mbx maintainer | ✅ released in v2.6.0 ([#1346](https://github.com/jdx/mr-boxington/pull/1346)); ripgrep took 3.1 s instead of 1.6 s before it, not timed again yet |
@@ -428,7 +428,7 @@ Every item with its cause and follow-up: [docs/timeline.md](docs/timeline.md).
 
 **Following along?** The [live tracker](https://smurfcat1234.github.io/aurora-mbx-build-cache/docs/tracker.html) on the website shows the open issues, pull requests and newest discussions of mbx, read from GitHub when you open it.
 
-- **Works today** with [2.6.0](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0) or [2.7.1](https://github.com/jdx/mr-boxington/releases/tag/v2.7.1): caching inside Aurora's build gate, dependencies, C and C++ code reused in new clones, build scripts cached on Windows without mixing up clones, and incremental builds. 2.6.1 is the exception: it does not cache Aurora's app ([why](#62-known-problems)).
+- **Works with** [2.6.0](https://github.com/jdx/mr-boxington/releases/tag/v2.6.0), tested by us, and by its release notes with [2.7.1](https://github.com/jdx/mr-boxington/releases/tag/v2.7.1), which we have not measured: caching inside Aurora's build gate, dependencies, C and C++ code reused in new clones, build scripts cached on Windows without mixing up clones, and incremental builds. 2.6.1 is the exception: it does not cache Aurora's app ([why](#62-known-problems)).
 - **Our install command downloads that official release** and sets it up; nothing has to be compiled. If the command built mbx's main branch for you before, run it once more and it changes to the release. [Which mbx you get](#which-mbx-you-get).
 - **Every bug we reported in mbx's public issues is fixed in [2.7.1](https://github.com/jdx/mr-boxington/releases/tag/v2.7.1).** What we have not solved is under [known problems](#62-known-problems).
 - **In Aurora:** [our small patch](#our-aurora-patch) is merged (29 Dec). With it, a new clone of an already built commit can take seconds; the settings for it are already on with our script.
@@ -583,7 +583,7 @@ cargo build -p aurora-viewer --config "profile.dev.package.aurora-viewer.opt-lev
 <!-- /table -->
 
 - **What it costs:** about 1 GB more cache for each commit you build (measured on 24 Dec). In our tests with 2.6.0 later edits took as long as with the settings off, and the first build 2 and 10 s longer. The first edit in a new clone took 50 to 51 s instead of 42 to 43 s, but the clone itself was ready 6 minutes earlier.
-- **On a Mac "fast first edits" was not true with 2.6.0:** the first edit in such a clone took 3 to 4 minutes, with the settings on or off, because of [a problem in mbx](#the-first-edit-on-a-mac) that 2.6.1 fixes. On Aurora, 2.6.1 has [another problem](#62-known-problems). They do help there after a commit in that clone, and no other step got clearly slower ([numbers](#on-a-mac)).
+- **On a Mac "fast first edits" was not true with 2.6.0:** the first edit in such a clone took about 4 minutes (240 and 260 s), with the settings on or off, because of [a problem in mbx](#the-first-edit-on-a-mac) that 2.6.1 fixes. On Aurora, 2.6.1 has [another problem](#62-known-problems). They do help there after a commit in that clone, and no other step got clearly slower ([numbers](#on-a-mac)).
 - **On Linux** 2.6.0 had a similar problem: a program built with debug info was compiled in full at the first edit in another clone. 2.6.1 has the maintainer's fix ([#1391](https://github.com/jdx/mr-boxington/pull/1391)); the build folder and the mbx cache must be on the same filesystem. We have not timed Aurora on Linux.
 - **In an Aurora branch from before 29 Dec, without our patch,** the app is compiled in each new clone anyway, so the settings bring little there: a new clone took 387 to 407 s with them on and 401 to 421 s with them off on the laptop, and the first edit about 45 s either way. The big gain comes with the patch, without changing anything.
 - **What it needs:** mbx 2.6.0 or newer and Rust 1.100 or later. For Aurora's app, not the 2.6.1 release ([why](#62-known-problems)). With an older Rust the script leaves both settings alone and says so.
@@ -633,7 +633,7 @@ mbx has no update function of its own, so the script offers one. It asks **"Keep
 - **It runs a small script stored on your computer,** not code from this website. What it did is in `update.log` next to it (`%LOCALAPPDATA%\mbx-setup` on Windows, `~/.local/share/mbx-setup` on Linux and macOS).
 - **Change your mind:** `-AutoUpdate` turns it on, `-NoAutoUpdate` turns it off and does nothing else (`--auto-update` and `--no-auto-update` on Linux and macOS).
 - **A build of your own is left alone:** the daily check replaces only official releases, and builds of mbx main that this script made.
-- **Only for mbx installed by this script.** With Scoop, Cargo or mise, update it there or run the command again. Linux needs systemd for the daily check; without it, run the command again now and then.
+- **Only for mbx installed by this script.** With Scoop, Cargo or mise, update it there or run the command again. Linux needs systemd for the daily check; without it, and on Intel Macs, where there is no ready-made mbx, run the command again now and then.
 
 Options go at the end of these commands:
 
@@ -663,7 +663,7 @@ Click your system below to see what the script does, step by step.
 
 **Always the [newest official release](https://github.com/jdx/mr-boxington/releases/latest),** on Windows, Linux and macOS. It is the ready-made file from mbx's own release page (under *Assets* there), checked against the release's `SHA256SUMS` before use. That takes seconds, and it is the same file everybody else uses. When a newer release comes out, the same command installs that one.
 
-**What 2.7 adds over 2.6:** Aurora's app is cached again (2.6.1 did not), fixes for several ways to get a stale result, security fixes, and an option to run tests and lints on a second Linux or macOS machine (off unless you set it up). See the [2.7.0 release notes](https://github.com/jdx/mr-boxington/releases/tag/v2.7.0). 2.7.1 only repairs the ready-made files for Linux. Building mbx from source now needs Rust 1.95 (`rustup update`); that matters where there is no ready-made file, such as Intel Macs, and if you installed mbx with `cargo install`.
+**What 2.7 adds over 2.6:** Aurora's app is cached again (2.6.1 did not), fixes for several ways to get a stale result, security fixes, and an option to run tests and lints on a second Linux or macOS machine (off unless you set it up). See the [2.7.0 release notes](https://github.com/jdx/mr-boxington/releases/tag/v2.7.0). 2.7.1 only fixes the Linux build failure that had left 2.7.0 without any ready-made files. Building mbx from source now needs Rust 1.95 (`rustup update`); that matters where there is no ready-made file, such as Intel Macs, and if you installed mbx with `cargo install`.
 
 **What 2.6.0 brought, compared with older versions:**
 
@@ -672,7 +672,7 @@ Click your system below to see what the script does, step by step.
 - **The first edit after a commit is fast again** ([#1352](https://github.com/jdx/mr-boxington/pull/1352), [#1360](https://github.com/jdx/mr-boxington/pull/1360)).
 - **The first edit in a new clone can be faster,** with [`shared_incremental_any_path`](#fast-first-edits-in-new-clones), which our script turns on ([#1353](https://github.com/jdx/mr-boxington/pull/1353)).
 
-**For new clones in seconds** you need an Aurora commit with [our patch](#our-aurora-patch) (main since 29 Dec) and mbx 2.6.0 or newer, but not 2.6.1. The settings for it are already on with our script.
+**For new clones in seconds** you need an Aurora commit with [our patch](#our-aurora-patch) (main since 29 Dec) and mbx 2.6.0 or newer, but not 2.6.1 (times measured with 2.6.0 only). The settings for it are already on with our script.
 
 **Did our script build mbx main for you before?** Run the same command again, or turn on [automatic updates](#automatic-updates), and you move to the release.
 
@@ -702,14 +702,13 @@ Downloads the official build from the [mbx release page](https://github.com/jdx/
 <summary>Command for step 1, to run it yourself</summary>
 
 ```powershell
-# 1. Install mbx, with Scoop (right after a new release its package can still be the one before)
-scoop install mr-boxington
-# ... or, as the script does, the newest release, checked against its SHA256SUMS, unpacked to %LOCALAPPDATA%\Programs\mbx
+# 1. Install mbx. As the script does it: the newest release, checked against its SHA256SUMS, unpacked to %LOCALAPPDATA%\Programs\mbx
 $zip = "mbx-x86_64-pc-windows-msvc.zip"; $rel = "https://github.com/jdx/mr-boxington/releases/latest/download"
 Invoke-WebRequest "$rel/$zip" -OutFile $zip; Invoke-WebRequest "$rel/SHA256SUMS" -OutFile SHA256SUMS
 if ((Get-FileHash $zip).Hash -ne ((Select-String SHA256SUMS -Pattern $zip).Line -split '\s+')[0].ToUpper()) { throw "checksum mismatch" }
 Expand-Archive $zip "$env:LOCALAPPDATA\Programs\mbx" -Force
 [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\Programs\mbx", "User")
+# Instead of all of the above you can use Scoop: scoop install mr-boxington (right after a new release it can still be the one before)
 ```
 
 </details>
@@ -764,6 +763,8 @@ Puts the cache on the Dev Drive, lets mbx cache inside Aurora's build gate, turn
 # 4. Settings (written to %APPDATA%\mbx\config.toml). Open a NEW terminal first, so that mbx is found
 mbx settings set cache_dir R:\mbx                   # cache and build output on the Dev Drive
 mbx settings set wrap_existing_wrapper true         # cache inside Aurora's build gate (its rustc-wrapper)
+mbx settings set share_workspace_root true          # fast first edits in new clones (Rust 1.100 or later)
+mbx settings set shared_incremental_any_path true   # the second half of fast first edits
 mbx settings set gc.max_total_size 160GiB           # budget for cache + build output, about 80 % of the Dev Drive
 mbx settings set target.max_age 14d                 # drop a clone's build output after 14 days without a build
 ```
@@ -861,6 +862,8 @@ Lets mbx cache inside Aurora's build gate, turns on [fast first edits](#fast-fir
 ```sh
 # 3. Settings (written to ~/.config/mbx/config.toml). Open a NEW terminal first, so that mbx is found
 mbx settings set wrap_existing_wrapper true     # cache inside Aurora's build gate
+mbx settings set share_workspace_root true      # fast first edits in new clones (Rust 1.100 or later)
+mbx settings set shared_incremental_any_path true
 mbx settings set gc.max_total_size 100GiB       # budget: about half the free space of ~/.cache
 mbx settings set target.max_age 14d             # drop a clone's build output after 14 days without a build
 ```
@@ -952,6 +955,8 @@ Lets mbx cache inside Aurora's build gate, turns on [fast first edits](#fast-fir
 ```sh
 # 3. Settings (written to ~/Library/Application Support/mbx/config.toml). Open a NEW terminal first, so that mbx is found
 mbx settings set wrap_existing_wrapper true     # cache inside Aurora's build gate
+mbx settings set share_workspace_root true      # fast first edits in new clones (Rust 1.100 or later)
+mbx settings set shared_incremental_any_path true
 mbx settings set gc.max_total_size 100GiB       # budget: about half the free space of your disk
 mbx settings set target.max_age 14d
 ```

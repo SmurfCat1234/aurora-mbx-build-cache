@@ -29,11 +29,11 @@ The steps below are what it does, for doing it by hand.
      grep "  $archive$" SHA256SUMS | sha256sum --check --strict - &&
      tar -xzf "$archive" -C ~/.local/bin
    ```
-   or `cargo install mbx --locked` (Rust 1.91+), or with mise (2026.9.2+):
+   or `cargo install mbx --locked` (Rust 1.95+: `rustup update`), or with mise (2026.9.2+):
    `mise use --global --tool-option mr_boxington=true rust mr-boxington`.
-2. **Make plain `cargo` use mbx**: `mbx setup`, then add the line it prints to your shell startup (for zsh use `~/.zshenv`), usually:
+2. **Make plain `cargo` use mbx**: `export PATH="$HOME/.local/bin:$PATH"`, then `mbx setup`, then add both folders to your shell startup (for zsh use `~/.zshenv`), usually:
    ```sh
-   export PATH="$HOME/.local/share/mbx/bin:$PATH"
+   export PATH="$HOME/.local/share/mbx/bin:$HOME/.local/bin:$PATH"
    ```
    Open a new shell; `command -v cargo` should point at that shim.
 3. **Check your filesystem**:
